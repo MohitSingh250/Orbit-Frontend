@@ -7,7 +7,8 @@ import { AuthContext } from "../context/AuthContext";
 import { dayKey, istDay } from "../utils/day";
 import { errorMessage } from "../utils/errors";
 
-export default function OrbitCalendar({ className = "" }) {
+/** `quiet`: the page already has a main button for the daily problem. */
+export default function OrbitCalendar({ className = "", quiet }) {
   const { user, refreshUser } = useContext(AuthContext);
   const today = istDay();
   // First day of the month on show
@@ -104,7 +105,7 @@ export default function OrbitCalendar({ className = "" }) {
         })}
       </div>
 
-      <Link to={isPast ? `/daily?date=${activeDay}` : "/daily"} className={`btn w-full mt-4 ${activeSolved ? "btn-secondary" : "btn-primary"}`}>
+      <Link to={isPast ? `/daily?date=${activeDay}` : "/daily"} className={`btn w-full mt-4 ${activeSolved || quiet ? "btn-secondary" : "btn-primary"}`}>
         {activeSolved && <Check size={16} className="text-success" strokeWidth={3} />}
         {activeSolved ? "Solved" : isPast ? `Problem of ${new Date(`${activeDay}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long" })}` : "Solve today's problem"}
       </Link>

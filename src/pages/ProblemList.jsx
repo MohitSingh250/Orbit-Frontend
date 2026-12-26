@@ -1,5 +1,5 @@
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigationType, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { errorMessage } from "../utils/errors";
 import { AuthContext } from "../context/AuthContext";
@@ -9,7 +9,9 @@ import ProblemFilters from "../components/ProblemFilters";
 import Calendar from "../components/OrbitCalendar";
 import ImportantChapters from "../components/ImportantChapters";
 
+import FeaturedPlans from "../components/ProblemList/FeaturedPlans";
 import PromoCards from "../components/ProblemList/PromoCards";
+import TodayPanel from "../components/ProblemList/TodayPanel";
 import EmptyState from "../components/EmptyState";
 import Spinner from "../components/Spinner";
 import BackToTop from "../components/BackToTop";
@@ -31,6 +33,13 @@ export default function ProblemList() {
     const params = new URLSearchParams(filterKey);
     return Object.fromEntries(FILTERS.map((name) => [name, params.get(name) || ""]));
   }, [filterKey]);
+
+  // A link to one chapter shows its problems at once. Filters chosen on the page replace the address and change nothing here.
+  const byLink = useNavigationType() !== "REPLACE";
+  const [listFirst, setListFirst] = useState(filterKey !== "");
+  useEffect(() => {
+    if (byLink) setListFirst(filterKey !== "");
+  }, [byLink, filterKey]);
 
   const [loadedData, setLoadedData] = useState([]);
   // The page number belongs to one set of filters; other filters start again from the first page.
@@ -102,29 +111,36 @@ export default function ProblemList() {
 
   return (
     <main className="animate-page w-full max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pt-5 md:pt-8 pb-16">
-      {/* On smaller screens the side columns open from here */}
-      <div className="xl:hidden flex gap-2 mb-5">
-        <button onClick={open} className="btn btn-sm btn-secondary lg:hidden"><PanelLeft size={15} /> Menu</button>
-        <button onClick={() => setActiveMobileWidget("calendar")} className="btn btn-sm btn-secondary"><CalendarDays size={15} /> Calendar</button>
-        <button onClick={() => setActiveMobileWidget("chapters")} className="btn btn-sm btn-secondary"><BookOpen size={15} /> Chapters</button>
-      </div>
-
       <div className="flex gap-8">
         <div className="flex-1 min-w-0">
-          <header className="flex items-center justify-between gap-4 mb-6">
-            <div>
-              <h1 className="text-[26px] md:text-[32px] leading-[1.15]">Problems</h1>
-              <p className="mt-1.5 text-muted">JEE questions by subject, chapter and past paper.</p>
-            </div>
-            {user && totalProblems > 0 && (
-              <div className="flex items-center gap-3 shrink-0">
-                <OrbitRing value={totalSolved / totalProblems} size={46} stroke={4} color="var(--color-success)" label={`${totalSolved} of ${totalProblems} solved`} />
-                <p className="text-sm leading-tight text-muted"><b className="block text-lg leading-tight text-ink tabular-nums">{totalSolved}</b> of {totalProblems} solved</p>
-              </div>
-            )}
-          </header>
+          {user && !listFirst ? (
+            <TodayPanel key={user._id} user={user}>
+              {totalProblems > 0 && (
+                <div className="flex items-center gap-3 shrink-0">
+                  <OrbitRing value={totalSolved / totalProblems} size={46} stroke={4} color="var(--color-success)" label={`${totalSolved} of ${totalProblems} solved`} />
+                  <p className="text-sm leading-tight text-muted max-sm:hidden"><b className="block text-lg leading-tight text-ink tabular-nums">{totalSolved}</b> of {totalProblems} solved</p>
+                </div>
+              )}
+            </TodayPanel>
+          ) : (
+            <>
+              <header className="mb-6">
+                <h1 className="text-[26px] md:text-[32px] leading-[1.15]">Problems</h1>
+                <p className="mt-1.5 text-muted">JEE questions by subject, chapter and past paper.</p>
+              </header>
+              {!user && <PromoCards />}
+            </>
+          )}
 
-          <PromoCards />
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+            {user && !listFirst && <h2 className="text-xl">All problems</h2>}
+            {/* On smaller screens the side columns open from here */}
+            <div className="xl:hidden flex gap-2">
+              <button onClick={open} className="btn btn-sm btn-secondary lg:hidden"><PanelLeft size={15} /> Menu</button>
+              <button onClick={() => setActiveMobileWidget("calendar")} className="btn btn-sm btn-secondary"><CalendarDays size={15} /> Calendar</button>
+              <button onClick={() => setActiveMobileWidget("chapters")} className="btn btn-sm btn-secondary"><BookOpen size={15} /> Chapters</button>
+            </div>
+          </div>
           <ProblemFilters filters={filters} setFilters={setFilters} />
           <ProblemTable problems={loadedData} loading={loading && page === 1} searchQuery={filters.q} />
 
@@ -140,8 +156,9 @@ export default function ProblemList() {
         </div>
 
         <aside className="hidden xl:block w-[272px] shrink-0 space-y-4">
-          <Calendar />
+          <Calendar quiet={!!user} />
           <ImportantChapters activeTopic={filters.topic} onSelect={selectTopic} />
+          {user && <FeaturedPlans />}
         </aside>
       </div>
 

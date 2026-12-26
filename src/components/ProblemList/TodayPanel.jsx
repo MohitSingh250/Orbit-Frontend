@@ -1,0 +1,161 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight, Check, ChevronRight, RotateCcw, Trophy } from "lucide-react";
+import api from "../../api";
+import useNow from "../../hooks/useNow";
+import { contestPhase, withLocalClock } from "../../utils/contest";
+import { daysUntil, istDay, timeLeft } from "../../utils/day";
+import { plural } from "../../utils/format";
+import { subjectStyle } from "../../utils/subjects";
+import Difficulty from "../ui/Difficulty";
+import OrbitArt from "../ui/OrbitArt";
+
+/** Loads one address. The value is undefined while loading and null when it failed. */
+function useLoaded(address) {
+  const [data, setData] = useState();
+  useEffect(() => {
+    let active = true;
+    api.get(address)
+      .then((res) => active && setData(res.data))
+      .catch((err) => {
+        console.error(`Could not load ${address}:`, err);
+        if (active) setData(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [address]);
+  return data;
+}
+
+const greeting = (hour) => (hour >= 4 && hour < 12 ? "Good morning" : hour >= 12 && hour < 17 ? "Good afternoon" : "Good evening");
+
+const streakText = (streak, solvedToday) => {
+  if (!streak) return "Here is your plan for today.";
+  const days = streak.currentStreak;
+  if (solvedToday) return `You solved a problem today. That makes ${plural(days, "day")} in a row.`;
+  if (days > 0) return `${plural(days, "day")} in a row. One problem today keeps it going.`;
+  return "Solve one problem today to start a new streak.";
+};
+
+/** The last seven days as answer bubbles. A filled one is a day with a solved problem. */
+function Week({ activeDays = [] }) {
+  const today = istDay();
+  const days = Array.from({ length: 7 }, (_, i) => istDay(Date.now() - (6 - i) * 864e5));
+  return (
+    <ol aria-label="Your last seven days" className="flex gap-1.5">
+      {days.map((day) => {
+        const solved = activeDays.includes(day);
+        const date = new Date(`${day}T00:00:00`);
+        const look = solved ? "!bg-success !border-success !text-canvas" : day === today ? "!border-brand !text-ink" : "opacity-80";
+        return (
+          <li key={day}>
+            <span className={`bubble ${look}`} aria-hidden="true">{date.toLocaleDateString("en-IN", { weekday: "narrow" })}</span>
+            <span className="sr-only">{date.toLocaleDateString("en-IN", { weekday: "long" })}: {solved ? "solved" : "nothing solved"}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function DailyCard({ streak }) {
+  const problem = useLoaded("/problems/daily-problem");
+  const done = Boolean(streak?.dailyHistory?.includes(istDay()));
+  return (
+    <section aria-label="Problem of the day" className="card relative overflow-hidden flex flex-col p-5 sm:p-6">
+      <OrbitArt color={subjectStyle(problem?.subject).color} seed={1} />
+      <p className="text-sm font-medium text-muted">Problem of the day</p>
+      {problem === undefined ? (
+        <div role="status" aria-label="Loading"><div className="skeleton mt-4 h-6 w-3/5" /><div className="skeleton mt-4 h-4 w-2/5" /></div>
+      ) : (
+        <>
+          <h2 className="mt-2 pr-14 text-[21px] sm:text-[23px] leading-snug text-balance line-clamp-2">{problem?.title || "A new problem every day"}</h2>
+          <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
+            {problem ? (
+              <>
+                <span className="flex items-center gap-2"><span className="w-2 h-2 rounded-full" style={{ backgroundColor: subjectStyle(problem.subject).color }} /> {[problem.subject, problem.topics?.[0]].filter(Boolean).join(", ")}</span>
+                <Difficulty level={problem.difficulty} />
+              </>
+            ) : "The same one for every student, from midnight to midnight."}
+          </p>
+        </>
+      )}
+      <div className="mt-auto pt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+        <Link to="/daily" className={`btn min-h-[44px] ${done ? "btn-secondary" : "btn-primary"}`}>
+          {done && <Check size={16} strokeWidth={3} className="text-success" />} {done ? "Solved, open it again" : "Solve it"} {!done && <ArrowRight size={16} />}
+        </Link>
+        <Week activeDays={streak?.activeDays} />
+      </div>
+    </section>
+  );
+}
+
+function SmallCard({ to, Icon, label, title, text }) {
+  return (
+    <Link to={to} className="card card-link flex-1 flex items-center gap-4 p-4 sm:px-5">
+      <span className="w-11 h-11 shrink-0 inline-flex items-center justify-center rounded-full bg-fill text-brand-text"><Icon size={19} /></span>
+      <span className="flex-1 min-w-0">
+        <span className="block text-[13px] text-muted">{label}</span>
+        <span className="block font-semibold leading-snug line-clamp-2">{title}</span>
+        <span className="block mt-0.5 text-[13px] text-muted">{text}</span>
+      </span>
+      <ChevronRight size={18} className="text-faint shrink-0" />
+    </Link>
+  );
+}
+const SmallSkeleton = () => <div role="status" aria-label="Loading" className="skeleton flex-1 min-h-[86px] !rounded-card" />;
+
+function RevisionCard() {
+  const reviews = useLoaded("/users/me/reviews");
+  if (reviews === undefined) return <SmallSkeleton />;
+  if (!reviews) return <SmallCard to="/revision" Icon={RotateCcw} label="Revision" title="Your revision list" text="Problems that you got wrong before." />;
+  const { due, upcoming } = reviews;
+  const first = upcoming.map((r) => istDay(r.dueAt)).sort()[0];
+  const next = upcoming.filter((r) => istDay(r.dueAt) === first).length;
+  const [title, text] = due.length
+    ? [`${plural(due.length, "problem")} to try again`, "You got them wrong before."]
+    : next
+      ? ["Nothing for today", `${plural(next, "problem")} ${next === 1 ? "comes" : "come"} back ${daysUntil(first).toLowerCase()}.`]
+      : ["Nothing to repeat yet", "A wrong answer comes back the next day."];
+  return <SmallCard to="/revision" Icon={RotateCcw} label="Revision" title={title} text={text} />;
+}
+
+function NextContestCard() {
+  const now = useNow();
+  const data = useLoaded("/contests");
+  if (data === undefined) return <SmallSkeleton />;
+  const open = (data?.current || []).map((c) => withLocalClock(c, data.serverNow)).filter((c) => contestPhase(c, now) !== "ended" && !c.me?.submittedAt);
+  const contest = open.find((c) => contestPhase(c, now) === "live") || open[0];
+  if (!contest) return <SmallCard to="/contests" Icon={Trophy} label="Contests" title="Sit a full JEE paper" text="JEE Main every Sunday at 9 AM." />;
+  const live = contestPhase(contest, now) === "live";
+  const when = live ? `Ends in ${timeLeft(contest.closesAt - now)}` : `Starts in ${timeLeft(contest.startsAt - now)}`;
+  return (
+    <SmallCard
+      to={`/contest/${contest._id}`} Icon={Trophy} title={contest.title}
+      label={live ? <span className="flex items-center gap-1.5 font-semibold text-danger"><span className="w-1.5 h-1.5 rounded-full bg-danger animate-pulse" /> Live now</span> : "Next contest"}
+      text={contest.me ? <>{when}, <span className="text-success font-medium">registered</span></> : when}
+    />
+  );
+}
+
+/** The top of the first page after signing in: who you are, and what is worth doing today. */
+export default function TodayPanel({ user, children }) {
+  const streak = useLoaded("/users/me/streak");
+  const solvedToday = streak?.activeDays?.includes(istDay());
+  return (
+    <>
+      <header className="flex items-center justify-between gap-5 mb-6">
+        <div className="min-w-0">
+          <h1 className="text-[26px] md:text-[32px] leading-[1.15] break-words">{greeting(new Date().getHours())}, {user.username}</h1>
+          <p className="mt-1.5 min-h-[21px] text-muted text-pretty">{streak !== undefined && streakText(streak, solvedToday)}</p>
+        </div>
+        {children}
+      </header>
+      <div className="mb-10 grid md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-3 md:min-h-[212px]">
+        <DailyCard streak={streak} />
+        <div className="flex flex-col gap-3"><RevisionCard /><NextContestCard /></div>
+      </div>
+    </>
+  );
+}

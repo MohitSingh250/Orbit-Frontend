@@ -2,9 +2,18 @@ import React, { useEffect, useState } from "react";
 import api from "../api";
 import { ShoppingBag, Package, Clock, ExternalLink, Loader2, ShoppingCart } from "lucide-react";
 import { Link } from "react-router-dom";
+import EmptyState from "../components/EmptyState";
+import { errorMessage } from "../utils/errors";
+
+const STATUS = {
+  pending: { label: "Being prepared", className: "bg-[var(--color-medium)]/10 text-[var(--color-medium)]" },
+  completed: { label: "Completed", className: "bg-[var(--color-success)]/10 text-[var(--color-success)]" },
+  cancelled: { label: "Cancelled, coins refunded", className: "bg-[var(--color-hard)]/10 text-[var(--color-hard)]" },
+};
 
 export default function Orders() {
   const [orders, setOrders] = useState([]);
+  const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -13,7 +22,7 @@ export default function Orders() {
         const res = await api.get("/users/me/orders");
         setOrders(res.data || []);
       } catch (err) {
-        console.error("Error fetching orders:", err);
+        setError(errorMessage(err, "Could not load your orders"));
       } finally {
         setLoading(false);
       }
@@ -28,6 +37,8 @@ export default function Orders() {
       </div>
     );
   }
+
+  if (error) return <EmptyState title="Orders unavailable" text={error} />;
 
   return (
     <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] p-6 pb-20">
@@ -46,9 +57,9 @@ export default function Orders() {
 
         {orders.length > 0 ? (
           <div className="grid gap-4">
-            {orders.map((order, idx) => (
+            {orders.map((order) => (
               <div 
-                key={idx} 
+                key={order._id} 
                 className="bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6 hover:border-[var(--brand-orange)]/50 transition-colors group"
               >
                 <div className="flex items-center gap-6">
@@ -58,10 +69,8 @@ export default function Orders() {
                   <div>
                     <div className="flex items-center gap-2 mb-1">
                       <h3 className="text-lg font-bold">{order.itemName}</h3>
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
-                        order.status === 'completed' ? 'bg-[var(--color-success)]/10 text-[var(--color-success)]' : 'bg-[var(--color-medium)]/10 text-[var(--color-medium)]'
-                      }`}>
-                        {order.status}
+                      <span className={`px-2 py-0.5 rounded text-xs font-semibold ${STATUS[order.status]?.className || ""}`}>
+                        {STATUS[order.status]?.label || order.status}
                       </span>
                     </div>
                     <div className="flex items-center gap-4 text-xs text-[var(--text-tertiary)]">
@@ -76,20 +85,20 @@ export default function Orders() {
                         <span className="font-bold text-[var(--text-secondary)]">{order.price} OrbitCoins</span>
                       </div>
                     </div>
+                    {order.shipping?.address && (
+                      <p className="mt-2 text-xs text-[var(--text-secondary)]">
+                        Deliver to {order.shipping.name}, {order.shipping.phone}, {order.shipping.address}
+                      </p>
+                    )}
+                    {order.note && <p className="mt-2 text-xs text-[var(--text-secondary)]">Note: {order.note}</p>}
                   </div>
                 </div>
                 
-                <div className="flex items-center gap-3">
-                  {order.category === 'Study Material' && (
-                    <button className="px-6 py-2 bg-[var(--bg-tertiary)] hover:bg-[var(--bg-tertiary)]/80 rounded-xl text-sm font-bold transition-colors flex items-center gap-2">
-                      <ExternalLink size={16} />
-                      View Content
-                    </button>
-                  )}
-                  <button className="px-6 py-2 bg-[var(--bg-tertiary)] hover:bg-[var(--bg-tertiary)]/80 rounded-xl text-sm font-bold transition-colors">
-                    Order Details
-                  </button>
-                </div>
+                {order.deliveryUrl && (
+                  <a href={order.deliveryUrl} target="_blank" rel="noreferrer" className="px-6 py-2 bg-[var(--bg-tertiary)] rounded-xl text-sm font-bold flex items-center gap-2 shrink-0">
+                    <ExternalLink size={16} /> Open
+                  </a>
+                )}
               </div>
             ))}
           </div>

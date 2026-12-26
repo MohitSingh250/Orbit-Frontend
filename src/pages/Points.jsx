@@ -1,11 +1,22 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import toast from "react-hot-toast";
+import { Zap, History, ArrowUpRight, ArrowDownRight, Loader2, Trophy } from "lucide-react";
 import api from "../api";
-import { Zap, TrendingUp, History, ArrowUpRight, ArrowDownRight, Loader2, Trophy } from "lucide-react";
-import { motion } from "framer-motion";
+import EmptyState from "../components/EmptyState";
+import { AuthContext } from "../context/AuthContext";
+import { istDay } from "../utils/day";
+import { errorMessage } from "../utils/errors";
 
 export default function Points() {
   const [data, setData] = useState(null);
+  const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
+  const { user, refreshUser } = useContext(AuthContext);
+  const [missedDay, setMissedDay] = useState("");
+  const [recovering, setRecovering] = useState(false);
+  const tickets = user?.timeTravelTickets || 0;
+  const yesterday = istDay(Date.now() - 24 * 60 * 60 * 1000);
 
   useEffect(() => {
     const fetchPoints = async () => {
@@ -13,13 +24,28 @@ export default function Points() {
         const res = await api.get("/users/me/points");
         setData(res.data);
       } catch (err) {
-        console.error("Error fetching points:", err);
+        setError(errorMessage(err, "Could not load your coins"));
       } finally {
         setLoading(false);
       }
     };
     fetchPoints();
   }, []);
+
+  const redeemTicket = async (e) => {
+    e.preventDefault();
+    setRecovering(true);
+    try {
+      const res = await api.post("/users/me/time-travel", { date: missedDay });
+      toast.success(res.data.message);
+      setMissedDay("");
+      refreshUser();
+    } catch (err) {
+      toast.error(errorMessage(err, "Could not use the ticket"));
+    } finally {
+      setRecovering(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -28,6 +54,8 @@ export default function Points() {
       </div>
     );
   }
+
+  if (error) return <EmptyState title="OrbitCoins unavailable" text={error} />;
 
   return (
     <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] p-6 pb-20">
@@ -54,18 +82,45 @@ export default function Points() {
                 <div className="w-12 h-12 rounded-full bg-gradient-to-b from-[var(--brand-orange)] to-[var(--brand-orange-hover)] border border-[var(--brand-orange-hover)] flex items-center justify-center shadow-lg">
                   <div className="w-6 h-6 rounded-full bg-white/20"></div>
                 </div>
-                <span className="text-5xl font-black tracking-tighter">{data.balance.toLocaleString()}</span>
+                <span className="text-5xl font-black tracking-tighter">{(data.balance || 0).toLocaleString()}</span>
               </div>
             </div>
             <div className="flex gap-4">
-              <button className="px-8 py-3 bg-[var(--brand-orange)] text-white rounded-2xl font-bold text-sm hover:scale-105 transition-transform shadow-xl shadow-[var(--brand-orange)]/20">
+              <Link to="/store" className="px-8 py-3 bg-[var(--brand-orange)] text-white rounded-2xl font-bold text-sm hover:scale-105 transition-transform shadow-xl shadow-[var(--brand-orange)]/20">
                 Redeem Coins
-              </button>
-              <button className="px-8 py-3 bg-[var(--bg-tertiary)] text-[var(--text-primary)] rounded-2xl font-bold text-sm border border-[var(--border-primary)] hover:bg-[var(--bg-secondary)] transition-colors">
+              </Link>
+              <Link to="/earn" className="px-8 py-3 bg-[var(--bg-tertiary)] text-[var(--text-primary)] rounded-2xl font-bold text-sm border border-[var(--border-primary)] hover:bg-[var(--bg-secondary)] transition-colors">
                 Earn More
-              </button>
+              </Link>
             </div>
           </div>
+        </div>
+
+        {/* Time travel */}
+        <div className="bg-[var(--bg-secondary)] rounded-3xl border border-[var(--border-primary)] p-6 mb-8">
+          <h3 className="text-lg font-bold">Time Travel Tickets: {tickets}</h3>
+          <p className="text-sm text-[var(--text-secondary)] mt-1">
+            Missed a daily problem? Solve that day's problem, then use a ticket to mark the day as completed.
+          </p>
+          {tickets > 0 ? (
+            <form onSubmit={redeemTicket} className="mt-4 flex flex-wrap items-center gap-3">
+              <input
+                type="date"
+                required
+                aria-label="Missed day"
+                max={yesterday}
+                value={missedDay}
+                onChange={(e) => setMissedDay(e.target.value)}
+                className="px-4 py-2 rounded-xl bg-[var(--bg-tertiary)] border border-[var(--border-primary)] text-sm"
+              />
+              {missedDay && <Link to={`/daily?date=${missedDay}`} className="text-sm font-semibold text-[var(--brand-orange)]">Open that day's problem</Link>}
+              <button disabled={recovering} className="px-6 py-2 rounded-xl bg-[var(--brand-orange)] text-white text-sm font-bold disabled:opacity-60">
+                {recovering ? "Using..." : "Use ticket"}
+              </button>
+            </form>
+          ) : (
+            <Link to="/store" className="inline-block mt-3 text-sm font-semibold text-[var(--brand-orange)]">Get a ticket in the store</Link>
+          )}
         </div>
 
         {/* History Section */}

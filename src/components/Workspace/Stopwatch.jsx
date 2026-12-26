@@ -1,13 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Timer } from "lucide-react";
 import useNow from "../../hooks/useNow";
 import Digits from "../ui/Digits";
 
-/** Time spent on this problem. A click hides it for students who find it distracting. */
-export default function Stopwatch({ since }) {
+/** Time spent on this problem. It stands still when `running` is false. A click hides it for students who find it distracting. */
+export default function Stopwatch({ since, running = true }) {
   const now = useNow();
+  const [stoppedAt, setStoppedAt] = useState(null);
+  useEffect(() => setStoppedAt(running ? null : Date.now()), [running]);
   const [hidden, setHidden] = useState(() => localStorage.getItem("orbit-hide-timer") === "1");
-  const total = Math.max(0, Math.floor((now - since) / 1000));
+  const total = Math.max(0, Math.floor(((stoppedAt ?? now) - since) / 1000));
   const hours = Math.floor(total / 3600);
 
   const toggle = () => {

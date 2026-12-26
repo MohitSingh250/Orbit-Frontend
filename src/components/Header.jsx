@@ -20,6 +20,7 @@ export default function Header() {
   const [unread, setUnread] = useState(0);
   const [searchOpen, setSearchOpen] = useState(false);
   const [streak, setStreak] = useState(null);
+  const [flameUp, setFlameUp] = useState(false);
   const menus = useRef(null);
   const userId = user?._id;
 
@@ -27,9 +28,13 @@ export default function Header() {
   useEffect(() => {
     if (!userId) return undefined;
     const load = () => api.get("/users/me/streak").then((res) => setStreak(res.data.currentStreak)).catch(() => {});
+    const onSolved = () => {
+      setFlameUp(true);
+      load();
+    };
     load();
-    window.addEventListener("orbit:solved", load);
-    return () => window.removeEventListener("orbit:solved", load);
+    window.addEventListener("orbit:solved", onSolved);
+    return () => window.removeEventListener("orbit:solved", onSolved);
   }, [userId]);
 
   useEffect(() => {
@@ -97,7 +102,7 @@ export default function Header() {
             <div ref={menus} className="flex items-center gap-1 sm:gap-1.5">
               {streak !== null && (
                 <Link to="/daily" title={`${streak}-day streak. Open today's problem.`} aria-label={`${streak}-day streak. Open today's problem`} className="flex items-center gap-1 h-9 px-2 rounded-[10px] text-sm font-semibold tabular-nums text-muted hover:bg-fill hover:text-ink transition-colors">
-                  <Flame size={18} className={streak > 0 ? "text-brand fill-brand/25" : ""} /> {streak}
+                  <Flame size={18} onAnimationEnd={() => setFlameUp(false)} className={`${streak > 0 ? "text-brand fill-brand/25" : ""} ${flameUp ? "flame-jump" : ""}`} /> {streak}
                 </Link>
               )}
 

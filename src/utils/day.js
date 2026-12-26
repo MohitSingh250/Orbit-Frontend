@@ -24,6 +24,14 @@ export function formatDuration(ms) {
   return m ? `${h} h ${m} min` : `${h} h`;
 }
 
+/** Time spent on one problem: "42 s", "1 min 20 s" or "1 h 5 min". */
+export function shortTime(ms) {
+  const seconds = Math.max(1, Math.round(ms / 1000));
+  if (seconds < 60) return `${seconds} s`;
+  if (seconds < 3600) return [`${Math.floor(seconds / 60)} min`, seconds % 60 && `${seconds % 60} s`].filter(Boolean).join(" ");
+  return formatDuration(ms);
+}
+
 /** "Today", "Tomorrow" or "In 3 days", counted in Indian days. */
 export function daysUntil(date) {
   const days = Math.round((new Date(istDay(date)) - new Date(istDay())) / 86400000);

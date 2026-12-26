@@ -7,8 +7,7 @@ import Modal from "../../components/ui/Modal";
 import Page from "../../components/ui/Page";
 import { formatDuration } from "../../utils/day";
 import { errorMessage } from "../../utils/errors";
-import { plural } from "../../utils/format";
-import AdminTable, { LastCell } from "./AdminTable";
+import AdminTable from "./AdminTable";
 
 const isUnusual = (e) => e.disqualified || e.similar.length > 0 || e.awayCount >= 5 || e.awaySeconds >= 300 || e.devices >= 3;
 const nameOf = (entry) => entry.user?.username || "this student";
@@ -88,14 +87,14 @@ export default function ContestIntegrity() {
             </td>
             <td>{e.score}</td>
             <td>{e.similar.length ? e.similar.map((s) => <span key={s.username} className="block text-danger">{s.username} ({s.shared} of {s.both} wrong answers)</span>) : <span className="text-faint">–</span>}</td>
-            <td className="text-muted">{e.awayCount ? `${plural(e.awayCount, "time")}, ${formatDuration(e.awaySeconds * 1000)}` : "–"}</td>
+            <td className="text-muted">{e.awayCount ? `${e.awayCount} times, ${formatDuration(e.awaySeconds * 1000)}` : "–"}</td>
             <td className="text-muted">{e.devices}</td>
-            <LastCell className="text-right">
+            <td className="text-right">
               {e.disqualified && <span title={e.disqualifiedReason} className="block mb-1 text-[13px] font-medium text-danger">Disqualified</span>}
               {!(e.disqualified && finalizedAt) && (
                 <button onClick={() => (e.disqualified ? judge(e, null) : setJudged(e))} className={`btn btn-sm btn-secondary ${e.disqualified ? "" : "hover:!text-danger"}`}>{e.disqualified ? "Restore" : "Disqualify"}</button>
               )}
-            </LastCell>
+            </td>
           </tr>
         ))}
       </AdminTable>

@@ -3,34 +3,12 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import api from "../../api";
 import Avatar from "../../components/Avatar";
+import Podium from "../../components/Contest/Podium";
 import RankMark from "../../components/Contest/RankMark";
 import EmptyState from "../../components/EmptyState";
 import { RowsSkeleton } from "../../components/ui/Skeleton";
 import { AuthContext } from "../../context/AuthContext";
 import { plural } from "../../utils/format";
-
-const PLACES = {
-  1: { order: "order-2", size: "w-[68px] h-[68px]", ring: "border-medium", step: "h-14" },
-  2: { order: "order-1", size: "w-[54px] h-[54px]", ring: "border-muted", step: "h-9" },
-  3: { order: "order-3", size: "w-[54px] h-[54px]", ring: "border-brand/70", step: "h-6" },
-};
-
-function Winner({ user, place }) {
-  const { order, size, ring, step } = PLACES[place];
-  return (
-    <li className={`${order} min-w-0`}>
-      <Link to={`/profile/${user.userId}`} className="group flex flex-col items-center text-center">
-        <span className="relative mb-3.5">
-          <Avatar src={user.avatar} alt="" className={`${size} rounded-full object-cover border-2 ${ring}`} />
-          <span className="absolute -bottom-3 left-1/2 -translate-x-1/2 rounded-full border-2 border-surface"><RankMark rank={user.rank} /></span>
-        </span>
-        <span className="block w-full truncate text-sm font-semibold group-hover:text-brand-text transition-colors">{user.name}</span>
-        <span className="text-[13px] text-muted">{user.rating}</span>
-        <span aria-hidden="true" className={`mt-2.5 w-full rounded-t-lg bg-fill ${step}`} />
-      </Link>
-    </li>
-  );
-}
 
 function Row({ user, mine }) {
   return (
@@ -76,7 +54,7 @@ export default function GlobalRankingWidget() {
         <EmptyState compact title="Nobody is ranked yet" text="Ratings start with the first rated contest." />
       ) : (
         <>
-          {podium && <ol className="grid grid-cols-3 items-end gap-2 px-4 pt-2 border-b border-line">{users.slice(0, 3).map((item, i) => <Winner key={item.userId} user={item} place={i + 1} />)}</ol>}
+          {podium && <Podium users={users} className="px-4 pt-2 border-b border-line" />}
           <ol className="pt-1">{list.map((item) => <Row key={item.userId} user={item} mine={item.userId === user?._id} />)}</ol>
           {me && !users.slice(0, 10).some((item) => item.userId === user?._id) && <ul className="border-t border-line"><Row user={me} mine /></ul>}
           <Link to="/leaderboard" className="flex items-center justify-center gap-1.5 mt-1 py-3.5 border-t border-line text-sm font-semibold text-muted hover:text-ink transition-colors">

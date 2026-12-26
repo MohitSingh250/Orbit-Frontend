@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { errorMessage } from "../utils/errors";
@@ -10,8 +10,12 @@ import Calendar from "../components/OrbitCalendar";
 import ImportantChapters from "../components/ImportantChapters";
 
 import PromoCards from "../components/ProblemList/PromoCards";
-import MobileFloatingMenu from "../components/MobileFloatingMenu";
-import { Loader2, PanelLeft } from "lucide-react";
+import EmptyState from "../components/EmptyState";
+import Spinner from "../components/Spinner";
+import BackToTop from "../components/BackToTop";
+import Modal from "../components/ui/Modal";
+import OrbitRing from "../components/ui/OrbitRing";
+import { BookOpen, CalendarDays, PanelLeft } from "lucide-react";
 import { useSidebar } from "../context/SidebarContext";
 
 const FILTERS = ["q", "subject", "topic", "difficulty", "tags", "status", "exam", "year", "sort"];
@@ -94,93 +98,60 @@ export default function ProblemList() {
 
   const selectTopic = (topic) => setFilters((prev) => ({ ...prev, topic }));
 
+  const { totalSolved, totalProblems } = userStats;
+
   return (
-    <div className="min-h-screen w-full bg-[var(--bg-primary)] text-[var(--text-primary)] font-sans selection:bg-[var(--brand-orange)]/30 pb-20 transition-colors duration-300">
-      <div className="flex-1 min-w-0 flex flex-col">
-        {/* Mobile Sidebar Toggle (In-Page) */}
-        <div className="lg:hidden px-4 pt-2 pb-0">
-          <button 
-            onClick={open}
-            className="p-1.5 rounded-full bg-[var(--bg-tertiary)]/80 backdrop-blur-sm border border-[var(--border-primary)] text-[var(--text-primary)] hover:opacity-80 transition-all active:scale-95"
-          >
-            <PanelLeft size={16} />
-          </button>
-        </div>
+    <main className="animate-page w-full max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pt-5 md:pt-8 pb-16">
+      {/* On smaller screens the side columns open from here */}
+      <div className="xl:hidden flex gap-2 mb-5">
+        <button onClick={open} className="btn btn-sm btn-secondary lg:hidden"><PanelLeft size={15} /> Menu</button>
+        <button onClick={() => setActiveMobileWidget("calendar")} className="btn btn-sm btn-secondary"><CalendarDays size={15} /> Calendar</button>
+        <button onClick={() => setActiveMobileWidget("chapters")} className="btn btn-sm btn-secondary"><BookOpen size={15} /> Chapters</button>
+      </div>
 
-        <div className="w-full px-4 sm:px-6 lg:px-8 py-2">
-        
-        <div className="flex gap-6">
-          
-          {/* MAIN CONTENT (Promo + List) */}
-          <div className="flex-1 min-w-0 pt-2 md:pt-12">
-            
-            {/* Promo Cards */}
-            <PromoCards />
-            
-            {/* Filters & Table */}
-            <ProblemFilters filters={filters} setFilters={setFilters} userStats={userStats} />
-
-            <ProblemTable 
-              problems={loadedData} 
-              loading={loading && page === 1} 
-              searchQuery={filters.q}
-            />
-
-            {!loading && loadedData.length === 0 && (
-              <div className="flex flex-col items-center justify-center py-20 text-center border border-dashed border-[var(--border-primary)] rounded-xl bg-[var(--bg-secondary)] mt-4">
-                <div className="w-12 h-12 bg-[var(--bg-tertiary)] rounded-full flex items-center justify-center mb-3 text-2xl">
-                  🔍
-                </div>
-                <h3 className="text-lg font-bold text-[var(--text-primary)] mb-1">No problems found</h3>
-                <p className="text-sm text-[var(--text-secondary)]">
-                  Try adjusting your filters.
-                </p>
+      <div className="flex gap-8">
+        <div className="flex-1 min-w-0">
+          <header className="flex items-center justify-between gap-4 mb-6">
+            <div>
+              <h1 className="text-[26px] md:text-[32px] leading-[1.15]">Problems</h1>
+              <p className="mt-1.5 text-muted">JEE questions by subject, chapter and past paper.</p>
+            </div>
+            {user && totalProblems > 0 && (
+              <div className="flex items-center gap-3 shrink-0">
+                <OrbitRing value={totalSolved / totalProblems} size={46} stroke={4} color="var(--color-success)" label={`${totalSolved} of ${totalProblems} solved`} />
+                <p className="text-sm leading-tight text-muted"><b className="block text-lg leading-tight text-ink tabular-nums">{totalSolved}</b> of {totalProblems} solved</p>
               </div>
             )}
+          </header>
 
-            <div className="mt-8 flex justify-center">
-              {loading && page > 1 && (
-                 <div className="flex items-center gap-2 text-[var(--brand-orange)]">
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span className="text-xs font-bold uppercase tracking-wider">Loading more...</span>
-                 </div>
-              )}
-              {!loading && !moreData && loadedData.length > 0 && (
-                <div className="text-xs text-[var(--text-secondary)]">
-                  You've reached the end
-                </div>
-              )}
+          <PromoCards />
+          <ProblemFilters filters={filters} setFilters={setFilters} />
+          <ProblemTable problems={loadedData} loading={loading && page === 1} searchQuery={filters.q} />
+
+          {!loading && loadedData.length === 0 && (
+            <div className="card">
+              <EmptyState compact title="No problems match" text="Try fewer filters or another word.">
+                <button onClick={() => setFilters({})} className="btn btn-secondary">Clear search and filters</button>
+              </EmptyState>
             </div>
-          </div>
-
-          {/* RIGHT SIDEBAR (Widgets) */}
-          <aside className="hidden xl:block w-[260px] shrink-0 space-y-4 pt-8">
-             <div onClick={() => setActiveMobileWidget('calendar')} className="cursor-pointer hover:opacity-90 transition-opacity">
-                <Calendar className="pointer-events-none" />
-             </div>
-             <ImportantChapters activeTopic={filters.topic} onSelect={selectTopic} />
-          </aside>
-
+          )}
+          {loading && page > 1 && <Spinner className="py-6" size={26} />}
+          {!loading && !moreData && loadedData.length > 0 && <p className="py-6 text-center text-[13px] text-faint">That is every problem in this list.</p>}
         </div>
-      </div>
+
+        <aside className="hidden xl:block w-[272px] shrink-0 space-y-4">
+          <Calendar />
+          <ImportantChapters activeTopic={filters.topic} onSelect={selectTopic} />
+        </aside>
       </div>
 
-      {/* 📱 Mobile Floating Menu */}
-      <MobileFloatingMenu setActiveMobileWidget={setActiveMobileWidget} />
-
-      {/* 📱 Mobile Modals & Desktop Calendar Modal */}
-      {activeMobileWidget === 'calendar' && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setActiveMobileWidget(null)} />
-           <div className="relative z-10 w-full max-w-md animate-scale-in">
-              <Calendar onClose={() => setActiveMobileWidget(null)} />
-           </div>
-        </div>
+      <BackToTop />
+      <Modal open={activeMobileWidget === "calendar"} onClose={() => setActiveMobileWidget(null)} title="Daily problems" size="sm" bodyClassName="p-3">
+        <Calendar className="!border-0 !p-2" />
+      </Modal>
+      {activeMobileWidget === "chapters" && (
+        <ImportantChapters isMobileModal activeTopic={filters.topic} onSelect={selectTopic} onClose={() => setActiveMobileWidget(null)} />
       )}
-      {activeMobileWidget === 'chapters' && (
-        <ImportantChapters isMobileModal={true} activeTopic={filters.topic} onSelect={selectTopic} onClose={() => setActiveMobileWidget(null)} />
-      )}
-
-    </div>
+    </main>
   );
 }

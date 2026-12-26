@@ -1,122 +1,49 @@
-import React, { useEffect, useState, useRef } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import api from "../../api";
-import { Target, FlaskConical, Settings, Sigma, ArrowUpRight, Triangle, Zap, Sparkles, Map, Timer, ChevronLeft, ChevronRight } from "lucide-react";
+import OrbitArt from "../ui/OrbitArt";
 
+const FIXED = [
+  { to: "/quest", title: "Quests", text: "Clear one topic at a time, level by level", action: "Begin", color: "var(--accent-purple)" },
+  { to: "/contests", title: "JEE contests", text: "Full papers with real marking and a rank", action: "See contests", color: "var(--brand-orange)" },
+];
+const PLAN_COLORS = ["var(--accent-blue)", "var(--color-easy)", "var(--color-medium)", "var(--accent-purple)"];
+
+/** Other ways to practise: quests, contests and the featured study plans. */
 export default function PromoCards() {
-  const navigate = useNavigate();
-  const scrollRef = useRef(null);
+  const row = useRef(null);
   const [plans, setPlans] = useState([]);
 
   useEffect(() => {
-    const fetchPlans = async () => {
-      try {
-        const res = await api.get("/study-plans");
-        // Get featured plans (first 4)
-        const featured = res.data.filter(p => p.isFeatured).slice(0, 4);
-        setPlans(featured);
-      } catch (err) {
-        console.error("Failed to fetch promo plans", err);
-      }
-    };
-    fetchPlans();
+    api.get("/study-plans")
+      .then((res) => setPlans(res.data.filter((p) => p.isFeatured).slice(0, 4)))
+      .catch((err) => console.error("Failed to fetch promo plans", err));
   }, []);
 
-  const getIcon = (title) => {
-    if (title.includes("Sprint")) return Target;
-    if (title.includes("Organic") || title.includes("Mole")) return FlaskConical;
-    if (title.includes("Mechanics") || title.includes("Physics")) return Settings;
-    if (title.includes("Calculus")) return Sigma;
-    if (title.includes("Trigonometry")) return Triangle;
-    if (title.includes("Vector")) return ArrowUpRight;
-    if (title.includes("Electro")) return Zap;
-    return Sparkles;
-  };
-
-  const getGradient = (index) => {
-    const gradients = [
-      "from-[#FF7F50] to-[#FF4500]", // Orange
-      "from-[#00C853] to-[#00E676]", // Green
-      "from-[#007AFF] to-[#0055B3]", // Blue
-      "from-[#E91E63] to-[#F06292]", // Pink
-    ];
-    return gradients[index % gradients.length];
-  };
-
-  const scroll = (direction) => {
-    if (scrollRef.current) {
-      const scrollAmount = 300;
-      scrollRef.current.scrollBy({
-        left: direction === 'left' ? -scrollAmount : scrollAmount,
-        behavior: 'smooth'
-      });
-    }
-  };
+  const cards = [
+    ...FIXED,
+    ...plans.map((plan, i) => ({ to: `/study-plan/${plan._id}`, title: plan.title, text: plan.description, action: "Open plan", color: PLAN_COLORS[i % PLAN_COLORS.length] })),
+  ];
+  const scroll = (step) => row.current?.scrollBy({ left: step * 280, behavior: "smooth" });
 
   return (
-    <div className="relative mb-8 group">
-      {/* Scroll Buttons */}
-      <button 
-        onClick={() => scroll('left')}
-        className="absolute left-0 top-1/2 -translate-y-1/2 z-20 p-2 bg-[var(--bg-secondary)]/50 text-[var(--text-primary)] rounded-full opacity-0 group-hover:opacity-100 transition-opacity disabled:opacity-0 hover:bg-[var(--bg-secondary)]/70"
-      >
-        <ChevronLeft size={24} />
-      </button>
-      <button 
-        onClick={() => scroll('right')}
-        className="absolute right-0 top-1/2 -translate-y-1/2 z-20 p-2 bg-[var(--bg-secondary)]/50 text-[var(--text-primary)] rounded-full opacity-0 group-hover:opacity-100 transition-opacity disabled:opacity-0 hover:bg-[var(--bg-secondary)]/70"
-      >
-        <ChevronRight size={24} />
-      </button>
-
-      <div 
-        ref={scrollRef}
-        className="flex gap-5 overflow-x-auto scrollbar-hide scroll-smooth pb-2"
-        style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-      >
-        {/* 1. Fixed cards */}
-        {[
-          ["/quest", "Quest", "Turn JEE practice into an adventure", "Begin now", Map, "from-[#4c3fb3] to-[#7a4fd0]"],
-          ["/tests", "Mock tests", "Full JEE Main papers with real marking", "Take a test", Timer, "from-[#0f766e] to-[#0d9488]"],
-        ].map(([to, title, text, action, Icon, gradient]) => (
-          <Link key={to} to={to} className={`relative w-[270px] h-[135px] overflow-hidden rounded-xl bg-gradient-to-br ${gradient} p-5 flex flex-col justify-between shrink-0 text-white hover:scale-[1.02] transition-transform shadow-lg`}>
-            <Icon size={100} className="absolute -bottom-4 -right-4 opacity-20 rotate-12" />
-            <span className="relative">
-              <span className="block text-lg font-bold leading-tight">{title}</span>
-              <span className="block text-xs mt-1">{text}</span>
-            </span>
-            <span className="relative self-start px-4 py-1.5 rounded-full bg-white text-[#1a1a1a] text-xs font-bold">{action}</span>
+    <div className="relative group mb-8">
+      <div ref={row} className="flex gap-3 overflow-x-auto no-scrollbar scroll-smooth -mx-4 px-4 sm:mx-0 sm:px-0 py-1 snap-x">
+        {cards.map((card, i) => (
+          <Link key={card.to} to={card.to} className="card card-link snap-start relative overflow-hidden w-[248px] h-[132px] shrink-0 p-4 flex flex-col">
+            <OrbitArt color={card.color} seed={i} className="scale-75 origin-top-right" />
+            <span className="relative font-semibold leading-snug pr-14 line-clamp-1">{card.title}</span>
+            <span className="relative mt-1 pr-10 text-[13px] leading-snug text-muted line-clamp-2">{card.text}</span>
+            <span className="relative mt-auto inline-flex items-center gap-1.5 text-[13px] font-semibold">{card.action} <ArrowRight size={14} /></span>
           </Link>
         ))}
-
-        {/* 2. Dynamic Study Plan Cards */}
-        {plans.map((plan, i) => {
-          const Icon = getIcon(plan.title);
-          return (
-            <div 
-              key={plan._id}
-              onClick={() => navigate(`/study-plan/${plan._id}`)}
-              className={`relative w-[270px] h-[135px] overflow-hidden rounded-xl bg-gradient-to-br ${getGradient(i)} p-5 flex flex-col justify-between shrink-0 cursor-pointer hover:scale-[1.02] transition-transform shadow-lg`}
-            >
-              <div className="absolute -bottom-4 -right-4 opacity-20 rotate-12">
-                <Icon size={100} className="text-white" />
-              </div>
-              
-              <div className="relative z-10">
-                <div className="flex items-center gap-2 mb-1">
-                   <span className="px-2 py-0.5 bg-white/20 backdrop-blur rounded text-[10px] font-bold tracking-wider uppercase text-white">PLAN</span>
-                </div>
-                <h3 className="text-lg font-bold text-white leading-tight line-clamp-1">{plan.title}</h3>
-                <p className="text-xs text-white/90 font-medium mt-1 line-clamp-1">{plan.description}</p>
-              </div>
-              
-              <button className="self-start px-4 py-1.5 rounded-full bg-[var(--bg-primary)]/90 text-[var(--text-primary)] text-xs font-bold shadow-sm">
-                Start Learning
-              </button>
-            </div>
-          );
-        })}
       </div>
+      {[[-1, "Scroll back", ChevronLeft, "-left-3"], [1, "Scroll on", ChevronRight, "-right-3"]].map(([step, label, Icon, side]) => (
+        <button key={label} onClick={() => scroll(step)} aria-label={label} className={`icon-btn icon-btn-outline !rounded-full shadow-pop absolute top-1/2 -translate-y-1/2 ${side} hidden sm:inline-flex opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity`}>
+          <Icon size={18} />
+        </button>
+      ))}
     </div>
   );
 }

@@ -1,161 +1,94 @@
 import { useContext, useEffect, useState } from "react";
-import { AuthContext } from "../../context/AuthContext";
-import { Layout, Zap, BookOpen, Plus, Star, Lock, Globe, RotateCcw, Timer, X } from "lucide-react";
-import api from "../../api";
 import { Link, useLocation, useParams } from "react-router-dom";
+import { Globe, GraduationCap, Lock, Map, Plus, RotateCcw, SquareLibrary, Star, Trophy, X } from "lucide-react";
+import api from "../../api";
+import { AuthContext } from "../../context/AuthContext";
 import { CollectionContext } from "../../context/CollectionContext";
 
+const LINKS = [
+  ["/problems", "Library", SquareLibrary],
+  ["/quest", "Quests", Map],
+  ["/study-plan", "Study plans", GraduationCap],
+  ["/contests", "Contests", Trophy],
+  ["/revision", "Revision", RotateCcw],
+];
+
 export default function ProblemListSidebar({ isOpen, onClose }) {
-  const location = useLocation();
+  const { pathname } = useLocation();
   const { listId } = useParams();
   const { user } = useContext(AuthContext);
-  const activeListId = listId || "favorites";
   const { collections, openCreateModal } = useContext(CollectionContext);
   const [due, setDue] = useState(0);
   const userId = user?._id;
+  const openList = pathname.startsWith("/list") ? listId || "favorites" : null;
 
   useEffect(() => {
     if (!userId) return;
     api.get("/users/me/reviews").then((res) => setDue(res.data.due.length)).catch(() => {});
   }, [userId]);
-  
-  const sidebarContent = (
-    <div className="flex flex-col h-full">
-      {/* Mobile Header */}
-      <div className="flex items-center justify-between mb-6 lg:hidden">
-        <h2 className="text-lg font-bold">Navigation</h2>
-        <button onClick={onClose} aria-label="Close menu" className="p-2 rounded-full bg-[var(--bg-tertiary)] text-[var(--text-secondary)]">
-          <X size={20} />
-        </button>
-      </div>
 
-      {/* Main Navigation */}
-      <div className="space-y-1">
-        <Link 
-          to="/problems"
-          onClick={onClose}
-          className={`flex items-center gap-3 px-3 py-2.5 rounded-xl lg:rounded-lg font-semibold text-[15px] cursor-pointer transition-all ${
-            location.pathname === "/problems" 
-              ? "bg-[var(--bg-tertiary)] text-[var(--text-primary)]" 
-              : "text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]"
-          }`}
-        >
-          <Layout size={18} />
-          <span>Library</span>
-        </Link>
-        
-        <Link
-          to="/quest"
-          onClick={onClose}
-          className={`flex items-center gap-3 px-3 py-2.5 rounded-xl lg:rounded-lg font-semibold text-[15px] transition-all cursor-pointer ${
-            location.pathname.startsWith("/quest") 
-              ? "bg-[var(--bg-tertiary)] text-[var(--text-primary)]" 
-              : "text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]"
-          }`}
-        >
-          <Zap size={18} />
-          <span>Quest</span>
-          <span className="ml-auto px-1.5 py-0.5 text-[10px] font-bold bg-[var(--color-easy)] text-white rounded">New</span>
-        </Link>
-        
-        <Link
-          to="/study-plan"
-          onClick={onClose}
-          className={`flex items-center gap-3 px-3 py-2.5 rounded-xl lg:rounded-lg font-semibold text-[15px] transition-all cursor-pointer ${
-            location.pathname.startsWith("/study-plan") 
-              ? "bg-[var(--bg-tertiary)] text-[var(--text-primary)]" 
-              : "text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]"
-          }`}
-        >
-          <BookOpen size={18} />
-          <span>Study Plan</span>
-        </Link>
-        {[["/tests", "Mock Tests", Timer], ["/revision", "Revision", RotateCcw]].map(([to, label, Icon]) => (
-          <Link key={to} to={to} onClick={onClose} className="flex items-center gap-3 px-3 py-2.5 rounded-xl lg:rounded-lg font-semibold text-[15px] text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]">
-            <Icon size={18} />
-            <span>{label}</span>
-            {to === "/revision" && due > 0 && <span title={`${due} due now`} className="ml-auto px-1.5 py-0.5 text-[10px] font-bold rounded bg-[var(--brand-orange)] text-[#1a1a1a]">{due}</span>}
+  const content = (
+    <>
+      <nav aria-label="Practice" className="space-y-0.5">
+        {LINKS.map(([to, label, Icon]) => (
+          <Link key={to} to={to} onClick={onClose} aria-current={pathname === to || pathname.startsWith(`${to}/`) ? "page" : undefined} className="menu-item group">
+            <Icon size={18} className="text-faint group-hover:text-ink group-aria-[current=page]:text-brand-text" />
+            {label}
+            {to === "/revision" && due > 0 && (
+              <span title={`${due} due now`} className="ml-auto min-w-5 h-5 px-1.5 rounded-full bg-brand text-brand-ink text-[11px] font-bold flex items-center justify-center">{due}</span>
+            )}
           </Link>
         ))}
-      </div>
+      </nav>
 
       {user && (
-        <>
-          {/* Divider */}
-          <div className="border-t border-[var(--border-primary)] my-4 mx-2"></div>
-
-          {/* My Lists */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between px-2 mb-2">
-              <span className="text-xs font-semibold text-[var(--text-tertiary)] uppercase tracking-wider">My Lists</span>
-              <button 
-                onClick={() => {
-                  openCreateModal();
-                  onClose();
-                }}
-                aria-label="New list"
-                className="p-1 hover:bg-[var(--bg-tertiary)] rounded transition-colors text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
-              >
-                <Plus size={14} />
-              </button>
-            </div>
-            <div className="space-y-1">
-              <Link
-                to="/list/favorites"
-                onClick={onClose}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl lg:rounded-lg font-medium text-[15px] transition-all cursor-pointer ${
-                  activeListId === 'favorites' && location.pathname.startsWith('/list')
-                    ? "bg-[var(--bg-tertiary)] text-[var(--text-primary)]"
-                    : "text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                <Star size={16} className={activeListId === 'favorites' ? "text-[var(--brand-orange)]" : "text-[var(--text-tertiary)]"} />
-                <span>Favorite</span>
-                <Lock size={12} className="ml-auto text-[var(--text-tertiary)] opacity-50" />
-              </Link>
-
-              {collections.map((list) => (
-                <Link
-                  key={list._id}
-                  to={`/list/${list._id}`}
-                  onClick={onClose}
-                  className={`flex items-center gap-3 px-3 py-2.5 rounded-xl lg:rounded-lg font-medium text-[15px] transition-all cursor-pointer ${
-                    activeListId === list._id && location.pathname.startsWith('/list')
-                      ? "bg-[var(--bg-tertiary)] text-[var(--text-primary)]"
-                      : "text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]"
-                  }`}
-                >
-                  <div className="w-4 h-4 rounded bg-[var(--bg-tertiary)] border border-[var(--border-primary)] flex items-center justify-center text-[8px] font-bold">
-                    {list.name.charAt(0).toUpperCase()}
-                  </div>
-                  <span className="truncate flex-1">{list.name}</span>
-                  {list.isPrivate ? (
-                    <Lock size={12} className="ml-auto text-[var(--text-tertiary)] opacity-50" />
-                  ) : (
-                    <Globe size={12} className="ml-auto text-[var(--text-tertiary)] opacity-50" />
-                  )}
-                </Link>
-              ))}
-            </div>
+        <section className="mt-6 pt-5 border-t border-line-soft">
+          <div className="flex items-center justify-between pl-3 mb-1">
+            <h2 className="text-[13px] font-semibold tracking-normal text-faint">My lists</h2>
+            <button
+              onClick={() => {
+                openCreateModal();
+                onClose();
+              }}
+              aria-label="New list" title="New list" className="icon-btn !w-8 !h-8"
+            >
+              <Plus size={16} />
+            </button>
           </div>
-        </>
+          <div className="space-y-0.5">
+            <Link to="/list/favorites" onClick={onClose} aria-current={openList === "favorites" ? "page" : undefined} className="menu-item">
+              <Star size={17} className={openList === "favorites" ? "text-brand-text" : "text-faint"} />
+              <span className="flex-1">Favorites</span>
+              <Lock size={13} className="text-faint" aria-label="Private" />
+            </Link>
+            {collections.map((list) => (
+              <Link key={list._id} to={`/list/${list._id}`} onClick={onClose} aria-current={openList === list._id ? "page" : undefined} className="menu-item">
+                <span className="w-[17px] h-[17px] rounded-full border border-faint flex items-center justify-center text-[9px] font-bold shrink-0">{list.name.charAt(0).toUpperCase()}</span>
+                <span className="flex-1 truncate">{list.name}</span>
+                {list.isPrivate ? <Lock size={13} className="text-faint shrink-0" aria-label="Private" /> : <Globe size={13} className="text-faint shrink-0" aria-label="Public" />}
+              </Link>
+            ))}
+          </div>
+        </section>
       )}
-    </div>
+    </>
   );
 
   return (
     <>
-      {/* Desktop Sidebar */}
-      <div className="w-[240px] shrink-0 hidden lg:block space-y-4 px-4 border-r border-[var(--border-primary)] pt-6 h-screen sticky top-10 overflow-y-auto bg-[var(--bg-primary)]">
-        {sidebarContent}
-      </div>
+      <aside className="hidden lg:block w-[232px] shrink-0 self-start sticky top-[var(--header-h)] h-[calc(100dvh-var(--header-h))] overflow-y-auto px-3 py-6 border-r border-line-soft">
+        {content}
+      </aside>
 
-      {/* Mobile Drawer */}
       {isOpen && (
         <div className="lg:hidden fixed inset-0 z-[100]">
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-          <div className="absolute left-0 top-0 bottom-0 w-[85%] max-w-[300px] bg-[var(--bg-primary)] p-6 shadow-2xl animate-slide-in-left">
-            {sidebarContent}
+          <div className="animate-fade absolute inset-0 bg-overlay" onClick={onClose} />
+          <div className="animate-drawer absolute left-0 inset-y-0 w-[85%] max-w-[300px] p-4 overflow-y-auto bg-surface border-r border-line">
+            <div className="flex items-center justify-between pl-3 mb-3">
+              <h2 className="text-base">Practice</h2>
+              <button onClick={onClose} aria-label="Close menu" className="icon-btn"><X size={19} /></button>
+            </div>
+            {content}
           </div>
         </div>
       )}

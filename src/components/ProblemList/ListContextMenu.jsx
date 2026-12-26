@@ -1,55 +1,44 @@
 import { useEffect, useRef } from "react";
-import { GitFork, Edit3, Lock, Globe, Trash2 } from "lucide-react";
+import { Copy, Globe, Lock, Pencil, Trash2 } from "lucide-react";
 
-export default function ListContextMenu({ isOpen, onClose, position, onAction, list, isOwner }) {
+/** The actions of one list. Its parent is `relative`, so the menu opens under the button. */
+export default function ListContextMenu({ isOpen, onClose, onAction, list, isOwner }) {
   const menuRef = useRef(null);
 
   useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (menuRef.current && !menuRef.current.contains(event.target)) {
-        onClose();
-      }
+    if (!isOpen) return undefined;
+    const onOutside = (e) => !menuRef.current?.parentElement.contains(e.target) && onClose();
+    const onKey = (e) => e.key === "Escape" && onClose();
+    document.addEventListener("mousedown", onOutside);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onOutside);
+      document.removeEventListener("keydown", onKey);
     };
-    if (isOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
   const actions = [
-    { id: 'fork', label: 'Fork', icon: <GitFork size={16} />, color: 'text-[var(--text-primary)]' },
-    { id: 'edit', label: 'Edit', icon: <Edit3 size={16} />, color: 'text-[var(--text-primary)]', ownerOnly: true },
-    { 
-      id: 'privacy', 
-      label: list?.isPrivate ? 'Make Public' : 'Make Private', 
-      icon: list?.isPrivate ? <Globe size={16} /> : <Lock size={16} />, 
-      color: 'text-[var(--text-primary)]',
-      ownerOnly: true 
-    },
-    { id: 'delete', label: 'Delete', icon: <Trash2 size={16} />, color: 'text-red-500', ownerOnly: true },
+    ["fork", "Make a copy", Copy],
+    ...(isOwner ? [
+      ["edit", "Edit", Pencil],
+      ["privacy", list?.isPrivate ? "Make public" : "Make private", list?.isPrivate ? Globe : Lock],
+      ["delete", "Delete", Trash2],
+    ] : []),
   ];
 
-  const filteredActions = actions.filter((action) => isOwner || !action.ownerOnly);
-
   return (
-    <div 
-      ref={menuRef}
-      className="fixed z-[100] bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl shadow-2xl py-2 min-w-[180px] animate-in fade-in zoom-in duration-150"
-      style={{ top: position.y, left: Math.min(position.x, window.innerWidth - 200) }}
-    >
-      {filteredActions.map((action) => (
+    <div ref={menuRef} role="menu" className="menu animate-pop absolute right-0 top-full mt-2 z-40 w-[190px] p-1.5">
+      {actions.map(([id, label, Icon]) => (
         <button
-          key={action.id}
+          key={id} role="menuitem" className={`menu-item ${id === "delete" ? "!text-danger" : ""}`}
           onClick={() => {
-            onAction(action.id);
+            onAction(id);
             onClose();
           }}
-          className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium transition-colors hover:bg-[var(--bg-tertiary)] ${action.color}`}
         >
-          {action.icon}
-          {action.label}
+          <Icon size={16} /> {label}
         </button>
       ))}
     </div>

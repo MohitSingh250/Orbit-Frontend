@@ -1,128 +1,69 @@
-import React, { useContext, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { AuthContext } from '../context/AuthContext';
-import api from '../api';
-import { CheckCircle2, Circle, CircleDot, Lock, Trash2 } from 'lucide-react';
+import { useContext, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { Lock, Trash2 } from "lucide-react";
+import api from "../api";
+import { AuthContext } from "../context/AuthContext";
+import Difficulty from "./ui/Difficulty";
+import { RowsSkeleton } from "./ui/Skeleton";
+import StatusRing from "./ui/StatusRing";
 
 const HighlightText = ({ text, query }) => {
-  if (!query || !query.trim()) return text;
-  
-  const escaped = query.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const parts = text.split(new RegExp(`(${escaped})`, 'gi'));
-  return (
-    <span>
-      {parts.map((part, i) => 
-        part.toLowerCase() === query.trim().toLowerCase() ? (
-          <mark key={i} className="bg-[var(--brand-orange)]/30 text-[var(--brand-orange)] rounded-sm px-0.5">
-            {part}
-          </mark>
-        ) : (
-          part
-        )
-      )}
-    </span>
+  const wanted = query?.trim();
+  if (!wanted) return text;
+  const escaped = wanted.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return text.split(new RegExp(`(${escaped})`, "gi")).map((part, i) =>
+    part.toLowerCase() === wanted.toLowerCase() ? <mark key={i} className="rounded-sm bg-brand/25 text-inherit">{part}</mark> : part
   );
 };
 
 export default function ProblemTable({ problems, loading, searchQuery, onRemove }) {
   const { user } = useContext(AuthContext);
   const [solvedIds, setSolvedIds] = useState(new Set());
+
   // The library sends a status with every row; saved lists do not.
   const needsSolved = Boolean(user?._id) && problems.some((p) => p.status === undefined);
-
   useEffect(() => {
-    const fetchSolved = async () => {
-      if (!needsSolved) return;
-      try {
-        const res = await api.get("/users/me/solved");
-        setSolvedIds(new Set(res.data.map(String)));
-      } catch (err) {
-        console.error("Failed to fetch solved problems", err);
-      }
-    };
-    fetchSolved();
+    if (!needsSolved) return;
+    api.get("/users/me/solved")
+      .then((res) => setSolvedIds(new Set(res.data.map(String))))
+      .catch((err) => console.error("Failed to fetch solved problems", err));
   }, [needsSolved]);
 
-  const getDifficultyColor = (diff) => {
-    switch (diff?.toLowerCase()) {
-      case 'hard': return 'text-[var(--color-hard)]';
-      case 'medium': return 'text-[var(--color-medium)]';
-      case 'easy': return 'text-[var(--color-easy)]';
-      default: return 'text-[var(--text-secondary)]';
-    }
-  };
-
-  if (loading && problems.length === 0) {
-     return (
-        <div className="space-y-2">
-           {[...Array(10)].map((_, i) => (
-              <div key={i} className="h-12 w-full bg-[var(--bg-secondary)] animate-pulse rounded-md" />
-           ))}
-        </div>
-     );
-  }
+  if (loading) return <div className="card overflow-hidden"><RowsSkeleton rows={10} /></div>;
+  if (!problems.length) return null;
 
   return (
-    <div className="w-full overflow-x-auto rounded-lg bg-transparent">
-      <table className="w-full text-left text-sm border-separate border-spacing-y-0.5">
-        <thead className="text-[var(--text-secondary)] text-xs uppercase tracking-wider">
+    <div className="card overflow-hidden">
+      <table className="table">
+        <thead>
           <tr>
-            <th className="px-4 py-3 w-12 text-center font-medium border-b border-transparent">Status</th>
-            <th className="px-4 py-3 font-medium border-b border-transparent">Title</th>
-            <th className="hidden sm:table-cell px-4 py-3 w-24 font-medium border-b border-transparent">Acceptance</th>
-            <th className="px-4 py-3 w-24 font-medium border-b border-transparent">Difficulty</th>
-            {onRemove && <th className="px-4 py-3 w-12"><span className="sr-only">Remove</span></th>}
+            <th className="w-12 !pr-0"><span className="sr-only">Status</span></th>
+            <th>Title</th>
+            <th className="hidden sm:table-cell w-28 text-right">Acceptance</th>
+            <th className="w-32">Difficulty</th>
+            {onRemove && <th className="w-12"><span className="sr-only">Remove</span></th>}
           </tr>
         </thead>
         <tbody>
-          {problems.map((problem, index) => {
-            const isSolved = problem.status === "solved" || solvedIds.has(problem._id);
-            const rowBg = index % 2 === 0 ? 'bg-[var(--bg-secondary)]' : 'bg-[var(--bg-primary)]';
-
-            return (
-              <tr 
-                key={problem._id} 
-                className="group transition-colors"
-              >
-                <td className={`px-4 py-2 text-center rounded-l-lg ${rowBg} transition-colors`}>
-                  {isSolved ? (
-                    <CheckCircle2 size={16} aria-label="Solved" className="text-[var(--color-success)] mx-auto" />
-                  ) : problem.status === "attempted" ? (
-                    <CircleDot size={16} aria-label="Attempted" className="text-[var(--color-medium)] mx-auto" />
-                  ) : (
-                    <Circle size={16} className="text-[var(--text-tertiary)] mx-auto opacity-0 group-hover:opacity-100 transition-opacity" />
-                  )}
+          {problems.map((problem) => (
+            <tr key={problem._id} className="group">
+              <td className="!pr-0"><span className="flex"><StatusRing status={problem.status === "solved" || solvedIds.has(problem._id) ? "solved" : problem.status} /></span></td>
+              <td className="!p-0">
+                <Link to={`/problems/${problem._id}`} className="flex items-center gap-2 px-3.5 py-3 font-medium">
+                  <span className="group-hover:underline decoration-line underline-offset-4"><HighlightText text={problem.title} query={searchQuery} /></span>
+                  {problem.isPremium && <Lock size={13} className="text-brand-text shrink-0" aria-label="Premium problem" />}
+                  {problem.exam && <span className="tag hidden md:inline-flex">{[problem.exam, problem.examYear].filter(Boolean).join(" ")}</span>}
+                </Link>
+              </td>
+              <td className="hidden sm:table-cell text-right !normal-nums text-muted">{problem.acceptance == null ? "–" : `${problem.acceptance}%`}</td>
+              <td><Difficulty level={problem.difficulty} /></td>
+              {onRemove && (
+                <td className="!p-0 text-center">
+                  <button onClick={() => onRemove(problem)} aria-label={`Remove ${problem.title} from this list`} className="icon-btn hover:!text-danger"><Trash2 size={16} /></button>
                 </td>
-                <td className={`px-4 py-2 font-medium ${rowBg} transition-colors`}>
-                  <Link 
-                    to={`/problems/${problem._id}`} 
-                    className="text-[var(--text-primary)] transition-colors flex items-center gap-2"
-                  >
-                    <HighlightText text={problem.title} query={searchQuery} />
-                    {problem.isPremium && <Lock size={13} className="text-[var(--brand-orange)] shrink-0" aria-label="Premium problem" />}
-                    {problem.exam && <span className="hidden md:inline shrink-0 px-1.5 py-0.5 rounded text-[11px] font-normal bg-[var(--bg-tertiary)] text-[var(--text-secondary)]">{[problem.exam, problem.examYear].filter(Boolean).join(" ")}</span>}
-                  </Link>
-                </td>
-                <td className={`hidden sm:table-cell px-4 py-2 text-[var(--text-secondary)] ${rowBg} transition-colors`}>
-                  {problem.acceptance == null ? "–" : `${problem.acceptance}%`}
-                </td>
-                <td className={`px-4 py-2 font-medium ${onRemove ? '' : 'rounded-r-lg'} ${getDifficultyColor(problem.difficulty)} ${rowBg} transition-colors`}>
-                  {problem.difficulty?.toLowerCase()}
-                </td>
-                {onRemove && (
-                  <td className={`px-4 py-2 text-center rounded-r-lg ${rowBg} transition-colors`}>
-                    <button
-                      onClick={() => onRemove(problem)}
-                      aria-label={`Remove ${problem.title} from this list`}
-                      className="p-1 text-[var(--text-tertiary)] hover:text-[var(--color-hard)]"
-                    >
-                      <Trash2 size={15} />
-                    </button>
-                  </td>
-                )}
-              </tr>
-            );
-          })}
+              )}
+            </tr>
+          ))}
         </tbody>
       </table>
     </div>

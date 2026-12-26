@@ -1,18 +1,16 @@
 import React, { useContext } from "react";
 import { Link } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
+import { contestPhase, findParticipant } from "../../utils/contest";
 
 export default function ContestListItem({ contest }) {
   const { user } = useContext(AuthContext);
   const start = new Date(contest.startTime);
   const isWeekly = contest.type === "weekly";
   
-  const participant = contest.participants?.find(p => {
-    const pId = typeof p.userId === 'object' ? p.userId._id : p.userId;
-    return String(pId) === String(user?._id);
-  });
-
-  const solvedCount = participant?.solved || 0;
+  const participant = findParticipant(contest, user?._id);
+  const phase = contestPhase(contest);
+  const action = phase === "ended" ? "Virtual" : phase === "live" ? "Enter" : "View";
   const totalProblems = contest.problems?.length || 0;
 
   return (
@@ -28,20 +26,22 @@ export default function ContestListItem({ contest }) {
             {contest.title}
           </h4>
           <p className="text-xs text-[var(--text-tertiary)]">
-            {start.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}, {start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} GMT+05:30
+            {start.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}, {start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
           </p>
         </div>
       </div>
 
       <div className="flex items-center gap-4">
-        <span className="text-xs font-bold text-[var(--text-tertiary)] bg-[var(--bg-tertiary)] px-3 py-1 rounded-full">
-          {solvedCount} / {totalProblems || 4}
-        </span>
+        {participant?.isSubmitted && totalProblems > 0 && (
+          <span title="Solved" className="text-xs font-bold text-[var(--text-tertiary)] bg-[var(--bg-tertiary)] px-3 py-1 rounded-full">
+            {participant.solved} / {totalProblems}
+          </span>
+        )}
         <Link 
           to={`/contest/${contest._id}`}
           className="px-6 py-2 rounded-xl border border-[#A855F7] text-[#A855F7] text-sm font-bold hover:bg-[#A855F7] hover:text-white transition-all shadow-lg shadow-purple-500/10"
         >
-          Virtual
+          {action}
         </Link>
       </div>
     </div>

@@ -3,6 +3,7 @@ import { Trophy, Crown, ChevronRight } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import api from "../../api";
+import Avatar from "../../components/Avatar";
 
 export default function GlobalRankingWidget({ variant = "default" }) {
   const [users, setUsers] = useState([]);
@@ -37,7 +38,6 @@ export default function GlobalRankingWidget({ variant = "default" }) {
           {top3.map((user, idx) => {
             const isRank1 = user.rank === 1;
             const isRank2 = user.rank === 2;
-            const isRank3 = user.rank === 3;
             
             const height = isRank1 ? "h-32" : isRank2 ? "h-24" : "h-20";
             const avatarSize = isRank1 ? "w-24 h-24" : isRank2 ? "w-20 h-20" : "w-16 h-16";
@@ -65,8 +65,8 @@ export default function GlobalRankingWidget({ variant = "default" }) {
                     </motion.div>
                     
                     <div className={`relative rounded-full p-1 ${isRank1 ? 'bg-gradient-to-b from-[var(--brand-orange)] to-transparent' : 'bg-[var(--border-primary)]'}`}>
-                      <img 
-                        src={user.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${user.name}`} 
+                      <Avatar 
+                        src={user.avatar} 
                         alt={user.name} 
                         className={`${avatarSize} rounded-full object-cover border-4 border-[var(--bg-primary)] shadow-2xl`} 
                       />
@@ -108,8 +108,8 @@ export default function GlobalRankingWidget({ variant = "default" }) {
                   {user.rank}
                 </div>
                 
-                <img 
-                  src={user.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${user.name}`} 
+                <Avatar 
+                  src={user.avatar} 
                   alt={user.name} 
                   className="w-10 h-10 rounded-full border-2 border-[var(--border-primary)] object-cover" 
                 />
@@ -161,8 +161,8 @@ export default function GlobalRankingWidget({ variant = "default" }) {
               user.rank === 3 ? "text-[var(--color-medium)]" : "text-[var(--text-tertiary)]"
             }`}>{user.rank}</span>
             
-            <img 
-              src={user.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${user.name}`} 
+            <Avatar 
+              src={user.avatar} 
               alt={user.name} 
               className="w-10 h-10 rounded-full bg-[var(--bg-tertiary)] object-cover" 
             />

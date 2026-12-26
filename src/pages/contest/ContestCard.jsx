@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { Calendar, Clock, Trophy, ArrowRight, AlarmClock } from "lucide-react";
+import { Calendar, Clock, Trophy, AlarmClock } from "lucide-react";
 import CountdownTimer from "../../components/CountdownTimer";
 
 export default function ContestCard({ contest, index, variant = "default" }) {
@@ -32,14 +32,15 @@ export default function ContestCard({ contest, index, variant = "default" }) {
           <div className="flex justify-end">
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/20 backdrop-blur-md border border-white/10 text-xs font-bold">
               <Clock size={14} />
-              <CountdownTimer target={start.getTime()} />
+              {isLive ? "Live, ends in" : "Starts in"}
+              <CountdownTimer target={isLive ? end.getTime() : start.getTime()} />
             </div>
           </div>
 
           {/* Bottom Row: Info & Alarm */}
           <div className="flex items-end justify-between">
             <div>
-              <h3 className="text-xl md:text-2xl font-bold mb-1 drop-shadow-lg">
+              <h3 className="text-white text-xl md:text-2xl font-bold mb-1 drop-shadow-lg">
                 {contest.title}
               </h3>
               <p className="text-white/80 font-medium text-xs md:text-sm">
@@ -61,7 +62,7 @@ export default function ContestCard({ contest, index, variant = "default" }) {
       layout
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.05, duration: 0.4 }}
+      transition={{ delay: (index || 0) * 0.05, duration: 0.4 }}
       className="h-full"
     >
       <Link 

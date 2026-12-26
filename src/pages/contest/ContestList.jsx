@@ -1,44 +1,38 @@
 import { useEffect, useState, useContext } from "react";
+import { Trophy } from "lucide-react";
+import { motion } from "framer-motion";
 import api from "../../api";
 import ContestCard from "./ContestCard";
 import ContestListItem from "./ContestListItem";
 import GlobalRankingWidget from "./GlobalRankingWidget";
-import { Trophy, Calendar, ArrowRight, Sparkles, Users, RefreshCw, Shuffle, Handshake } from "lucide-react";
-import { motion } from "framer-motion";
 import { AuthContext } from "../../context/AuthContext";
+import useLoginGuard from "../../hooks/useLoginGuard";
+import { contestPhase, findParticipant } from "../../utils/contest";
+import { errorMessage } from "../../utils/errors";
 
 export default function ContestList() {
   const [contests, setContests] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [activeTab, setActiveTab] = useState("past");
   const { user } = useContext(AuthContext);
+  const requireLogin = useLoginGuard();
 
   useEffect(() => {
     api.get("/contests")
       .then((res) => setContests(res.data?.contests ?? []))
+      .catch((err) => setError(errorMessage(err, "Could not load contests")))
       .finally(() => setLoading(false));
   }, []);
 
-  // Separate upcoming contests
-  const upcomingContests = contests
-    .filter(c => new Date(c.startTime) > new Date())
+  // Live contests come first, then the next ones to start.
+  const currentContests = contests
+    .filter((c) => contestPhase(c) !== "ended")
     .sort((a, b) => new Date(a.startTime) - new Date(b.startTime));
 
-  // Filter for list (Past & My Contests)
-  const filteredContests = contests.filter(c => {
-    const end = new Date(c.endTime).getTime();
-    
-    if (activeTab === "past") return Date.now() >= end;
-    
-    if (activeTab === "my") {
-      return c.participants?.some(p => {
-        const pId = typeof p.userId === 'object' ? p.userId._id : p.userId;
-        return pId === user?._id;
-      });
-    }
-    
-    return true;
-  }).sort((a, b) => new Date(b.startTime) - new Date(a.startTime));
+  const filteredContests = contests
+    .filter((c) => (activeTab === "my" ? findParticipant(c, user?._id) : contestPhase(c) === "ended"))
+    .sort((a, b) => new Date(b.startTime) - new Date(a.startTime));
 
   return (
     <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] pb-20 font-sans relative overflow-hidden">
@@ -78,22 +72,15 @@ export default function ContestList() {
         {/* 2. FEATURED CONTESTS (Side by Side) */}
         <div className="max-w-4xl mx-auto mb-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {upcomingContests.slice(0, 2).map((contest) => (
+            {currentContests.slice(0, 4).map((contest) => (
               <ContestCard key={contest._id} contest={contest} variant="featured" />
             ))}
-            {upcomingContests.length === 0 && (
+            {!loading && !error && currentContests.length === 0 && (
               <div className="lg:col-span-2 text-center py-12 bg-[var(--bg-secondary)] rounded-[2rem] border border-[var(--border-primary)] border-dashed">
                 <p className="text-[var(--text-tertiary)]">No upcoming contests scheduled yet.</p>
               </div>
             )}
           </div>
-        </div>
-
-        <div className="text-center mb-8">
-          <button className="text-[var(--text-tertiary)] hover:text-[var(--text-primary)] transition-colors flex items-center gap-2 mx-auto text-xs font-medium">
-            <Handshake size={16} className="text-[var(--brand-orange)]" />
-            Sponsor a Contest
-          </button>
         </div>
 
         <div className="flex flex-col lg:flex-row gap-12 items-start">
@@ -102,7 +89,7 @@ export default function ContestList() {
           <div className="w-full lg:w-[400px] shrink-0 order-2 lg:order-1">
              <div className="relative">
                 <div className="flex items-center gap-1 mb-8 bg-[var(--bg-tertiary)] p-1 rounded-2xl w-fit border border-[var(--border-primary)]">
-                   <button className="px-6 py-2 rounded-xl bg-[var(--brand-orange)] text-black text-[10px] font-black uppercase transition-all shadow-[0_0_20px_rgba(255,162,23,0.3)]">Global Ranking</button>
+                   <h2 className="px-6 py-2 rounded-xl bg-[var(--brand-orange)] text-black text-[10px] font-black uppercase shadow-[0_0_20px_rgba(255,162,23,0.3)]">Global Ranking</h2>
                 </div>
                 <GlobalRankingWidget variant="minimal" />
              </div>
@@ -124,7 +111,7 @@ export default function ContestList() {
                     Past Contests
                   </button>
                   <button 
-                    onClick={() => setActiveTab("my")}
+                    onClick={() => requireLogin("Sign in to see your contests") && setActiveTab("my")}
                     className={`px-6 py-2 rounded-xl text-sm font-bold transition-all ${
                       activeTab === "my" 
                         ? "bg-[var(--bg-tertiary)] text-[var(--text-primary)]" 
@@ -135,14 +122,13 @@ export default function ContestList() {
                   </button>
                 </div>
                 
-                <button className="p-3 rounded-2xl bg-[#A855F7] text-white shadow-lg shadow-purple-500/20">
-                   <Shuffle size={20} />
-                </button>
               </div>
 
               <div className="p-6 space-y-4">
                 {loading ? (
                   <div className="text-center py-20 text-[var(--text-tertiary)]">Loading contests...</div>
+                ) : error ? (
+                  <div role="alert" className="text-center py-20 text-[var(--color-error)]">{error}</div>
                 ) : filteredContests.length > 0 ? (
                   filteredContests.map((contest) => (
                     <ContestListItem key={contest._id} contest={contest} />

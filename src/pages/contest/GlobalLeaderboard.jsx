@@ -1,8 +1,11 @@
 import React, { useEffect, useState, useContext } from "react";
-import { ChevronLeft, Trophy, Crown, Users } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import api from "../../api";
+import Avatar from "../../components/Avatar";
+import StateEmblem from "../../components/StateEmblem";
+import { errorMessage } from "../../utils/errors";
 import { AuthContext } from "../../context/AuthContext";
 
 export default function GlobalLeaderboard() {
@@ -10,64 +13,9 @@ export default function GlobalLeaderboard() {
   const [totalParticipants, setTotalParticipants] = useState(0);
   const [userRank, setUserRank] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const { user } = useContext(AuthContext);
   const navigate = useNavigate();
-
-  const getStateEmblem = (stateName) => {
-    if (!stateName) return null;
-    
-    const emblemMap = {
-      "Andhra Pradesh": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/Emblem_of_Andhra_Pradesh.svg/500px-Emblem_of_Andhra_Pradesh.svg.png",
-      "Arunachal Pradesh": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Emblem_of_Arunachal_Pradesh.svg/500px-Emblem_of_Arunachal_Pradesh.svg.png",
-      "Assam": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Emblem_of_Assam.svg/500px-Emblem_of_Assam.svg.png",
-      "Bihar": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Emblem_of_Bihar.svg/500px-Emblem_of_Bihar.svg.png",
-      "Chhattisgarh": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Emblem_of_Chhattisgarh.svg/500px-Emblem_of_Chhattisgarh.svg.png",
-      "Goa": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Emblem_of_Goa.svg/500px-Emblem_of_Goa.svg.png",
-      "Gujarat": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Emblem_of_Gujarat.svg/500px-Emblem_of_Gujarat.svg.png",
-      "Haryana": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Emblem_of_Haryana.svg/500px-Emblem_of_Haryana.svg.png",
-      "Himachal Pradesh": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Emblem_of_Himachal_Pradesh.svg/500px-Emblem_of_Himachal_Pradesh.svg.png",
-      "Jharkhand": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Emblem_of_Jharkhand.svg/500px-Emblem_of_Jharkhand.svg.png",
-      "Karnataka": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Emblem_of_Karnataka.svg/500px-Emblem_of_Karnataka.svg.png",
-      "Kerala": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Emblem_of_Kerala.svg/500px-Emblem_of_Kerala.svg.png",
-      "Madhya Pradesh": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Emblem_of_Madhya_Pradesh.svg/500px-Emblem_of_Madhya_Pradesh.svg.png",
-      "Maharashtra": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Emblem_of_Maharashtra.svg/500px-Emblem_of_Maharashtra.svg.png",
-      "Manipur": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Emblem_of_Manipur.svg/500px-Emblem_of_Manipur.svg.png",
-      "Meghalaya": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Emblem_of_Meghalaya.svg/500px-Emblem_of_Meghalaya.svg.png",
-      "Mizoram": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/Emblem_of_Mizoram.svg/500px-Emblem_of_Mizoram.svg.png",
-      "Nagaland": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Emblem_of_Nagaland.svg/500px-Emblem_of_Nagaland.svg.png",
-      "Odisha": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Emblem_of_Odisha.svg/500px-Emblem_of_Odisha.svg.png",
-      "Punjab": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Emblem_of_Punjab.svg/500px-Emblem_of_Punjab.svg.png",
-      "Rajasthan": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Emblem_of_Rajasthan.svg/500px-Emblem_of_Rajasthan.svg.png",
-      "Sikkim": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Emblem_of_Sikkim.svg/500px-Emblem_of_Sikkim.svg.png",
-      "Tamil Nadu": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Emblem_of_Tamil_Nadu.svg/500px-Emblem_of_Tamil_Nadu.svg.png",
-      "Telangana": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Emblem_of_Telangana.svg/500px-Emblem_of_Telangana.svg.png",
-      "Tripura": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Emblem_of_Tripura.svg/500px-Emblem_of_Tripura.svg.png",
-      "Uttar Pradesh": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Emblem_of_Uttar_Pradesh.svg/500px-Emblem_of_Uttar_Pradesh.svg.png",
-      "Uttarakhand": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Emblem_of_Uttarakhand.svg/500px-Emblem_of_Uttarakhand.svg.png",
-      "West Bengal": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Emblem_of_West_Bengal.svg/500px-Emblem_of_West_Bengal.svg.png",
-      "Delhi": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Emblem_of_Delhi.svg/500px-Emblem_of_Delhi.svg.png",
-      "Jammu & Kashmir": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Emblem_of_Jammu_and_Kashmir.svg/500px-Emblem_of_Jammu_and_Kashmir.svg.png",
-      "Ladakh": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Emblem_of_Ladakh.svg/500px-Emblem_of_Ladakh.svg.png",
-      "Chandigarh": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Emblem_of_Chandigarh.svg/500px-Emblem_of_Chandigarh.svg.png",
-      "Puducherry": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Emblem_of_Puducherry.svg/500px-Emblem_of_Puducherry.svg.png"
-    };
-
-    const emblemUrl = emblemMap[stateName];
-    
-    return (
-      <div className="flex items-center justify-center">
-        {emblemUrl ? (
-          <div className="w-10 h-10 rounded-full bg-white p-1 flex items-center justify-center border border-white/20 shadow-lg hover:scale-110 transition-transform cursor-help" title={stateName}>
-            <img src={emblemUrl} alt={stateName} className="w-full h-full object-contain" />
-          </div>
-        ) : (
-          <div className="w-10 h-10 rounded-full bg-[var(--bg-tertiary)] flex items-center justify-center text-[10px] font-black text-[var(--text-tertiary)] border border-[var(--border-primary)]" title={stateName}>
-            {stateName.substring(0, 2).toUpperCase()}
-          </div>
-        )}
-      </div>
-    );
-  };
 
   useEffect(() => {
     const fetchLeaderboard = async () => {
@@ -79,7 +27,7 @@ export default function GlobalLeaderboard() {
           setUserRank(response.data.userRank);
         }
       } catch (err) {
-        console.error("Error fetching leaderboard:", err);
+        setError(errorMessage(err, "Could not load the leaderboard"));
       } finally {
         setLoading(false);
       }
@@ -123,9 +71,9 @@ export default function GlobalLeaderboard() {
           <div className="grid grid-cols-12 px-6 py-4 text-sm font-bold text-[var(--text-tertiary)] border-b border-[var(--border-primary)]/30">
             <div className="col-span-1">Rank</div>
             <div className="col-span-5">Name</div>
-            <div className="col-span-3 text-center">Emblem</div>
+            <div className="col-span-3 text-center">State</div>
             <div className="col-span-1 text-center">Attended</div>
-            <div className="col-span-2 text-right">Score</div>
+            <div className="col-span-2 text-right">Rating</div>
           </div>
 
           {/* User's Current Rank (Highlighted) */}
@@ -139,7 +87,7 @@ export default function GlobalLeaderboard() {
                 {userRank.rank}
               </div>
               <div className="col-span-5 flex items-center gap-4">
-                <img 
+                <Avatar 
                   src={userRank.avatar} 
                   alt={userRank.name} 
                   className="w-10 h-10 rounded-full border-2 border-[var(--border-primary)] object-cover" 
@@ -150,12 +98,20 @@ export default function GlobalLeaderboard() {
                 </div>
               </div>
               <div className="col-span-3 flex justify-center">
-                {getStateEmblem(userRank.state)}
+                <StateEmblem state={userRank.state} />
               </div>
               <div className="col-span-1 text-center font-bold text-[var(--text-primary)]">{userRank.attended}</div>
               <div className="col-span-2 text-right font-black text-lg text-[var(--text-primary)]">{userRank.rating}</div>
             </motion.div>
           )}
+
+          {user && !userRank && !error && (
+            <p className="px-6 py-4 rounded-2xl bg-[var(--bg-secondary)] text-sm text-[var(--text-secondary)]">
+              You are not ranked yet. Finish a rated contest to get your rating. <Link to="/contests" className="font-semibold text-[var(--brand-orange)] hover:underline">See contests</Link>
+            </p>
+          )}
+
+          {error && <p role="alert" className="py-10 text-center text-[var(--color-error)]">{error}</p>}
 
           {/* Top 50 List */}
           <div className="space-y-2">
@@ -195,7 +151,7 @@ export default function GlobalLeaderboard() {
                     to={`/profile/${item.userId}`}
                     className="col-span-5 flex items-center gap-4 group"
                   >
-                    <img 
+                    <Avatar 
                       src={item.avatar} 
                       alt={item.name} 
                       className="w-10 h-10 rounded-full border-2 border-[var(--border-primary)] object-cover group-hover:border-[var(--brand-orange)] transition-colors" 
@@ -209,7 +165,7 @@ export default function GlobalLeaderboard() {
                   </Link>
 
                   <div className="col-span-3 flex justify-center">
-                    {getStateEmblem(item.state)}
+                    <StateEmblem state={item.state} />
                   </div>
                   
                   <div className="col-span-1 text-center font-bold text-[var(--text-primary)]">

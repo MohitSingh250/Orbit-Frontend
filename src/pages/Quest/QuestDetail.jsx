@@ -1,90 +1,100 @@
-import React, { useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { ChevronLeft, Lock, Star, Trophy, Zap, Gift, HelpCircle, Home, BookOpen } from "lucide-react";
+import { ChevronLeft, HelpCircle, Star } from "lucide-react";
 import { motion } from "framer-motion";
+import toast from "react-hot-toast";
 import api from "../../api";
 import { AuthContext } from "../../context/AuthContext";
-import ProblemListSidebar from "../../components/ProblemList/ProblemListSidebar";
+import EmptyState from "../../components/EmptyState";
+import Spinner from "../../components/Spinner";
 import QuestModal from "../../components/Quest/QuestModal";
+import useLoginGuard from "../../hooks/useLoginGuard";
+import useMediaQuery from "../../hooks/useMediaQuery";
+import { errorMessage } from "../../utils/errors";
 
-// Mock data removed, fetching from backend
+const NO_PROGRESS = { completedNodes: [], solvedProblems: [], activeNode: null, stars: 0, chestsOpened: [] };
 
 export default function QuestDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user } = React.useContext(AuthContext);
+  const { user } = useContext(AuthContext);
+  const userId = user?._id;
+  const requireLogin = useLoginGuard();
+  const isNarrow = useMediaQuery("(max-width: 767px)");
   const [quest, setQuest] = useState(null);
-  const [progress, setProgress] = useState({ completedNodes: [], solvedProblems: [], activeNode: 1, stars: 0, chestsOpened: [] });
-  const [loading, setLoading] = useState(true);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [error, setError] = useState(null);
+  const [progress, setProgress] = useState(NO_PROGRESS);
   const [selectedNode, setSelectedNode] = useState(null);
+  const [opening, setOpening] = useState(false);
 
-  React.useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const qRes = await api.get(`/quests/${id}`);
-        setQuest(qRes.data);
-        
-        if (user) {
-          const pRes = await api.get(`/quests/progress/${id}`);
-          setProgress(pRes.data);
-        }
-        setLoading(false);
-      } catch (err) {
-        console.error(err);
-        setLoading(false);
-      }
+  useEffect(() => {
+    let current = true;
+    setQuest(null);
+    setError(null);
+    Promise.all([api.get(`/quests/${id}`), userId ? api.get(`/quests/progress/${id}`) : { data: NO_PROGRESS }])
+      .then(([questRes, progressRes]) => {
+        if (!current) return;
+        setProgress(progressRes.data);
+        setQuest(questRes.data);
+      })
+      .catch((err) => current && setError(errorMessage(err, "Could not load this quest")));
+    return () => {
+      current = false;
     };
-    fetchData();
-  }, [id, user]);
+  }, [id, userId]);
 
-  if (loading || !quest) {
+  if (error) {
     return (
-      <div className="min-h-screen bg-[var(--bg-primary)] flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[var(--brand-orange)]"></div>
-      </div>
+      <EmptyState title="Quest unavailable" text={error}>
+        <Link to="/quest" className="text-[var(--brand-orange)] font-semibold">All quests</Link>
+      </EmptyState>
     );
   }
+  if (!quest) return <Spinner />;
+
+  const allNodes = quest.sections.flatMap((section) => section.nodes);
+  const nextNode = allNodes.find((node) => !progress.completedNodes.includes(node.id));
 
   const getNodeStatus = (nodeId) => {
-    if (progress.completedNodes.includes(nodeId)) return 'completed';
-    if (progress.activeNode === nodeId) return 'active';
-    return 'locked';
+    if (progress.completedNodes.includes(nodeId)) return "completed";
+    return nextNode?.id === nodeId ? "active" : "locked";
+  };
+
+  const openReward = async (node) => {
+    if (opening) return;
+    setOpening(true);
+    try {
+      const { data } = await api.post("/quests/progress", { questId: id, nodeId: node.id, type: node.type });
+      toast.success(`You found ${data.stars - progress.stars} stars!`);
+      setProgress(data);
+    } catch (err) {
+      toast.error(errorMessage(err, "Could not open this"));
+    } finally {
+      setOpening(false);
+    }
   };
 
   const handleNodeClick = (node) => {
     const status = getNodeStatus(node.id);
-    if (status === 'locked') return;
-    
-    setSelectedNode(node);
-    setIsModalOpen(true);
+    if (status === "locked") return toast("Finish the earlier levels first");
+    if (!requireLogin("Sign in to start this quest")) return;
+    if (node.type === "node") return setSelectedNode(node);
+    if (status === "completed") return toast("You have already opened this");
+    openReward(node);
   };
 
   const handleStartQuest = () => {
-    // Support both new array format (problemIds) and legacy single format (problemId)
-    const pIds = selectedNode.problemIds || (selectedNode.problemId ? [selectedNode.problemId] : []);
-
-    if (selectedNode && pIds.length > 0) {
-      // Find the first unsolved problem
-      const solved = progress.solvedProblems || [];
-      const firstUnsolved = pIds.find(pid => !solved.includes(pid));
-      
-      // If all solved (shouldn't happen if node is active but not complete), default to first
-      const targetProblemId = firstUnsolved || pIds[0];
-
-      navigate(`/quest/problem/${targetProblemId}?questId=${id}&nodeId=${selectedNode.id}`);
-    } else {
-      console.log("No problems linked to this node");
-    }
-    setIsModalOpen(false);
+    const ids = selectedNode.problemIds || [];
+    const target = ids.find((pid) => !progress.solvedProblems.includes(pid)) || ids[0];
+    if (!target) return toast.error("This level has no problems yet");
+    navigate(`/quest/problem/${target}?questId=${id}&nodeId=${selectedNode.id}`);
   };
 
-  const totalNodes = quest.sections.reduce((acc, section) => acc + section.nodes.length, 0);
+  const totalNodes = allNodes.length;
 
 
   return (
     <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] font-sans selection:bg-[var(--brand-orange)]/30 flex overflow-hidden">
-      <ProblemListSidebar />
       
       <div className="flex-1 flex flex-col h-screen overflow-hidden relative">
         {/* Header */}
@@ -97,8 +107,9 @@ export default function QuestDetail() {
           </div>
           
           <div className="flex items-center gap-3">
+            <span title="Stars" className="flex items-center gap-1 text-xs font-bold text-[var(--brand-orange)]"><Star size={14} fill="currentColor" /> {progress.stars}</span>
             <span className="text-xs font-mono text-[var(--text-tertiary)]">{progress.completedNodes.length}/{totalNodes}</span>
-            <div className="flex gap-1">
+            <div className="hidden md:flex gap-1">
               {Array.from({ length: totalNodes }).map((_, i) => (
                 <div 
                   key={i} 
@@ -124,9 +135,9 @@ export default function QuestDetail() {
                   {/* Dashed Path Line */}
                   <svg className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full pointer-events-none z-0" style={{ minHeight: section.nodes.length * 120 }}>
                     <path 
-                      d={`M ${window.innerWidth < 768 ? 150 : 336} 20 ${section.nodes.map((_, i) => {
+                      d={`M ${isNarrow ? 150 : 336} 20 ${section.nodes.map((_, i) => {
                         // Vertical snake path logic
-                        const x = (window.innerWidth < 768 ? 150 : 336) + (Math.sin(i * 1.5) * 40); 
+                        const x = (isNarrow ? 150 : 336) + (Math.sin(i * 1.5) * 40); 
                         const y = i * 120 + 60;
                         return `L ${x} ${y}`;
                       }).join(' ')}`}
@@ -152,7 +163,8 @@ export default function QuestDetail() {
                       style={{ transform: `translateX(${xOffset}px)` }}
                     >
                       {/* Node Item */}
-                      <div 
+                      <button
+                        type="button"
                         className={`
                           group relative flex items-center gap-4 px-5 py-3 rounded-2xl border-2 transition-all duration-300 cursor-pointer
                           ${status === 'active' 
@@ -201,25 +213,22 @@ export default function QuestDetail() {
                         {status === 'active' && (
                           <div className="absolute inset-0 rounded-2xl border border-[var(--color-easy)]/50 animate-pulse pointer-events-none"></div>
                         )}
-                      </div>
+                      </button>
                     </motion.div>
                   )})}
                 </div>
               </div>
             ))}
-            {/* Locked Section Placeholder */}
-            <div className="mt-24 p-12 rounded-[2rem] border-2 border-dashed border-[var(--border-primary)] flex flex-col items-center justify-center text-[var(--text-tertiary)]">
-              <Lock size={48} className="mb-4" />
-              <p className="text-lg font-bold">Complete the units above to unlock</p>
-            </div>
+            {!nextNode && <p className="text-center font-bold text-[var(--color-easy)]">Quest complete</p>}
           </div>
         </div>
       </div>
 
 
       <QuestModal 
-        isOpen={isModalOpen} 
-        onClose={() => setIsModalOpen(false)} 
+        isOpen={selectedNode !== null}
+        title={selectedNode?.title}
+        onClose={() => setSelectedNode(null)}
         onConfirm={handleStartQuest} 
       />
     </div>

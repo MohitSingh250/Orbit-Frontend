@@ -6,17 +6,21 @@ import { ChevronLeft, Play, Calendar, Zap, Trophy } from "lucide-react";
 
 export default function MyStudyPlan() {
   const navigate = useNavigate();
-  const [ongoing, setOngoing] = useState([]);
+  const [plans, setPlans] = useState([]);
+  const [failed, setFailed] = useState(false);
+  const ongoing = plans.filter((p) => !p.isCompleted);
+  const completed = plans.filter((p) => p.isCompleted);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         const res = await api.get("/study-plans/my");
-        setOngoing(res.data);
+        setPlans(res.data);
         setLoading(false);
       } catch (err) {
         console.error(err);
+        setFailed(true);
         setLoading(false);
       }
     };
@@ -112,7 +116,7 @@ export default function MyStudyPlan() {
                </div>
             ) : (
                <div className="text-[var(--text-tertiary)] text-center py-12 bg-[var(--bg-secondary)]/50 rounded-2xl border border-dashed border-[var(--border-primary)]">
-                  <p className="mb-4">You haven't started any study plans yet.</p>
+                  <p className="mb-4">{failed ? "Could not load your plans. Refresh the page to try again." : "You have no plans in progress."}</p>
                   <Link to="/study-plan" className="text-[var(--color-success)] hover:underline">Browse Plans</Link>
                </div>
             )}
@@ -121,9 +125,21 @@ export default function MyStudyPlan() {
           {/* History Section */}
           <div>
             <h2 className="text-lg font-bold mb-6">History</h2>
-            <div className="text-[var(--text-tertiary)] text-center py-12 border-2 border-dashed border-[var(--border-primary)] rounded-2xl">
-               No completed plans yet.
-            </div>
+            {completed.length === 0 ? (
+              <div className="text-[var(--text-tertiary)] text-center py-12 border-2 border-dashed border-[var(--border-primary)] rounded-2xl">
+                No completed plans yet.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {completed.map(({ _id, planId, solvedProblems }) => (
+                  <Link key={_id} to={`/study-plan/${planId._id}`} className="flex items-center gap-4 p-4 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-primary)] hover:border-[var(--brand-orange)]/50">
+                    <Trophy size={20} className="text-[var(--brand-orange)]" />
+                    <span className="flex-1 font-bold">{planId.title}</span>
+                    <span className="text-xs text-[var(--text-tertiary)]">{solvedProblems.length} problems solved</span>
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
 
         </div>

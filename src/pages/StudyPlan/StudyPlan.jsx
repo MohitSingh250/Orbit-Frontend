@@ -2,11 +2,12 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import api from "../../api";
 
-import { ChevronRight, Zap, Trophy, Layers, Sparkles, Lock, Target, Atom, Settings, Sigma, ArrowUpRight, Triangle, FlaskConical } from "lucide-react";
+import { ChevronRight, Zap, Sparkles, Lock, Target, Atom, Settings, Sigma, ArrowUpRight, Triangle, FlaskConical } from "lucide-react";
 
 export default function StudyPlan() {
   const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [showAllFeatured, setShowAllFeatured] = useState(false);
 
   useEffect(() => {
@@ -17,6 +18,7 @@ export default function StudyPlan() {
         setLoading(false);
       } catch (err) {
         console.error(err);
+        setFailed(true);
         setLoading(false);
       }
     };
@@ -38,6 +40,9 @@ export default function StudyPlan() {
   const deepDives = plans.filter(p => p.category === 'Deep Dive');
   const intros = plans.filter(p => p.category === 'Intro');
   const featured = plans.filter(p => p.isFeatured);
+  // Plans outside the known groups still need a place on the page.
+  const others = plans.filter(p => !p.isFeatured && !['Challenge', 'Deep Dive', 'Intro'].includes(p.category));
+
   
   // Determine which list to show in Featured section
   const featuredList = featured.length > 0 ? featured : challenges;
@@ -73,11 +78,11 @@ export default function StudyPlan() {
   };
 
   // Horizontal Card (Intro / In-Depth) - Matches "In-Depth Topics" style
-  const CompactCard = ({ plan, iconBgFrom, iconBgTo, isLocked }) => {
+  const CompactCard = ({ plan, iconBgFrom, iconBgTo }) => {
     const Icon = getIcon(plan.title);
     return (
       <Link 
-        to={!isLocked ? `/study-plan/${plan._id}` : '#'}
+        to={`/study-plan/${plan._id}`}
         className="flex items-center gap-4 p-4 rounded-xl bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border-primary)] transition-all group relative overflow-hidden h-[100px]"
       >
         {/* Icon Box - Gradient Background */}
@@ -90,9 +95,6 @@ export default function StudyPlan() {
            <h3 className="font-bold text-[var(--text-primary)] group-hover:text-[var(--brand-orange)] truncate text-base">{plan.title}</h3>
            <p className="text-xs text-[var(--text-tertiary)] line-clamp-2 mt-1 leading-relaxed">{plan.description}</p>
         </div>
-
-        {/* Lock Icon if needed */}
-        {isLocked && <Lock size={16} className="text-[var(--text-tertiary)] absolute top-4 right-4" />}
       </Link>
     );
   };
@@ -108,8 +110,10 @@ export default function StudyPlan() {
             </Link>
           </div>
 
+          {!loading && plans.length === 0 && <p className="text-[var(--text-secondary)]">{failed ? "Could not load study plans. Refresh the page to try again." : "No study plans to show right now."}</p>}
+
           {/* Featured Section */}
-          <div className="mb-16">
+          {featuredList.length > 0 && <div className="mb-16">
             <h2 className="text-xl font-bold mb-6 text-[var(--text-primary)]">Featured</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                {visibleFeatured.map((plan, i) => (
@@ -134,14 +138,14 @@ export default function StudyPlan() {
                  </button>
               </div>
             )}
-          </div>
+          </div>}
 
           {/* Introduction To */}
           {intros.length > 0 && (
             <div className="mb-16">
                 <h2 className="text-xl font-bold mb-6 text-[var(--text-primary)]">Introduction To</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {intros.map((plan, i) => (
+                    {intros.map((plan) => (
                         <CompactCard 
                             key={plan._id} 
                             plan={plan} 
@@ -185,17 +189,17 @@ export default function StudyPlan() {
                             iconBgTo={i % 2 === 0 ? "to-purple-700" : "to-orange-700"}
                         />
                     ))}
-                    {/* Dummy Locked Card for Visual Match */}
-                    <div className="flex items-center gap-4 p-4 rounded-xl bg-[var(--bg-tertiary)] border border-[var(--border-primary)] opacity-60 cursor-not-allowed relative overflow-hidden h-[100px]">
-                        <div className="w-16 h-16 rounded-lg flex items-center justify-center shrink-0 bg-gradient-to-br from-red-500 to-red-700 shadow-lg">
-                           <Layers size={24} className="text-white" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                           <h3 className="font-bold text-[var(--text-primary)] truncate text-base">Advanced DP</h3>
-                           <p className="text-xs text-[var(--text-tertiary)] line-clamp-2 mt-1 leading-relaxed">Master Dynamic Programming with 8 Advanced Patterns</p>
-                        </div>
-                        <Lock size={16} className="text-[var(--text-tertiary)] absolute top-4 right-4" />
-                    </div>
+                </div>
+            </div>
+          )}
+
+          {others.length > 0 && (
+            <div className="mb-16">
+                <h2 className="text-xl font-bold mb-6 text-[var(--text-primary)]">{others.length === plans.length ? "All plans" : "More plans"}</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {others.map((plan) => (
+                        <CompactCard key={plan._id} plan={plan} iconBgFrom="from-blue-500" iconBgTo="to-indigo-700" />
+                    ))}
                 </div>
             </div>
           )}

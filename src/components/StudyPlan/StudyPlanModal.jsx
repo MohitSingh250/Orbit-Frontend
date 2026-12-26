@@ -48,7 +48,7 @@ export default function StudyPlanModal({ isOpen, onClose, onConfirm, planTitle }
                <div className="p-2 bg-[var(--color-success)]/10 rounded-lg text-[var(--color-success)]">
                   <Calendar size={20} />
                </div>
-               <h2 className="text-xl font-bold text-[var(--text-primary)]">New Study Plan</h2>
+               <h2 className="text-xl font-bold text-[var(--text-primary)]">{planTitle || "New Study Plan"}</h2>
             </div>
             <button onClick={onClose} className="text-[var(--text-tertiary)] hover:text-[var(--text-primary)] transition-colors">
               <X size={20} />

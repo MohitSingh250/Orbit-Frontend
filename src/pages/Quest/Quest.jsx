@@ -1,6 +1,6 @@
 import React from "react";
-import { Zap, Play, ChevronRight, BookOpen, Atom, FlaskConical, Calculator, Database, PenTool, MousePointer2 } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Zap, MousePointer2 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import api from "../../api";
 
@@ -53,18 +53,17 @@ const getColor = (category) => {
 export default function Quest() {
   const [quests, setQuests] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
-  const navigate = useNavigate();
+  const [failed, setFailed] = React.useState(false);
 
   React.useEffect(() => {
     api.get('/quests')
       .then(res => {
-        const allowedCategories = ['physics', 'chemistry', 'maths'];
-        const filteredQuests = res.data.filter(q => allowedCategories.includes(q.category));
-        setQuests(filteredQuests);
+        setQuests(res.data);
         setLoading(false);
       })
       .catch(err => {
         console.error(err);
+        setFailed(true);
         setLoading(false);
       });
   }, []);
@@ -79,7 +78,7 @@ export default function Quest() {
   return (
     <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] font-sans selection:bg-[var(--brand-orange)]/30">
           {/* 2. MAIN CONTENT */}
-          <div className="flex-1 min-w-0 bg-[var(--bg-secondary)] min-h-screen p-5 md:p-12">
+          <div className="flex-1 min-w-0 overflow-hidden bg-[var(--bg-secondary)] min-h-screen p-5 md:p-12">
             {/* Hero Section */}
             <div className="relative h-[300px] w-full pt-10 flex flex-col items-center justify-center mb-0">
               {/* Background Layers */}
@@ -121,41 +120,33 @@ export default function Quest() {
             <div className="relative mx-auto my-0 -mt-20 w-full max-w-[1024px] px-4 md:px-6 pb-24">
               <div className="w-full">
                 <div className="relative flex flex-wrap justify-center gap-6 w-full">
+                  {quests.length === 0 && (
+                    <p className="py-10 text-[var(--text-secondary)]">{failed ? "Could not load quests. Refresh the page to try again." : "No quests yet."}</p>
+                  )}
                   {quests.map((quest, idx) => (
                     <motion.div
                       key={quest._id}
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: idx * 0.1 }}
-                      onClick={() => navigate(`/quest/${quest._id}`)}
                       className="group relative bg-[var(--bg-tertiary)] rounded-3xl p-6 transition-all cursor-pointer overflow-hidden flex items-center justify-between gap-6 shadow-md border border-[var(--border-primary)] hover:border-[var(--brand-orange)]/50 w-full md:w-[calc(50%-12px)]"
                     >
                       {/* Background Glow */}
                       <div className={`absolute inset-0 bg-gradient-to-br ${getColor(quest.category)} opacity-0 group-hover:opacity-100 transition-opacity duration-500`}></div>
                       
-                      <div className="relative z-10 flex-1">
+                      <div className="z-10 flex-1">
                         <h3 className="text-xl font-bold mb-1 text-[var(--text-primary)]">{quest.title}</h3>
                         <p className="text-[var(--text-secondary)] text-sm font-medium mb-4">
-                          {quest.category === 'maths' ? "0/5 Levels" : `${quest.totalLevels} Levels`}
+                          {quest.sections?.reduce((sum, section) => sum + section.nodes.length, 0) || quest.totalLevels} Levels
                         </p>
                         
-                        {quest.category === 'maths' ? (
-                          <div className="relative w-full max-w-[200px] mt-2">
-                             <div className="absolute top-1/2 left-0 w-full h-1.5 bg-[var(--bg-secondary)] -translate-y-1/2 rounded-full"></div>
-                             <div className="relative flex justify-between w-full">
-                               {[1, 2, 3, 4, 5].map((_, i) => (
-                                 <div key={i} className="w-3.5 h-3.5 bg-[var(--text-tertiary)]/30 rounded-full"></div>
-                               ))}
-                             </div>
-                          </div>
-                        ) : (
-                          <div 
-                            className="inline-flex items-center gap-2 px-5 py-2 bg-[var(--bg-secondary)] hover:bg-[var(--bg-primary)] text-[var(--text-primary)] rounded-xl text-xs font-bold transition-all border border-[var(--border-primary)] group-hover:border-[var(--brand-orange)]/50 group-hover:text-[var(--brand-orange)]"
-                          >
-                            <MousePointer2 size={14} className="rotate-90" />
-                            Start
-                          </div>
-                        )}
+                        <Link
+                          to={`/quest/${quest._id}`}
+                          className="after:absolute after:inset-0 inline-flex items-center gap-2 px-5 py-2 bg-[var(--bg-secondary)] text-[var(--text-primary)] rounded-xl text-xs font-bold border border-[var(--border-primary)] group-hover:border-[var(--brand-orange)]/50 group-hover:text-[var(--brand-orange)]"
+                        >
+                          <MousePointer2 size={14} className="rotate-90" />
+                          Open
+                        </Link>
                       </div>
                       
                       <div className="w-24 h-24 flex items-center justify-center group-hover:scale-110 transition-transform duration-500">

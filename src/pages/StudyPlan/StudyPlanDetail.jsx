@@ -1,16 +1,20 @@
 import React, { useState, useEffect, useContext } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import api from "../../api";
 import { AuthContext } from "../../context/AuthContext";
 
 import StudyPlanModal from "../../components/StudyPlan/StudyPlanModal";
-import { ChevronDown, ChevronRight, CheckCircle, Circle, Play, Lock, Zap, FileText, Award, MoreHorizontal, LogOut } from "lucide-react";
+import EmptyState from "../../components/EmptyState";
+import useLoginGuard from "../../hooks/useLoginGuard";
+import { errorMessage } from "../../utils/errors";
+import { ChevronDown, ChevronRight, CheckCircle, Circle, Play, Zap, Trophy, MoreHorizontal, LogOut } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import toast from "react-hot-toast";
 
 export default function StudyPlanDetail() {
   const { id } = useParams();
-  const navigate = useNavigate();
+  const requireLogin = useLoginGuard();
+  const [error, setError] = useState(null);
   const { user } = useContext(AuthContext);
   const [plan, setPlan] = useState(null);
   const [progress, setProgress] = useState({ solvedProblems: [], isCompleted: false, started: false });
@@ -21,12 +25,13 @@ export default function StudyPlanDetail() {
 
   useEffect(() => {
     const fetchData = async () => {
+      setError(null);
       try {
         const pRes = await api.get(`/study-plans/${id}`);
         setPlan(pRes.data);
         
         const initialExpanded = {};
-        pRes.data.modules.forEach((m, i) => initialExpanded[i] = true);
+        pRes.data.modules.forEach((_, i) => initialExpanded[i] = true);
         setExpandedModules(initialExpanded);
 
         if (user) {
@@ -35,7 +40,7 @@ export default function StudyPlanDetail() {
         }
         setLoading(false);
       } catch (err) {
-        console.error(err);
+        setError(errorMessage(err, "Could not load this plan"));
         setLoading(false);
       }
     };
@@ -46,10 +51,6 @@ export default function StudyPlanDetail() {
     setExpandedModules(prev => ({ ...prev, [index]: !prev[index] }));
   };
 
-  const handleStartProblem = async (problemId) => {
-    navigate(`/problems/${problemId}?studyPlanId=${id}`);
-  };
-
   const handleJoinPlan = async (schedule) => {
     try {
       await api.post('/study-plans/join', { planId: id, schedule });
@@ -57,7 +58,7 @@ export default function StudyPlanDetail() {
       setShowModal(false);
       toast.success("Study plan started!");
     } catch (err) {
-      toast.error("Failed to join plan");
+      toast.error(errorMessage(err, "Failed to join plan"));
     }
   };
 
@@ -69,9 +70,17 @@ export default function StudyPlanDetail() {
       setShowMenu(false);
       toast.success("Plan quit successfully");
     } catch (err) {
-      toast.error("Failed to quit plan");
+      toast.error(errorMessage(err, "Failed to quit plan"));
     }
   };
+
+  if (error) {
+    return (
+      <EmptyState title="Study plan unavailable" text={error}>
+        <Link to="/study-plan" className="text-[var(--brand-orange)] font-semibold">All study plans</Link>
+      </EmptyState>
+    );
+  }
 
   if (loading || !plan) {
     return (
@@ -129,7 +138,7 @@ export default function StudyPlanDetail() {
                         
                         {!progress.started ? (
                             <button 
-                                onClick={() => setShowModal(true)}
+                                onClick={() => requireLogin("Sign in to start this plan") && setShowModal(true)}
                                 className="px-6 py-2 bg-[var(--text-primary)] text-[var(--bg-primary)] rounded-full font-bold text-sm hover:opacity-90 transition-all flex items-center gap-2"
                             >
                                 <Play size={16} fill="currentColor" /> Start
@@ -182,7 +191,7 @@ export default function StudyPlanDetail() {
                                                 const isSolved = progress.solvedProblems.includes(problem._id);
                                                 
                                                 return (
-                                                    <div key={problem._id} className="flex items-center justify-between p-3 pl-10 hover:bg-[var(--bg-tertiary)] transition-colors group">
+                                                    <Link key={problem._id} to={`/problems/${problem._id}?studyPlanId=${id}`} className="flex items-center justify-between p-3 pl-10 hover:bg-[var(--bg-tertiary)] transition-colors group">
                                                       <div className="flex items-center gap-3">
                                                             <div className={`w-5 h-5 rounded-full flex items-center justify-center border ${isSolved ? 'bg-[var(--color-success)]/20 border-[var(--color-success)] text-[var(--color-success)]' : 'bg-[var(--bg-secondary)] border-[var(--border-primary)] text-[var(--text-tertiary)]'}`}>
                                                                {isSolved ? <CheckCircle size={12} /> : <Circle size={12} />}
@@ -200,7 +209,7 @@ export default function StudyPlanDetail() {
                                                             {problem.difficulty}
                                                          </span>
                                                       </div>
-                                                   </div>
+                                                   </Link>
                                                 );
                                           })}
                                        </div>
@@ -228,19 +237,12 @@ export default function StudyPlanDetail() {
                         </ul>
                     </div>
 
-                    {/* Award Widget */}
-                    <div className="bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl p-6">
-                        <h3 className="font-bold text-lg mb-4 text-[var(--text-primary)]">Award</h3>
-                        <div className="flex items-center gap-4">
-                            <div className="w-16 h-16 rounded-full bg-[var(--bg-tertiary)] border border-[var(--border-primary)] flex items-center justify-center">
-                                <Award size={32} className="text-purple-500" />
-                            </div>
-                            <div>
-                                <h4 className="font-bold text-sm text-[var(--text-primary)]">{plan.title} Badge</h4>
-                                <p className="text-xs text-[var(--text-tertiary)] mt-1">Complete the study plan to win the badge!</p>
-                            </div>
+                    {progress.isCompleted && (
+                        <div className="bg-[var(--bg-secondary)] border border-[var(--color-success)]/40 rounded-xl p-6 flex items-center gap-4">
+                            <Trophy size={28} className="text-[var(--brand-orange)]" />
+                            <p className="font-bold text-sm text-[var(--text-primary)]">You completed this plan</p>
                         </div>
-                    </div>
+                    )}
 
                     {/* Related Widget */}
                     {plan.relatedPlans && plan.relatedPlans.length > 0 && (

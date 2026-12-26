@@ -1,10 +1,13 @@
-import React, { useEffect, useState, useContext } from "react";
-import { useParams, useSearchParams, useNavigate } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Link, useParams, useSearchParams, useNavigate } from "react-router-dom";
 import api from "../../api/index";
-import { AuthContext } from "../../context/AuthContext";
 import ProblemDescription from "../../components/Workspace/ProblemDescription";
 import ProblemEditor from "../../components/Workspace/ProblemEditor";
 import ProblemSubmissions from "../../components/Workspace/ProblemSubmissions";
+import EmptyState from "../../components/EmptyState";
+import Spinner from "../../components/Spinner";
+import useProblem from "../../hooks/useProblem";
+import { errorMessage } from "../../utils/errors";
 import { FileText, History, ChevronLeft, Map } from "lucide-react";
 import toast from "react-hot-toast";
 import confetti from "canvas-confetti";
@@ -15,118 +18,55 @@ export default function QuestProblem() {
   const questId = searchParams.get("questId");
   const nodeId = searchParams.get("nodeId");
   const navigate = useNavigate();
-  
-  const { user } = useContext(AuthContext);
-  const [problem, setProblem] = useState(null);
-  const [answer, setAnswer] = useState("");
-  const [msg, setMsg] = useState(null);
-  const [submissions, setSubmissions] = useState([]);
+  const { problem, setProblem, error, answer, setAnswer, msg, submissions, submitting, submit, reveal, startedAt } = useProblem(id);
   const [activeTab, setActiveTab] = useState("description"); // 'description' | 'submissions'
   const [questNode, setQuestNode] = useState(null);
-  const [nextProblemId, setNextProblemId] = useState(null);
 
   useEffect(() => {
-    setProblem(null);
-    setAnswer("");
-    setMsg(null);
-    setNextProblemId(null);
-    
-    // Fetch Problem
-    api.get(`/problems/${id}`).then((r) => setProblem(r.data)).catch(() => {});
+    if (!questId || !nodeId) return;
+    api.get(`/quests/${questId}`)
+      .then((res) => {
+        const nodes = res.data.sections.flatMap((section) => section.nodes);
+        setQuestNode(nodes.find((n) => String(n.id) === nodeId) || null);
+      })
+      .catch((err) => console.error("Could not load the quest:", err));
+  }, [questId, nodeId]);
 
-    // Fetch Quest Node Data to determine next problem
-    if (questId && nodeId) {
-      api.get(`/quests/${questId}`).then((res) => {
-        const quest = res.data;
-        let foundNode = null;
-        for (const section of quest.sections) {
-          foundNode = section.nodes.find(n => n.id.toString() === nodeId);
-          if (foundNode) break;
-        }
-        setQuestNode(foundNode);
-        
-        // Determine next problem (simple check based on current index)
-        if (foundNode && foundNode.problemIds) {
-          const currentIndex = foundNode.problemIds.findIndex(pid => pid === id);
-          if (currentIndex !== -1 && currentIndex < foundNode.problemIds.length - 1) {
-             setNextProblemId(foundNode.problemIds[currentIndex + 1]);
-          }
-        }
-      });
-    }
+  const problemIds = (questNode?.problemIds || []).map(String);
+  const nextProblemId = problemIds[problemIds.indexOf(id) + 1] || null;
 
-    if (user) {
-      api.get(`/submissions/problem/${id}`).then((r) => setSubmissions(r.data)).catch(() => {});
-    }
-  }, [id, user, questId, nodeId]);
-
-  const submit = async () => {
-    setMsg(null);
+  const handleSubmit = async () => {
+    const result = await submit();
+    if (!result?.correct || !questId || !nodeId) return;
     try {
-      const res = await api.post("/submissions", { problemId: id, answer });
-      setMsg({
-        type: res.data.correct ? "success" : "error",
-        text: res.data.message || (res.data.correct ? "✅ Correct!" : "❌ Wrong"),
-      });
-      
-      if (user) {
-        const s = await api.get(`/submissions/problem/${id}`);
-        setSubmissions(s.data);
-
-        // Update Quest Progress
-        if (res.data.correct && questId && nodeId) {
-          try {
-            const progRes = await api.post("/quests/progress", {
-              questId,
-              nodeId: parseInt(nodeId),
-              type: "node",
-              problemId: id
-            });
-            
-            if (progRes.data.nodeComplete) {
-               toast.success("Level Complete! Quest Updated 🚀");
-               confetti({
-                 particleCount: 400,
-                 spread: 160,
-                 origin: { y: 0.6 },
-                 scalar: 0.8,
-                 ticks: 600,      // Lasts longer
-                 gravity: 0.4,    // Falls slower
-                 decay: 0.94,     // Slows down air resistance
-                 drift: 0.1,      // Slight breeze effect
-                 shapes: ['square', 'circle'], // No stars
-                 colors: ['#FFD700', '#FFA500', '#FF4500', '#008000', '#0000FF', '#4B0082', '#EE82EE']
-               });
-            } else {
-               toast.success("Problem Solved! Keep going! 🔥");
-            }
-          } catch (err) {
-            console.error("Failed to update quest progress", err);
-          }
-        }
+      const { data } = await api.post("/quests/progress", { questId, nodeId: Number(nodeId), type: "node", problemId: id });
+      if (data.nodeComplete) {
+        toast.success("Level complete!");
+        confetti({ particleCount: 300, spread: 160, origin: { y: 0.6 } });
+      } else {
+        toast.success("Problem solved! Keep going!");
       }
     } catch (err) {
-      setMsg({
-        type: "error",
-        text: err?.response?.data?.message || "Submit failed",
-      });
+      toast.error(errorMessage(err, "Quest progress was not saved"));
     }
   };
 
-  if (!problem)
+  if (error) {
     return (
-      <div className="flex items-center justify-center min-h-screen text-[var(--text-secondary)] bg-[var(--bg-primary)]">
-        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#FFA217]"></div>
-      </div>
+      <EmptyState title="Problem unavailable" text={error}>
+        <Link to={questId ? `/quest/${questId}` : "/quest"} className="px-5 py-2 rounded-lg bg-[var(--brand-orange)] text-white text-sm font-bold">Back to the quest</Link>
+      </EmptyState>
     );
+  }
+  if (!problem) return <Spinner className="min-h-screen" />;
 
   return (
-    <div className="h-screen flex flex-col bg-[var(--bg-primary)] overflow-hidden">
+    <div className="lg:h-screen flex flex-col bg-[var(--bg-primary)] lg:overflow-hidden">
       {/* Quest Header */}
       <div className="h-16 border-b border-[var(--border-primary)] bg-[var(--bg-secondary)] flex items-center justify-between px-6 shadow-sm z-50">
         <div className="flex items-center gap-4">
           <button 
-            onClick={() => navigate(`/quest/${questId}`)}
+            onClick={() => navigate(questId ? `/quest/${questId}` : "/quest")}
             className="flex items-center gap-2 text-[var(--text-tertiary)] hover:text-[var(--text-primary)] transition-colors text-sm font-bold uppercase tracking-wide"
           >
             <ChevronLeft size={18} />
@@ -139,24 +79,24 @@ export default function QuestProblem() {
           </div>
         </div>
         
-        <div className="absolute left-1/2 -translate-x-1/2 text-lg font-bold text-[var(--text-primary)]">
+        <div className="hidden md:block absolute left-1/2 -translate-x-1/2 max-w-[40%] truncate text-lg font-bold text-[var(--text-primary)]">
           {problem.title}
         </div>
 
         <div className="w-[150px] flex justify-end">
-           {questNode && questNode.problemIds && (
+           {problemIds.length > 0 && (
              <div className="px-3 py-1 rounded-full bg-[var(--bg-tertiary)] border border-[var(--border-primary)] text-xs font-mono text-[var(--text-tertiary)]">
-               Problem <span className="text-[var(--text-primary)] font-bold">{questNode.problemIds.findIndex(pid => pid === id) + 1}</span>
+               Problem <span className="text-[var(--text-primary)] font-bold">{problemIds.indexOf(id) + 1}</span>
                <span className="mx-1">/</span>
-               <span>{questNode.problemIds.length}</span>
+               <span>{problemIds.length}</span>
              </div>
            )}
         </div> 
       </div>
 
-      <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
+      <div className="flex-1 flex flex-col lg:flex-row lg:overflow-hidden">
         {/* LEFT PANEL: Tabs (Description, Submissions) */}
-        <div className="w-full lg:w-1/2 flex flex-col border-r border-[var(--border-secondary)] bg-[var(--bg-secondary)]">
+        <div className="w-full h-[65vh] lg:h-auto lg:w-1/2 flex flex-col border-r border-[var(--border-secondary)] bg-[var(--bg-secondary)]">
           
           {/* Tab Header */}
           <div className="flex items-center h-10 bg-[var(--bg-tertiary)] border-b border-[var(--border-secondary)]">
@@ -188,8 +128,8 @@ export default function QuestProblem() {
 
           {/* Tab Content */}
           <div className="flex-1 overflow-hidden relative">
-             {activeTab === "description" && <ProblemDescription key={id} problem={problem} isQuestMode={!!questId} />}
-             {activeTab === "submissions" && <ProblemSubmissions key={id} submissions={submissions} />}
+             {activeTab === "description" && <ProblemDescription key={id} problem={problem} isQuestMode={!!questId} onReveal={reveal} onChange={(patch) => setProblem((p) => ({ ...p, ...patch }))} />}
+             {activeTab === "submissions" && <ProblemSubmissions key={id} problem={problem} submissions={submissions} />}
           </div>
 
         </div>
@@ -201,8 +141,10 @@ export default function QuestProblem() {
               problem={problem} 
               answer={answer} 
               setAnswer={setAnswer} 
-              submit={submit} 
+              submit={handleSubmit}
+              submitting={submitting}
               msg={msg} 
+              startedAt={startedAt}
               nextProblemId={nextProblemId}
               onNextProblem={() => navigate(`/quest/problem/${nextProblemId}?questId=${questId}&nodeId=${nodeId}`)}
            />

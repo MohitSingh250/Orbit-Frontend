@@ -1,253 +1,134 @@
-import React, { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import api from "../api";
+import useChartTip from "../hooks/useChartTip";
+import { istDay } from "../utils/day";
 
-export default function ActivityHeatmap({ submissions }) {
-  // --- Step 1: Compute heatmap data
-  const heatmapData = useMemo(() => {
-    const dateMap = {};
-    submissions.forEach((sub) => {
-      if (sub.solvedAt) {
-        const date = new Date(sub.solvedAt).toDateString();
-        dateMap[date] = (dateMap[date] || 0) + 1;
-      }
-    });
+const CELL = 10;
+const STEP = 12.5;
+const MONTH_GAP = 9;
+const LEVELS = [0, 1, 2, 3, 4];
+const levelOf = (count) => (count === 0 ? 0 : count <= 2 ? 1 : count <= 5 ? 2 : count <= 9 ? 3 : 4);
+const fill = (level) => `var(--heatmap-level-${level})`;
 
-    const today = new Date();
-    const oneYearAgo = new Date(today);
-    oneYearAgo.setFullYear(today.getFullYear() - 1);
+const utc = (key) => new Date(`${key}T00:00:00Z`);
+const format = (key, options) => utc(key).toLocaleDateString("en-US", { ...options, timeZone: "UTC" });
+const plural = (n, word) => `${n.toLocaleString()} ${word}${n === 1 ? "" : "s"}`;
 
-    const days = [];
-    let activeDays = 0;
-    let totalSubmissions = 0;
-    let currentStreak = 0;
-    let maxStreak = 0;
-    let tempStreak = 0;
-
-    for (let d = new Date(oneYearAgo); d <= today; d.setDate(d.getDate() + 1)) {
-      const dateStr = new Date(d).toDateString();
-      const count = dateMap[dateStr] || 0;
-
-      if (count > 0) {
-        activeDays++;
-        totalSubmissions += count;
-        tempStreak++;
-        maxStreak = Math.max(maxStreak, tempStreak);
-      } else {
-        tempStreak = 0;
-      }
-
-      days.push({
-        date: new Date(d),
-        count,
-        dateStr,
-      });
+/** Months stand apart; inside a month each column is a week that starts on Sunday. */
+function layout({ from, to, days }) {
+  const cells = [];
+  const labels = [];
+  let x = 0;
+  let column = 0;
+  let month = null;
+  for (const day = utc(from); day <= utc(to); day.setUTCDate(day.getUTCDate() + 1)) {
+    const key = day.toISOString().slice(0, 10);
+    const row = day.getUTCDay();
+    if (month !== key.slice(0, 7)) {
+      if (month) x += (column + 1) * STEP + MONTH_GAP;
+      month = key.slice(0, 7);
+      column = 0;
+      labels.push({ key: month, text: format(key, { month: "short" }), x, width: CELL });
+    } else if (row === 0) {
+      column += 1;
+      labels.at(-1).width = column * STEP + CELL;
     }
+    cells.push({ key, x: x + column * STEP, y: row * STEP, count: days[key] || 0 });
+  }
+  return { cells, labels, width: x + column * STEP + CELL };
+}
 
-    // Calculate current streak
-    for (let i = days.length - 1; i >= 0; i--) {
-      if (days[i].count > 0) currentStreak++;
-      else break;
-    }
+/** Submissions per India day: the past year, or one calendar year. */
+export default function ActivityHeatmap({ userId, currentStreak }) {
+  const [year, setYear] = useState("");
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const scroller = useRef(null);
+  const { tip, tipFor } = useChartTip();
 
-    return { days, activeDays, maxStreak, currentStreak, totalSubmissions };
-  }, [submissions]);
+  useEffect(() => {
+    let current = true;
+    setLoading(true);
+    setFailed(false);
+    api.get(`/users/${userId}/activity`, { params: year ? { year } : {} })
+      .then((res) => current && setData(res.data))
+      .catch(() => current && setFailed(true))
+      .finally(() => current && setLoading(false));
+    return () => {
+      current = false;
+    };
+  }, [userId, year]);
 
-  // --- Step 2: Color scale
-  const getColorClass = (count) => {
-    if (count === 0) return "bg-[var(--heatmap-level-0)]";
-    if (count === 1) return "bg-[var(--heatmap-level-1)]";
-    if (count === 2) return "bg-[var(--heatmap-level-2)]";
-    if (count <= 4) return "bg-[var(--heatmap-level-3)]";
-    return "bg-[var(--heatmap-level-4)]";
-  };
+  const chart = useMemo(() => data && layout(data), [data]);
+  const today = istDay();
 
-  // --- Step 3: Group into weeks for vertical columns
-  const weeks = useMemo(() => {
-    const weekArray = [];
-    let currentWeek = [];
+  // On a phone the chart is wider than the screen, so start at the newest days.
+  useEffect(() => {
+    if (scroller.current && data) scroller.current.scrollLeft = data.to >= today ? scroller.current.scrollWidth : 0;
+  }, [data, today]);
 
-    heatmapData.days.forEach((day, index) => {
-      const dayOfWeek = day.date.getDay();
+  if (failed && !data) return <p className="text-sm text-[var(--text-tertiary)]">Could not load the activity. Refresh the page to try again.</p>;
+  if (!data) return <div className="h-[150px] animate-pulse rounded-lg bg-[var(--bg-tertiary)]/50" role="status" aria-label="Loading activity" />;
 
-      if (dayOfWeek === 0 && currentWeek.length > 0) {
-        weekArray.push(currentWeek);
-        currentWeek = [];
-      }
+  const period = year ? `in ${year}` : "in the past one year";
 
-      if (index === 0 && dayOfWeek !== 0) {
-        for (let i = 0; i < dayOfWeek; i++) currentWeek.push(null);
-      }
-
-      currentWeek.push(day);
-
-      if (index === heatmapData.days.length - 1) {
-        weekArray.push(currentWeek);
-      }
-    });
-
-    return weekArray;
-  }, [heatmapData.days]);
-
-  // --- Step 4: Month labels & Gaps
-  const { monthLabels, weekMargins } = useMemo(() => {
-    const labels = [];
-    const margins = []; // Store margin for each week
-    let lastMonth = -1;
-    let currentOffset = 0;
-
-    weeks.forEach((week, weekIndex) => {
-      const firstDay = week.find((d) => d !== null);
-      let isNewMonth = false;
-
-      if (firstDay) {
-        const month = firstDay.date.getMonth();
-        if (month !== lastMonth) {
-          isNewMonth = true;
-          if (lastMonth !== -1) {
-             // Add gap before this week (which starts a new month)
-             // Actually, usually gaps are between the last week of prev month and first of new.
-             // But here we iterate weeks. Let's add margin to the PREVIOUS week.
-             if (weekIndex > 0) margins[weekIndex - 1] = 16; // 16px gap
-          }
-          
-          labels.push({
-            month: firstDay.date.toLocaleDateString("en-US", { month: "short" }),
-            offset: currentOffset
-          });
-          lastMonth = month;
-        }
-      }
-      
-      // Default gap is 3px. If we added a margin to prev week, we account for it?
-      // No, the offset calculation needs to sum up widths.
-      // Width of a week is 10px + 3px gap = 13px.
-      // If there's an extra margin, we add it.
-      
-      // Let's simplify: We render weeks with dynamic margins.
-      // We calculate label positions based on cumulative width.
-      
-      const gap = margins[weekIndex - 1] || 2; // Gap AFTER the previous week (default 2px)
-      if (weekIndex > 0) currentOffset += (9 + gap); // 9px width + gap
-      
-      // Initialize margin for current week
-      margins[weekIndex] = 2; 
-    });
-
-    // Re-calculate margins to add extra space at month boundaries
-    // We want a gap *between* months.
-    // So if week[i] is in Month A and week[i+1] starts Month B, add margin to week[i].
-    
-    weeks.forEach((week, i) => {
-        if (i < weeks.length - 1) {
-            const dayA = week.find(d => d);
-            const dayB = weeks[i+1].find(d => d);
-            if (dayA && dayB && dayA.date.getMonth() !== dayB.date.getMonth()) {
-                margins[i] = 10; // Larger gap at month end (reduced from 12)
-            }
-        }
-    });
-
-    // Recalculate offsets for labels to center them
-    let runningOffset = 0;
-    const finalLabels = [];
-    let currentMonthLabel = null;
-    let currentMonthStartOffset = 0;
-    let currentMonthWeekCount = 0;
-    
-    weeks.forEach((week, i) => {
-       const day = week.find(d => d);
-       if (day) {
-           const month = day.date.toLocaleDateString("en-US", { month: "short" });
-           
-           if (month !== currentMonthLabel) {
-               // Push previous month label
-               if (currentMonthLabel) {
-                   // Calculate center: start + (width / 2)
-                   // Width is roughly weekCount * 11 (plus gaps?)
-                   // Let's just use the start offset and add half the width
-                   const width = currentMonthWeekCount * 11; 
-                   finalLabels.push({ month: currentMonthLabel, offset: currentMonthStartOffset + (width / 2) - 10 }); // -10 to center text roughly
-               }
-               
-               currentMonthLabel = month;
-               currentMonthStartOffset = runningOffset;
-               currentMonthWeekCount = 0;
-           }
-           currentMonthWeekCount++;
-       }
-       runningOffset += (9 + (margins[i] || 2));
-    });
-    
-    // Push last month
-    if (currentMonthLabel) {
-        const width = currentMonthWeekCount * 11;
-        finalLabels.push({ month: currentMonthLabel, offset: currentMonthStartOffset + (width / 2) - 10 });
-    }
-
-    return { monthLabels: finalLabels, weekMargins: margins };
-  }, [weeks]);
-
-  // --- Step 5: Render
   return (
-    <div className="w-full">
-      {/* Heatmap Container */}
-      <div className="w-full">
-            {/* Grid Weeks */}
-            <div className="flex items-end h-[100px]">
-              {weeks.map((week, weekIndex) => (
-                <div 
-                    key={weekIndex} 
-                    className="flex flex-col gap-[2px]"
-                    style={{ marginRight: `${weekMargins[weekIndex] || 2}px` }}
-                >
-                  {[0, 1, 2, 3, 4, 5, 6].map((dayIndex) => {
-                    const day = week[dayIndex];
-                    if (!day)
-                      return (
-                        <div key={dayIndex} className="w-[9px] h-[9px]" />
-                      );
-
-                    return (
-                      <div
-                        key={dayIndex}
-                        className={`w-[9px] h-[9px] rounded-[2px] ${getColorClass(
-                          day.count
-                        )} transition-all hover:ring-1 hover:ring-[var(--text-secondary)] cursor-pointer`}
-                        title={`${day.count} submission${
-                          day.count !== 1 ? "s" : ""
-                        } on ${day.date.toLocaleDateString()}`}
-                      />
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
-
-            {/* Month labels (Bottom) */}
-            <div className="flex mt-2 text-xs text-[var(--text-tertiary)] relative h-4 w-full">
-              {monthLabels.map((label, i) => (
-                <div
-                  key={i}
-                  className="absolute top-0 text-[10px]"
-                  style={{ left: `${label.offset}px` }}
-                >
-                  {label.month}
-                </div>
-              ))}
-            </div>
+    <section aria-label="Submission activity">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 mb-4">
+        <h2 className="text-sm font-normal text-[var(--text-secondary)]">
+          <b className="text-lg font-semibold text-[var(--text-primary)]">{data.submissions.toLocaleString()}</b> {data.submissions === 1 ? "submission" : "submissions"} {period}
+        </h2>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[var(--text-secondary)]">
+          <span>Total active days: <b className="text-[var(--text-primary)]">{data.activeDays}</b></span>
+          <span>Max streak: <b className="text-[var(--text-primary)]">{data.maxStreak}</b></span>
+          {currentStreak > 0 && <span>Current streak: <b className="text-[var(--text-primary)]">{currentStreak}</b></span>}
+          <select
+            value={year}
+            onChange={(e) => setYear(e.target.value)}
+            aria-label="Period"
+            className="bg-[var(--bg-tertiary)] text-[var(--text-primary)] rounded-md px-2 py-1.5 outline-none cursor-pointer"
+          >
+            <option value="">Current</option>
+            {data.years.map((y) => <option key={y} value={y}>{y}</option>)}
+          </select>
+        </div>
       </div>
 
-      {/* Legend */}
-      <div className="flex items-center justify-end gap-2 mt-3 text-xs text-[var(--text-tertiary)]">
-          <span>Less</span>
-          <div className="flex gap-1">
-            <div className="w-[9px] h-[9px] rounded-[2px] bg-[var(--heatmap-level-0)]" />
-            <div className="w-[9px] h-[9px] rounded-[2px] bg-[var(--heatmap-level-1)]" />
-            <div className="w-[9px] h-[9px] rounded-[2px] bg-[var(--heatmap-level-2)]" />
-            <div className="w-[9px] h-[9px] rounded-[2px] bg-[var(--heatmap-level-3)]" />
-            <div className="w-[9px] h-[9px] rounded-[2px] bg-[var(--heatmap-level-4)]" />
-          </div>
-          <span>More</span>
+      {failed && <p className="mb-2 text-xs text-[var(--color-error)]">Could not load that year.</p>}
+      <div ref={scroller} className={`overflow-x-auto pb-1 transition-opacity ${loading ? "opacity-50" : ""}`}>
+        <svg
+          viewBox={`0 0 ${chart.width} ${7 * STEP + 16}`}
+          className="block w-full min-w-[680px]"
+          role="img"
+          aria-label={`${plural(data.submissions, "submission")} on ${plural(data.activeDays, "day")} ${period}, longest streak ${plural(data.maxStreak, "day")}`}
+        >
+          {chart.cells.map(({ key, x, y, count }) => {
+            const future = key > today;
+            return (
+              <rect
+                key={key} x={x} y={y} width={CELL} height={CELL} rx="2"
+                fill={fill(levelOf(count))}
+                opacity={future ? 0.35 : 1}
+                className={future ? undefined : "hover:stroke-[var(--text-secondary)]"}
+                {...(future ? {} : tipFor(`${count ? plural(count, "submission") : "No submissions"} on ${format(key, { month: "short", day: "numeric", year: "numeric" })}`))}
+              />
+            );
+          })}
+          {chart.labels.map(({ key, text, x, width }) =>
+            width > 2 * STEP && (
+              <text key={key} x={x + width / 2} y={7 * STEP + 11} textAnchor="middle" fontSize="9" fill="var(--text-tertiary)">{text}</text>
+            )
+          )}
+        </svg>
       </div>
-    </div>
+
+      <div className="flex items-center justify-end gap-1 mt-2 text-[11px] text-[var(--text-tertiary)]">
+        <span className="mr-1">Less</span>
+        {LEVELS.map((level) => <span key={level} className="w-2.5 h-2.5 rounded-[2px]" style={{ backgroundColor: fill(level) }} />)}
+        <span className="ml-1">More</span>
+      </div>
+      {tip}
+    </section>
   );
 }

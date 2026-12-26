@@ -1,11 +1,14 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import api from "../api";
 import { PieChart, BarChart2, TrendingUp, Award, CheckCircle2, Clock, Target, Loader2 } from "lucide-react";
+import EmptyState from "../components/EmptyState";
+import { errorMessage } from "../utils/errors";
 import SolvedProblemsChart from "../components/Dashboard/SolvedProblemsChart";
 
 export default function Progress() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     const fetchProgress = async () => {
@@ -13,7 +16,7 @@ export default function Progress() {
         const res = await api.get("/users/me/dashboard");
         setData(res.data);
       } catch (err) {
-        console.error("Error fetching progress:", err);
+        setError(errorMessage(err, "Refresh the page to try again"));
       } finally {
         setLoading(false);
       }
@@ -28,6 +31,11 @@ export default function Progress() {
       </div>
     );
   }
+
+  if (!data) return <EmptyState title="Could not load your progress" text={error} />;
+
+  const subjects = Object.entries(data.subjectStats || {});
+  const topics = Object.entries(data.topicStats || {}).filter(([, s]) => s.correct > 0).sort(([, a], [, b]) => b.correct - a.correct).slice(0, 6);
 
   return (
     <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] p-6 pb-20">
@@ -46,7 +54,7 @@ export default function Progress() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
           {/* Overall Stats Card */}
-          <div className="lg:col-span-2 bg-[var(--bg-secondary)] rounded-2xl border border-[var(--border-primary)] p-8 flex items-center gap-12">
+          <div className="lg:col-span-2 bg-[var(--bg-secondary)] rounded-2xl border border-[var(--border-primary)] p-8 flex flex-col sm:flex-row items-center gap-8 sm:gap-12">
             <div className="shrink-0">
               <SolvedProblemsChart 
                 easy={data.easySolved || 0} 
@@ -56,10 +64,9 @@ export default function Progress() {
                 totalEasy={data.totalEasy || 0}
                 totalMedium={data.totalMedium || 0}
                 totalHard={data.totalHard || 0}
-                size={200}
               />
             </div>
-            <div className="flex-1 space-y-6">
+            <div className="flex-1 w-full space-y-6">
               <div className="grid grid-cols-3 gap-4">
                 <StatBox label="Easy" solved={data.easySolved} total={data.totalEasy} color="var(--color-easy)" />
                 <StatBox label="Med." solved={data.mediumSolved} total={data.totalMedium} color="var(--color-medium)" />
@@ -90,16 +97,16 @@ export default function Progress() {
                   </div>
                   <span className="text-sm font-medium text-[var(--text-secondary)]">Global Rank</span>
                 </div>
-                <span className="text-xl font-bold">#{data.globalRank || "N/A"}</span>
+                <span className="text-xl font-bold">{data.globalRank ? `#${data.globalRank}` : "Not rated yet"}</span>
               </div>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="p-2 rounded-lg bg-[var(--accent-blue)]/10 text-[var(--accent-blue)]">
                     <Target size={20} />
                   </div>
-                  <span className="text-sm font-medium text-[var(--text-secondary)]">Percentile</span>
+                  <span className="text-sm font-medium text-[var(--text-secondary)]">Among rated players</span>
                 </div>
-                <span className="text-xl font-bold">{data.percentile || 0}%</span>
+                <span className="text-xl font-bold">{data.topPercent ? `Top ${data.topPercent}%` : "–"}</span>
               </div>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
@@ -131,18 +138,19 @@ export default function Progress() {
               Subject Breakdown
             </h3>
             <div className="space-y-4">
-              {data.subjectStats && Object.entries(data.subjectStats).map(([subject, stats]) => (
+              {subjects.length === 0 && <p className="text-sm text-[var(--text-tertiary)]">Nothing attempted yet.</p>}
+              {subjects.map(([subject, stats]) => (
                 <div key={subject} className="space-y-2">
                   <div className="flex justify-between items-center">
                     <span className="text-sm font-medium">{subject}</span>
                     <span className="text-xs text-[var(--text-secondary)]">
-                      <span className="font-bold text-[var(--text-primary)]">{stats.correct}</span> solved
+                      <span className="font-bold text-[var(--text-primary)]">{stats.correct}</span> correct of {stats.attempts} ({Math.round(stats.accuracy)}%)
                     </span>
                   </div>
                   <div className="h-1.5 bg-[var(--bg-tertiary)] rounded-full overflow-hidden">
                     <div 
                       className="h-full bg-[var(--brand-orange)] rounded-full" 
-                      style={{ width: `${Math.min(100, (stats.correct / (data.totalSolved || 1)) * 100)}%` }}
+                      style={{ width: `${Math.min(100, stats.accuracy)}%` }}
                     ></div>
                   </div>
                 </div>
@@ -154,19 +162,17 @@ export default function Progress() {
           <div className="bg-[var(--bg-secondary)] rounded-2xl border border-[var(--border-primary)] p-6">
             <h3 className="text-lg font-bold mb-6 flex items-center gap-2">
               <BarChart2 size={18} className="text-[var(--accent-blue)]" />
-              Top Mastered Topics
+              Strongest Topics
             </h3>
             <div className="space-y-4">
-              {data.topicStats && Object.entries(data.topicStats)
-                .sort(([, a], [, b]) => b.correct - a.correct)
-                .slice(0, 6)
-                .map(([topic, stats]) => (
+              {topics.length === 0 && <p className="text-sm text-[var(--text-tertiary)]">Solve a few problems to see your best topics.</p>}
+              {topics.map(([topic, stats]) => (
                   <div key={topic} className="flex items-center justify-between p-3 bg-[var(--bg-tertiary)]/30 rounded-xl border border-[var(--border-primary)]/50">
                     <span className="text-sm font-medium">{topic}</span>
                     <div className="flex items-center gap-3">
                       <div className="text-right">
                         <div className="text-xs font-bold">{stats.correct}</div>
-                        <div className="text-[10px] text-[var(--text-tertiary)] uppercase">Solved</div>
+                        <div className="text-[10px] text-[var(--text-tertiary)] uppercase">Correct</div>
                       </div>
                       <div className="w-10 h-10 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-primary)] flex items-center justify-center text-[10px] font-bold text-[var(--brand-orange)]">
                         {Math.round(stats.accuracy)}%

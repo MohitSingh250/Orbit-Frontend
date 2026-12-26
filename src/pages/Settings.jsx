@@ -1,84 +1,17 @@
-import React, { useEffect, useState } from "react";
-import api from "../api";
+import { useContext } from "react";
 import { Settings as SettingsIcon, User, MapPin, Globe, Github, Linkedin, Save, Loader2, Key, Camera } from "lucide-react";
-import toast from "react-hot-toast";
+import Avatar from "../components/Avatar";
+import { AuthContext } from "../context/AuthContext";
+import useProfileForm from "../hooks/useProfileForm";
 
 export default function Settings() {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [formData, setFormData] = useState({
-    username: "",
-    location: "",
-    avatar: "",
-    about: "",
-    website: "",
-    github: "",
-    linkedin: "",
-    skills: "",
-    oldPassword: "",
-    newPassword: ""
-  });
+  const { user } = useContext(AuthContext);
+  const { form: formData, onChange: handleChange, onPhoto, save, saving, uploading } = useProfileForm(user);
 
-  useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        const res = await api.get("/auth/me");
-        setUser(res.data);
-        setFormData({
-          username: res.data.username || "",
-          location: res.data.location || "",
-          avatar: res.data.avatar || "",
-          about: res.data.about || "",
-          website: res.data.website || "",
-          github: res.data.github || "",
-          linkedin: res.data.linkedin || "",
-          skills: res.data.skills?.join(", ") || "",
-          oldPassword: "",
-          newPassword: ""
-        });
-      } catch (err) {
-        console.error("Error fetching user:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchUser();
-  }, []);
-
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
-
-  const handleSave = async (e) => {
+  const handleSave = (e) => {
     e.preventDefault();
-    setSaving(true);
-    try {
-      const body = {
-        ...formData,
-        skills: formData.skills.split(",").map(s => s.trim()).filter(Boolean)
-      };
-      if (!body.oldPassword || !body.newPassword) {
-        delete body.oldPassword;
-        delete body.newPassword;
-      }
-      const res = await api.put("/auth/me", body);
-      toast.success("Profile updated successfully!");
-      setUser(res.data.user);
-    } catch (err) {
-      toast.error(err.response?.data?.message || "Failed to update profile");
-    } finally {
-      setSaving(false);
-    }
+    save();
   };
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center text-[var(--text-secondary)]">
-        <Loader2 className="animate-spin mr-2" /> Loading settings...
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] p-6 pb-20">
@@ -105,17 +38,17 @@ export default function Settings() {
             
             <div className="flex flex-col md:flex-row gap-8">
               <div className="flex flex-col items-center gap-4">
-                <div className="relative group">
-                  <img 
-                    src={formData.avatar || "https://via.placeholder.com/120"} 
-                    alt="avatar" 
+                <label className="relative group cursor-pointer">
+                  <Avatar
+                    src={formData.avatar}
                     className="w-32 h-32 rounded-3xl object-cover border-2 border-[var(--border-primary)] group-hover:border-[var(--brand-orange)] transition-colors"
                   />
                   <div className="absolute inset-0 bg-[var(--bg-overlay)] rounded-3xl opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity cursor-pointer">
                     <Camera size={24} className="text-white" />
                   </div>
-                </div>
-                <span className="text-xs text-[var(--text-tertiary)]">Click to change</span>
+                  <input type="file" accept="image/*" aria-label="Change photo" onChange={onPhoto} disabled={uploading} className="sr-only" />
+                </label>
+                <span className="text-xs text-[var(--text-tertiary)]">{uploading ? "Uploading..." : "Click to change"}</span>
               </div>
 
               <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -125,6 +58,7 @@ export default function Settings() {
                   <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">About Me</label>
                   <textarea 
                     name="about"
+                    aria-label="About me"
                     value={formData.about}
                     onChange={handleChange}
                     className="w-full bg-[var(--bg-tertiary)] border border-[var(--border-primary)] rounded-xl p-4 text-sm focus:outline-none focus:ring-1 focus:ring-[var(--brand-orange)] min-h-[100px]"
@@ -145,7 +79,7 @@ export default function Settings() {
               <Input label="Website" name="website" value={formData.website} onChange={handleChange} icon={<Globe size={16} />} placeholder="https://" />
               <Input label="GitHub" name="github" value={formData.github} onChange={handleChange} icon={<Github size={16} />} placeholder="username" />
               <Input label="LinkedIn" name="linkedin" value={formData.linkedin} onChange={handleChange} icon={<Linkedin size={16} />} placeholder="username" />
-              <Input label="Skills (comma separated)" name="skills" value={formData.skills} onChange={handleChange} placeholder="React, Python, etc." />
+              <Input label="Skills (comma separated)" name="skills" value={formData.skills} onChange={handleChange} placeholder="Mechanics, Organic Chemistry, Calculus" />
             </div>
           </div>
 
@@ -156,15 +90,15 @@ export default function Settings() {
               Security
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Input label="Old Password" type="password" name="oldPassword" value={formData.oldPassword} onChange={handleChange} />
-              <Input label="New Password" type="password" name="newPassword" value={formData.newPassword} onChange={handleChange} />
+              <Input label="Old Password" type="password" autoComplete="current-password" name="oldPassword" value={formData.oldPassword} onChange={handleChange} />
+              <Input label="New Password" type="password" autoComplete="new-password" name="newPassword" value={formData.newPassword} onChange={handleChange} />
             </div>
           </div>
 
           <div className="flex justify-end">
             <button 
               type="submit"
-              disabled={saving}
+              disabled={saving || uploading}
               className="px-10 py-4 bg-[var(--brand-orange)] text-white rounded-2xl font-bold text-base hover:scale-105 transition-all shadow-xl shadow-[var(--brand-orange)]/20 flex items-center gap-3 disabled:opacity-50"
             >
               {saving ? <Loader2 size={20} className="animate-spin" /> : <Save size={20} />}
@@ -180,7 +114,7 @@ export default function Settings() {
 function Input({ label, icon, ...props }) {
   return (
     <div>
-      <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">{label}</label>
+      <label htmlFor={props.name} className="block text-sm font-medium text-[var(--text-secondary)] mb-2">{label}</label>
       <div className="relative">
         {icon && (
           <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)]">
@@ -188,6 +122,7 @@ function Input({ label, icon, ...props }) {
           </div>
         )}
         <input 
+          id={props.name}
           {...props}
           className={`w-full bg-[var(--bg-tertiary)] border border-[var(--border-primary)] rounded-xl py-3 ${icon ? 'pl-12' : 'px-4'} pr-4 text-sm focus:outline-none focus:ring-1 focus:ring-[var(--brand-orange)] transition-all`}
         />

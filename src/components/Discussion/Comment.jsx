@@ -12,7 +12,7 @@ export default function Comment({ comment, user, onUpvote, onReply, onDelete, ch
 
   return (
     <div className="flex gap-3">
-      <Avatar src={author?.avatar} name={author?.username} className="w-8 h-8 shrink-0 rounded-full object-cover" />
+      <Avatar src={author?.avatar} className="w-8 h-8 shrink-0 rounded-full object-cover" />
       <div className="flex-1 min-w-0">
         <div className="flex items-baseline gap-2 text-[13px]">
           {author ? <Link to={`/profile/${author._id}`} className="font-semibold hover:text-brand-text">{author.username}</Link> : <span className="font-semibold">Deleted user</span>}

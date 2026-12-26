@@ -31,7 +31,7 @@ export default function EditProfileModal({ user, onClose, onUpdated }) {
     >
       <form id="edit-profile" onSubmit={handleSave} className="space-y-5">
         <label className="flex items-center gap-4 w-fit cursor-pointer">
-          <Avatar src={form.avatar} name={form.username} className="w-16 h-16 rounded-full object-cover border border-line" />
+          <Avatar src={form.avatar} className="w-16 h-16 rounded-full object-cover border border-line" />
           <span className="btn btn-secondary btn-sm">{uploading ? "Uploading…" : "Change photo"}</span>
           <input type="file" accept="image/*" aria-label="Change photo" onChange={handlePhoto} disabled={uploading} className="sr-only" />
         </label>

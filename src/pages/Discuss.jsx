@@ -59,13 +59,13 @@ export default function Discuss() {
       .catch((err) => console.error("Error fetching trending:", err));
   }, []);
 
-  if (openId) return <Page width="narrow" tabTitle="Discuss"><DiscussionDetail discussionId={openId} onBack={() => navigate("/discuss")} /></Page>;
+  if (openId) return <Page width="narrow"><DiscussionDetail discussionId={openId} onBack={() => navigate("/discuss")} /></Page>;
 
   const start = () => requireLogin("Sign in to start a discussion") && setCreating(true);
 
   if (creating && user) {
     return (
-      <Page width="narrow" tabTitle="New post">
+      <Page width="narrow">
         <CreateDiscussion
           onBack={() => setCreating(false)}
           onCreated={() => {
@@ -81,7 +81,7 @@ export default function Discuss() {
     <Page title="Discuss" description="Ask a doubt, share a method, or talk about how you prepare." actions={<button onClick={start} className="btn btn-primary"><Plus size={16} /> New post</button>}>
       <div className="grid gap-8 lg:gap-12 lg:grid-cols-[minmax(0,1fr)_280px]">
         <section className="min-w-0">
-          <div className="-mx-3 border-b border-line"><Tabs tabs={CATEGORIES} active={query.category} onChange={(category) => change({ category })} label="Category" /></div>
+          <Tabs tabs={CATEGORIES} active={query.category} onChange={(category) => change({ category })} label="Category" className="-mx-3 border-b border-line" />
           <div className="flex flex-wrap items-center gap-3 py-4">
             <form
               className="relative flex-1 min-w-[200px]"
@@ -92,7 +92,7 @@ export default function Discuss() {
             >
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-faint" size={16} />
               <input
-                type="search" aria-label="Search discussions" placeholder="Search titles" enterKeyHint="search" value={searchText} className="input !pl-9"
+                type="search" aria-label="Search discussions" placeholder="Search titles, then press Enter" value={searchText} className="input !pl-9"
                 onChange={(e) => {
                   setSearchText(e.target.value);
                   if (!e.target.value) change({ q: "" });

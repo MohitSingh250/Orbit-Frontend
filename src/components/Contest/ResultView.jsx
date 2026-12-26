@@ -34,16 +34,11 @@ function ratingText({ contest, virtual, ratingChange }) {
 /** Score, rank, the subject table and every question with its answer and solution. */
 export default function ResultView({ result }) {
   const [filter, setFilter] = useState("all");
-  const [subject, setSubject] = useState("");
   const { contest, virtual, questions, rank, participants, disqualified } = result;
   const rows = [...result.subjects, ...(result.subjects.length > 1 ? [{ ...result, subject: "Total" }] : [])];
-  const numbered = questions.map((q, i) => ({ ...q, number: i + 1, kind: kindOf(q) })).filter((q) => !subject || q.subject === subject);
+  const numbered = questions.map((q, i) => ({ ...q, number: i + 1, kind: kindOf(q) }));
   const count = (kind) => numbered.filter((q) => q.kind === kind).length;
   const shown = numbered.filter((q) => filter === "all" || q.kind === filter);
-  const changeSubject = (next) => {
-    setSubject(next);
-    setFilter("all"); // The chosen kind may not exist in the other subject
-  };
   const rating = ratingText(result);
   const stats = [
     rank && participants > 0 && [virtual ? "Rank you would have had" : "Rank", `${rank} of ${virtual ? participants + 1 : participants}`],
@@ -80,9 +75,9 @@ export default function ResultView({ result }) {
       <section className="card pt-5 overflow-hidden">
         <h2 className="px-5 sm:px-6 mb-1 text-lg">By subject</h2>
         <div className="overflow-x-auto px-1.5 sm:px-2.5 pb-2">
-          <table className="table">
+          <table className="table min-w-[520px]">
             <thead>
-              <tr>{["Subject", "Score", "Correct", "Wrong", "Attempted", "Accuracy"].map((h, i) => <th key={h} className={`${i ? "text-right" : ""} ${i > 3 ? "hidden sm:table-cell" : ""}`}>{h}</th>)}</tr>
+              <tr>{["Subject", "Score", "Correct", "Wrong", "Attempted", "Accuracy"].map((h, i) => <th key={h} className={i ? "text-right" : ""}>{h}</th>)}</tr>
             </thead>
             <tbody>
               {rows.map((row) => (
@@ -94,8 +89,8 @@ export default function ResultView({ result }) {
                     </span>
                   </td>
                   <td className="text-right !normal-nums">{minus(row.score)}/{row.maxScore}</td>
-                  <td className="text-right">{row.correct}</td><td className="text-right">{row.wrong}</td><td className="hidden sm:table-cell text-right">{row.attempted}</td>
-                  <td className="hidden sm:table-cell text-right !normal-nums">{accuracy(row)}</td>
+                  <td className="text-right">{row.correct}</td><td className="text-right">{row.wrong}</td><td className="text-right">{row.attempted}</td>
+                  <td className="text-right !normal-nums">{accuracy(row)}</td>
                 </tr>
               ))}
             </tbody>
@@ -104,24 +99,16 @@ export default function ResultView({ result }) {
       </section>
 
       <section className="pt-4">
-        <div className="flex items-center justify-between gap-3 mb-3">
-          <h2 className="text-lg">Questions</h2>
-          {result.subjects.length > 1 && (
-            <select value={subject} onChange={(e) => changeSubject(e.target.value)} aria-label="Subject" className="input !w-auto !min-h-[34px] !py-1">
-              <option value="">All subjects</option>
-              {result.subjects.map((row) => <option key={row.subject} value={row.subject}>{subjectName(row.subject)}</option>)}
-            </select>
-          )}
-        </div>
+        <h2 className="text-lg mb-3">Questions</h2>
         <div className="flex flex-wrap gap-2 mb-4">
-          {[["all", "All", numbered.length], ...Object.entries(KINDS).map(([id, k]) => [id, k.label, count(id)]).filter(([, , n]) => n)].map(([id, label, n]) => (
+          {[["all", "All", questions.length], ...Object.entries(KINDS).map(([id, k]) => [id, k.label, count(id)]).filter(([, , n]) => n)].map(([id, label, n]) => (
             <button key={id} onClick={() => setFilter(id)} aria-pressed={filter === id} className="chip">{label} <span className="tabular-nums opacity-70">{n}</span></button>
           ))}
         </div>
         <div className="card overflow-hidden divide-y divide-line-soft">
           {shown.map((q) => {
             const { Icon, color, label } = KINDS[q.kind];
-            const facts = [subjectName(q.subject), q.seconds > 0 && `took ${clock(q.seconds)}`, q.accuracy !== null && `${q.accuracy}% got it`].filter(Boolean).join(" · ");
+            const facts = [subjectName(q.subject), q.seconds > 0 && `you spent ${clock(q.seconds)}`, q.accuracy !== null && `${q.accuracy}% got it right`].filter(Boolean).join(" · ");
             return (
               <details key={q._id} className="group">
                 <summary className="flex items-center gap-3 px-4 sm:px-5 py-3.5 cursor-pointer list-none [&::-webkit-details-marker]:hidden hover:bg-fill/50 transition-colors">

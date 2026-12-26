@@ -34,7 +34,6 @@ function DayTile({ date }) {
 function PastContest({ contest }) {
   const { me } = contest;
   const done = me?.rank && me.score !== undefined;
-  const canRepeat = contest.resultsAt && contest.questionCount > 0;
   return (
     <li className="flex max-sm:flex-wrap items-center gap-3 sm:gap-4 px-4 sm:px-5 py-3.5 border-b border-line-soft last:border-0">
       <DayTile date={contest.startTime} />
@@ -51,8 +50,8 @@ function PastContest({ contest }) {
           <span className="block text-[13px] text-faint">{minus(me.score)} marks{Number.isFinite(me.ratingChange) && `, ${signed(me.ratingChange)}`}</span>
         </Link>
       )}
-      <Link to={canRepeat ? `/contest/${contest._id}/arena?mode=virtual` : `/contest/${contest._id}`} title={canRepeat ? "Take this paper now, without a rating" : undefined} className="btn btn-sm btn-secondary shrink-0">
-        {canRepeat ? "Virtual" : contest.resultsAt ? "Details" : "Results soon"}
+      <Link to={contest.resultsAt ? `/contest/${contest._id}/arena?mode=virtual` : `/contest/${contest._id}`} className="btn btn-sm btn-secondary shrink-0">
+        {contest.resultsAt ? "Virtual" : "Results soon"}
       </Link>
     </li>
   );
@@ -127,7 +126,7 @@ export default function ContestList() {
   );
 
   return (
-    <Page hero={hero} tabTitle="Contests">
+    <Page hero={hero}>
       <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] gap-x-6 gap-y-10 items-start">
         <div className="min-w-0 space-y-10">
           {others.length > 0 && (

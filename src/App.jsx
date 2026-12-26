@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useContext } from "react";
+import React, { Suspense, lazy, useContext, useEffect } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 
@@ -14,7 +14,6 @@ import CreateListModal from "./components/ProblemList/CreateListModal";
 import SidebarLayout from "./layouts/SidebarLayout";
 import { AuthContext } from "./context/AuthContext";
 import { CollectionContext } from "./context/CollectionContext";
-import useScrollMemory from "./hooks/useScrollMemory";
 
 const Home = lazy(() => import("./pages/Home"));
 const Login = lazy(() => import("./pages/Login"));
@@ -87,21 +86,14 @@ const TOAST = {
   error: { iconTheme: { primary: "var(--color-error)", secondary: "var(--bg-secondary)" } },
 };
 
-const skipToContent = (e) => {
-  e.preventDefault();
-  const main = document.querySelector("main");
-  if (!main) return;
-  main.tabIndex = -1;
-  main.style.outline = "none";
-  main.focus();
-};
-
 export default function App() {
   const { user, loading } = useContext(AuthContext);
   const { isCreateModalOpen, closeCreateModal, createCollection, editingList } = useContext(CollectionContext);
   const { pathname } = useLocation();
 
-  useScrollMemory();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
   const fullScreen = pathname.endsWith("/arena") || pathname.startsWith("/quest/problem");
   const isAdmin = pathname.startsWith("/admin");
@@ -112,7 +104,6 @@ export default function App() {
 
   return (
     <div className="min-h-dvh flex flex-col bg-canvas text-ink relative">
-      <a href="#content" onClick={skipToContent} className="sr-only focus:not-sr-only focus:fixed focus:z-[200] focus:top-3 focus:left-3 focus:px-4 btn btn-primary">Skip to content</a>
       <Toaster position="top-center" toastOptions={TOAST} containerStyle={{ top: 72 }} />
       <ConfirmHost />
       {!fullScreen && !isAdmin && !isHome && <Header />}

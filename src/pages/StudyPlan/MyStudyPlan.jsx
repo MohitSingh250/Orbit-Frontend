@@ -76,7 +76,7 @@ export default function MyStudyPlan() {
           <div className="card divide-y divide-line-soft overflow-hidden">
             {completed.map(({ _id, planId, solvedProblems }) => (
               <Link key={_id} to={`/study-plan/${planId._id}`} className="flex items-center gap-4 px-4 py-4 hover:bg-fill/60 transition-colors">
-                <Trophy size={19} className="text-gold" />
+                <Trophy size={19} className="text-medium" />
                 <span className="flex-1 min-w-0 font-semibold truncate">{planId.title}</span>
                 <span className="text-sm text-faint whitespace-nowrap">{plural(solvedProblems.length, "problem")}</span>
               </Link>

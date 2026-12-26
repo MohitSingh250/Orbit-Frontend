@@ -14,10 +14,9 @@ export const contestPhase = (contest, now = Date.now()) => {
   return now < (contest.closesAt ?? time(contest.endTime)) ? "live" : "ended";
 };
 
-// `size` is the number of questions in a full paper, as in the server's config/contestFormats.js.
 export const FORMATS = {
-  "jee-main": { label: "JEE Main", size: 75, rhythm: "Every Sunday, 9:00 AM IST" },
-  "jee-advanced": { label: "JEE Advanced", size: 48, rhythm: "Every second Saturday, 8:00 PM IST" },
+  "jee-main": { label: "JEE Main", rhythm: "Every Sunday, 9:00 AM IST" },
+  "jee-advanced": { label: "JEE Advanced", rhythm: "Every second Saturday, 8:00 PM IST" },
 };
 export const isAdvanced = (contest) => contest.format === "jee-advanced" || (!contest.format && contest.type === "biweekly");
 /** JEE Main is flame orange, JEE Advanced is violet, on every contest page. */
@@ -63,11 +62,3 @@ export const PALETTE_STATES = [
   { id: "marked", label: "Marked for review", style: "bg-violet text-canvas rounded-full" },
   { id: "markedAnswered", label: "Answered and marked", style: "bg-violet text-canvas rounded-full" },
 ];
-
-/** "Top 12%" in the better half of the rated players, "Ahead of 20%" in the other half, else null. */
-export const standing = (topPercent) => {
-  if (topPercent === null || topPercent === undefined) return null;
-  if (topPercent <= 50) return `Top ${topPercent}%`;
-  const ahead = Number((100 - topPercent).toFixed(1));
-  return ahead > 0 ? `Ahead of ${ahead}%` : null;
-};

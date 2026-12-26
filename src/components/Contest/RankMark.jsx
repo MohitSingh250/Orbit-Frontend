@@ -1,7 +1,7 @@
 const TOP = {
-  1: "bg-gold text-metal-ink",
-  2: "bg-silver text-metal-ink",
-  3: "bg-bronze text-metal-ink",
+  1: "bg-medium text-canvas",
+  2: "bg-muted text-canvas",
+  3: "bg-[color-mix(in_srgb,var(--brand-orange)_72%,var(--bg-secondary))] text-brand-ink",
 };
 
 /** A rank. The first three are filled bubbles. */

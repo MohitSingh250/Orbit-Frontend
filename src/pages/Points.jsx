@@ -47,7 +47,7 @@ export default function Points() {
   return (
     <Page title="OrbitCoins" description="Coins come from solving problems, daily missions and contests." width="narrow">
       <section className="card relative overflow-hidden p-6 sm:p-8">
-        <OrbitArt color="var(--gold)" className="scale-150 origin-top-right" />
+        <OrbitArt color="var(--color-medium)" className="scale-150 origin-top-right" />
         <p className="text-sm text-muted">Your balance</p>
         <Coins amount={data.balance} size={34} className="mt-1 gap-3 text-[40px] leading-tight !font-bold tracking-tight" />
         <div className="relative mt-6 flex flex-wrap gap-2">

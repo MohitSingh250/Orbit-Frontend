@@ -1,9 +1,7 @@
-import usePageTitle from "../hooks/usePageTitle";
 import OrbitScene from "./ui/OrbitScene";
 
 /** The frame of the sign-in pages: the form, and on wide screens a quiet picture beside it. */
 export default function AuthCard({ title, description, error, notice, children }) {
-  usePageTitle(title);
   return (
     <main className="animate-page flex-1 grid lg:grid-cols-2">
       <div className="flex items-start sm:items-center justify-center px-5 py-10 sm:py-14">

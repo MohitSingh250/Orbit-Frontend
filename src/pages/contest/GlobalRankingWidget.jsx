@@ -10,9 +10,9 @@ import { AuthContext } from "../../context/AuthContext";
 import { plural } from "../../utils/format";
 
 const PLACES = {
-  1: { order: "order-2", size: "w-[68px] h-[68px]", ring: "border-gold", step: "h-14" },
-  2: { order: "order-1", size: "w-[54px] h-[54px]", ring: "border-silver", step: "h-9" },
-  3: { order: "order-3", size: "w-[54px] h-[54px]", ring: "border-bronze", step: "h-6" },
+  1: { order: "order-2", size: "w-[68px] h-[68px]", ring: "border-medium", step: "h-14" },
+  2: { order: "order-1", size: "w-[54px] h-[54px]", ring: "border-muted", step: "h-9" },
+  3: { order: "order-3", size: "w-[54px] h-[54px]", ring: "border-brand/70", step: "h-6" },
 };
 
 function Winner({ user, place }) {
@@ -21,7 +21,7 @@ function Winner({ user, place }) {
     <li className={`${order} min-w-0`}>
       <Link to={`/profile/${user.userId}`} className="group flex flex-col items-center text-center">
         <span className="relative mb-3.5">
-          <Avatar src={user.avatar} name={user.name} className={`${size} rounded-full object-cover border-2 ${ring}`} />
+          <Avatar src={user.avatar} alt="" className={`${size} rounded-full object-cover border-2 ${ring}`} />
           <span className="absolute -bottom-3 left-1/2 -translate-x-1/2 rounded-full border-2 border-surface"><RankMark rank={user.rank} /></span>
         </span>
         <span className="block w-full truncate text-sm font-semibold group-hover:text-brand-text transition-colors">{user.name}</span>
@@ -37,7 +37,7 @@ function Row({ user, mine }) {
     <li>
       <Link to={`/profile/${user.userId}`} className={`flex items-center gap-3 px-4 py-2.5 transition-colors ${mine ? "bg-brand/10" : "hover:bg-fill/60"}`}>
         <span className="w-8 shrink-0 text-center"><RankMark rank={user.rank} /></span>
-        <Avatar src={user.avatar} name={user.name} className="w-9 h-9 rounded-full object-cover shrink-0" />
+        <Avatar src={user.avatar} alt="" className="w-9 h-9 rounded-full object-cover shrink-0" />
         <span className="flex-1 min-w-0">
           <span className="block truncate text-sm font-semibold">{user.name}{mine && <span className="font-medium text-brand-text"> (you)</span>}</span>
           <span className="block text-[13px] text-faint">{plural(user.attended, "contest")}</span>

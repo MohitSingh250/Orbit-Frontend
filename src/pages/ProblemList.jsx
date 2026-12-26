@@ -1,5 +1,5 @@
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { useNavigationType, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { errorMessage } from "../utils/errors";
 import { AuthContext } from "../context/AuthContext";
@@ -17,12 +17,8 @@ import Modal from "../components/ui/Modal";
 import OrbitRing from "../components/ui/OrbitRing";
 import { BookOpen, CalendarDays, PanelLeft } from "lucide-react";
 import { useSidebar } from "../context/SidebarContext";
-import usePageTitle from "../hooks/usePageTitle";
 
 const FILTERS = ["q", "subject", "topic", "difficulty", "tags", "status", "exam", "year", "sort"];
-
-// The rows of the last visit, so Back shows the same long list at the same place.
-let lastVisit = null;
 
 export default function ProblemList() {
   const { open } = useSidebar();
@@ -36,16 +32,12 @@ export default function ProblemList() {
     return Object.fromEntries(FILTERS.map((name) => [name, params.get(name) || ""]));
   }, [filterKey]);
 
-  usePageTitle("Problems");
-  const isReturn = useNavigationType() === "POP";
-  const [kept, setKept] = useState(() => (isReturn && lastVisit?.key === filterKey && lastVisit.userId === userId ? lastVisit : null));
-
-  const [loadedData, setLoadedData] = useState(kept?.rows || []);
+  const [loadedData, setLoadedData] = useState([]);
   // The page number belongs to one set of filters; other filters start again from the first page.
-  const [position, setPosition] = useState({ key: filterKey, page: kept?.page || 1 });
+  const [position, setPosition] = useState({ key: filterKey, page: 1 });
   const page = position.key === filterKey ? position.page : 1;
   const [loading, setLoading] = useState(false);
-  const [moreData, setMoreData] = useState(kept?.more ?? true);
+  const [moreData, setMoreData] = useState(true);
   const [activeMobileWidget, setActiveMobileWidget] = useState(null); // 'calendar' | 'chapters' | null
   const pageSize = 20;
 
@@ -74,28 +66,7 @@ export default function ProblemList() {
   }, [filters, setSearchParams]);
 
   useEffect(() => {
-    if (!loading) lastVisit = { key: filterKey, userId, rows: loadedData, page, more: moreData };
-  }, [loading, filterKey, userId, loadedData, page, moreData]);
-
-  // After Back the old rows are on show already; only what may have changed is loaded again.
-  const returned = Boolean(kept) && kept.key === filterKey && kept.userId === userId && kept.page === page;
-  useEffect(() => {
     let current = true;
-    if (returned) {
-      api.get("/problems", { params: { ...filters, page: 1, limit: Math.min(page * pageSize, 100) } })
-        .then(({ data }) => {
-          if (!current) return;
-          const fresh = Array.isArray(data) ? data : data.problems || [];
-          const ids = new Set(fresh.map((p) => p._id));
-          setLoadedData((prev) => [...fresh, ...prev.slice(fresh.length).filter((p) => !ids.has(p._id))]);
-        })
-        .catch(() => {});
-      return () => {
-        current = false;
-      };
-    }
-    lastVisit = null;
-    setKept(null);
     setLoading(true);
     api.get("/problems", { params: { ...filters, page, limit: pageSize } })
       .then((res) => {
@@ -113,7 +84,7 @@ export default function ProblemList() {
     return () => {
       current = false;
     };
-  }, [filters, page, userId, returned]);
+  }, [filters, page, userId]);
 
   // Load the next page near the bottom of the page.
   useEffect(() => {

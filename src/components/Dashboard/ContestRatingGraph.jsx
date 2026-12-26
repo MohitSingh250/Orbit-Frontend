@@ -52,15 +52,15 @@ export default function ContestRatingGraph({ rating, globalRank, ratedUsers = 0,
 
   return (
     <div>
-      <div className="flex flex-wrap items-start max-sm:justify-between gap-x-4 sm:gap-x-7 gap-y-3 mb-4">
-        <Stat label="Rating"><span className="text-2xl font-bold leading-8">{rating.toLocaleString()}</span></Stat>
+      <div className="flex flex-wrap items-start gap-x-7 gap-y-3 mb-4">
+        <Stat label="Contest rating"><span className="text-2xl font-bold leading-8">{rating.toLocaleString()}</span></Stat>
         <Stat label="Global rank">
           <span className="text-[15px] font-semibold leading-8">{globalRank ? globalRank.toLocaleString() : "–"}<span className="text-faint">/{ratedUsers.toLocaleString()}</span></span>
         </Stat>
         <Stat label="Attended"><span className="text-[15px] font-semibold leading-8">{attended}</span></Stat>
         <Stat label="Highest"><span className="text-[15px] font-semibold leading-8">{Math.max(...ratings).toLocaleString()}</span></Stat>
         {tier && (
-          <span title={TIER_HELP[tier]} className="ml-auto hidden sm:flex items-center gap-1.5 tag !text-ink">
+          <span title={TIER_HELP[tier]} className="ml-auto flex items-center gap-1.5 tag !text-ink">
             <Medal size={14} className="text-brand-text" /> {tier}
           </span>
         )}

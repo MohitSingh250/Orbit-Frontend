@@ -32,7 +32,7 @@ export default function Settings() {
       <form onSubmit={handleSave}>
         <Section title="Profile" text="Other students see this on your profile page.">
           <label className="sm:col-span-2 flex items-center gap-4 w-fit cursor-pointer">
-            <Avatar src={form.avatar} name={form.username} className="w-20 h-20 rounded-full object-cover border border-line" />
+            <Avatar src={form.avatar} className="w-20 h-20 rounded-full object-cover border border-line" />
             <span className="btn btn-secondary">{uploading ? "Uploading…" : "Change photo"}</span>
             <input type="file" accept="image/*" aria-label="Change photo" onChange={onPhoto} disabled={uploading} className="sr-only" />
           </label>

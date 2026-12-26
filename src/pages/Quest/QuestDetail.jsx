@@ -99,7 +99,7 @@ export default function QuestDetail() {
       title={quest.title} description={quest.description} back={["All quests", "/quest"]}
       actions={(
         <div className="flex items-center gap-5">
-          <span title="Stars" className="flex items-center gap-1.5 font-semibold tabular-nums"><Star size={17} className="text-gold fill-current" /> {plural(progress.stars, "star")}</span>
+          <span title="Stars" className="flex items-center gap-1.5 font-semibold tabular-nums"><Star size={17} className="text-medium fill-current" /> {plural(progress.stars, "star")}</span>
           <span className="flex items-center gap-3">
             <OrbitRing value={done / allNodes.length} size={44} color="var(--color-success)" label={`${done} of ${allNodes.length} levels done`} />
             <span className="text-sm leading-tight text-muted"><b className="block text-base leading-tight text-ink tabular-nums">{done} of {allNodes.length}</b> levels</span>

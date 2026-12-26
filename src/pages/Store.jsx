@@ -82,13 +82,6 @@ export default function Store() {
     }
   };
 
-  /** Beside the price: can the student pay it? Guests see the kind of item instead. */
-  const affordable = ({ price, category }) => {
-    if (!user) return <span className="text-[13px] text-faint">{category}</span>;
-    if (price <= balance) return <span className="text-[13px] font-medium text-success">You have enough</span>;
-    return <span className="text-[13px] text-faint">{(price - balance).toLocaleString("en-IN")} to go</span>;
-  };
-
   const shippingField = (name) => ({ value: shipping[name], onChange: (e) => setShipping({ ...shipping, [name]: e.target.value }), className: "input", required: true });
 
   return (
@@ -106,20 +99,20 @@ export default function Store() {
       {activeTab === "earn" ? <Missions /> : (
         <div className="animate-fade">
           {categories.length > 2 && (
-            <div className="flex gap-2 mb-6 overflow-x-auto no-scrollbar scroll-fade -mx-4 px-4 sm:mx-0 sm:px-0">
+            <div className="flex gap-2 mb-6 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
               {categories.map((category) => <button key={category} onClick={() => setActiveCategory(category)} aria-pressed={activeCategory === category} className="chip">{category}</button>)}
             </div>
           )}
           {error && <EmptyState compact title="Store unavailable" text={error} />}
-          {!items && !error && <CardsSkeleton height="h-[230px] sm:h-[300px]" className="grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-3" />}
-          <div className="grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-3">
+          {!items && !error && <CardsSkeleton height="h-[300px]" />}
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {filteredItems.map((item) => (
               <button key={item.id} type="button" onClick={() => setSelectedItem(item)} className="card card-link overflow-hidden flex flex-col text-left">
                 <span className="block w-full aspect-[16/10] bg-fill p-4"><img src={item.image} alt="" loading="lazy" className="w-full h-full object-contain" /></span>
-                <span className="flex-1 flex flex-col w-full p-3.5 sm:p-5">
-                  <span className="font-semibold leading-snug max-sm:text-sm max-sm:mb-3">{item.name}</span>
-                  <span className="hidden sm:[display:-webkit-box] mt-1 mb-4 text-sm text-muted line-clamp-2">{item.description}</span>
-                  <span className="mt-auto flex max-sm:flex-col sm:items-center justify-between gap-x-3 gap-y-1"><Coins amount={item.price} />{affordable(item)}</span>
+                <span className="flex-1 flex flex-col w-full p-5">
+                  <span className="font-semibold leading-snug">{item.name}</span>
+                  <span className="mt-1 mb-4 text-sm text-muted line-clamp-2">{item.description}</span>
+                  <span className="mt-auto flex items-center justify-between"><Coins amount={item.price} /><span className="text-[13px] text-faint">{item.category}</span></span>
                 </span>
               </button>
             ))}

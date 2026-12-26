@@ -7,7 +7,6 @@ import Difficulty from "../components/ui/Difficulty";
 import OrbitRing from "../components/ui/OrbitRing";
 import Page from "../components/ui/Page";
 import { PageSkeleton } from "../components/ui/Skeleton";
-import { standing } from "../utils/contest";
 import { errorMessage } from "../utils/errors";
 import { timeAgo } from "../utils/format";
 import { subjectName, subjectStyle } from "../utils/subjects";
@@ -31,7 +30,7 @@ export default function Progress() {
   const levels = [["easy", data.easySolved, data.totalEasy], ["medium", data.mediumSolved, data.totalMedium], ["hard", data.hardSolved, data.totalHard]];
   const facts = [
     ["Global rank", data.globalRank ? `#${data.globalRank.toLocaleString("en-IN")}` : "Not rated yet"],
-    ["Among rated players", standing(data.topPercent) || "–"],
+    ["Among rated players", data.topPercent ? `Top ${data.topPercent}%` : "–"],
     ["Reputation", (data.reputation || 0).toLocaleString("en-IN")],
     ["Last solved", data.solvedProblems?.[0] ? timeAgo(data.solvedProblems[0].solvedAt) : "Nothing yet"],
   ];

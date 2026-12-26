@@ -72,7 +72,7 @@ export default function useProblem(id) {
       setMsg(
         data.manual ? { type: "info", text: "Saved. This answer is checked by hand." }
         : data.correct ? { type: "success", text: successText(data) }
-        : { type: "error", text: "Not right yet", wrong: true }
+        : { type: "error", text: "Wrong answer, try again" }
       );
       setProblem((p) => ({
         ...p,
@@ -90,17 +90,15 @@ export default function useProblem(id) {
     }
   };
 
-  /** Shows the answer and the solution of a problem the user has tried. Resolves to true when they are shown. */
+  /** Shows the answer and the solution of a problem the user has tried. */
   const reveal = async () => {
     const sure = await confirmAction({ title: "Show the answer and solution?", text: "If this is today's problem, it will not earn coins afterwards.", action: "Show the answer" });
-    if (!sure) return false;
+    if (!sure) return;
     try {
       const { data } = await api.post(`/problems/${id}/reveal`);
       setProblem((p) => ({ ...p, ...data, revealed: true }));
-      return true;
     } catch (err) {
       setMsg({ type: "error", text: errorMessage(err, "Could not show the solution") });
-      return false;
     }
   };
 

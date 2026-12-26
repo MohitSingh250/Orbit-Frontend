@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import api, { clearTokens } from "../api";
-import AuthCard, { authInput, authButton } from "../components/AuthCard";
+import AuthCard from "../components/AuthCard";
+import Field from "../components/ui/Field";
 import { errorMessage } from "../utils/errors";
 import { passwordProblem } from "../utils/account";
 
@@ -33,17 +34,13 @@ export default function ResetPassword() {
   return (
     <AuthCard title="Choose a new password" error={error}>
       {token && (
-        <form onSubmit={submit} className="space-y-4">
-          <input type="password" required autoComplete="new-password" aria-label="New password" placeholder="New password"
-            value={password} onChange={(e) => setPassword(e.target.value)} className={authInput} />
-          <input type="password" required autoComplete="new-password" aria-label="Repeat new password" placeholder="Repeat new password"
-            value={confirm} onChange={(e) => setConfirm(e.target.value)} className={authInput} />
-          <button type="submit" disabled={busy} className={authButton}>{busy ? "Saving..." : "Save password"}</button>
+        <form onSubmit={submit} className="space-y-5">
+          <Field label="New password" type="password" required autoComplete="new-password" hint="8 characters or more" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <Field label="Repeat new password" type="password" required autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+          <button type="submit" disabled={busy} className="btn btn-primary btn-lg w-full">{busy ? "Saving…" : "Save password"}</button>
         </form>
       )}
-      <Link to="/forgot-password" className="block mt-4 text-center text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
-        Send me a new link
-      </Link>
+      <p className="mt-8 text-center text-sm"><Link to="/forgot-password" className="link">Send me a new link</Link></p>
     </AuthCard>
   );
 }

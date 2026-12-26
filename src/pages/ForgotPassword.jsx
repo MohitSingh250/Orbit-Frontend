@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../api";
-import AuthCard, { authInput, authButton } from "../components/AuthCard";
+import AuthCard from "../components/AuthCard";
+import Field from "../components/ui/Field";
 import { errorMessage } from "../utils/errors";
 
 export default function ForgotPassword() {
@@ -24,25 +25,12 @@ export default function ForgotPassword() {
   };
 
   return (
-    <AuthCard title="Reset your password" error={status.error} notice={status.notice}>
-      <form onSubmit={submit} className="space-y-4">
-        <input
-          type="email"
-          required
-          autoComplete="email"
-          aria-label="Email address"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className={authInput}
-          placeholder="Email address"
-        />
-        <button type="submit" disabled={busy} className={authButton}>
-          {busy ? "Sending..." : "Send reset link"}
-        </button>
-        <Link to="/login" className="block text-center text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
-          Back to sign in
-        </Link>
+    <AuthCard title="Reset your password" description="Enter your email and we send you a link to choose a new one." error={status.error} notice={status.notice}>
+      <form onSubmit={submit} className="space-y-5">
+        <Field label="Email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+        <button type="submit" disabled={busy} className="btn btn-primary btn-lg w-full">{busy ? "Sending…" : "Send reset link"}</button>
       </form>
+      <p className="mt-8 text-center text-sm"><Link to="/login" className="link">Back to sign in</Link></p>
     </AuthCard>
   );
 }

@@ -1,9 +1,10 @@
-import React, { useState, useContext } from "react";
+import { useContext, useState } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { GoogleLogin } from "@react-oauth/google";
+import AuthCard from "../components/AuthCard";
+import Field from "../components/ui/Field";
 import { AuthContext } from "../context/AuthContext";
 import { ThemeContext } from "../context/ThemeContext";
-import AuthCard, { authInput, authButton } from "../components/AuthCard";
 import { errorMessage } from "../utils/errors";
 
 export default function Login() {
@@ -35,48 +36,20 @@ export default function Login() {
   if (user) return <Navigate to={location.state?.from || "/problems"} replace />;
 
   return (
-    <AuthCard title="Sign in" error={err} notice={location.state?.notice}>
-      <form onSubmit={submit} className="space-y-4">
-        <input
-          type="email"
-          required
-          autoComplete="email"
-          aria-label="Email address"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className={authInput}
-          placeholder="Email address"
-        />
-        <input
-          type="password"
-          required
-          autoComplete="current-password"
-          aria-label="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className={authInput}
-          placeholder="Password"
-        />
-        <button type="submit" disabled={busy} className={authButton}>
-          {busy ? "Signing in..." : "Sign In"}
-        </button>
-        <div className="flex justify-between items-center text-xs">
-          <Link to="/forgot-password" className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]">Forgot Password?</Link>
-          <Link to="/signup" state={location.state} className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]">Sign Up</Link>
+    <AuthCard title="Welcome back" description="Sign in to continue where you stopped." error={err} notice={location.state?.notice}>
+      <form onSubmit={submit} className="space-y-5">
+        <Field label="Email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+        <div className="relative">
+          <Field label="Password" type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <Link to="/forgot-password" className="absolute right-0 top-0 text-[13px] font-medium text-muted hover:text-ink">Forgot password?</Link>
         </div>
+        <button type="submit" disabled={busy} className="btn btn-primary btn-lg w-full">{busy ? "Signing in…" : "Sign in"}</button>
       </form>
 
       {import.meta.env.VITE_GOOGLE_CLIENT_ID && (
         <>
-          <div className="relative my-6">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-[var(--border-secondary)]"></div>
-            </div>
-            <div className="relative flex justify-center text-xs">
-              <span className="bg-[var(--bg-secondary)] px-2 text-[var(--text-tertiary)]">or</span>
-            </div>
-          </div>
-          <div className="flex justify-center">
+          <div className="flex items-center gap-4 my-6 text-[13px] text-faint before:flex-1 before:h-px before:bg-line after:flex-1 after:h-px after:bg-line">or</div>
+          <div className="flex justify-center min-h-[40px]">
             <GoogleLogin
               onSuccess={(cred) => run(() => googleLogin(cred.credential), "Google login failed")}
               onError={() => setErr("Google login failed")}
@@ -86,6 +59,7 @@ export default function Login() {
           </div>
         </>
       )}
+      <p className="mt-8 text-center text-sm text-muted">New to Orbit? <Link to="/signup" state={location.state} className="link">Create an account</Link></p>
     </AuthCard>
   );
 }

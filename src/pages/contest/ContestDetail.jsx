@@ -8,6 +8,8 @@ import BigCountdown from "../../components/Contest/BigCountdown";
 import LampHero from "../../components/Contest/LampHero";
 import PaperTable from "../../components/Contest/PaperTable";
 import PhaseLabel from "../../components/Contest/PhaseLabel";
+import RankMark from "../../components/Contest/RankMark";
+import Timeline from "../../components/Contest/Timeline";
 import BackLink from "../../components/ui/BackLink";
 import Coins from "../../components/ui/Coins";
 import Difficulty from "../../components/ui/Difficulty";
@@ -16,17 +18,18 @@ import { PageSkeleton } from "../../components/ui/Skeleton";
 import { AuthContext } from "../../context/AuthContext";
 import useLoginGuard from "../../hooks/useLoginGuard";
 import useNow from "../../hooks/useNow";
-import { FORMATS, calendarUrl, contestPhase, contestTime, minus, withLocalClock } from "../../utils/contest";
+import { FORMATS, calendarUrl, contestPhase, contestTime, minus, percentile, signed, withLocalClock } from "../../utils/contest";
 import confirmAction from "../../utils/confirm";
 import { formatDuration } from "../../utils/day";
 import { errorMessage } from "../../utils/errors";
 
-const REWARDS = [["1st place", 5000], ["2nd place", 2500], ["3rd place", 1000], ["4th to 50th place", 300], ["Taking part", 5]];
+// In the order of a podium: second, first, third
+const PODIUM = [[2, 2500, "h-10"], [1, 5000, "h-16"], [3, 1000, "h-7"]];
+const REWARDS = [["4th to 50th place", 300], ["Taking part", 5]];
 const RULES = [
   "Register any time before the end. Whoever starts late gets less time.",
   "Everyone gets the same questions, in a different order.",
   "Equal scores are decided by Maths, then Physics, then Chemistry, then fewer wrong answers, then the earlier finish.",
-  "Results come out right after the end. Ratings and coins follow two hours later.",
 ];
 const FAIR_PLAY = [
   "Work alone. AI tools, other people, and searching for solutions are not allowed.",
@@ -46,6 +49,27 @@ function Section({ title, children }) {
   );
 }
 const Lines = ({ items }) => <ul className="list-disc pl-5 space-y-2 text-muted marker:text-faint">{items.map((line) => <li key={line}>{line}</li>)}</ul>;
+
+/** The reader's result, once it is out. */
+function MyResult({ contest }) {
+  const { me, participantCount, paper } = contest;
+  const share = percentile(me.rank, participantCount);
+  const facts = [
+    ["Rank", <>{me.rank} <span className="text-base font-normal text-muted">of {participantCount}</span></>],
+    ["Score", <>{minus(me.score)} <span className="text-base font-normal text-muted">of {paper.maxScore}</span></>],
+    ["Correct", <>{me.correct} <span className="text-base font-normal text-muted">of {me.attempted} tried</span></>],
+    share && ["Percentile", share],
+    Number.isFinite(me.ratingChange) && ["Rating", <span key="rating" className={me.ratingChange > 0 ? "text-success" : me.ratingChange < 0 ? "text-danger" : ""}>{signed(me.ratingChange)}</span>],
+  ].filter(Boolean);
+  return (
+    <section className="card p-5 sm:p-6">
+      <h2 className="mb-4 text-lg">Your result</h2>
+      <dl className="grid grid-cols-2 sm:grid-cols-3 lg:flex lg:justify-between gap-x-6 gap-y-5">
+        {facts.map(([label, value]) => <div key={label}><dt className="text-[13px] text-muted">{label}</dt><dd className="mt-0.5 text-[22px] leading-tight font-semibold whitespace-nowrap">{value}</dd></div>)}
+      </dl>
+    </section>
+  );
+}
 
 export default function ContestDetail() {
   const { contestId } = useParams();
@@ -168,6 +192,10 @@ export default function ContestDetail() {
 
   return (
     <Page hero={hero}>
+      <div className="mb-5 space-y-5">
+        {contest.resultsAt && me?.rank && <MyResult contest={contest} />}
+        {!contest.finalizedAt && <section className="card p-5 sm:p-6"><Timeline contest={contest} now={now} /></section>}
+      </div>
       <div className="grid lg:grid-cols-[minmax(0,1fr)_320px] gap-5 items-start">
         <div className="space-y-5 min-w-0">
           {problems.length > 0 && (
@@ -211,7 +239,16 @@ export default function ContestDetail() {
             </Section>
           )}
           <Section title="Rewards">
-            <ul className="-my-1">
+            <ol className="mb-2 grid grid-cols-3 items-end gap-2 border-b border-line">
+              {PODIUM.map(([place, coins, step]) => (
+                <li key={place} className="flex flex-col items-center">
+                  <RankMark rank={place} />
+                  <Coins amount={coins} size={16} className="mt-2 text-sm" />
+                  <span aria-hidden="true" className={`mt-2.5 w-full rounded-t-lg bg-fill ${step}`} />
+                </li>
+              ))}
+            </ol>
+            <ul>
               {REWARDS.map(([rank, coins]) => <li key={rank} className="flex items-center justify-between py-2.5 text-sm border-b border-line-soft last:border-0">{rank} <Coins amount={coins} /></li>)}
             </ul>
             <p className="mt-4 hint">The top three also get a badge. Your score has to be above zero for a place reward.</p>

@@ -22,7 +22,7 @@ export default function useChartTip() {
     createPortal(
       <div
         role="tooltip"
-        className="fixed z-[200] pointer-events-none -translate-x-1/2 -translate-y-full px-2.5 py-1.5 rounded-md text-xs whitespace-nowrap bg-[var(--text-primary)] text-[var(--bg-primary)] shadow-lg"
+        className="fixed z-[200] pointer-events-none -translate-x-1/2 -translate-y-full animate-fade px-2.5 py-1.5 rounded-lg text-[13px] font-medium whitespace-nowrap bg-ink text-canvas shadow-pop"
         style={{ top: state.top, left: state.left }}
       >
         {state.text}

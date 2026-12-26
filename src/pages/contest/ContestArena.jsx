@@ -1,198 +1,148 @@
-import { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { Link, useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { useCallback, useEffect, useState } from "react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
-import { Trophy } from "lucide-react";
 import api from "../../api";
-import { AuthContext } from "../../context/AuthContext";
+import CountdownTimer from "../../components/CountdownTimer";
 import EmptyState from "../../components/EmptyState";
-import Markdown from "../../components/Markdown";
+import ExamRoom from "../../components/Contest/ExamRoom";
+import PaperTable from "../../components/Contest/PaperTable";
 import Spinner from "../../components/Spinner";
-import ExamScreen from "../../components/Test/ExamScreen";
+import Page from "../../components/ui/Page";
+import useNow from "../../hooks/useNow";
+import { contestPhase, withLocalClock } from "../../utils/contest";
+import { formatDuration } from "../../utils/day";
 import { errorMessage } from "../../utils/errors";
-import { findParticipant } from "../../utils/contest";
 
-const readSaved = (key) => {
-  try {
-    return JSON.parse(localStorage.getItem(key)) || null;
-  } catch {
-    return null;
-  }
-};
+const INSTRUCTIONS = [
+  "The clock runs on our server. Closing the page does not stop it.",
+  "Your answers are saved while you work. After a crash or a lost connection, open the contest again and continue.",
+  "You can write on one device at a time. Opening the paper somewhere else closes it here.",
+  "When the time is up, the paper is handed in for you.",
+];
+const LIVE_INSTRUCTIONS = [
+  "Scores, ranks and solutions come out after the contest ends, for everyone at once.",
+  "We count how often you leave this page. Admins look at that, and at papers with the same unusual answers.",
+];
 
-const plainText = (value) => (value === null || value === undefined || value === "" ? "–" : String(value));
+/** Why the paper cannot be opened now, if so: [title, text] */
+function whyNot({ contest, virtual, phase }) {
+  const { me } = contest;
+  if (virtual) return contest.resultsAt ? null : ["Virtual mode is not open yet", "It opens when the results of the contest are out."];
+  if (me?.disqualified) return ["You were disqualified from this contest", "Open the contest page to see more."];
+  if (phase === "ended") return ["This contest has ended", "You can still take it in virtual mode when the results are out."];
+  if (!me) return ["You are not registered", "Register on the contest page first."];
+  if (phase === "live" && !contest.questionCount) return ["This contest has no questions yet", "Please try again in a few minutes."];
+  return null;
+}
 
 export default function ContestArena() {
   const { contestId } = useParams();
+  const [params] = useSearchParams();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const { user } = useContext(AuthContext);
-  const userId = user?._id;
-  const isVirtual = searchParams.get("mode") === "virtual";
-  const storageKey = `arena:${userId}:${contestId}:${isVirtual ? "virtual" : "live"}`;
+  const now = useNow();
+  const virtual = params.get("mode") === "virtual";
+  // Kept per tab, so a refresh continues at once, but a second tab has to take over knowingly.
+  const sessionKey = `contest-session:${contestId}:${virtual ? "virtual" : "live"}`;
 
   const [contest, setContest] = useState(null);
-  const [problem, setProblem] = useState(null); // { title, text } when the arena cannot open
-  const [answers, setAnswers] = useState({}); // { problemId: answer }
-  const [marked, setMarked] = useState({}); // { problemId: true } for review
-  const [endsAt, setEndsAt] = useState(null);
-  const [submitting, setSubmitting] = useState(false);
-  const [result, setResult] = useState(null);
-  const [submitError, setSubmitError] = useState(null);
-  const autoSubmitted = useRef(false);
+  const [paper, setPaper] = useState(null);
+  const [error, setError] = useState(null);
+  const [fair, setFair] = useState(false);
+  const [opening, setOpening] = useState(false);
+
+  const finish = useCallback((entryId) => {
+    sessionStorage.removeItem(sessionKey);
+    navigate(`/contest/${contestId}/result${virtual ? `?attempt=${entryId}` : ""}`, { replace: true });
+  }, [contestId, navigate, sessionKey, virtual]);
+
+  const open = useCallback(async () => {
+    setOpening(true);
+    try {
+      const { data } = await api.post(`/contests/${contestId}/enter`, { virtual, sessionId: sessionStorage.getItem(sessionKey) || undefined });
+      sessionStorage.setItem(sessionKey, data.sessionId);
+      setPaper(data);
+    } catch (err) {
+      setPaper(null);
+      setError(errorMessage(err, "Could not open the paper"));
+    } finally {
+      setOpening(false);
+    }
+  }, [contestId, sessionKey, virtual]);
 
   useEffect(() => {
     let current = true;
     setContest(null);
-    setProblem(null);
-    autoSubmitted.current = false;
-
+    setPaper(null);
+    setError(null);
     api
       .get(`/contests/${contestId}`)
-      .then(({ data }) => {
+      .then(async ({ data }) => {
+        const loaded = withLocalClock(data.contest, data.contest.serverNow);
         if (!current) return;
-        const loaded = data.contest;
-        const start = new Date(loaded.startTime).getTime();
-        const end = new Date(loaded.endTime).getTime();
-        const now = Date.now();
-        const participant = findParticipant(loaded, userId);
-
-        if (now < start) return setProblem({ title: "This contest has not started yet", text: "Come back when the countdown ends." });
-        if (isVirtual && now <= end) return setProblem({ title: "Virtual mode is not open yet", text: "It opens after the live contest ends." });
-        if (!isVirtual && participant?.isSubmitted) return setProblem({ title: "You have already submitted this contest" });
-        if (!isVirtual && now > end) return setProblem({ title: "This contest has ended", text: "You can still take it in virtual mode." });
-        if (!isVirtual && !participant) return setProblem({ title: "You are not registered", text: "Register on the contest page, then enter the arena." });
-        if (!loaded.problems?.length) return setProblem({ title: "No problems available", text: "Questions have not been added to this contest." });
-
-        const saved = readSaved(storageKey);
-        setAnswers(saved?.answers || {});
-        setEndsAt(isVirtual ? saved?.endsAt || now + (end - start) : end);
-        setMarked(saved?.marked || {});
-        setContest(loaded);
+        if (!virtual && loaded.me?.submittedAt) return navigate(`/contest/${contestId}/result`, { replace: true });
+        const running = virtual ? loaded.attempts.some((a) => !a.submittedAt) : loaded.me?.startedAt && contestPhase(loaded) === "live";
+        if (running && sessionStorage.getItem(sessionKey)) await open();
+        if (current) setContest({ ...loaded, running: Boolean(running) });
       })
-      .catch((err) => current && setProblem({ title: "Could not open the arena", text: errorMessage(err) }));
-
+      .catch((err) => current && setError(errorMessage(err, "Could not open this contest")));
     return () => {
       current = false;
     };
-  }, [contestId, userId, isVirtual, storageKey]);
+  }, [contestId, navigate, open, sessionKey, virtual]);
 
-  // Answers survive a refresh or a closed tab.
-  useEffect(() => {
-    if (contest && endsAt && !result) localStorage.setItem(storageKey, JSON.stringify({ answers, marked, endsAt }));
-  }, [contest, answers, marked, endsAt, result, storageKey]);
-
-  const submit = useCallback(async () => {
-    setSubmitting(true);
-    setSubmitError(null);
-    try {
-      const { data } = await api.post("/submissions/bulk", {
-        contestId,
-        isVirtual,
-        submissions: Object.entries(answers).map(([problemId, answer]) => ({ problemId, answer })),
-      });
-      localStorage.removeItem(storageKey);
-      setResult(data);
-    } catch (err) {
-      if (err.response?.status === 409) localStorage.removeItem(storageKey);
-      setSubmitError(errorMessage(err, "Submission failed. Please try again."));
-    } finally {
-      setSubmitting(false);
-    }
-  }, [answers, contestId, isVirtual, storageKey]);
-
-  // Submit once, by itself, when the time is up.
-  useEffect(() => {
-    if (!contest || !endsAt || result) return undefined;
-    const timer = setInterval(() => {
-      if (Date.now() < endsAt || autoSubmitted.current || submitting) return;
-      autoSubmitted.current = true;
-      toast("Time is up. Submitting your answers.");
-      submit();
-    }, 500);
-    return () => clearInterval(timer);
-  }, [contest, endsAt, result, submitting, submit]);
-
-  if (problem) {
+  const backLink = <Link to={`/contest/${contestId}`} className="btn btn-primary">Go to the contest page</Link>;
+  if (error) return <EmptyState title="The paper did not open" text={error}>{backLink}</EmptyState>;
+  if (paper) {
     return (
-      <EmptyState title={problem.title} text={problem.text}>
-        <Link to={`/contest/${contestId}`} className="mt-3 px-6 py-3 rounded-xl bg-[var(--brand-orange)] text-black font-bold">
-          Go to the contest page
-        </Link>
-      </EmptyState>
+      <ExamRoom
+        key={paper.sessionId} contestId={contestId} paper={paper} onFinished={finish}
+        onReopen={() => {
+          sessionStorage.removeItem(sessionKey);
+          toast("Opening the paper here");
+          open();
+        }}
+      />
     );
   }
   if (!contest) return <Spinner className="min-h-screen" />;
 
-  if (result) {
-    return (
-      <div className="min-h-screen w-full max-w-3xl mx-auto px-4 py-10">
-        <Trophy className="w-10 h-10 mb-4 text-[var(--brand-orange)]" />
-        <h1 className="text-2xl font-semibold">{isVirtual ? "Virtual contest finished" : "Contest submitted"}</h1>
-        <p className="mt-1 mb-6 text-sm text-[var(--text-secondary)]">
-          {isVirtual ? "Virtual attempts do not change your rating or the leaderboard." : "Final ranks and ratings come out after the contest ends."}
-        </p>
-        <dl className="grid grid-cols-3 gap-3 mb-6">
-          {[
-            ["Score", `${result.score} / ${result.maxScore}`],
-            ["Correct", `${result.solved} / ${result.total}`],
-            ["Attempted", result.attempted],
-          ].map(([label, value]) => (
-            <div key={label} className="p-4 rounded-xl bg-[var(--bg-secondary)]">
-              <dt className="text-xs text-[var(--text-tertiary)] mb-1">{label}</dt>
-              <dd className="text-lg font-semibold">{String(value).replace("-", "−")}</dd>
-            </div>
-          ))}
-        </dl>
-        <Link to={`/contest/${contestId}`} replace className="inline-block mb-8 px-5 py-2.5 rounded-lg text-sm font-semibold bg-[var(--brand-orange)] text-[#1a1a1a]">Go to the contest page</Link>
-        {result.review && (
-          <div className="space-y-2">
-            {result.review.map((item, i) => (
-              <details key={item.problemId} className="rounded-xl bg-[var(--bg-secondary)] p-4">
-                <summary className="cursor-pointer text-sm font-medium">
-                  {i + 1}. {item.title}{" "}
-                  <span className={item.correct ? "text-[var(--color-success)]" : "text-[var(--color-error)]"}>
-                    {item.correct ? "Correct" : item.answer === null ? "Not answered" : "Wrong"}
-                  </span>
-                  {item.marks !== undefined && <span className="text-[var(--text-tertiary)]"> ({item.marks > 0 ? "+" : ""}{String(item.marks).replace("-", "−")})</span>}
-                </summary>
-                <div className="mt-3 space-y-2 text-sm text-[var(--text-secondary)]">
-                  <p>Your answer: <Markdown inline>{plainText(item.answer)}</Markdown></p>
-                  <p>Correct answer: <Markdown inline>{plainText(item.correctAnswer)}</Markdown></p>
-                  {item.solution && <Markdown className="prose-sm">{item.solution}</Markdown>}
-                </div>
-              </details>
-            ))}
-          </div>
+  const phase = contestPhase(contest, now);
+  const blocked = whyNot({ contest, virtual, phase });
+  if (blocked) return <EmptyState title={blocked[0]} text={blocked[1]}>{backLink}</EmptyState>;
+
+  const waiting = !virtual && phase === "upcoming";
+  const needsPromise = !virtual && !contest.running;
+  const facts = [virtual && "Virtual contest", formatDuration(contest.closesAt - contest.startsAt), contest.questionCount > 0 && `${contest.questionCount} questions`, contest.paper.maxScore > 0 && `${contest.paper.maxScore} marks`];
+  return (
+    <Page width="narrow" back={["Contest page", `/contest/${contestId}`]} title={contest.title} description={facts.filter(Boolean).join(" · ")} className="pt-10 sm:pt-14">
+      <div className="space-y-4">
+        {contest.paper.sections.length > 0 && <section className="card p-5 sm:p-6"><h2 className="mb-2 text-lg">The paper</h2><PaperTable paper={contest.paper} /></section>}
+
+        <section className="card p-5 sm:p-6">
+          <h2 className="mb-3 text-lg">Before you start</h2>
+          <ol className="list-decimal pl-5 space-y-2 text-muted marker:text-faint">
+            {[...INSTRUCTIONS, ...(virtual ? ["A virtual attempt does not change your rating. You see your result right after it."] : LIVE_INSTRUCTIONS)].map((line) => <li key={line}>{line}</li>)}
+          </ol>
+        </section>
+
+        {needsPromise && (
+          <label className="option items-start p-5" data-state={fair ? "chosen" : undefined}>
+            <input type="checkbox" checked={fair} onChange={(e) => setFair(e.target.checked)} className="mt-1 w-[18px] h-[18px] shrink-0 accent-brand" />
+            <span>I will work alone, without AI tools, other people or solutions from the internet. I know that I can be disqualified if I do not.</span>
+          </label>
         )}
       </div>
-    );
-  }
 
-  return (
-    <ExamScreen
-      title={contest.title}
-      note={isVirtual ? "Virtual contest" : "Live contest"}
-      status="Answers are kept in this browser until you submit"
-      questions={contest.problems}
-      answers={answers}
-      marked={marked}
-      endsAt={endsAt}
-      marksOf={(problem) => `+${problem.points ?? 1} / ${problem.negativePoints ? `−${problem.negativePoints}` : 0}`}
-      onAnswer={(problemId, value) =>
-        setAnswers((prev) => {
-          const next = { ...prev, [problemId]: value };
-          if (!value) delete next[problemId];
-          return next;
-        })
-      }
-      onMark={(problemId, value) => setMarked((prev) => ({ ...prev, [problemId]: value }))}
-      onQuit={() => {
-        const text = "Leave the test? Your answers stay saved in this browser and the clock keeps running. Nothing is submitted until you come back and submit.";
-        if (window.confirm(text)) navigate(`/contest/${contestId}`);
-      }}
-      onSubmit={submit}
-      submitting={submitting}
-      submitError={submitError}
-    />
+      <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+        <button onClick={open} disabled={waiting || opening || (needsPromise && !fair)} className="btn btn-lg btn-primary max-sm:w-full">
+          {opening ? "Opening…" : contest.running ? "Continue" : virtual ? "Start virtual contest" : "Start"}
+        </button>
+        {(waiting || (!virtual && phase === "live")) && (
+          <span className="text-muted">
+            {waiting ? "Opens in" : "Ends in"} <CountdownTimer target={waiting ? contest.startsAt : contest.closesAt} className="font-semibold text-ink" />
+          </span>
+        )}
+      </div>
+    </Page>
   );
 }

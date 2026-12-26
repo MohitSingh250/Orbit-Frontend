@@ -1,0 +1,221 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
+import api from "../../api";
+import EmptyState from "../EmptyState";
+import ExamScreen from "./ExamScreen";
+import confirmAction from "../../utils/confirm";
+import { errorMessage } from "../../utils/errors";
+
+const SAVE_AFTER = 700;
+const RETRY_EVERY = 3000;
+const HEARTBEAT_EVERY = 60000; // also brings news of extra time
+const GRACE = 25000; // the server accepts the last answers for 30 seconds after the end
+const SAVE_TEXT = { saved: "All answers saved", saving: "Saving…", failed: "Offline. Your answers will be sent when you are back." };
+
+const pick = (questions, field) => Object.fromEntries(questions.map((q) => [q._id, q[field]]));
+const toLocalClock = ({ endsAt, serverNow }) => new Date(endsAt).getTime() + Date.now() - new Date(serverNow).getTime();
+const readBackup = (key, sessionId) => {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(key));
+    return saved?.sessionId === sessionId ? saved.changes : {};
+  } catch {
+    return {};
+  }
+};
+
+/** The running paper. The server holds the answers and the clock; this keeps both in step with the screen. */
+export default function ExamRoom({ contestId, paper, onReopen, onFinished }) {
+  const navigate = useNavigate();
+  const { entryId, sessionId, virtual, questions } = paper;
+  const backupKey = `contest-unsaved:${entryId}`;
+  const [restored] = useState(() => readBackup(backupKey, sessionId));
+  const [answers, setAnswers] = useState(() => ({ ...pick(questions, "answer"), ...Object.fromEntries(Object.entries(restored).filter(([, c]) => c.answer !== undefined).map(([id, c]) => [id, c.answer])) }));
+  const [marked, setMarked] = useState(() => pick(questions, "marked"));
+  const [endsAt, setEndsAt] = useState(() => toLocalClock(paper));
+  const [saveState, setSaveState] = useState("saved");
+  const [closed, setClosed] = useState(null);
+  const [away, setAway] = useState(paper.away.count);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState(null);
+
+  const latest = useRef({});
+  latest.current = { answers, marked, endsAt };
+  const unsaved = useRef(restored); // question id -> what changed since the last save
+  const saving = useRef(false);
+  const handingIn = useRef(false);
+  const saveTimer = useRef(null);
+  const awayTotal = useRef({ ...paper.away });
+  const seconds = useRef(pick(questions, "seconds"));
+  const watching = useRef({ id: null, since: null }); // the question on the screen, and since when
+
+  const countTime = useCallback(() => {
+    const { id, since } = watching.current;
+    if (id && since) seconds.current[id] += (Date.now() - since) / 1000;
+    if (since) watching.current.since = Date.now();
+  }, []);
+  const timeOf = (id) => Math.round(seconds.current[id]);
+
+  const onQuestion = useCallback((id) => {
+    countTime();
+    const before = watching.current.id;
+    if (before) unsaved.current[before] = { ...unsaved.current[before] }; // sends its time with the next save
+    watching.current = { id, since: Date.now() };
+  }, [countTime]);
+
+  const save = useCallback(async (heartbeat = false) => {
+    const changes = unsaved.current;
+    if (saving.current || handingIn.current || (!heartbeat && !Object.keys(changes).length)) return;
+    countTime();
+    const { id } = watching.current;
+    const batch = id ? { ...changes, [id]: { ...changes[id] } } : changes;
+    unsaved.current = {};
+    saving.current = true;
+    try {
+      const { data } = await api.put(`/contests/entries/${entryId}`, {
+        sessionId, away: awayTotal.current, answers: Object.entries(batch).map(([problemId, change]) => ({ problemId, ...change, seconds: timeOf(problemId) })),
+      });
+      const end = toLocalClock(data);
+      if (Math.abs(end - latest.current.endsAt) > 2000) {
+        if (end - latest.current.endsAt > 30000) toast("The organisers gave everyone more time.");
+        setEndsAt(end);
+      }
+      if (!Object.keys(unsaved.current).length) {
+        sessionStorage.removeItem(backupKey);
+        setSaveState("saved");
+      }
+    } catch (err) {
+      if ([403, 404, 409].includes(err.response?.status)) {
+        if (!handingIn.current) setClosed(errorMessage(err));
+      } else {
+        for (const [key, change] of Object.entries(changes)) unsaved.current[key] = { ...change, ...unsaved.current[key] };
+        setSaveState("failed");
+      }
+    } finally {
+      saving.current = false;
+    }
+  }, [backupKey, countTime, entryId, sessionId]);
+
+  const change = (problemId, patch) => {
+    unsaved.current[problemId] = { ...unsaved.current[problemId], ...patch };
+    sessionStorage.setItem(backupKey, JSON.stringify({ sessionId, changes: unsaved.current }));
+    setSaveState("saving");
+    clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(save, SAVE_AFTER);
+  };
+
+  const submit = useCallback(async () => {
+    if (handingIn.current) return false;
+    handingIn.current = true;
+    setSubmitting(true);
+    setSubmitError(null);
+    countTime();
+    try {
+      const now = latest.current;
+      await api.post(`/contests/entries/${entryId}/submit`, {
+        sessionId, away: awayTotal.current,
+        answers: Object.keys(now.answers).map((problemId) => ({ problemId, answer: now.answers[problemId], marked: Boolean(now.marked[problemId]), seconds: timeOf(problemId) })),
+      });
+      sessionStorage.removeItem(backupKey);
+      onFinished(entryId);
+      return true;
+    } catch (err) {
+      handingIn.current = false;
+      setSubmitting(false);
+      if ([403, 404, 409].includes(err.response?.status)) setClosed(errorMessage(err));
+      else setSubmitError(errorMessage(err, "Could not submit. Try again."));
+      return false;
+    }
+  }, [backupKey, countTime, entryId, onFinished, sessionId]);
+
+  useEffect(() => {
+    if (closed) return undefined;
+    // Normally a save follows each change; this one repeats saves that failed.
+    let last = Date.now();
+    const saver = setInterval(() => {
+      const quiet = Date.now() - last >= HEARTBEAT_EVERY;
+      if (quiet || Object.keys(unsaved.current).length) last = Date.now();
+      save(quiet);
+    }, RETRY_EVERY);
+
+    let left = null;
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") {
+        countTime();
+        watching.current.since = null;
+        left = Date.now();
+        save();
+      } else {
+        watching.current.since = Date.now();
+        if (left && !virtual) {
+          const total = awayTotal.current;
+          awayTotal.current = { count: total.count + 1, seconds: Math.round(total.seconds + (Date.now() - left) / 1000) };
+          setAway(total.count + 1);
+          save(true);
+        }
+        left = null;
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      clearInterval(saver);
+      clearTimeout(saveTimer.current);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [closed, countTime, save, virtual]);
+
+  // Hands the paper in when the time is up. Without a connection the answers saved so far count.
+  useEffect(() => {
+    if (closed) return undefined;
+    let nextTry = 0;
+    const timer = setInterval(async () => {
+      const now = Date.now();
+      if (now < endsAt || now < nextTry || handingIn.current) return;
+      if (!nextTry) toast("Time is up. Submitting your answers.");
+      nextTry = now + RETRY_EVERY;
+      if (!(await submit()) && Date.now() > endsAt + GRACE) onFinished(entryId);
+    }, 500);
+    return () => clearInterval(timer);
+  }, [closed, endsAt, entryId, onFinished, submit]);
+
+  if (closed) {
+    return (
+      <EmptyState title="This page is no longer writing your paper" text={`${closed}. Everything saved before that is safe.`}>
+        <button onClick={onReopen} className="btn btn-primary">Continue here</button>
+        <button onClick={() => navigate(`/contest/${contestId}`)} className="btn btn-secondary">Contest page</button>
+      </EmptyState>
+    );
+  }
+
+  return (
+    <ExamScreen
+      title={paper.title}
+      note={virtual ? "Virtual contest" : "Live contest"}
+      status={SAVE_TEXT[saveState]}
+      notice={!virtual && away > 0 && `You left this page ${away === 1 ? "once" : `${away} times`}. The organisers can see that. Stay here until you submit.`}
+      noCopy={!virtual}
+      questions={questions}
+      answers={answers}
+      marked={marked}
+      endsAt={endsAt}
+      onQuestion={onQuestion}
+      onAnswer={(problemId, answer) => {
+        setAnswers((prev) => ({ ...prev, [problemId]: answer }));
+        change(problemId, { answer });
+      }}
+      onMark={(problemId, value) => {
+        setMarked((prev) => ({ ...prev, [problemId]: value }));
+        change(problemId, { marked: value });
+      }}
+      onQuit={async () => {
+        const leave = await confirmAction({ title: "Leave the paper?", text: "Your answers are saved, but the clock keeps running. You can come back until the time is up.", action: "Leave" });
+        if (!leave || handingIn.current) return; // the time can run out while the question is open
+        await save();
+        navigate(`/contest/${contestId}`);
+      }}
+      onSubmit={submit}
+      submitting={submitting}
+      submitError={submitError}
+    />
+  );
+}

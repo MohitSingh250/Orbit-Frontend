@@ -4,7 +4,10 @@ import { Toaster } from "react-hot-toast";
 
 import Header from "./components/Header";
 import Footer from "./components/Footer";
+import MobileNav from "./components/MobileNav";
 import Spinner from "./components/Spinner";
+import ConfirmHost from "./components/ui/ConfirmHost";
+import { PageSkeleton } from "./components/ui/Skeleton";
 import AdminRoute from "./components/AdminRoute";
 import PrivateRoute from "./components/PrivateRoute";
 import CreateListModal from "./components/ProblemList/CreateListModal";
@@ -23,8 +26,6 @@ const Settings = lazy(() => import("./pages/Settings"));
 const Progress = lazy(() => import("./pages/Progress"));
 const Notebook = lazy(() => import("./pages/Notebook"));
 const Revision = lazy(() => import("./pages/Revision"));
-const MockTests = lazy(() => import("./pages/tests/MockTests"));
-const TestPage = lazy(() => import("./pages/tests/TestPage"));
 
 const ProblemList = lazy(() => import("./pages/ProblemList"));
 const ProblemDetail = lazy(() => import("./pages/ProblemDetail"));
@@ -42,6 +43,7 @@ const StudyPlanDetail = lazy(() => import("./pages/StudyPlan/StudyPlanDetail"));
 const ContestList = lazy(() => import("./pages/contest/ContestList"));
 const ContestDetail = lazy(() => import("./pages/contest/ContestDetail"));
 const ContestArena = lazy(() => import("./pages/contest/ContestArena"));
+const ContestResult = lazy(() => import("./pages/contest/ContestResult"));
 const ContestLeaderboard = lazy(() => import("./pages/contest/ContestLeaderboard"));
 const GlobalLeaderboard = lazy(() => import("./pages/contest/GlobalLeaderboard"));
 
@@ -64,6 +66,7 @@ const EditProblem = lazy(() => import("./pages/admin/EditProblem"));
 const ContestManagement = lazy(() => import("./pages/admin/ContestManagement"));
 const CreateContest = lazy(() => import("./pages/admin/CreateContest"));
 const EditContest = lazy(() => import("./pages/admin/EditContest"));
+const ContestIntegrity = lazy(() => import("./pages/admin/ContestIntegrity"));
 const ContestProblemManagement = lazy(() => import("./pages/admin/ContestProblemManagement"));
 const CreateContestProblem = lazy(() => import("./pages/admin/CreateContestProblem"));
 const AddContestProblem = lazy(() => import("./pages/admin/AddContestProblem"));
@@ -76,6 +79,12 @@ const RedeemCodes = lazy(() => import("./pages/admin/RedeemCodes"));
 const INFO_PAGES = ["terms", "privacy", "help", "jobs", "bug-bounty", "students"];
 
 const NO_FOOTER = ["/problems", "/admin", "/login", "/signup", "/forgot-password", "/reset-password", "/quest/problem"];
+const TOAST = {
+  duration: 3500,
+  style: { background: "var(--bg-secondary)", color: "var(--text-primary)", border: "1px solid var(--border-primary)", borderRadius: 12, boxShadow: "var(--shadow-lg)", fontSize: 14, fontWeight: 500 },
+  success: { iconTheme: { primary: "var(--color-success)", secondary: "var(--bg-secondary)" } },
+  error: { iconTheme: { primary: "var(--color-error)", secondary: "var(--bg-secondary)" } },
+};
 
 export default function App() {
   const { user, loading } = useContext(AuthContext);
@@ -88,13 +97,18 @@ export default function App() {
 
   const fullScreen = pathname.endsWith("/arena") || pathname.startsWith("/quest/problem");
   const isAdmin = pathname.startsWith("/admin");
+  const isHome = pathname === "/";
+  const showFooter = !fullScreen && !NO_FOOTER.some((p) => pathname.startsWith(p));
+  // One problem fills the screen, so the tab bar would only cover its Submit button.
+  const showMobileNav = !fullScreen && !isAdmin && !isHome && !/^\/problems\/./.test(pathname);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg-primary)] text-[var(--text-primary)] relative">
-      <Toaster position="top-center" reverseOrder={false} />
-      {!fullScreen && !isAdmin && pathname !== "/" && <Header />}
+    <div className="min-h-dvh flex flex-col bg-canvas text-ink relative">
+      <Toaster position="top-center" toastOptions={TOAST} containerStyle={{ top: 72 }} />
+      <ConfirmHost />
+      {!fullScreen && !isAdmin && !isHome && <Header />}
 
-      <Suspense fallback={<Spinner />}>
+      <Suspense fallback={isHome || isAdmin || fullScreen ? <Spinner /> : <PageSkeleton />}>
         <Routes>
           <Route
             path="/"
@@ -130,7 +144,8 @@ export default function App() {
           <Route path="/premium" element={<Premium />} />
           <Route path="/features" element={<Features />} />
           <Route path="/profile/:id" element={<Profile />} />
-          <Route path="/assessment" element={<Navigate to="/tests" replace />} />
+          {/* Mock tests became contests; old links still work */}
+          {["/assessment", "/tests", "/tests/:id"].map((path) => <Route key={path} path={path} element={<Navigate to="/contests" replace />} />)}
           {INFO_PAGES.map((page) => (
             <Route key={page} path={`/${page}`} element={<InfoPage page={page} />} />
           ))}
@@ -140,8 +155,6 @@ export default function App() {
             <Route path="/notebook" element={<Notebook />} />
             <Route path="/progress" element={<Progress />} />
             <Route path="/revision" element={<Revision />} />
-            <Route path="/tests" element={<MockTests />} />
-            <Route path="/tests/:id" element={<TestPage />} />
             <Route path="/points" element={<Points />} />
             <Route path="/orders" element={<Orders />} />
             <Route path="/settings" element={<Settings />} />
@@ -149,6 +162,7 @@ export default function App() {
             <Route path="/contribute" element={<Contribute />} />
             <Route path="/quest/problem/:id" element={<QuestProblem />} />
             <Route path="/contest/:contestId/arena" element={<ContestArena />} />
+            <Route path="/contest/:contestId/result" element={<ContestResult />} />
           </Route>
 
           <Route path="/admin" element={<AdminRoute />}>
@@ -162,6 +176,7 @@ export default function App() {
               <Route path="contests/create" element={<CreateContest />} />
               <Route path="contests/edit/:id" element={<EditContest />} />
               <Route path="contests/:contestId/problems" element={<ContestProblemManagement />} />
+              <Route path="contests/:contestId/integrity" element={<ContestIntegrity />} />
               <Route path="contests/problems/add" element={<AddContestProblem />} />
               <Route path="contests/:contestId/problems/create" element={<CreateContestProblem />} />
               <Route path="contests/:contestId/problems/edit/:problemId" element={<EditContestProblem />} />
@@ -180,7 +195,13 @@ export default function App() {
         </Routes>
       </Suspense>
 
-      {!fullScreen && !NO_FOOTER.some((p) => pathname.startsWith(p)) && <Footer />}
+      {showFooter && <Footer />}
+      {showMobileNav && (
+        <>
+          {!showFooter && <div className="h-[var(--mobile-nav-h)] shrink-0" />}
+          <MobileNav />
+        </>
+      )}
 
       <CreateListModal
         key={`${isCreateModalOpen}-${editingList?._id || "new"}`}

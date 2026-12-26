@@ -21,6 +21,7 @@ export default function ProblemFilters({ filters, setFilters }) {
   const { user } = useContext(AuthContext);
   const navigate = useNavigate();
   const panel = useRef(null);
+  const topicRow = useRef(null);
   const [options, setOptions] = useState(null); // { topics, tags, subjects }
   const [exams, setExams] = useState([]);
   const [search, setSearch] = useState(filters.q);
@@ -64,6 +65,13 @@ export default function ProblemFilters({ filters, setFilters }) {
     return () => clearTimeout(timer);
   }, [search, setFilters, filters.q]);
 
+  // The chosen topic can be far to the right; the row scrolls to it.
+  useEffect(() => {
+    const row = topicRow.current;
+    const chip = filters.topic && row?.querySelector("[aria-pressed=true]");
+    if (chip) row.scrollTo({ left: chip.offsetLeft - row.offsetLeft - 48, behavior: "smooth" });
+  }, [filters.topic, filters.subject, options, allTopics]);
+
   const tags = filters.tags ? filters.tags.split(",") : [];
   const without = (tag) => tags.filter((t) => t !== tag).join(",");
   // What is chosen, in words. A click on a chip removes that filter.
@@ -101,11 +109,11 @@ export default function ProblemFilters({ filters, setFilters }) {
       </div>
 
       <div className="flex items-start gap-2">
-        <div className={`flex-1 flex flex-wrap gap-2 ${allTopics ? "" : "h-8 overflow-hidden"}`}>
+        <div ref={topicRow} className={`flex-1 min-w-0 flex gap-2 ${allTopics ? "flex-wrap" : "chip-row overflow-x-auto no-scrollbar"}`}>
           {!options && [1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-8 w-28 !rounded-full" />)}
           {options && topics.length === 0 && <span className="py-1.5 text-sm text-faint">No topics found</span>}
           {topics.map((topic) => (
-            <button key={topic.id} onClick={() => set({ topic: filters.topic === topic.id ? "" : topic.id })} aria-pressed={filters.topic === topic.id} className="chip">
+            <button key={topic.id} onClick={() => set({ topic: filters.topic === topic.id ? "" : topic.id })} aria-pressed={filters.topic === topic.id} className="chip shrink-0">
               {topic.label} <span className="text-xs opacity-65 tabular-nums">{topic.count}</span>
             </button>
           ))}

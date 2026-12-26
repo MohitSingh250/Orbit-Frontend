@@ -6,6 +6,7 @@ import { AuthContext } from "../context/AuthContext";
 import Difficulty from "./ui/Difficulty";
 import { RowsSkeleton } from "./ui/Skeleton";
 import StatusRing from "./ui/StatusRing";
+import { subjectName, subjectStyle } from "../utils/subjects";
 
 const HighlightText = ({ text, query }) => {
   const wanted = query?.trim();
@@ -49,10 +50,18 @@ export default function ProblemTable({ problems, loading, searchQuery, onRemove 
             <tr key={problem._id} className="group">
               <td className="!pr-0"><span className="flex"><StatusRing status={problem.status === "solved" || solvedIds.has(problem._id) ? "solved" : problem.status} /></span></td>
               <td className="!p-0">
-                <Link to={`/problems/${problem._id}`} className="flex items-center gap-2 px-3.5 py-3 font-medium">
-                  <span className="group-hover:underline decoration-line underline-offset-4"><HighlightText text={problem.title} query={searchQuery} /></span>
-                  {problem.isPremium && <Lock size={13} className="text-brand-text shrink-0" aria-label="Premium problem" />}
-                  {problem.exam && <span className="tag hidden md:inline-flex">{[problem.exam, problem.examYear].filter(Boolean).join(" ")}</span>}
+                <Link to={`/problems/${problem._id}`} className="block px-3.5 py-2">
+                  <span className="flex items-center gap-2 font-semibold">
+                    <span className="group-hover:text-brand-text transition-colors"><HighlightText text={problem.title} query={searchQuery} /></span>
+                    {problem.isPremium && <Lock size={13} className="text-brand-text shrink-0" aria-label="Premium problem" />}
+                    {problem.exam && <span className="tag hidden md:inline-flex">{[problem.exam, problem.examYear].filter(Boolean).join(" ")}</span>}
+                  </span>
+                  {problem.subject && (
+                    <span className="mt-0.5 flex items-center gap-2 text-[13px] text-faint">
+                      <span aria-hidden="true" className="w-1.5 h-1.5 shrink-0 rounded-full" style={{ backgroundColor: subjectStyle(problem.subject).color }} />
+                      {[subjectName(problem.subject), problem.topics?.[0]].filter(Boolean).join(", ")}
+                    </span>
+                  )}
                 </Link>
               </td>
               <td className="hidden sm:table-cell text-right !normal-nums text-muted">{problem.acceptance == null ? "–" : `${problem.acceptance}%`}</td>

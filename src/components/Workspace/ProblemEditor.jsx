@@ -1,172 +1,103 @@
-import React from "react";
-import { ArrowRight, Play, Send, RotateCcw } from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import { ArrowRight, CheckCircle2, Clock3, Lock, RotateCcw, XCircle } from "lucide-react";
+import EmptyState from "../EmptyState";
 import Markdown from "../Markdown";
 import Stopwatch from "./Stopwatch";
 
-/** Quests move on with `nextProblemId` and `onNextProblem`; the library links to `nextProblem`. */
+const VERDICTS = {
+  success: [CheckCircle2, "notice-success"],
+  error: [XCircle, "notice-error"],
+  info: [Clock3, "notice-info"],
+};
+const HEADINGS = {
+  mcq_single: "Choose one answer",
+  mcq_multi: "Choose every correct answer",
+  numeric: "Enter a number",
+  expression: "Enter an expression",
+  manual: "Write your solution",
+};
+
+/** The answer sheet. Quests move on with `nextProblemId` and `onNextProblem`; the library links to `nextProblem`. */
 export default function ProblemEditor({ problem, answer, setAnswer, submit, submitting, msg, startedAt, nextProblemId, onNextProblem, nextProblem, onOpenSolutions }) {
+  const [checked, setChecked] = useState(null); // The answer the last verdict is about
   if (!problem) return null;
   if (problem.locked) {
-    return <div className="h-full flex items-center justify-center p-6 text-sm text-[var(--text-secondary)] bg-[var(--bg-secondary)]">You can answer this problem with Orbit Premium.</div>;
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center gap-3 p-8 text-sm text-muted text-center">
+        <Lock size={22} className="text-brand-text" /> You can answer this problem with Orbit Premium.
+      </div>
+    );
   }
 
+  const { inputType, options = [] } = problem;
+  const multi = inputType === "mcq_multi";
+  const chosen = multi ? String(answer || "").split(",").filter(Boolean) : [answer];
+  const choose = (id) => setAnswer(!multi ? id : (chosen.includes(id) ? chosen.filter((c) => c !== id) : [...chosen, id]).sort().join(","));
+  const send = () => {
+    setChecked(answer);
+    submit();
+  };
+
+  const verdict = msg && checked === answer ? msg : null;
+  const solvedNow = verdict?.type === "success";
+  const stateOf = (id) => {
+    if (!chosen.includes(id)) return undefined;
+    if (solvedNow) return "right";
+    return verdict?.type === "error" && problem.attempted ? "wrong" : "chosen";
+  };
+  const [Icon, tone] = VERDICTS[verdict?.type] || [];
+  const onEnter = (e) => e.key === "Enter" && send();
+
   return (
-    <div className="flex flex-col h-full bg-[var(--bg-secondary)] border-l border-[var(--border-primary)]">
-      {/* Editor Header */}
-      <div className="h-10 flex items-center px-4 border-b border-[var(--border-primary)] bg-[var(--bg-tertiary)]">
-        <span className="text-xs font-medium text-[var(--text-secondary)]">
-           Answer
-        </span>
+    <div className="flex flex-col flex-1 min-h-0">
+      <div className="flex items-center h-12 shrink-0 px-4 sm:px-6 border-b border-line">
+        <h2 className="text-sm">{HEADINGS[inputType] || "Your answer"}</h2>
         {startedAt && <span className="ml-auto"><Stopwatch since={startedAt} /></span>}
       </div>
 
-      {/* Editor Content */}
-      <div className="flex-1 p-4 overflow-y-auto">
-         
-         {/* MCQ Input */}
-         {problem.inputType === "mcq_single" && (
-            <div className="space-y-3">
-               <p className="text-sm text-[var(--text-primary)] font-medium mb-2">Select the correct option:</p>
-               {problem.options?.map((o) => (
-               <label
-                  key={o.id}
-                  className={`
-                     flex items-center p-3 rounded-lg border cursor-pointer transition-all
-                     ${answer === o.id 
-                        ? "bg-[var(--brand-orange)]/10 border-[var(--brand-orange)]" 
-                        : "bg-[var(--bg-tertiary)] border-[var(--border-secondary)] hover:border-[var(--text-secondary)]"}
-                  `}
-               >
-                  <input
-                     type="radio"
-                     name="opt"
-                     value={o.id}
-                     checked={answer === o.id}
-                     onChange={(e) => setAnswer(e.target.value)}
-                     className="hidden"
-                  />
-                  <div className={`w-4 h-4 rounded-full border flex items-center justify-center mr-3 ${
-                     answer === o.id ? "border-[var(--brand-orange)]" : "border-[var(--text-secondary)]"
-                  }`}>
-                     {answer === o.id && <div className="w-2 h-2 rounded-full bg-[var(--brand-orange)]" />}
-                  </div>
-                  <span className="text-sm text-[var(--text-primary)]">
-                     <span className="font-bold mr-2">{o.id}.</span> <Markdown inline>{o.text}</Markdown>
-                  </span>
-               </label>
-               ))}
-            </div>
-         )}
+      <div className="flex-1 min-h-0 p-4 sm:p-6 lg:overflow-y-auto">
+        {inputType?.startsWith("mcq") && (
+          <div className="space-y-2.5" role={multi ? "group" : "radiogroup"} aria-label={HEADINGS[inputType]}>
+            {options.length === 0 && <EmptyState compact title="No options yet" text="The options of this question are missing." />}
+            {options.map((o) => (
+              <label key={o.id} className="option" data-state={stateOf(o.id)}>
+                <input type={multi ? "checkbox" : "radio"} name="opt" value={o.id} checked={chosen.includes(o.id)} onChange={() => choose(o.id)} className="sr-only" />
+                <span className="bubble" aria-hidden="true">{o.id}</span>
+                <span className="min-w-0 break-words"><span className="sr-only">{o.id}. </span><Markdown inline>{o.text}</Markdown></span>
+              </label>
+            ))}
+          </div>
+        )}
+        {inputType === "numeric" && (
+          <input type="number" step="any" aria-label="Your answer" value={answer} onChange={(e) => setAnswer(e.target.value)} onKeyDown={onEnter} placeholder="For example: 9.8" className="input !min-h-[52px] !text-lg tabular-nums" />
+        )}
+        {inputType === "expression" && (
+          <input aria-label="Your answer" value={answer} onChange={(e) => setAnswer(e.target.value)} onKeyDown={onEnter} placeholder="For example: 2x + 3" spellCheck="false" className="input !min-h-[52px] !text-lg" />
+        )}
+        {inputType === "manual" && (
+          <textarea aria-label="Your answer" value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Explain every step. This answer is checked by hand." spellCheck="false" className="input min-h-[220px] lg:min-h-[320px] resize-y" />
+        )}
 
-         {/* Numeric Input */}
-         {problem.inputType === "numeric" && (
-            <div className="space-y-2">
-               <p className="text-sm text-[var(--text-primary)] font-medium">Enter your answer:</p>
-               <input
-               type="number"
-               step="any"
-               aria-label="Your answer"
-               value={answer}
-               onChange={(e) => setAnswer(e.target.value)}
-               onKeyDown={(e) => e.key === "Enter" && submit()}
-               placeholder="Type your numerical answer here..."
-               className="
-                  w-full bg-[var(--bg-tertiary)] text-[var(--text-primary)] 
-                  border border-[var(--border-secondary)] rounded-lg px-4 py-3
-                  focus:outline-none focus:border-[var(--brand-orange)]
-                  font-mono text-sm
-               "
-               />
-            </div>
-         )}
-
-         {/* Expression Input */}
-         {problem.inputType === "expression" && (
-            <div className="space-y-2">
-               <p className="text-sm text-[var(--text-primary)] font-medium">Enter your answer:</p>
-               <input
-               aria-label="Your answer"
-               value={answer}
-               onChange={(e) => setAnswer(e.target.value)}
-               onKeyDown={(e) => e.key === "Enter" && submit()}
-               placeholder="For example: 2x + 3"
-               spellCheck="false"
-               className="
-                  w-full bg-[var(--bg-tertiary)] text-[var(--text-primary)] 
-                  border border-[var(--border-secondary)] rounded-lg px-4 py-3
-                  focus:outline-none focus:border-[var(--brand-orange)]
-                  font-mono text-sm
-               "
-               />
-            </div>
-         )}
-
-         {/* Manual / Text Input */}
-         {problem.inputType === "manual" && (
-            <div className="h-full flex flex-col">
-               <textarea
-               value={answer}
-               onChange={(e) => setAnswer(e.target.value)}
-               placeholder="Write your solution here..."
-               className="
-                  flex-1 w-full bg-[var(--bg-tertiary)] text-[var(--text-primary)] 
-                  border border-[var(--border-secondary)] rounded-lg p-4
-                  focus:outline-none focus:border-[var(--brand-orange)]
-                  font-mono text-sm resize-none leading-relaxed
-               "
-               spellCheck="false"
-               />
-            </div>
-         )}
+        {verdict && (
+          <div role="status" className={`animate-pop notice ${tone} mt-4 flex items-start gap-3 font-medium`}>
+            <Icon size={19} className="shrink-0 mt-px" />
+            <span>{verdict.text}</span>
+          </div>
+        )}
       </div>
 
-      {/* Editor Footer (Actions) */}
-      <div className="p-4 border-t border-[var(--border-primary)] bg-[var(--bg-tertiary)] flex flex-wrap items-center justify-between gap-3">
-         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            {msg && (
-               <span className={`text-sm font-medium px-3 py-1.5 rounded-md ${
-                  msg.type === "error" 
-                  ? "bg-[var(--color-error)]/10 text-[var(--color-error)]" 
-                  : msg.type === "info"
-                  ? "bg-[var(--color-medium)]/10 text-[var(--color-medium)]"
-                  : "bg-[var(--color-success)]/10 text-[var(--color-success)]"
-               }`} role="status">
-                  {msg.text}
-               </span>
-            )}
-            {msg?.type === "success" && onOpenSolutions && <button onClick={onOpenSolutions} className="text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]">See solutions</button>}
-            {msg?.type === "success" && nextProblem && <Link to={`/problems/${nextProblem._id}`} className="flex items-center gap-1 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]">Next problem <ArrowRight size={14} /></Link>}
-         </div>
-         
-         <div className="flex items-center gap-2 ml-auto">
-            <button 
-               className="px-4 py-1.5 rounded-lg text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] transition-colors flex items-center gap-2"
-               onClick={() => setAnswer("")}
-            >
-               <RotateCcw size={14} />
-               Reset
-            </button>
-            
-            {msg?.type === "success" && nextProblemId ? (
-               <button 
-                  onClick={onNextProblem}
-                  className="px-5 py-1.5 rounded-lg text-sm font-medium bg-[var(--color-success)] text-white hover:brightness-110 transition-all flex items-center gap-2 shadow-lg shadow-[var(--color-success)]/20"
-               >
-                  <Play size={14} fill="currentColor" />
-                  Next Problem
-               </button>
-            ) : (
-               <button 
-                  onClick={() => submit()}
-                  disabled={submitting || problem.locked}
-                  className="disabled:opacity-50 px-5 py-1.5 rounded-lg text-sm font-medium bg-[var(--color-success)] text-white hover:brightness-110 transition-all flex items-center gap-2 shadow-lg shadow-[var(--color-success)]/20"
-               >
-                  <Send size={14} />
-                  {submitting ? "Checking..." : "Submit"}
-               </button>
-            )}
-         </div>
+      <div className="sticky bottom-0 lg:static flex items-center gap-2 px-4 sm:px-6 py-3 pb-[calc(12px+env(safe-area-inset-bottom))] lg:pb-3 bg-canvas border-t border-line">
+        <button type="button" onClick={() => setAnswer("")} disabled={!answer} className="btn btn-ghost -ml-3"><RotateCcw size={15} /> Clear</button>
+        <span className="ml-auto" />
+        {solvedNow && onOpenSolutions && <button type="button" onClick={onOpenSolutions} className="btn btn-secondary">See solutions</button>}
+        {solvedNow && nextProblemId ? (
+          <button type="button" onClick={onNextProblem} className="btn btn-primary">Next problem <ArrowRight size={16} /></button>
+        ) : solvedNow && nextProblem ? (
+          <Link to={`/problems/${nextProblem._id}`} className="btn btn-primary">Next problem <ArrowRight size={16} /></Link>
+        ) : (
+          <button type="button" onClick={send} disabled={submitting} className="btn btn-primary min-w-[104px]">{submitting ? "Checking…" : "Submit"}</button>
+        )}
       </div>
     </div>
   );

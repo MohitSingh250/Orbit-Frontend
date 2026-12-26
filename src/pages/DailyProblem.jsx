@@ -21,7 +21,7 @@ export default function DailyProblem() {
   if (!error) return <Spinner />;
   return (
     <EmptyState title="No daily challenge" text={error}>
-      <Link to="/problems" className="px-5 py-2 rounded-lg bg-[var(--brand-orange)] text-white text-sm font-bold">All problems</Link>
+      <Link to="/problems" className="btn btn-primary">All problems</Link>
     </EmptyState>
   );
 }

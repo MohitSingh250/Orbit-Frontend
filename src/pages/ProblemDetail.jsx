@@ -5,17 +5,16 @@ import api from "../api";
 import DiscussionList from "../components/Discussion/DiscussionList";
 import EmptyState from "../components/EmptyState";
 import Spinner from "../components/Spinner";
-import PanelTabs from "../components/Workspace/PanelTabs";
 import ProblemDescription from "../components/Workspace/ProblemDescription";
 import ProblemEditor from "../components/Workspace/ProblemEditor";
 import ProblemSolutions from "../components/Workspace/ProblemSolutions";
 import ProblemSubmissions from "../components/Workspace/ProblemSubmissions";
+import WorkspaceLayout from "../components/Workspace/WorkspaceLayout";
 import useProblem from "../hooks/useProblem";
 
 function Neighbor({ problem, label, Icon }) {
-  const style = "p-1.5 rounded-md";
-  if (!problem) return <span className={`${style} text-[var(--text-tertiary)] opacity-40`}><Icon size={16} /></span>;
-  return <Link to={`/problems/${problem._id}`} title={`${label}: ${problem.title}`} aria-label={`${label}: ${problem.title}`} className={`${style} text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)]`}><Icon size={16} /></Link>;
+  if (!problem) return <span className="icon-btn opacity-35"><Icon size={18} /></span>;
+  return <Link to={`/problems/${problem._id}`} title={`${label}: ${problem.title}`} aria-label={`${label}: ${problem.title}`} className="icon-btn"><Icon size={18} /></Link>;
 }
 
 export default function ProblemDetail() {
@@ -56,7 +55,7 @@ export default function ProblemDetail() {
   if (error) {
     return (
       <EmptyState title="Problem unavailable" text={error}>
-        <Link to="/problems" className="px-5 py-2 rounded-lg bg-[var(--brand-orange)] text-white text-sm font-bold">All problems</Link>
+        <Link to="/problems" className="btn btn-primary">All problems</Link>
       </EmptyState>
     );
   }
@@ -67,52 +66,46 @@ export default function ProblemDetail() {
   const canReveal = Boolean(problem.attempted && !unlocked);
 
   return (
-    <div className="lg:h-[calc(100vh-50px)] flex flex-col lg:flex-row bg-[var(--bg-primary)] lg:overflow-hidden relative">
-      <div className="w-full h-[65vh] lg:h-auto lg:w-1/2 flex flex-col border-r border-[var(--border-secondary)] bg-[var(--bg-secondary)]">
-        <PanelTabs
-          active={activeTab}
-          onChange={openTab}
-          tabs={[
-            ["description", "Description", FileText],
-            ["solutions", "Solutions", FlaskConical, problem.solutionCount],
-            ["submissions", "Submissions", History, submissions.length],
-            ["discuss", "Discuss", MessageSquare],
-          ]}
-        >
-          {studyPlanId ? (
-            <Link to={`/study-plan/${studyPlanId}`} className="px-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]">Back to plan</Link>
-          ) : (
-            <>
-              <Neighbor problem={neighbors.previous} label="Previous" Icon={ChevronLeft} />
-              <Neighbor problem={neighbors.next} label="Next" Icon={ChevronRight} />
-            </>
-          )}
-        </PanelTabs>
-
-        <div className="flex-1 overflow-hidden relative">
-          {activeTab === "description" && <ProblemDescription key={id} problem={problem} onChange={patch} onReveal={reveal} />}
-          {activeTab === "solutions" && (
-            <ProblemSolutions key={id} problemId={id} unlocked={unlocked} canReveal={canReveal} onReveal={reveal} onCount={(solutionCount) => patch({ solutionCount })} />
-          )}
-          {activeTab === "submissions" && <ProblemSubmissions key={id} problem={problem} submissions={submissions} />}
-          {activeTab === "discuss" && <DiscussionList key={id} problemId={id} />}
-        </div>
-      </div>
-
-      <div className="w-full lg:w-1/2 flex flex-col bg-[var(--bg-primary)]">
-        <ProblemEditor
-          key={id}
-          problem={problem}
-          answer={answer}
-          setAnswer={setAnswer}
-          submit={handleSubmit}
-          submitting={submitting}
-          msg={msg}
-          startedAt={startedAt}
-          nextProblem={studyPlanId ? null : neighbors.next}
-          onOpenSolutions={() => openTab("solutions")}
-        />
-      </div>
-    </div>
+    <main className="flex flex-col flex-1 lg:h-[calc(100dvh-var(--header-h))] lg:flex-none [--panel-top:var(--header-h)]">
+      <WorkspaceLayout
+        active={activeTab}
+        onChange={openTab}
+        tabs={[
+          ["description", "Question", FileText],
+          ["solutions", "Solutions", FlaskConical, problem.solutionCount],
+          ["submissions", "Submissions", History, submissions.length],
+          ["discuss", "Discuss", MessageSquare],
+        ]}
+        tools={studyPlanId ? (
+          <Link to={`/study-plan/${studyPlanId}`} className="btn btn-ghost btn-sm"><ChevronLeft size={16} /> Plan</Link>
+        ) : (
+          <>
+            <Neighbor problem={neighbors.previous} label="Previous" Icon={ChevronLeft} />
+            <Neighbor problem={neighbors.next} label="Next" Icon={ChevronRight} />
+          </>
+        )}
+        answer={(
+          <ProblemEditor
+            key={id}
+            problem={problem}
+            answer={answer}
+            setAnswer={setAnswer}
+            submit={handleSubmit}
+            submitting={submitting}
+            msg={msg}
+            startedAt={startedAt}
+            nextProblem={studyPlanId ? null : neighbors.next}
+            onOpenSolutions={() => openTab("solutions")}
+          />
+        )}
+      >
+        {activeTab === "description" && <ProblemDescription key={id} problem={problem} onChange={patch} onReveal={reveal} />}
+        {activeTab === "solutions" && (
+          <ProblemSolutions key={id} problemId={id} unlocked={unlocked} canReveal={canReveal} onReveal={reveal} onCount={(solutionCount) => patch({ solutionCount })} />
+        )}
+        {activeTab === "submissions" && <ProblemSubmissions key={id} problem={problem} submissions={submissions} />}
+        {activeTab === "discuss" && <DiscussionList key={id} problemId={id} />}
+      </WorkspaceLayout>
+    </main>
   );
 }

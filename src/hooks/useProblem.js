@@ -1,12 +1,13 @@
 import { useCallback, useContext, useEffect, useState } from "react";
 import api from "../api";
 import { AuthContext } from "../context/AuthContext";
+import confirmAction from "../utils/confirm";
 import { errorMessage } from "../utils/errors";
 import useLoginGuard from "./useLoginGuard";
 
 const successText = (data) => {
-  if (data.fasterThan === null || data.fasterThan === undefined) return "Correct!";
-  return `Correct! Faster than ${Math.round(data.fasterThan)}% of students.`;
+  const percent = Math.round(data.fasterThan ?? 0);
+  return percent > 0 ? `Correct! Faster than ${percent}% of students.` : "Correct!";
 };
 
 /** Loads one problem with the user's submissions, submits answers to it and can reveal its answer. */
@@ -91,7 +92,8 @@ export default function useProblem(id) {
 
   /** Shows the answer and the solution of a problem the user has tried. */
   const reveal = async () => {
-    if (!window.confirm("Show the answer and solution? If this is today's problem, it will not earn coins afterwards.")) return;
+    const sure = await confirmAction({ title: "Show the answer and solution?", text: "If this is today's problem, it will not earn coins afterwards.", action: "Show the answer" });
+    if (!sure) return;
     try {
       const { data } = await api.post(`/problems/${id}/reveal`);
       setProblem((p) => ({ ...p, ...data, revealed: true }));

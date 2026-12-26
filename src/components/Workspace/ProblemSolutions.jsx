@@ -1,17 +1,19 @@
 import { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { formatDistanceToNow } from "date-fns";
 import toast from "react-hot-toast";
 import { ChevronDown, Lock, PenLine, ThumbsUp, Trash2 } from "lucide-react";
 import api from "../../api";
 import { AuthContext } from "../../context/AuthContext";
+import confirmAction from "../../utils/confirm";
 import { errorMessage } from "../../utils/errors";
+import { plural, timeAgo } from "../../utils/format";
 import Avatar from "../Avatar";
+import EmptyState from "../EmptyState";
 import Markdown from "../Markdown";
+import { RowsSkeleton } from "../ui/Skeleton";
 
 const TITLE_MAX = 150;
 const CONTENT_MIN = 20;
-const FIELD = "w-full px-3 py-2 rounded-lg text-sm bg-[var(--bg-tertiary)] border border-transparent outline-none focus:border-[var(--brand-orange)]";
 
 function SolutionForm({ problemId, onDone, onCancel }) {
   const [title, setTitle] = useState("");
@@ -33,17 +35,17 @@ function SolutionForm({ problemId, onDone, onCancel }) {
   };
 
   return (
-    <form onSubmit={submit} className="p-4 mb-4 rounded-xl border border-[var(--border-primary)] space-y-3">
-      <input value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={TITLE_MAX} aria-label="Title" placeholder="Title, for example: Energy conservation in two lines" className={FIELD} />
+    <form onSubmit={submit} className="card animate-pop p-4 mb-4 space-y-3">
+      <input value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={TITLE_MAX} aria-label="Title" placeholder="Title, for example: Energy conservation in two lines" className="input" />
       {preview ? (
-        <div className="min-h-[160px] p-3 rounded-lg bg-[var(--bg-tertiary)]"><Markdown className="text-sm">{content || "Nothing to show yet"}</Markdown></div>
+        <div className="min-h-[180px] p-3 rounded-[10px] bg-fill"><Markdown className="text-[15px]">{content || "Nothing to show yet"}</Markdown></div>
       ) : (
-        <textarea value={content} onChange={(e) => setContent(e.target.value)} required minLength={CONTENT_MIN} aria-label="Solution" placeholder={"Explain your method step by step.\nWrite formulas between dollar signs: $v^2 = u^2 + 2as$"} className={`${FIELD} min-h-[160px] resize-y`} />
+        <textarea value={content} onChange={(e) => setContent(e.target.value)} required minLength={CONTENT_MIN} aria-label="Solution" placeholder={"Explain your method step by step.\nWrite formulas between dollar signs: $v^2 = u^2 + 2as$"} className="input min-h-[180px] resize-y" />
       )}
-      <div className="flex items-center gap-3 text-sm">
-        <button type="button" onClick={() => setPreview(!preview)} className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]">{preview ? "Edit" : "Preview"}</button>
-        <button type="button" onClick={onCancel} className="ml-auto text-[var(--text-secondary)]">Cancel</button>
-        <button disabled={busy} className="px-4 py-1.5 rounded-lg font-semibold bg-[var(--brand-orange)] text-[#1a1a1a] disabled:opacity-50">Share</button>
+      <div className="flex items-center gap-2">
+        <button type="button" onClick={() => setPreview(!preview)} className="btn btn-ghost btn-sm">{preview ? "Edit" : "Preview"}</button>
+        <button type="button" onClick={onCancel} className="btn btn-ghost btn-sm ml-auto">Cancel</button>
+        <button disabled={busy} className="btn btn-primary btn-sm">Share</button>
       </div>
     </form>
   );
@@ -69,18 +71,17 @@ export default function ProblemSolutions({ problemId, unlocked, canReveal, onRev
     };
   }, [problemId, sort, unlocked, user?._id]);
 
-  const center = "h-full flex flex-col items-center justify-center gap-3 p-8 text-center text-sm text-[var(--text-secondary)]";
-  if (!user) return <div className={center}><p>Sign in to read and share solutions.</p><Link to="/login" className="font-semibold text-[var(--brand-orange)]">Sign in</Link></div>;
-  if (error) return <div className={center}>{error}</div>;
-  if (!data) return <div className={center}>Loading…</div>;
+  if (!user) return <EmptyState compact title="Solutions from other students" text="Sign in to read and share solutions."><Link to="/login" className="btn btn-primary">Sign in</Link></EmptyState>;
+  if (error) return <EmptyState compact title="Could not load the solutions" text={error} />;
+  if (!data) return <RowsSkeleton rows={5} />;
   if (data.locked) {
     return (
-      <div className={center}>
-        <Lock size={26} className="text-[var(--text-tertiary)]" />
-        <p className="font-semibold text-[var(--text-primary)]">{data.total === 0 ? "Solutions open after you solve this" : `${data.total} ${data.total === 1 ? "solution opens" : "solutions open"} after you solve this`}</p>
-        <p className="max-w-xs">{canReveal ? "Stuck? You can also reveal the answer." : "Try it at least once to reveal the answer."}</p>
-        {canReveal && <button onClick={onReveal} className="px-4 py-2 rounded-lg font-semibold bg-[var(--bg-tertiary)] text-[var(--text-primary)]">Show the answer</button>}
-      </div>
+      <EmptyState
+        compact title={data.total === 0 ? "Solutions open after you solve this" : `${plural(data.total, "solution")} ${data.total === 1 ? "opens" : "open"} after you solve this`}
+        text={canReveal ? "Stuck? You can also reveal the answer." : "Try it at least once to reveal the answer."}
+      >
+        {canReveal ? <button onClick={onReveal} className="btn btn-secondary">Show the answer</button> : <Lock size={18} className="text-faint" />}
+      </EmptyState>
     );
   }
 
@@ -99,7 +100,7 @@ export default function ProblemSolutions({ problemId, unlocked, canReveal, onRev
   };
 
   const remove = async (solution) => {
-    if (!window.confirm("Delete this solution?")) return;
+    if (!(await confirmAction({ title: "Delete this solution?", text: "Other students will no longer see it.", action: "Delete", danger: true }))) return;
     try {
       await api.delete(`/problems/${problemId}/solutions/${solution._id}`);
       update(data.solutions.filter((s) => s._id !== solution._id));
@@ -109,10 +110,10 @@ export default function ProblemSolutions({ problemId, unlocked, canReveal, onRev
   };
 
   return (
-    <div className="h-full overflow-y-auto p-4 sm:p-5">
-      <div className="flex items-center gap-3 mb-4">
-        <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Order" className="px-2.5 py-1.5 rounded-lg text-sm bg-[var(--bg-tertiary)] outline-none"><option value="top">Most helpful</option><option value="newest">Newest</option></select>
-        {data.canPost && !writing && <button onClick={() => setWriting(true)} className="ml-auto flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-semibold bg-[var(--brand-orange)] text-[#1a1a1a]"><PenLine size={14} /> Share yours</button>}
+    <div className="px-4 sm:px-6 lg:px-8 py-5">
+      <div className="flex items-center justify-between gap-3 mb-4">
+        <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Order" className="input !w-auto"><option value="top">Most helpful</option><option value="newest">Newest</option></select>
+        {data.canPost && !writing && <button onClick={() => setWriting(true)} className="btn btn-primary"><PenLine size={15} /> Share yours</button>}
       </div>
       {writing && (
         <SolutionForm
@@ -124,27 +125,27 @@ export default function ProblemSolutions({ problemId, unlocked, canReveal, onRev
           }}
         />
       )}
-      {data.solutions.length === 0 && !writing && <p className="py-16 text-center text-sm text-[var(--text-tertiary)]">No solutions yet.{data.canPost ? " Be the first to share your method." : ""}</p>}
+      {data.solutions.length === 0 && !writing && <EmptyState compact title="No solutions yet" text={data.canPost ? "Be the first to share your method." : ""} />}
       <div className="space-y-2">
         {data.solutions.map((s) => {
           const mine = s.author._id === user._id;
           return (
-            <details key={s._id} className="group rounded-xl bg-[var(--bg-tertiary)]/50 open:bg-transparent open:border open:border-[var(--border-primary)]">
-              <summary className="flex items-center gap-3 p-4 cursor-pointer list-none">
-                <Avatar src={s.author.avatar} alt="" className="w-8 h-8 rounded-full object-cover shrink-0" />
+            <details key={s._id} className="group rounded-xl border border-line open:bg-canvas transition-colors">
+              <summary className="flex items-center gap-3 p-4 list-none [&::-webkit-details-marker]:hidden">
+                <Avatar src={s.author.avatar} alt="" className="w-9 h-9 rounded-full object-cover shrink-0" />
                 <span className="flex-1 min-w-0">
-                  <span className="block text-sm font-medium truncate">{s.title}</span>
-                  <span className="block text-xs text-[var(--text-tertiary)] truncate">{s.author.username} · {formatDistanceToNow(new Date(s.createdAt), { addSuffix: true })}</span>
+                  <span className="block text-[15px] font-semibold truncate">{s.title}</span>
+                  <span className="block text-[13px] text-faint truncate">{s.author.username} · {timeAgo(s.createdAt)}</span>
                 </span>
-                <span className="flex items-center gap-1 text-xs text-[var(--text-secondary)]"><ThumbsUp size={13} /> {s.upvotes}</span>
-                <ChevronDown size={16} className="text-[var(--text-tertiary)] group-open:rotate-180" />
+                <span className="flex items-center gap-1.5 text-[13px] text-muted tabular-nums"><ThumbsUp size={14} /> {s.upvotes}</span>
+                <ChevronDown size={17} className="text-faint transition-transform group-open:rotate-180" />
               </summary>
               <div className="px-4 pb-4">
-                <Markdown className="text-sm">{s.content}</Markdown>
-                <div className="mt-4 flex items-center gap-4 text-sm text-[var(--text-secondary)]">
-                  {!mine && <button onClick={() => upvote(s)} aria-pressed={s.upvoted} className={`flex items-center gap-1.5 ${s.upvoted ? "text-[var(--brand-orange)] font-semibold" : "hover:text-[var(--text-primary)]"}`}><ThumbsUp size={15} className={s.upvoted ? "fill-current" : ""} /> Helpful</button>}
-                  <Link to={`/profile/${s.author._id}`} className="hover:text-[var(--text-primary)]">View profile</Link>
-                  {(mine || user.roles?.includes("admin")) && <button onClick={() => remove(s)} className="ml-auto flex items-center gap-1.5 hover:text-[var(--color-error)]"><Trash2 size={15} /> Delete</button>}
+                <Markdown className="text-[15px]">{s.content}</Markdown>
+                <div className="mt-4 -ml-3 flex flex-wrap items-center gap-1">
+                  {!mine && <button onClick={() => upvote(s)} aria-pressed={s.upvoted} className={`btn btn-ghost btn-sm ${s.upvoted ? "!text-brand-text" : ""}`}><ThumbsUp size={15} className={s.upvoted ? "fill-current" : ""} /> Helpful</button>}
+                  <Link to={`/profile/${s.author._id}`} className="btn btn-ghost btn-sm">View profile</Link>
+                  {(mine || user.roles?.includes("admin")) && <button onClick={() => remove(s)} className="btn btn-ghost btn-sm ml-auto hover:!text-danger"><Trash2 size={15} /> Delete</button>}
                 </div>
               </div>
             </details>

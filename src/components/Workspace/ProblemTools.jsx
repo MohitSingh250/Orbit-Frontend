@@ -1,4 +1,4 @@
-import React, { useContext, useState } from "react";
+import { useContext, useState } from "react";
 import { NotebookPen, Star, ThumbsDown, ThumbsUp } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "../../api";
@@ -6,7 +6,7 @@ import { CollectionContext } from "../../context/CollectionContext";
 import useLoginGuard from "../../hooks/useLoginGuard";
 import { errorMessage } from "../../utils/errors";
 
-/** Favorite button and personal note for one problem. */
+/** Rating, favorite button and personal note for one problem. */
 export default function ProblemTools({ problem, onChange }) {
   const { fetchBookmarks } = useContext(CollectionContext);
   const requireLogin = useLoginGuard();
@@ -51,40 +51,30 @@ export default function ProblemTools({ problem, onChange }) {
     }
   };
 
-  const button = "flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--bg-tertiary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors";
+  const mark = (on) => (on ? "fill-current text-brand-text" : "");
 
   return (
-    <div className="mb-6">
-      <div className="flex flex-wrap gap-2">
-        <button onClick={() => react(1)} aria-pressed={problem.myReaction === 1} aria-label={`Like, ${problem.likes || 0}`} className={button}>
-          <ThumbsUp size={14} className={problem.myReaction === 1 ? "fill-current text-[var(--brand-orange)]" : ""} /> {problem.likes || 0}
+    <div>
+      <div className="flex flex-wrap gap-1 -ml-3">
+        <button type="button" onClick={() => react(1)} aria-pressed={problem.myReaction === 1} aria-label={`Like, ${problem.likes || 0}`} className="btn btn-ghost btn-sm tabular-nums">
+          <ThumbsUp size={15} className={mark(problem.myReaction === 1)} /> {problem.likes || 0}
         </button>
-        <button onClick={() => react(-1)} aria-pressed={problem.myReaction === -1} aria-label="Dislike" className={button}>
-          <ThumbsDown size={14} className={problem.myReaction === -1 ? "fill-current text-[var(--brand-orange)]" : ""} />
+        <button type="button" onClick={() => react(-1)} aria-pressed={problem.myReaction === -1} aria-label="Dislike" className="btn btn-ghost btn-sm">
+          <ThumbsDown size={15} className={mark(problem.myReaction === -1)} />
         </button>
-        <button onClick={toggleBookmark} aria-pressed={Boolean(problem.bookmarked)} className={button}>
-          <Star size={14} className={problem.bookmarked ? "fill-current text-[var(--brand-orange)]" : ""} />
-          {problem.bookmarked ? "In favorites" : "Add to favorites"}
+        <button type="button" onClick={toggleBookmark} aria-pressed={Boolean(problem.bookmarked)} className="btn btn-ghost btn-sm">
+          <Star size={15} className={mark(problem.bookmarked)} /> {problem.bookmarked ? "In favorites" : "Add to favorites"}
         </button>
-        <button onClick={() => requireLogin("Sign in to write notes") && setNoteOpen(!noteOpen)} className={button}>
-          <NotebookPen size={14} className={problem.userNote ? "text-[var(--brand-orange)]" : ""} />
-          {problem.userNote ? "My note" : "Add note"}
+        <button type="button" onClick={() => requireLogin("Sign in to write notes") && setNoteOpen(!noteOpen)} aria-expanded={noteOpen} className="btn btn-ghost btn-sm">
+          <NotebookPen size={15} className={problem.userNote ? "text-brand-text" : ""} /> {problem.userNote ? "My note" : "Add note"}
         </button>
       </div>
       {noteOpen && (
-        <div className="mt-3 space-y-2">
-          <textarea
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            aria-label="Your note"
-            placeholder="Only you can see this note"
-            className="w-full min-h-[100px] p-3 rounded-lg text-sm bg-[var(--bg-tertiary)] border border-[var(--border-secondary)] focus:outline-none focus:border-[var(--brand-orange)]"
-          />
-          <div className="flex justify-end gap-2">
-            <button onClick={() => setNoteOpen(false)} className="px-3 py-1.5 text-xs text-[var(--text-secondary)]">Cancel</button>
-            <button onClick={saveNote} disabled={busy} className="px-3 py-1.5 rounded-md text-xs font-bold bg-[var(--brand-orange)] text-white disabled:opacity-50">
-              Save note
-            </button>
+        <div className="animate-pop mt-3">
+          <textarea autoFocus value={note} onChange={(e) => setNote(e.target.value)} aria-label="Your note" placeholder="Only you can see this note" className="input min-h-[110px] resize-y" />
+          <div className="mt-2 flex justify-end gap-2">
+            <button type="button" onClick={() => setNoteOpen(false)} className="btn btn-ghost btn-sm">Cancel</button>
+            <button type="button" onClick={saveNote} disabled={busy} className="btn btn-primary btn-sm">Save note</button>
           </div>
         </div>
       )}

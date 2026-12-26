@@ -396,6 +396,25 @@
   .option[data-state="wrong"] { border-color: var(--color-error); background-color: color-mix(in srgb, var(--color-error) 9%, var(--bg-secondary)); }
   .option[data-state="wrong"] .bubble { border-color: var(--color-error); background-color: var(--color-error); color: var(--bg-primary); }
 
+  /* Over the video of the home page: dark behind the words, clearer behind the question card. */
+  .hero-shade {
+    background:
+      linear-gradient(to bottom, color-mix(in srgb, var(--bg-primary) 90%, transparent), transparent 160px),
+      linear-gradient(to top, var(--bg-primary), transparent 150px),
+      color-mix(in srgb, var(--bg-primary) 80%, transparent);
+  }
+  @media (min-width: 1024px) {
+    .hero-shade {
+      background:
+        linear-gradient(to bottom, color-mix(in srgb, var(--bg-primary) 90%, transparent), transparent 160px),
+        linear-gradient(to top, var(--bg-primary), transparent 150px),
+        linear-gradient(90deg, color-mix(in srgb, var(--bg-primary) 88%, transparent) 40%, color-mix(in srgb, var(--bg-primary) 42%, transparent) 78%);
+    }
+  }
+
+  /* The aim of the ball in the first sample question, until an angle is chosen. The origin is its launch point. */
+  .aim-sweep { transform-origin: 65px 144px; transform: rotate(-52deg); animation: aim-sweep 3.4s ease-in-out infinite alternate; }
+
   /* The light of the contest lamp. It sits on the flame of the picture. */
   .lamp-light {
     position: absolute;
@@ -446,6 +465,7 @@
 @keyframes sheet-in { from { transform: translateY(24px); opacity: 0; } }
 @keyframes drawer-in { from { transform: translateX(var(--from, -100%)); } }
 @keyframes fade-in { from { opacity: 0; } }
+@keyframes aim-sweep { from { transform: rotate(-38deg); } to { transform: rotate(-84deg); } }
 @keyframes lamp-breathe { to { opacity: 0.55; } }
 @keyframes shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
 

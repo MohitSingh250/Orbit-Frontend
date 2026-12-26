@@ -10,7 +10,7 @@ export default function Reveal({ delay = 0, className = "", children }) {
       if (!entry.isIntersecting) return;
       setShown(true);
       observer.disconnect();
-    }, { rootMargin: "0px 0px -60px" });
+    }, { rootMargin: "99999px 0px -60px" }); // Also counts what was passed by a fast scroll
     observer.observe(box.current);
     return () => observer.disconnect();
   }, []);

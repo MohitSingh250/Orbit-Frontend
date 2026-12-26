@@ -3,23 +3,18 @@ import { Link } from "react-router-dom";
 import { ArrowRight, MessagesSquare, Route, ShoppingBag, Swords } from "lucide-react";
 import api from "../api";
 import Logo from "../components/Logo";
+import ContestBand from "../components/Home/ContestBand";
+import ProblemPeek from "../components/Home/ProblemPeek";
+import RevisionPath from "../components/Home/RevisionPath";
 import SampleQuestion from "../components/Home/SampleQuestion";
-import { ContestPreview, PracticePreview, RevisionPreview } from "../components/Home/Previews";
-import OrbitArt from "../components/ui/OrbitArt";
+import SubjectCards from "../components/Home/SubjectCards";
 import OrbitScene from "../components/ui/OrbitScene";
 import Reveal from "../components/ui/Reveal";
 import { NAV_LINKS } from "../utils/nav";
-import { subjectStyle } from "../utils/subjects";
 
 const VIDEO = "https://res.cloudinary.com/dx6pimg9n/video/upload";
 const WIDE = "mx-auto w-full max-w-[1160px] px-4 sm:px-6 lg:px-8";
 const HEADING = "text-[30px] sm:text-[40px] leading-[1.1] font-bold tracking-[-0.03em]";
-
-const SUBJECTS = [
-  ["Physics", "Mechanics, electrostatics, optics, waves and modern physics."],
-  ["Chemistry", "Physical, organic and inorganic, from mole concept to mechanisms."],
-  ["Maths", "Calculus, algebra, coordinate geometry, vectors and trigonometry."],
-];
 
 const MORE = [
   [Route, "Study plans", "A fixed set of problems for each day, so you never wonder what to do next.", "/study-plan"],
@@ -39,7 +34,7 @@ function HeroVideo() {
       <video ref={video} autoPlay loop muted playsInline poster={`${VIDEO}/so_0,q_auto,f_jpg/orbit_assets/hero_bg_video.jpg`} className="w-full h-full object-cover">
         <source src={`${VIDEO}/f_auto,q_auto/orbit_assets/hero_bg_video.mp4`} type="video/mp4" />
       </video>
-      <div className="absolute inset-0 bg-canvas/70" />
+      <div className="absolute inset-0 hero-shade" />
     </div>
   );
 }
@@ -58,21 +53,6 @@ function HomeHeader() {
         </div>
       </div>
     </header>
-  );
-}
-
-function Feature({ title, text, to, action, preview, flip }) {
-  return (
-    <Reveal className={`grid gap-x-16 gap-y-7 items-center ${flip ? "lg:grid-cols-[7fr_5fr]" : "lg:grid-cols-[5fr_7fr]"}`}>
-      <div className={flip ? "lg:order-2" : ""}>
-        <h3 className="text-2xl sm:text-[28px] leading-tight">{title}</h3>
-        <p className="mt-3 max-w-[46ch] text-base text-muted">{text}</p>
-        <Link to={to} className="link mt-5 inline-flex items-center gap-1.5 group">
-          {action} <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
-        </Link>
-      </div>
-      <div className={`min-w-0 ${flip ? "lg:order-1" : ""}`}>{preview}</div>
-    </Reveal>
   );
 }
 
@@ -97,7 +77,7 @@ export default function Home() {
       <section data-theme="dark" className="relative isolate overflow-hidden bg-canvas text-ink lg:min-h-[min(100svh,900px)] flex flex-col">
         <HeroVideo />
         <HomeHeader />
-        <div className={`${WIDE} relative flex-1 grid lg:grid-cols-[1.1fr_0.9fr] items-center gap-x-14 gap-y-12 pt-10 pb-16 sm:pt-16 sm:pb-20 lg:py-10`}>
+        <div className={`${WIDE} relative flex-1 grid lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] xl:grid-cols-[minmax(0,1fr)_500px] items-center gap-x-12 gap-y-12 pt-10 pb-16 sm:pt-16 sm:pb-20 lg:pt-6 lg:pb-14`}>
           <div className="animate-page">
             <h1 className="text-[42px] sm:text-[60px] xl:text-[72px] leading-[1.02] font-bold tracking-[-0.04em]">Practise until the paper feels familiar.</h1>
             <p className="mt-5 sm:mt-6 max-w-[48ch] text-[17px] sm:text-lg leading-relaxed text-ink/85">
@@ -112,56 +92,39 @@ export default function Home() {
         </div>
       </section>
 
-      <section className={`${WIDE} pt-20 sm:pt-28`}>
+      <section className={`${WIDE} pt-16 sm:pt-20`}>
         <Reveal>
           <h2 className={HEADING}>Start with a subject</h2>
+          <p className="mt-3 text-base text-muted">Open a chapter and look around. You need no account for that.</p>
         </Reveal>
-        <div className="mt-8 grid md:grid-cols-3 gap-4 sm:gap-5">
-          {SUBJECTS.map(([name, text], i) => {
-            const { color, Icon } = subjectStyle(name);
-            const count = stats?.subjectCounts?.[name];
-            return (
-              <Reveal key={name} delay={i * 60} className="h-full">
-                <Link to={`/problems?subject=${name}`} className="card card-link relative overflow-hidden flex flex-col h-full p-6 group">
-                  <OrbitArt color={color} seed={i} />
-                  <Icon size={26} style={{ color }} />
-                  <h3 className="mt-10 text-[22px]">{name}</h3>
-                  <p className="mt-1.5 mb-6 text-muted">{text}</p>
-                  <span className="mt-auto flex items-center justify-between text-sm font-semibold">
-                    {count ? `${count.toLocaleString()} problems` : "Start practising"}
-                    <ArrowRight size={18} className="text-faint transition-[transform,color] group-hover:translate-x-0.5 group-hover:text-ink" />
-                  </span>
-                </Link>
-              </Reveal>
-            );
-          })}
-        </div>
+        <SubjectCards counts={stats?.subjectCounts} />
       </section>
 
       <section className={`${WIDE} pt-24 sm:pt-32`}>
-        <Reveal><h2 className={`${HEADING} max-w-[20ch]`}>From the first problem to the full paper</h2></Reveal>
-        <div className="mt-10 sm:mt-12 space-y-20 sm:space-y-28">
-          <Feature
-            title="Find the right problem fast"
-            text="Filter by subject, chapter, difficulty or exam year. Each problem shows if you solved it, tried it or have not opened it yet."
-            to="/problems" action="Open the problem list" preview={<PracticePreview />}
-          />
-          <Feature
-            flip
-            title="Sit the full paper, against the clock"
-            text="Contests use the JEE paper pattern, one clock for everyone and the same question palette as the exam. Afterwards you get a rank, a rating and every solution."
-            to="/contests" action="See the next contest" preview={<ContestPreview />}
-          />
-          <Reveal>
-            <div className="grid lg:grid-cols-[5fr_7fr] gap-x-16 gap-y-3 mb-8">
-              <h3 className="text-2xl sm:text-[28px] leading-tight">A mistake is not lost, it comes back</h3>
-              <p className="max-w-[60ch] text-base text-muted">
-                A problem you get wrong returns after 1, 3, 7, 15 and 30 days. Answer it correctly each time and it leaves your list. <Link to="/signup" className="link">Start your revision list</Link>
-              </p>
-            </div>
-            <RevisionPreview />
-          </Reveal>
-        </div>
+        <Reveal className="grid lg:grid-cols-[5fr_7fr] gap-x-16 gap-y-8 items-center">
+          <div>
+            <h2 className={HEADING}>Find the right problem fast</h2>
+            <p className="mt-4 max-w-[46ch] text-base text-muted">
+              Filter by subject, chapter, difficulty or exam year. With an account, each problem shows if you solved it, tried it or have not opened it yet.
+            </p>
+            <Link to="/problems" className="link mt-5 inline-flex items-center gap-1.5 group">
+              Open the problem list <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          </div>
+          <div className="min-w-0"><ProblemPeek /></div>
+        </Reveal>
+      </section>
+
+      <ContestBand headingClass={HEADING} />
+
+      <section className={`${WIDE} pt-24 sm:pt-32`}>
+        <Reveal className="grid lg:grid-cols-[1fr_1fr] gap-x-16 gap-y-4 items-end mb-8 sm:mb-10">
+          <h2 className={HEADING}>A mistake is not lost, it comes back</h2>
+          <p className="max-w-[56ch] text-base text-muted">
+            A problem you get wrong returns after 1, 3, 7, 15 and 30 days. Answer it correctly each time and it leaves your list. <Link to="/signup" className="link">Start your revision list</Link>
+          </p>
+        </Reveal>
+        <Reveal><RevisionPath /></Reveal>
       </section>
 
       <section className={`${WIDE} pt-24 sm:pt-32`}>

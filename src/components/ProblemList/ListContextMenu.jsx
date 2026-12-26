@@ -1,7 +1,7 @@
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { GitFork, Edit3, Lock, Globe, Trash2 } from "lucide-react";
 
-export default function ListContextMenu({ isOpen, onClose, position, onAction, list }) {
+export default function ListContextMenu({ isOpen, onClose, position, onAction, list, isOwner }) {
   const menuRef = useRef(null);
 
   useEffect(() => {
@@ -31,14 +31,13 @@ export default function ListContextMenu({ isOpen, onClose, position, onAction, l
     { id: 'delete', label: 'Delete', icon: <Trash2 size={16} />, color: 'text-red-500', ownerOnly: true },
   ];
 
-  // Filter actions based on ownership (mocked for now, should check against user ID)
-  const filteredActions = actions; // In real app, filter by list.owner === currentUser._id
+  const filteredActions = actions.filter((action) => isOwner || !action.ownerOnly);
 
   return (
     <div 
       ref={menuRef}
       className="fixed z-[100] bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl shadow-2xl py-2 min-w-[180px] animate-in fade-in zoom-in duration-150"
-      style={{ top: position.y, left: position.x }}
+      style={{ top: position.y, left: Math.min(position.x, window.innerWidth - 200) }}
     >
       {filteredActions.map((action) => (
         <button

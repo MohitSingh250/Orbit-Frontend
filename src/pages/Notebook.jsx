@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from "react";
 import api from "../api";
-import { Book, ArrowRight, Calendar, Edit2, Trash2, X, Check, Loader2 } from "lucide-react";
+import { Book, ArrowRight, Calendar, Edit2, Trash2, Check, Loader2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
+import { errorMessage } from "../utils/errors";
+import Markdown from "../components/Markdown";
 
 export default function Notebook() {
   const [notes, setNotes] = useState([]);
@@ -20,7 +22,7 @@ export default function Notebook() {
       const res = await api.get("/users/me/dashboard");
       setNotes(res.data.notes || []);
     } catch (err) {
-      console.error("Error fetching notes:", err);
+      toast.error(errorMessage(err, "Could not load your notes"));
     } finally {
       setLoading(false);
     }
@@ -43,7 +45,7 @@ export default function Notebook() {
       setEditingNote(null);
       fetchNotes();
     } catch (err) {
-      toast.error("Failed to update note");
+      toast.error(errorMessage(err, "Failed to update note"));
     } finally {
       setIsSaving(false);
     }
@@ -56,7 +58,7 @@ export default function Notebook() {
       toast.success("Note deleted!");
       fetchNotes();
     } catch (err) {
-      toast.error("Failed to delete note");
+      toast.error(errorMessage(err, "Failed to delete note"));
     }
   };
 
@@ -85,9 +87,9 @@ export default function Notebook() {
 
         {notes.length > 0 ? (
           <div className="grid gap-4">
-            {notes.map((note, idx) => (
+            {notes.map((note) => (
               <div 
-                key={idx} 
+                key={note.problemId}
                 className="bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl p-5 hover:border-[var(--brand-orange)] transition-colors group"
               >
                 <div className="flex justify-between items-start mb-3">
@@ -150,7 +152,7 @@ export default function Notebook() {
                       </button>
                       <button
                         onClick={handleSave}
-                        disabled={isSaving}
+                        disabled={isSaving || !editText.trim()}
                         className="px-4 py-1.5 rounded-lg bg-[var(--brand-orange)] text-white text-xs font-bold hover:opacity-90 transition-all flex items-center gap-2 disabled:opacity-50"
                       >
                         {isSaving ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
@@ -159,8 +161,8 @@ export default function Notebook() {
                     </div>
                   </div>
                 ) : (
-                  <div className="bg-[var(--bg-tertiary)]/50 rounded-lg p-4 text-sm text-[var(--text-secondary)] whitespace-pre-wrap font-mono border border-transparent group-hover:border-[var(--border-primary)]/50 transition-colors">
-                    {note.note}
+                  <div className="bg-[var(--bg-tertiary)]/50 rounded-lg p-4 border border-transparent group-hover:border-[var(--border-primary)]/50 transition-colors">
+                    <Markdown className="text-sm">{note.note}</Markdown>
                   </div>
                 )}
               </div>

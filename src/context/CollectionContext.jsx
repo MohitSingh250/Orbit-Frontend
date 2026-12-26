@@ -1,44 +1,43 @@
-import React, { createContext, useState, useEffect, useContext } from 'react';
+import { createContext, useState, useEffect, useContext, useCallback } from 'react';
 import api from '../api';
 import { AuthContext } from './AuthContext';
 import toast from 'react-hot-toast';
+import { errorMessage } from '../utils/errors';
 
 export const CollectionContext = createContext();
 
 export const CollectionProvider = ({ children }) => {
   const { user } = useContext(AuthContext);
+  const userId = user?._id;
   const [collections, setCollections] = useState([]);
   const [bookmarks, setBookmarks] = useState([]);
-  const [loading, setLoading] = useState(false);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editingList, setEditingList] = useState(null);
 
-  const fetchCollections = async () => {
-    if (!user) return;
+  const fetchCollections = useCallback(async () => {
+    if (!userId) return setCollections([]);
     try {
       const res = await api.get("/collections");
       setCollections(res.data);
     } catch (err) {
       console.error("Error fetching collections:", err);
     }
-  };
+  }, [userId]);
 
-  const fetchBookmarks = async () => {
-    if (!user) return;
+  const fetchBookmarks = useCallback(async () => {
+    if (!userId) return setBookmarks([]);
     try {
       const res = await api.get("/users/me/bookmarks");
       setBookmarks(res.data);
     } catch (err) {
       console.error("Error fetching bookmarks:", err);
     }
-  };
+  }, [userId]);
 
   useEffect(() => {
-    if (user) {
-      fetchCollections();
-      fetchBookmarks();
-    }
-  }, [user]);
+    fetchCollections();
+    fetchBookmarks();
+  }, [fetchCollections, fetchBookmarks]);
 
   const createCollection = async (data) => {
     try {
@@ -53,7 +52,7 @@ export const CollectionProvider = ({ children }) => {
       setIsCreateModalOpen(false);
       setEditingList(null);
     } catch (err) {
-      toast.error("Operation failed");
+      toast.error(errorMessage(err, "Operation failed"));
       throw err;
     }
   };
@@ -64,19 +63,18 @@ export const CollectionProvider = ({ children }) => {
       toast.success("List deleted");
       fetchCollections();
     } catch (err) {
-      toast.error("Failed to delete list");
+      toast.error(errorMessage(err, "Failed to delete list"));
     }
   };
 
   const addProblemsToCollection = async (listId, problemIds) => {
     try {
-      await Promise.all(problemIds.map(pid => 
-        api.post(`/collections/${listId}/problems`, { problemId: pid })
-      ));
+      // One at a time: each request saves the whole list, so parallel ones could overwrite each other.
+      for (const problemId of problemIds) await api.post(`/collections/${listId}/problems`, { problemId });
       toast.success("Questions added");
       fetchCollections();
     } catch (err) {
-      toast.error("Failed to add questions");
+      toast.error(errorMessage(err, "Failed to add questions"));
       throw err;
     }
   };
@@ -87,7 +85,7 @@ export const CollectionProvider = ({ children }) => {
       toast.success(`List is now ${!isPrivate ? 'private' : 'public'}`);
       fetchCollections();
     } catch (err) {
-      toast.error("Failed to update privacy");
+      toast.error(errorMessage(err, "Failed to update privacy"));
     }
   };
 
@@ -97,7 +95,7 @@ export const CollectionProvider = ({ children }) => {
       toast.success("List forked");
       fetchCollections();
     } catch (err) {
-      toast.error("Failed to fork list");
+      toast.error(errorMessage(err, "Failed to fork list"));
     }
   };
 
@@ -115,7 +113,6 @@ export const CollectionProvider = ({ children }) => {
     <CollectionContext.Provider value={{
       collections,
       bookmarks,
-      loading,
       fetchCollections,
       fetchBookmarks,
       createCollection,

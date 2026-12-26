@@ -1,69 +1,50 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { X, Search, Check, Loader2 } from "lucide-react";
 import api from "../../api";
 
-export default function AddQuestionsModal({ isOpen, onClose, onAdd, existingProblemIds = [] }) {
+export default function AddQuestionsModal({ onClose, onAdd, existingProblemIds = [] }) {
   const [search, setSearch] = useState("");
   const [problems, setProblems] = useState([]);
   const [selectedIds, setSelectedIds] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [page, setPage] = useState(1);
   const [moreData, setMoreData] = useState(true);
-  const scrollRef = useRef(null);
   const pageSize = 20;
 
   useEffect(() => {
-    if (isOpen) {
-      setSelectedIds([]);
-      setSearch("");
-      setProblems([]);
-      setPage(1);
-      setMoreData(true);
-      fetchProblems(1, "", true);
-    }
-  }, [isOpen]);
-
-  const fetchProblems = async (pageNum, query = "", reset = false) => {
-    if (loading || (!moreData && !reset)) return;
-    
+    let current = true;
     setLoading(true);
-    try {
-      const res = await api.get(`/problems?q=${query}&page=${pageNum}&limit=${pageSize}`);
-      let newProblems = [];
-      
-      if (Array.isArray(res.data)) {
-        newProblems = res.data;
-      } else if (res.data && Array.isArray(res.data.problems)) {
-        newProblems = res.data.problems;
+    const timer = setTimeout(async () => {
+      try {
+        const res = await api.get("/problems", { params: { q: search.trim() || undefined, page, limit: pageSize } });
+        const found = Array.isArray(res.data) ? res.data : res.data.problems || [];
+        if (!current) return;
+        setProblems((prev) => (page === 1 ? found : [...prev, ...found]));
+        setMoreData(found.length === pageSize);
+      } catch (err) {
+        console.error("Error fetching problems:", err);
+        if (current) setMoreData(false);
+      } finally {
+        if (current) setLoading(false);
       }
+    }, page === 1 && search ? 300 : 0);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  }, [search, page]);
 
-      setProblems(prev => reset ? newProblems : [...prev, ...newProblems]);
-      setMoreData(newProblems.length === pageSize);
-    } catch (err) {
-      console.error("Error fetching problems:", err);
-    } finally {
-      setLoading(false);
-    }
+  const handleScroll = ({ currentTarget: { scrollTop, scrollHeight, clientHeight } }) => {
+    if (!loading && moreData && scrollTop + clientHeight >= scrollHeight - 20) setPage(page + 1);
   };
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const timeoutId = setTimeout(() => {
-      setPage(1);
-      setMoreData(true);
-      fetchProblems(1, search, true);
-    }, 500);
-    return () => clearTimeout(timeoutId);
-  }, [search]);
-
-  const handleScroll = () => {
-    if (!scrollRef.current || loading || !moreData) return;
-    
-    const { scrollTop, scrollHeight, clientHeight } = scrollRef.current;
-    if (scrollTop + clientHeight >= scrollHeight - 20) {
-      const nextPage = page + 1;
-      setPage(nextPage);
-      fetchProblems(nextPage, search);
+  const handleAdd = async () => {
+    setSaving(true);
+    try {
+      await onAdd(selectedIds);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -74,18 +55,17 @@ export default function AddQuestionsModal({ isOpen, onClose, onAdd, existingProb
     );
   };
 
-  if (!isOpen) return null;
-
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-      <div className="bg-[#282828] border border-[#3e3e3e] rounded-xl w-full max-w-2xl shadow-2xl animate-in fade-in zoom-in duration-200 flex flex-col max-h-[85vh] text-[#eff1f6]">
+      <div className="bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl w-full max-w-2xl shadow-2xl animate-in fade-in zoom-in duration-200 flex flex-col max-h-[85vh] text-[var(--text-primary)]">
         
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#3e3e3e]">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border-primary)]">
           <h2 className="text-lg font-semibold">Add Questions</h2>
           <button 
             onClick={onClose}
-            className="p-1 hover:bg-[#3e3e3e] rounded-md transition-colors text-[#8a8a8a] hover:text-[#eff1f6]"
+            aria-label="Close"
+            className="p-1 hover:bg-[var(--bg-tertiary)] rounded-md transition-colors text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
           >
             <X size={20} />
           </button>
@@ -94,20 +74,22 @@ export default function AddQuestionsModal({ isOpen, onClose, onAdd, existingProb
         {/* Search */}
         <div className="px-6 py-4">
           <div className="relative group">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8a8a8a] group-focus-within:text-[#eff1f6] transition-colors" size={16} />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] group-focus-within:text-[var(--text-primary)] transition-colors" size={16} />
             <input
               type="text"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
               placeholder="Search questions"
-              className="w-full bg-[#3e3e3e] border border-transparent rounded-lg pl-10 pr-4 py-2 text-sm text-[#eff1f6] placeholder-[#8a8a8a] focus:outline-none focus:ring-1 focus:ring-[#ffa116] transition-all"
+              className="w-full bg-[var(--bg-tertiary)] border border-transparent rounded-lg pl-10 pr-4 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-1 focus:ring-[#ffa116] transition-all"
             />
           </div>
         </div>
 
         {/* List Content */}
         <div 
-          ref={scrollRef}
           onScroll={handleScroll}
           className="flex-1 overflow-y-auto px-2 pb-4 custom-scrollbar"
         >
@@ -117,15 +99,18 @@ export default function AddQuestionsModal({ isOpen, onClose, onAdd, existingProb
               const isSelected = selectedIds.includes(problem._id);
               
               return (
-                <div
+                <button
+                  type="button"
                   key={problem._id}
+                  disabled={isAdded}
+                  aria-pressed={isSelected}
                   onClick={() => toggleSelect(problem._id)}
                   className={`flex items-center justify-between px-4 py-3 rounded-lg transition-all cursor-pointer group ${
                     isAdded 
                       ? "opacity-40 cursor-not-allowed" 
                       : isSelected 
-                        ? "bg-[#3e3e3e]" 
-                        : "hover:bg-[#333333]"
+                        ? "bg-[var(--bg-tertiary)]" 
+                        : "hover:bg-[var(--bg-tertiary)]"
                   }`}
                 >
                   <div className="flex items-center gap-4 flex-1 min-w-0">
@@ -151,24 +136,24 @@ export default function AddQuestionsModal({ isOpen, onClose, onAdd, existingProb
                         ? "bg-[#2cbb5d] border-[#2cbb5d] text-white"
                         : isSelected
                           ? "bg-[#ffa116] border-[#ffa116] text-white"
-                          : "border-[#5c5c5c] group-hover:border-[#8a8a8a]"
+                          : "border-[var(--text-tertiary)] group-hover:border-[var(--text-tertiary)]"
                     }`}>
                       {(isAdded || isSelected) && <Check size={12} strokeWidth={3} />}
                     </div>
                   </div>
-                </div>
+                </button>
               );
             })}
 
             {loading && (
-              <div className="flex items-center justify-center py-6 text-[#8a8a8a]">
+              <div className="flex items-center justify-center py-6 text-[var(--text-tertiary)]">
                 <Loader2 className="w-5 h-5 animate-spin mr-2" />
                 <span className="text-sm">Loading...</span>
               </div>
             )}
 
             {!loading && problems.length === 0 && (
-              <div className="text-center py-20 text-[#8a8a8a] text-sm">
+              <div className="text-center py-20 text-[var(--text-tertiary)] text-sm">
                 No questions found.
               </div>
             )}
@@ -176,13 +161,13 @@ export default function AddQuestionsModal({ isOpen, onClose, onAdd, existingProb
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-[#3e3e3e] flex items-center justify-end gap-3 bg-[#282828] rounded-b-xl">
+        <div className="px-6 py-4 border-t border-[var(--border-primary)] flex items-center justify-end gap-3 bg-[var(--bg-secondary)] rounded-b-xl">
           <button
-            onClick={() => onAdd(selectedIds)}
-            disabled={selectedIds.length === 0 || loading}
-            className="px-4 py-1.5 rounded-lg text-sm font-semibold bg-[#3e3e3e] text-[#eff1f6] hover:bg-[#4a4a4a] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+            onClick={handleAdd}
+            disabled={selectedIds.length === 0 || saving}
+            className="px-4 py-1.5 rounded-lg text-sm font-semibold bg-[var(--bg-tertiary)] text-[var(--text-primary)] hover:bg-[var(--border-primary)] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
           >
-            Add to List
+            {saving ? "Adding..." : `Add to List${selectedIds.length ? ` (${selectedIds.length})` : ""}`}
           </button>
         </div>
       </div>

@@ -1,34 +1,17 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { 
-  ArrowRight, 
-  Target, 
-  Trophy, 
-  ShoppingBag, 
-  Zap, 
-  BarChart3, 
-  FlaskConical, 
-  Atom, 
-  Calculator,
-  ChevronRight,
-  ChevronDown,
-  Users,
-  ShieldCheck,
-  Sparkles,
-  Rocket,
-  Quote,
-  Menu,
-  X
-} from 'lucide-react';
+import { ArrowRight, Target, Trophy, ShoppingBag, Zap, BarChart3, FlaskConical, Atom, Calculator, ChevronRight, Users } from 'lucide-react';
 import { motion, AnimatePresence, useMotionValue, useTransform, useSpring } from "framer-motion";
 import api from "../api";
 
+// The hero sits on a dark video, so it keeps the dark colours in both themes.
+const HERO_COLORS = { "--bg-primary": "#1A1A1A", "--text-primary": "#FFFFFF", "--text-secondary": "#eff1f6bf", "--text-tertiary": "#8a8a8a" };
+
+const SUBJECTS = ["Physics", "Chemistry", "Mathematics"];
+
 export default function Home() {
   const [stats, setStats] = useState(null);
-  const [activeUsers, setActiveUsers] = useState(42);
-  const [loading, setLoading] = useState(true);
   const [subjectIndex, setSubjectIndex] = useState(0);
-  const subjects = ["Physics", "Chemistry", "Mathematics"];
 
   // Mouse Parallax Values
   const mouseX = useMotionValue(0);
@@ -37,6 +20,8 @@ export default function Home() {
   const springConfig = { damping: 25, stiffness: 150 };
   const textX = useSpring(useTransform(mouseX, [-500, 500], [-15, 15]), springConfig);
   const textY = useSpring(useTransform(mouseY, [-500, 500], [-15, 15]), springConfig);
+  const buttonX = useTransform(mouseX, [-500, 500], [-10, 10]);
+  const buttonY = useTransform(mouseY, [-500, 500], [-10, 10]);
 
   const handleMouseMove = (e) => {
     const { clientX, clientY } = e;
@@ -47,30 +32,27 @@ export default function Home() {
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setSubjectIndex((prev) => (prev + 1) % subjects.length);
+      setSubjectIndex((prev) => (prev + 1) % SUBJECTS.length);
     }, 3000);
     return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {
-    const fetchStats = async () => {
-      try {
-        setLoading(true);
-        const res = await api.get("/advanced/stats");
-        setStats(res.data);
-      } catch (err) {
-        console.error("Failed to fetch global stats:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchStats();
-
-    const interval = setInterval(() => {
-      setActiveUsers(prev => prev + (Math.random() > 0.5 ? 1 : -1));
-    }, 5000);
-    return () => clearInterval(interval);
+    api.get("/stats")
+      .then((res) => setStats(res.data))
+      .catch((err) => console.error("Failed to fetch global stats:", err));
   }, []);
+
+  // Real numbers only: a figure is left out until there is something to show.
+  const figures = [
+    ["Problems", stats?.totalProblems],
+    ["Students", stats?.totalUsers],
+    ["Submissions", stats?.totalSubmissions],
+  ].filter(([, value]) => value > 0);
+  const subjectLabel = (name) => {
+    const count = stats?.subjectCounts?.[name];
+    return count ? `${count.toLocaleString()} problems` : "Start practising";
+  };
 
   const revealVariants = {
     hidden: { opacity: 0, y: 30 },
@@ -80,29 +62,6 @@ export default function Home() {
       transition: { duration: 0.8, ease: "easeOut" }
     }
   };
-
-  const [counts, setCounts] = useState({ users: 0, contests: 0, problems: 0 });
-
-  useEffect(() => {
-    if (stats) {
-      const duration = 2000;
-      const steps = 60;
-      const interval = duration / steps;
-      
-      let currentStep = 0;
-      const timer = setInterval(() => {
-        currentStep++;
-        const progress = currentStep / steps;
-        setCounts({
-          users: Math.floor((stats.totalUsers || 10000) * progress),
-          contests: Math.floor((stats.activeContests || 12) * progress),
-          problems: Math.floor((stats.totalProblems || 5000) * progress)
-        });
-        if (currentStep >= steps) clearInterval(timer);
-      }, interval);
-      return () => clearInterval(timer);
-    }
-  }, [stats]);
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -147,6 +106,7 @@ export default function Home() {
       {/* 1. Hero Section - LeetCode Style */}
       <section 
         onMouseMove={handleMouseMove}
+        style={HERO_COLORS}
         className="relative h-screen flex items-center justify-center pt-20 pb-24 overflow-hidden"
       >
         {/* Video Background */}
@@ -188,14 +148,14 @@ export default function Home() {
               <span className="inline-flex flex-col h-[1.1em] overflow-hidden align-bottom">
                 <AnimatePresence mode="wait">
                   <motion.span
-                    key={subjects[subjectIndex]}
+                    key={SUBJECTS[subjectIndex]}
                     initial={{ y: "100%" }}
                     animate={{ y: "0%" }}
                     exit={{ y: "-100%" }}
                     transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
                     className="text-gradient-orange"
                   >
-                    Master {subjects[subjectIndex]}.
+                    Master {SUBJECTS[subjectIndex]}.
                   </motion.span>
                 </AnimatePresence>
               </span>
@@ -214,8 +174,7 @@ export default function Home() {
               whileHover={{ scale: 1.02 }}
             >
               <motion.div
-                whileHover={{ x: useTransform(mouseX, [-500, 500], [-10, 10]), y: useTransform(mouseY, [-500, 500], [-10, 10]) }}
-                transition={{ type: "spring", stiffness: 150, damping: 15 }}
+                style={{ x: buttonX, y: buttonY }}
               >
                 <Link 
                   to="/problems"
@@ -259,7 +218,7 @@ export default function Home() {
           <div className="max-w-4xl text-left mb-12">
             <h2 className="text-4xl md:text-5xl font-black mb-6 tracking-tight">Your <span className="text-gradient-orange">Command Center</span> for JEE.</h2>
             <p className="text-lg text-[var(--text-secondary)] mb-8 leading-relaxed font-light">
-              Orbit provides a comprehensive ecosystem designed to streamline your preparation. From adaptive practice to real-time competition, everything you need is at your fingertips.
+              Orbit keeps your JEE preparation organised. Practice, contests, study plans and progress tracking are all in one place.
             </p>
             <Link 
               to="/signup"
@@ -273,7 +232,7 @@ export default function Home() {
               { 
                 title: "Problem Arena", 
                 icon: <Target />, 
-                desc: "5000+ JEE questions.",
+                desc: "JEE questions by subject and topic.",
                 illustration: (
                   <svg className="absolute right-[-10%] bottom-[-10%] w-32 h-32 text-[var(--brand-orange)]/5 group-hover:text-[var(--brand-orange)]/10 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1">
                     <circle cx="12" cy="12" r="10" />
@@ -358,21 +317,21 @@ export default function Home() {
                 title: "Physics",
                 desc: "From Mechanics to Modern Physics. Visualize concepts, don't just memorize formulas.",
                 color: "var(--accent-blue)",
-                stats: `${stats?.subjectCounts?.Physics || 0}+ Problems`
+                stats: subjectLabel("Physics")
               },
               {
                 icon: <FlaskConical className="w-6 h-6" />,
                 title: "Chemistry",
                 desc: "Master reactions and mechanisms. Organic, Inorganic, and Physical modules for total retention.",
                 color: "var(--color-easy)",
-                stats: `${stats?.subjectCounts?.Chemistry || 0}+ Problems`
+                stats: subjectLabel("Chemistry")
               },
               {
                 icon: <Calculator className="w-6 h-6" />,
                 title: "Mathematics",
                 desc: "Develop problem-solving intuition. Calculus to Algebra with rigorous logical frameworks.",
                 color: "var(--brand-orange)",
-                stats: `${stats?.subjectCounts?.Maths || 0}+ Problems`
+                stats: subjectLabel("Maths")
               }
             ].map((subject, idx) => (
               <motion.div 
@@ -410,7 +369,7 @@ export default function Home() {
           <div className="flex-1 text-center md:text-left">
             <h2 className="text-4xl md:text-5xl font-black mb-8 tracking-tight">Practice, Compete & <span className="text-gradient-orange">Succeed.</span></h2>
             <p className="text-lg text-[var(--text-secondary)] mb-10 leading-relaxed font-light">
-              Access a massive repository of {stats?.totalProblems || 5000}+ JEE-standard problems. Join a thriving community of aspirants, participate in weekly contests, and climb the global leaderboard to earn exclusive rewards.
+              Practise JEE-style problems by topic, take part in contests, and climb the global leaderboard to earn OrbitCoins.
             </p>
             <Link 
               to="/problems"
@@ -453,7 +412,7 @@ export default function Home() {
             <div className="space-y-8 text-center md:text-left">
               <h2 className="text-4xl md:text-5xl font-black tracking-tight">Built for <span className="text-gradient-orange">Precision.</span></h2>
               <p className="text-lg text-[var(--text-secondary)] leading-relaxed font-light">
-                Our advanced tools like the CBT Exam Interface and Granular Performance Analytics are engineered to give you a realistic testing experience and deep insights into your preparation.
+                The contest arena works like a computer-based test, and your progress page shows which subjects and topics need more work.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="flex items-start gap-4 p-6 rounded-2xl bg-[var(--bg-secondary)] border border-white/5 group hover:border-[var(--accent-blue)]/30 transition-all">
@@ -462,7 +421,7 @@ export default function Home() {
                   </div>
                   <div>
                     <h4 className="font-bold mb-1">CBT Interface</h4>
-                    <p className="text-[10px] text-[var(--text-tertiary)] uppercase tracking-wider font-bold">NTA-style environment</p>
+                    <p className="text-[10px] text-[var(--text-tertiary)] uppercase tracking-wider font-bold">Timed, with a question palette</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-4 p-6 rounded-2xl bg-[var(--bg-secondary)] border border-white/5 group hover:border-[var(--accent-purple)]/30 transition-all">
@@ -471,7 +430,7 @@ export default function Home() {
                   </div>
                   <div>
                     <h4 className="font-bold mb-1">Analytics</h4>
-                    <p className="text-[10px] text-[var(--text-tertiary)] uppercase tracking-wider font-bold">Real-time insights</p>
+                    <p className="text-[10px] text-[var(--text-tertiary)] uppercase tracking-wider font-bold">By subject and topic</p>
                   </div>
                 </div>
               </div>
@@ -493,90 +452,7 @@ export default function Home() {
         </motion.div>
       </section>
 
-      {/* 6. Success Stories Section - Ultra-Minimalist Approach */}
-      <section className="py-24 relative overflow-hidden bg-[var(--bg-secondary)]/30">
-        <motion.div 
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
-          variants={revealVariants}
-          className="max-w-[1400px] mx-auto px-4 sm:px-6 relative z-10"
-        >
-          <div className="flex flex-col md:flex-row items-center md:items-end justify-between mb-16 gap-8 text-center md:text-left">
-            <div className="max-w-2xl">
-              <h2 className="text-4xl md:text-6xl font-black tracking-tight leading-[0.9]">
-                From Orbit to <br />
-                <span className="text-gradient-orange">The Top IITs.</span>
-              </h2>
-            </div>
-            <p className="text-lg text-[var(--text-secondary)] font-light max-w-md md:text-right mx-auto md:mx-0">
-              Real stories from real aspirants who mastered the JEE with surgical precision.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[
-              { 
-                name: "Aryan Sharma", 
-                rank: "AIR 42", 
-                iit: "IIT Bombay", 
-                improvement: "99.98 Percentile",
-                quote: "Orbit's CBT interface was a total game changer. It felt exactly like the real exam, which killed my exam anxiety completely.",
-                delay: 0
-              },
-              { 
-                name: "Priya Gupta", 
-                rank: "AIR 156", 
-                iit: "IIT Delhi", 
-                improvement: "Physics: 100/100",
-                quote: "The granular analytics helped me identify my weak spots in Physics instantly. I went from struggling with Mechanics to a perfect score.",
-                delay: 0.1
-              },
-              { 
-                name: "Ishaan Verma", 
-                rank: "AIR 89", 
-                iit: "IIT Madras", 
-                improvement: "Math: 99.9%ile",
-                quote: "The problem arena has the best collection of JEE Advanced level questions. The adaptive difficulty kept me constantly challenged.",
-                delay: 0.2
-              }
-            ].map((story, i) => (
-              <motion.div 
-                key={i}
-                initial={{ y: 30, opacity: 0 }}
-                whileInView={{ y: 0, opacity: 1 }}
-                transition={{ delay: story.delay, duration: 0.6 }}
-                className="relative p-8 rounded-3xl bg-[var(--bg-primary)] border border-white/5 hover:border-[var(--brand-orange)]/20 transition-all group"
-              >
-                <div className="relative z-10">
-                  <div className="flex items-center justify-between mb-6">
-                    <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white/40 text-lg font-black group-hover:border-[var(--brand-orange)]/30 transition-colors">
-                      {story.name[0]}
-                    </div>
-                    <div className="text-right">
-                      <div className="text-[var(--brand-orange)]/60 text-[10px] font-black uppercase tracking-widest mb-1">
-                        {story.rank}
-                      </div>
-                      <div className="text-[9px] text-[var(--text-tertiary)] font-bold uppercase tracking-wider">{story.iit}</div>
-                    </div>
-                  </div>
-
-                  <div className="mb-6">
-                    <div className="text-[10px] font-black text-white/20 uppercase tracking-[0.2em] mb-1">Achievement</div>
-                    <div className="text-lg font-black text-white group-hover:text-[var(--brand-orange)] transition-colors">{story.improvement}</div>
-                  </div>
-
-                  <p className="text-[var(--text-secondary)] text-sm font-light leading-relaxed italic">
-                    "{story.quote}"
-                  </p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </motion.div>
-      </section>
-
-      {/* 7. White Section - Community Focus */}
+      {/* 6. White Section - Community Focus */}
       <section className="py-10 bg-white text-black relative overflow-hidden">
         <div className="absolute inset-0 bg-grid-pattern opacity-[0.03] pointer-events-none"></div>
         <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-gray-100 to-transparent"></div>
@@ -592,46 +468,25 @@ export default function Home() {
             <Users className="w-4 h-4" /> Join the Community
           </div>
           
-          <h2 className="text-4xl sm:text-5xl md:text-8xl font-black mb-2 tracking-tighter leading-[0.85]">
-            10,000+ Aspirants <br />
-            <span className="text-gray-300">Growing Together.</span>
+          <h2 className="text-black text-4xl sm:text-5xl md:text-8xl font-black mb-2 tracking-tighter leading-[0.85]">
+            Prepare Together. <br />
+            <span className="text-gray-300">Get Better Daily.</span>
           </h2>
           
           <p className="text-lg sm:text-xl text-gray-500 max-w-3xl mx-auto font-light leading-relaxed mb-8 px-4">
-            Connect with like-minded students, share insights, and solve doubts in real-time. Orbit is more than just a platform; it's a movement of future engineers.
+            Ask doubts, explain solutions and discuss strategy with other JEE aspirants.
           </p>
 
-          {/* Social Proof - Avatars */}
-          <div className="flex flex-col items-center gap-4 mb-10">
-            <div className="flex -space-x-4">
-              {[1, 2, 3, 4, 5, 6].map((i) => (
-                <div key={i} className="w-14 h-14 rounded-full border-4 border-white bg-gray-100 flex items-center justify-center overflow-hidden shadow-xl">
-                  <div className={`w-full h-full bg-gradient-to-br ${i % 2 === 0 ? 'from-orange-400 to-orange-600' : 'from-blue-400 to-blue-600'} flex items-center justify-center text-white font-bold text-xs`}>
-                    {['AS', 'PG', 'IV', 'RK', 'MS', 'JD'][i-1]}
-                  </div>
+          {figures.length > 0 && (
+            <div className="flex flex-wrap justify-center gap-12 md:gap-24 mb-10">
+              {figures.map(([label, value]) => (
+                <div key={label} className="flex flex-col items-center">
+                  <span className="text-4xl md:text-5xl font-black mb-1">{value.toLocaleString()}</span>
+                  <span className="text-xs font-bold text-gray-500">{label}</span>
                 </div>
               ))}
-              <div className="w-14 h-14 rounded-full border-4 border-white bg-black text-white flex items-center justify-center text-xs font-bold shadow-xl">
-                +10k
-              </div>
             </div>
-            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Trusted by top rankers across India</p>
-          </div>
-
-          <div className="flex flex-wrap justify-center gap-12 md:gap-24 mb-10">
-             <div className="flex flex-col items-center group">
-                <span className="text-4xl md:text-5xl font-black mb-1 group-hover:scale-110 transition-transform">5M+</span>
-                <span className="text-[10px] uppercase font-black tracking-[0.2em] text-gray-400">Submissions</span>
-             </div>
-             <div className="flex flex-col items-center group">
-                <span className="text-4xl md:text-5xl font-black mb-1 group-hover:scale-110 transition-transform">200k+</span>
-                <span className="text-[10px] uppercase font-black tracking-[0.2em] text-gray-400">Discussions</span>
-             </div>
-             <div className="flex flex-col items-center group">
-                <span className="text-4xl md:text-5xl font-black mb-1 group-hover:scale-110 transition-transform">50k+</span>
-                <span className="text-[10px] uppercase font-black tracking-[0.2em] text-gray-400">Daily Active</span>
-             </div>
-          </div>
+          )}
 
           <Link 
             to="/signup"

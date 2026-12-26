@@ -1,17 +1,22 @@
-import React, { useState, useContext } from "react";
-import ReactMarkdown from "react-markdown";
-import { Lightbulb, ChevronRight, ChevronDown, Layers } from "lucide-react";
-import { ThemeContext } from "../../context/ThemeContext";
+import React, { useState } from "react";
+import { Lightbulb, ChevronRight, ChevronDown, Layers, Lock, CheckCircle2, Eye } from "lucide-react";
+import Markdown from "../Markdown";
+import ProblemTools from "./ProblemTools";
 import { Link } from "react-router-dom";
 
-export default function ProblemDescription({ problem, isQuestMode }) {
-  const { theme } = useContext(ThemeContext);
+const optionText = (problem) => {
+  const option = problem.options?.find((o) => String(o.id).toLowerCase() === String(problem.correctAnswer).toLowerCase());
+  return option ? `${option.id}. ${option.text}` : String(problem.correctAnswer);
+};
+
+export default function ProblemDescription({ problem, isQuestMode, onChange, onReveal }) {
   const [activePanel, setActivePanel] = useState(null); // 'hints' | 'similar' | null
   const [unlockedHints, setUnlockedHints] = useState(0);
 
   if (!problem) return null;
 
   const hasHints = problem.hints && problem.hints.length > 0;
+  const hasAnswer = problem.correctAnswer !== undefined && problem.correctAnswer !== null && problem.correctAnswer !== "";
   const hasSimilar = !isQuestMode && problem.similarProblems && problem.similarProblems.length > 0;
 
   const togglePanel = (panel) => {
@@ -34,7 +39,7 @@ export default function ProblemDescription({ problem, isQuestMode }) {
           <h1 className="text-2xl font-bold text-[var(--text-primary)] mb-3">
             {problem.title}
           </h1>
-          <div className="flex items-center gap-3 text-sm">
+          <div className="flex flex-wrap items-center gap-3 text-sm">
             <span
               className={`px-3 py-1 rounded-full text-xs font-medium capitalize ${
                 problem.difficulty?.toLowerCase() === "easy"
@@ -46,6 +51,15 @@ export default function ProblemDescription({ problem, isQuestMode }) {
             >
               {problem.difficulty}
             </span>
+            {problem.exam && (
+              <Link
+                to={`/problems?${new URLSearchParams({ exam: problem.exam, ...(problem.examYear && { year: problem.examYear }) })}`}
+                title="See more questions from this paper"
+                className="px-2 py-1 rounded-md text-xs font-medium bg-[var(--accent-blue)]/15 text-[var(--text-primary)] hover:bg-[var(--accent-blue)]/25"
+              >
+                {[problem.exam, problem.examYear].filter(Boolean).join(" ")}{problem.examSession && ` · ${problem.examSession}`}
+              </Link>
+            )}
             {problem.topics?.map((t) => (
               <span
                 key={t}
@@ -54,13 +68,44 @@ export default function ProblemDescription({ problem, isQuestMode }) {
                 {t}
               </span>
             ))}
+            {problem.solved && (
+              <span className="flex items-center gap-1 text-xs font-medium text-[var(--color-success)]">
+                <CheckCircle2 size={14} /> Solved
+              </span>
+            )}
           </div>
         </div>
 
+        <ProblemTools problem={problem} onChange={onChange} />
+
+        {problem.locked && (
+          <div className="p-8 rounded-xl border border-dashed border-[var(--border-primary)] text-center">
+            <Lock size={28} className="mx-auto mb-3 text-[var(--brand-orange)]" />
+            <p className="font-bold text-[var(--text-primary)] mb-1">This is a Premium problem</p>
+            <p className="text-sm text-[var(--text-secondary)] mb-4">Its statement and hints open with Orbit Premium.</p>
+            <Link to="/premium" className="inline-block px-5 py-2 rounded-lg bg-[var(--brand-orange)] text-white text-sm font-bold">See Premium</Link>
+          </div>
+        )}
+
         {/* Statement */}
-        <div className={`prose ${theme === 'dark' ? 'prose-invert' : ''} max-w-none text-[var(--text-primary)] text-sm leading-relaxed`}>
-          <ReactMarkdown>{problem.statement}</ReactMarkdown>
+        <div className={`prose prose-theme max-w-none text-[var(--text-primary)] text-sm leading-relaxed`}>
+          <Markdown>{problem.statement}</Markdown>
         </div>
+
+        {(problem.solution || hasAnswer) && (
+          <details open={problem.revealed && !problem.solved} className="mt-8 rounded-xl border border-[var(--border-secondary)] bg-[var(--bg-secondary)]">
+            <summary className="px-4 py-3 text-sm font-bold cursor-pointer">Answer and solution</summary>
+            <div className="px-4 pb-4 space-y-3 text-sm">
+              {hasAnswer && <p>Answer: <b><Markdown inline>{optionText(problem)}</Markdown></b></p>}
+              {problem.solution ? <Markdown className="text-sm leading-relaxed">{problem.solution}</Markdown> : <p className="text-[var(--text-tertiary)]">There is no written solution yet. See the Solutions tab for methods from other students.</p>}
+            </div>
+          </details>
+        )}
+        {onReveal && problem.attempted && !problem.solved && !problem.revealed && (
+          <button onClick={onReveal} className="mt-8 flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium bg-[var(--bg-tertiary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
+            <Eye size={16} /> Show answer and solution
+          </button>
+        )}
       </div>
 
       {/* Fixed Bottom Panel (Integrated Drawer) */}
@@ -116,7 +161,7 @@ export default function ProblemDescription({ problem, isQuestMode }) {
                         <span className="text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">Hint</span>
                       </div>
                       <div className="text-sm text-[var(--text-primary)] leading-relaxed pl-7">
-                         <ReactMarkdown>{hint.text}</ReactMarkdown>
+                         <Markdown>{hint.text ?? hint}</Markdown>
                       </div>
                     </div>
                   )

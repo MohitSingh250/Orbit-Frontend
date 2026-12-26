@@ -1,52 +1,52 @@
-import React from "react";
-import { Clock, CheckCircle2, XCircle, AlertCircle } from "lucide-react";
+import { AlertCircle, CheckCircle2, Clock, XCircle } from "lucide-react";
+import Markdown from "../Markdown";
 
-export default function ProblemSubmissions({ submissions }) {
+const when = (date) => new Date(date).toLocaleString("en-US", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
+
+const seconds = (ms) => {
+  const total = Math.round(ms / 1000);
+  return total < 60 ? `${total} s` : `${Math.floor(total / 60)} min ${total % 60} s`;
+};
+
+const answerText = (problem, answer) => {
+  const option = problem?.options?.find((o) => String(o.id).toLowerCase() === String(answer).toLowerCase());
+  return option ? `${option.id}. ${option.text}` : String(answer ?? "–");
+};
+
+export default function ProblemSubmissions({ problem, submissions }) {
   if (!submissions || submissions.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center h-full text-[var(--text-secondary)] p-6 text-center">
         <Clock className="w-12 h-12 mb-3 opacity-20" />
         <p>No submissions yet</p>
-        <p className="text-xs mt-1">Submit your code to see results here</p>
+        <p className="text-xs mt-1">Submit an answer to see results here</p>
       </div>
     );
   }
 
   return (
-    <div className="h-full overflow-y-auto p-4 space-y-3">
-      {submissions.map((s) => (
-        <div
-          key={s._id}
-          className="bg-[var(--bg-tertiary)] p-4 rounded-lg border border-[var(--border-secondary)] hover:border-[var(--border-primary)] transition-colors"
-        >
-          <div className="flex justify-between items-start mb-2">
+    <ul className="h-full overflow-y-auto p-4 space-y-2">
+      {submissions.map((s) => {
+        const [Icon, label, color] = s.isCorrect
+          ? [CheckCircle2, "Correct", "text-[var(--color-success)]"]
+          : s.manual
+          ? [AlertCircle, "Waiting for review", "text-[var(--color-medium)]"]
+          : [XCircle, "Wrong", "text-[var(--color-error)]"];
+        return (
+          <li key={s._id} className="p-4 rounded-lg bg-[var(--bg-tertiary)]">
             <div className="flex items-center gap-2">
-               {s.isCorrect ? (
-                  <CheckCircle2 size={18} className="text-[var(--color-success)]" />
-               ) : s.manual ? (
-                  <AlertCircle size={18} className="text-[var(--color-medium)]" />
-               ) : (
-                  <XCircle size={18} className="text-[var(--color-error)]" />
-               )}
-               <span className={`font-medium ${
-                  s.isCorrect ? "text-[var(--color-success)]" 
-                  : s.manual ? "text-[var(--color-medium)]"
-                  : "text-[var(--color-error)]"
-               }`}>
-                  {s.isCorrect ? "Accepted" : s.manual ? "Pending Review" : "Wrong Answer"}
-               </span>
+              <Icon size={18} className={color} />
+              <span className={`font-medium ${color}`}>{label}</span>
+              {s.mockTestId && <span className="px-2 py-0.5 rounded-full text-[11px] bg-[var(--bg-secondary)] text-[var(--text-secondary)]">Mock test</span>}
+              <span className="ml-auto text-xs text-[var(--text-tertiary)]">{when(s.createdAt)}</span>
             </div>
-            <span className="text-xs text-[var(--text-secondary)]">
-               {new Date(s.createdAt).toLocaleDateString()}
-            </span>
-          </div>
-          
-          <div className="flex justify-between items-center text-xs text-[var(--text-secondary)]">
-             <span>Score: {s.score ?? 0}</span>
-             <span>{new Date(s.createdAt).toLocaleTimeString()}</span>
-          </div>
-        </div>
-      ))}
-    </div>
+            <div className="mt-2 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs text-[var(--text-secondary)]">
+              <span className="min-w-0 break-words">Your answer: <Markdown inline>{answerText(problem, s.answer)}</Markdown></span>
+              {s.timeTakenMs > 0 && <span>{seconds(s.timeTakenMs)}</span>}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

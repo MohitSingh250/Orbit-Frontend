@@ -23,7 +23,13 @@ export default defineConfig([
       },
     },
     rules: {
-      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+      // `motion` is only used as <motion.div>, which this rule does not see.
+      'no-unused-vars': ['error', { varsIgnorePattern: '^([A-Z_]|motion$)', argsIgnorePattern: '^[A-Z_]' }],
     },
+  },
+  {
+    // A context and its provider belong together; this only costs a full reload while editing them.
+    files: ['src/context/**'],
+    rules: { 'react-refresh/only-export-components': 'off' },
   },
 ])

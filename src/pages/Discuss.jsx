@@ -8,6 +8,7 @@ import { errorMessage } from "../utils/errors";
 import CreateDiscussion from "../components/Discussion/CreateDiscussion";
 import DiscussionDetail from "../components/Discussion/DiscussionDetail";
 import PostRow from "../components/Discussion/PostRow";
+import VoteButton from "../components/Discussion/VoteButton";
 import EmptyState from "../components/EmptyState";
 import Page from "../components/ui/Page";
 import { RowsSkeleton } from "../components/ui/Skeleton";
@@ -106,9 +107,12 @@ export default function Discuss() {
           {loading ? (
             <RowsSkeleton rows={6} />
           ) : discussions.length > 0 && !error ? (
-            <ul className="animate-fade divide-y divide-line-soft border-y border-line-soft">
+            <ul className="stagger divide-y divide-line-soft border-y border-line-soft">
               {discussions.map((d) => (
-                <li key={d._id}><Link to={`/discuss/${d._id}`} className="group flex items-start gap-3.5 py-5"><PostRow post={d} preview /></Link></li>
+                <li key={d._id} className="flex items-start gap-4 py-5">
+                  <VoteButton post={d} />
+                  <Link to={`/discuss/${d._id}`} className="group flex-1 min-w-0 flex items-start gap-3.5"><PostRow post={d} preview votes={false} /></Link>
+                </li>
               ))}
             </ul>
           ) : (

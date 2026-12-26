@@ -8,7 +8,7 @@ export default function Footer() {
     { label: "Help Center", path: "/help" },
     { label: "Jobs", path: "/jobs" },
     { label: "Bug Bounty", path: "/bug-bounty" },
-    { label: "Assessment", path: "/assessment" },
+    { label: "Mock Tests", path: "/tests" },
     { label: "Students", path: "/students" },
     { label: "Terms", path: "/terms" },
     { label: "Privacy Policy", path: "/privacy" },
@@ -22,7 +22,7 @@ export default function Footer() {
         <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-4 gap-y-2 text-[13px] text-white/40">
           <span className="font-medium">Copyright © {currentYear} Orbit</span>
           
-          {footerLinks.map((link, index) => (
+          {footerLinks.map((link) => (
             <React.Fragment key={link.label}>
               <span className="text-white/10 hidden md:inline">|</span>
               <Link 

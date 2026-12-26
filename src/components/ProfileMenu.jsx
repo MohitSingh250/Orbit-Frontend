@@ -1,10 +1,11 @@
 import React, { useContext } from "react";
 import { 
   LogOut, Settings, Moon, Sun, List, Book, PieChart, Zap, 
-  FlaskConical, ClipboardList, Code2, ChevronRight, X,
-  Trophy, MessageSquare, ShoppingBag
+  FlaskConical, ClipboardList, ChevronRight, X, Shield, PenLine,
+  Trophy, MessageSquare, ShoppingBag, RotateCcw, Timer
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import Avatar from "./Avatar";
 import { ThemeContext } from "../context/ThemeContext";
 
 export default function ProfileMenu({ user, onSignOut, onClose }) {
@@ -25,8 +26,8 @@ export default function ProfileMenu({ user, onSignOut, onClose }) {
         onClick={onClose}
         className="flex items-center gap-3 mb-6 px-2 hover:bg-[var(--bg-tertiary)] p-2 rounded-lg transition-colors cursor-pointer group"
       >
-        <img
-          src={user?.avatar || "https://via.placeholder.com/80"}
+        <Avatar
+          src={user?.avatar}
           alt="avatar"
           className="w-12 h-12 md:w-10 md:h-10 rounded-full object-cover border border-[var(--border-primary)] group-hover:border-[var(--brand-orange)] transition-colors"
         />
@@ -35,7 +36,7 @@ export default function ProfileMenu({ user, onSignOut, onClose }) {
             {user?.username || "User"}
           </h3>
           <p className="text-[12px] md:text-[11px] text-[var(--brand-orange)] font-medium">
-            Premium Member
+            {user?.isPremium ? "Premium Member" : `${user?.orbitCoins ?? 0} OrbitCoins`}
           </p>
         </div>
       </Link>
@@ -46,16 +47,23 @@ export default function ProfileMenu({ user, onSignOut, onClose }) {
         <MenuCard icon={<Book size={22} className="text-[#3e90ff]" />} label="Notebook" to="/notebook" onClick={onClose} />
         <MenuCard icon={<PieChart size={22} className="text-[#00af9b]" />} label="Progress" to="/progress" onClick={onClose} />
         <MenuCard icon={<Zap size={22} className="text-[var(--brand-orange)]" />} label="Points" to="/points" onClick={onClose} />
+        <MenuCard icon={<RotateCcw size={22} className="text-[var(--accent-purple)]" />} label="Revision" to="/revision" onClick={onClose} />
+        <MenuCard icon={<Timer size={22} className="text-[var(--color-hard)]" />} label="Mock Tests" to="/tests" onClick={onClose} />
       </div>
 
       {/* Menu List */}
       <div className="space-y-1 md:space-y-0.5 flex-1">
-        <MenuItem icon={<FlaskConical size={20} />} label="Try New Features" to="/features" onClick={onClose} />
+        <MenuItem icon={<FlaskConical size={20} />} label="What's New" to="/features" onClick={onClose} />
         <MenuItem icon={<ClipboardList size={20} />} label="Orders" to="/orders" onClick={onClose} />
+        <MenuItem icon={<PenLine size={20} />} label="Contribute" to="/contribute" onClick={onClose} />
         <MenuItem icon={<Settings size={20} />} label="Settings" to="/settings" onClick={onClose} />
+        {user?.roles?.includes("admin") && (
+          <MenuItem icon={<Shield size={20} />} label="Admin" to="/admin" onClick={onClose} />
+        )}
         
         {/* Mobile-only Nav Links */}
         <div className="md:hidden pt-2 mt-2 border-t border-[var(--border-primary)] space-y-1">
+          <MenuItem icon={<List size={20} />} label="Problems" to="/problems" onClick={onClose} />
           <MenuItem icon={<Trophy size={20} />} label="Contest" to="/contests" onClick={onClose} />
           <MenuItem icon={<MessageSquare size={20} />} label="Discuss" to="/discuss" onClick={onClose} />
           <MenuItem icon={<ShoppingBag size={20} />} label="Store" to="/store" onClick={onClose} />

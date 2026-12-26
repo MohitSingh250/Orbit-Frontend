@@ -1,89 +1,62 @@
 import React from "react";
-import { Trophy, Info, Settings, MoreHorizontal } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { formatDistanceToNow } from "date-fns";
+import { Bell, CheckCheck, Coins, Info, MessageSquare, Package, Trophy } from "lucide-react";
 
-const notifications = [
-  {
-    id: 1,
-    type: "contest",
-    message: "Weekly Contest 484 is approaching. Join here!",
-    time: "3 days ago",
-    icon: <Trophy size={16} className="text-[#ffa116]" />,
-  },
-  {
-    id: 2,
-    type: "contest",
-    message: "Weekly Contest 483 is approaching. Join here!",
-    time: "10 days ago",
-    icon: <Trophy size={16} className="text-[#ffa116]" />,
-  },
-  {
-    id: 3,
-    type: "contest",
-    message: "Weekly Contest 481 is approaching. Join here!",
-    time: "24 days ago",
-    icon: <Trophy size={16} className="text-[#ffa116]" />,
-  },
-  {
-    id: 4,
-    type: "info",
-    message: "Your rating has been updated from 1600 to 1644",
-    time: "a month ago",
-    icon: <Info size={16} className="text-[#3e90ff]" />,
-  },
-  {
-    id: 5,
-    type: "contest",
-    message: "Weekly Contest 480 is approaching. Join here!",
-    time: "a month ago",
-    icon: <Trophy size={16} className="text-[#ffa116]" />,
-  },
-  {
-    id: 6,
-    type: "contest",
-    message: "Weekly Contest 479 is approaching. Join here!",
-    time: "a month ago",
-    icon: <Trophy size={16} className="text-[#ffa116]" />,
-  },
-];
+const ICONS = {
+  contest: <Trophy size={16} className="text-[var(--brand-orange)]" />,
+  coins: <Coins size={16} className="text-[var(--brand-orange)]" />,
+  comment: <MessageSquare size={16} className="text-[var(--accent-blue)]" />,
+  order: <Package size={16} className="text-[var(--color-success)]" />,
+  info: <Info size={16} className="text-[var(--accent-blue)]" />,
+};
 
-export default function NotificationDropdown({ onClose }) {
+export default function NotificationDropdown({ notifications, unread, onRead, onClose }) {
+  const navigate = useNavigate();
+
+  const open = (n) => {
+    if (!n.read) onRead([n._id]);
+    if (!n.link) return;
+    onClose();
+    if (/^https?:\/\//.test(n.link)) window.open(n.link, "_blank", "noopener");
+    else navigate(n.link);
+  };
+
   return (
-    <div className="absolute top-[45px] right-0 w-[320px] bg-[#282828] border border-[#3e3e3e] rounded-xl shadow-2xl overflow-hidden z-[100] animate-in fade-in zoom-in duration-200">
-      {/* List */}
-      <div className="max-h-[400px] overflow-y-auto custom-scrollbar">
-        {notifications.map((notif) => (
-          <div 
-            key={notif.id}
-            className="flex gap-3 p-4 hover:bg-[#333333] transition-colors cursor-pointer border-b border-[#3e3e3e] last:border-0"
-          >
-            <div className="mt-1 shrink-0">
-              {notif.icon}
-            </div>
-            <div className="flex flex-col gap-1 min-w-0">
-              <p className="text-[13px] text-[#eff1f6] leading-snug">
-                {notif.message.split("Join here!").map((part, i, arr) => (
-                  <React.Fragment key={i}>
-                    {part}
-                    {i < arr.length - 1 && (
-                      <span className="text-[#3e90ff] hover:underline">Join here!</span>
-                    )}
-                  </React.Fragment>
-                ))}
-              </p>
-              <span className="text-[11px] text-[#8a8a8a]">{notif.time}</span>
-            </div>
-          </div>
-        ))}
+    <div className="absolute top-[45px] -right-20 sm:right-0 w-[min(320px,90vw)] bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl shadow-2xl overflow-hidden z-[100]">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border-primary)]">
+        <h3 className="text-sm font-bold text-[var(--text-primary)]">Notifications</h3>
+        {unread > 0 && (
+          <button onClick={() => onRead()} className="flex items-center gap-1 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
+            <CheckCheck size={14} /> Mark all read
+          </button>
+        )}
       </div>
-
-      {/* Footer */}
-      <div className="flex items-center justify-between px-4 py-3 bg-[#282828] border-t border-[#3e3e3e]">
-        <button className="p-1.5 hover:bg-[#3e3e3e] rounded-md transition-colors text-[#8a8a8a] hover:text-[#eff1f6]">
-          <Settings size={16} />
-        </button>
-        <button className="p-1.5 hover:bg-[#3e3e3e] rounded-md transition-colors text-[#8a8a8a] hover:text-[#eff1f6]">
-          <MoreHorizontal size={16} />
-        </button>
+      <div className="max-h-[400px] overflow-y-auto custom-scrollbar">
+        {notifications.length === 0 && (
+          <div className="p-8 text-center text-sm text-[var(--text-tertiary)]">
+            <Bell size={24} className="mx-auto mb-2 opacity-40" />
+            Nothing new yet
+          </div>
+        )}
+        {notifications.map((n) => (
+          <button
+            key={n._id}
+            onClick={() => open(n)}
+            className="w-full text-left flex gap-3 p-4 hover:bg-[var(--bg-tertiary)] transition-colors border-b border-[var(--border-primary)] last:border-0"
+          >
+            <span className="mt-1 shrink-0">{ICONS[n.type] || ICONS.info}</span>
+            <span className="flex-1 min-w-0">
+              <span className={`block text-[13px] leading-snug ${n.read ? "text-[var(--text-secondary)]" : "text-[var(--text-primary)] font-medium"}`}>
+                {n.message}
+              </span>
+              <span className="text-[11px] text-[var(--text-tertiary)]">
+                {formatDistanceToNow(new Date(n.createdAt), { addSuffix: true })}
+              </span>
+            </span>
+            {!n.read && <span className="mt-2 w-2 h-2 rounded-full bg-[var(--brand-orange)] shrink-0" />}
+          </button>
+        ))}
       </div>
     </div>
   );

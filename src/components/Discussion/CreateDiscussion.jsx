@@ -1,17 +1,15 @@
-import React, { useState, useContext } from "react";
-import api from "../../api/index";
+import { useState } from "react";
+import toast from "react-hot-toast";
+import api, { uploadImage } from "../../api";
+import { errorMessage } from "../../utils/errors";
+import Markdown from "../Markdown";
 import { 
   X, Send, Eye, Type, ChevronDown, 
-  Lightbulb, Code, Atom, FlaskConical, 
-  Calculator, BellRing, MessageSquare, User,
+  Lightbulb, Atom, FlaskConical, 
+  Calculator, BellRing, MessageSquare,
   Info, AlertCircle,
-  Image as ImageIcon,
-  Link as LinkIcon,
-  AtSign
+  Image as ImageIcon
 } from "lucide-react";
-import ReactMarkdown from "react-markdown";
-import { AuthContext } from "../../context/AuthContext";
-import { uploadImage } from "../../api/index";
 
 const CATEGORIES = [
   { id: 'Physics', label: 'Physics', icon: Atom },
@@ -23,7 +21,6 @@ const CATEGORIES = [
 ];
 
 export default function CreateDiscussion({ problemId, onBack, onCreated }) {
-  const { user } = useContext(AuthContext);
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [category, setCategory] = useState("General");
@@ -52,25 +49,25 @@ export default function CreateDiscussion({ problemId, onBack, onCreated }) {
 
   const handleImageUpload = async (e) => {
     const file = e.target.files[0];
+    e.target.value = "";
     if (!file) return;
 
     try {
       const url = await uploadImage(file);
       setContent((prev) => prev + `\n![Image](${url})\n`);
     } catch (err) {
-      console.error("Image upload failed:", err);
-      alert(err.response?.data?.message || "Failed to upload image");
+      toast.error(errorMessage(err, "Failed to upload image"));
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!title.trim() || !content.trim() || title.length < 10) return;
+    if (!title.trim() || !content.trim() || title.trim().length < 10) return;
 
     try {
       setSubmitting(true);
       const discussionData = {
-        title,
+        title: title.trim(),
         content,
         category,
         tags,
@@ -80,8 +77,7 @@ export default function CreateDiscussion({ problemId, onBack, onCreated }) {
       await api.post("/discussions", discussionData);
       onCreated();
     } catch (err) {
-      console.error("Error creating discussion:", err);
-      alert("Failed to create discussion. Please try again.");
+      toast.error(errorMessage(err, "Failed to create discussion"));
     } finally {
       setSubmitting(false);
     }
@@ -96,6 +92,7 @@ export default function CreateDiscussion({ problemId, onBack, onCreated }) {
         <div className="flex items-center gap-4">
           <button 
             onClick={onBack}
+            aria-label="Close"
             className="p-2 hover:bg-[var(--bg-tertiary)] rounded-lg text-[var(--text-tertiary)] hover:text-[var(--text-primary)] transition-all"
           >
             <X size={20} />
@@ -117,7 +114,7 @@ export default function CreateDiscussion({ problemId, onBack, onCreated }) {
           </button>
           <button 
             onClick={handleSubmit}
-            disabled={submitting || !title.trim() || !content.trim() || title.length < 10}
+            disabled={submitting || !title.trim() || !content.trim() || title.trim().length < 10}
             className="flex items-center gap-2 px-6 py-1.5 bg-[#2DB55D] hover:bg-[#269a4f] text-white text-sm font-bold rounded-lg transition-all disabled:opacity-50"
           >
             <Send size={16} />
@@ -193,7 +190,7 @@ export default function CreateDiscussion({ problemId, onBack, onCreated }) {
                 {tags.map(tag => (
                   <span key={tag} className="flex items-center gap-1.5 px-2.5 py-1 bg-[var(--bg-tertiary)] text-[var(--text-primary)] text-xs font-medium rounded-md">
                     {tag}
-                    <button onClick={() => removeTag(tag)} className="hover:text-red-500 transition-colors">
+                    <button type="button" aria-label={`Remove ${tag}`} onClick={() => removeTag(tag)} className="hover:text-red-500 transition-colors">
                       <X size={14} />
                     </button>
                   </span>
@@ -215,12 +212,10 @@ export default function CreateDiscussion({ problemId, onBack, onCreated }) {
               <div className="flex items-center justify-between mb-2">
                 <label className="block text-xs font-bold text-[var(--text-tertiary)] uppercase tracking-wider">Content</label>
                 <div className="flex items-center gap-4 text-[var(--text-tertiary)]">
-                  <button type="button" className="hover:text-[var(--text-primary)] transition-colors"><Code size={16} /></button>
                   <label className="cursor-pointer hover:text-[var(--text-primary)] transition-colors">
                     <ImageIcon size={16} />
                     <input type="file" className="hidden" accept="image/*" onChange={handleImageUpload} />
                   </label>
-                  <button type="button" className="hover:text-[var(--text-primary)] transition-colors"><LinkIcon size={16} /></button>
                   <div className="w-[1px] h-4 bg-[var(--border-primary)] mx-1"></div>
                   <button 
                     type="button"
@@ -233,8 +228,8 @@ export default function CreateDiscussion({ problemId, onBack, onCreated }) {
               </div>
               <div className="flex-1 relative">
                 {preview ? (
-                  <div className="w-full h-full p-6 bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-lg overflow-y-auto prose prose-invert max-w-none text-sm">
-                    <ReactMarkdown>{content || "*Nothing to preview yet...*"}</ReactMarkdown>
+                  <div className="w-full h-full p-6 bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-lg overflow-y-auto text-sm">
+                    <Markdown className="text-sm">{content || "*Nothing to preview yet...*"}</Markdown>
                   </div>
                 ) : (
                   <textarea 

@@ -4,7 +4,7 @@ import { ArrowRight, Search } from "lucide-react";
 import api from "../api";
 
 const PAGES = [
-  ["Problems", "/problems"], ["Today's problem", "/daily"], ["Mock tests", "/tests"], ["Revision", "/revision"], ["Contests", "/contests"], ["Leaderboard", "/leaderboard"],
+  ["Problems", "/problems"], ["Today's problem", "/daily"], ["Revision", "/revision"], ["Contests", "/contests"], ["Leaderboard", "/leaderboard"],
   ["Study plans", "/study-plan"], ["Quests", "/quest"], ["Discuss", "/discuss"], ["My profile", "/dashboard"], ["Progress", "/progress"], ["Notebook", "/notebook"],
   ["My lists", "/list"], ["Store", "/store"], ["Earn coins", "/earn"], ["Settings", "/settings"],
 ].map(([label, to]) => ({ key: to, label, to }));
@@ -64,10 +64,10 @@ export default function SearchPalette({ open, onOpenChange }) {
   return (
     <dialog
       ref={dialog} aria-label="Search" onClose={() => onOpenChange(false)} onClick={(e) => e.target === dialog.current && onOpenChange(false)}
-      className="mx-auto mt-[12vh] w-[min(94vw,560px)] rounded-xl p-0 bg-[var(--bg-secondary)] text-[var(--text-primary)] border border-[var(--border-primary)] shadow-2xl backdrop:bg-black/60"
+      className="menu mx-auto mt-[10vh] w-[min(94vw,580px)] p-0 text-ink backdrop:bg-overlay open:animate-pop"
     >
-      <div className="flex items-center gap-3 px-4 border-b border-[var(--border-primary)]">
-        <Search size={18} className="text-[var(--text-tertiary)] shrink-0" />
+      <div className="flex items-center gap-3 px-4 border-b border-line">
+        <Search size={18} className="text-faint shrink-0" />
         <input
           autoFocus value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search problems and pages" placeholder="Search problems and pages"
           onKeyDown={(e) => {
@@ -78,21 +78,21 @@ export default function SearchPalette({ open, onOpenChange }) {
             }
             if (e.key === "Enter") choose(items[selected]);
           }}
-          className="flex-1 min-w-0 py-4 bg-transparent outline-none text-sm"
+          className="flex-1 min-w-0 py-4 bg-transparent outline-none text-[15px]"
         />
-        <kbd className="hidden sm:block text-[11px] px-1.5 py-0.5 rounded bg-[var(--bg-tertiary)] text-[var(--text-tertiary)]">Esc</kbd>
+        <kbd className="hidden sm:block tag font-sans">Esc</kbd>
       </div>
       <ul className="max-h-[50vh] overflow-y-auto p-2">
         {items.map((item, i) => (
           <li key={item.key}>
-            <button onClick={() => choose(item)} onPointerMove={() => setSelected(i)} className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-sm ${i === selected ? "bg-[var(--bg-tertiary)]" : ""}`}>
+            <button onClick={() => choose(item)} onPointerMove={() => setSelected(i)} aria-selected={i === selected} className="menu-item hover:!bg-transparent aria-selected:!bg-fill">
               <span className="flex-1 truncate">{item.label}</span>
-              <span className="text-xs text-[var(--text-tertiary)]">{item.note || "Page"}</span>
-              <ArrowRight size={14} className={i === selected ? "text-[var(--text-secondary)]" : "opacity-0"} />
+              <span className="text-xs text-faint">{item.note || "Page"}</span>
+              <ArrowRight size={14} className={i === selected ? "text-brand-text" : "opacity-0"} />
             </button>
           </li>
         ))}
-        {items.length === 0 && <li className="py-8 text-center text-sm text-[var(--text-tertiary)]">Nothing found</li>}
+        {items.length === 0 && <li className="py-8 text-center text-sm text-faint">Nothing found</li>}
       </ul>
     </dialog>
   );

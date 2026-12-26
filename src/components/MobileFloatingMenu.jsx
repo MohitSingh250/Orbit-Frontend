@@ -28,7 +28,7 @@ export default function MobileFloatingMenu({ setActiveMobileWidget }) {
       <button 
         onClick={scrollToTop}
         className={`
-          ${fabClass} bg-[var(--bg-secondary)] border border-[var(--border-primary)] text-[var(--text-primary)]
+          ${fabClass} bg-surface border border-line text-ink
           ${showBackToTop ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'}
         `}
       >

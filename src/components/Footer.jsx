@@ -1,53 +1,37 @@
-import React from "react";
 import { Link } from "react-router-dom";
+import Logo from "./Logo";
+
+const COLUMNS = [
+  ["Practise", [["Problems", "/problems"], ["Contests", "/contests"], ["Quests", "/quest"], ["Study plans", "/study-plan"]]],
+  ["Community", [["Discuss", "/discuss"], ["Leaderboard", "/leaderboard"], ["Students", "/students"], ["Store", "/store"]]],
+  ["Orbit", [["Help Center", "/help"], ["Jobs", "/jobs"], ["Bug Bounty", "/bug-bounty"], ["What's new", "/features"]]],
+];
 
 export default function Footer() {
-  const currentYear = new Date().getFullYear();
-
-  const footerLinks = [
-    { label: "Help Center", path: "/help" },
-    { label: "Jobs", path: "/jobs" },
-    { label: "Bug Bounty", path: "/bug-bounty" },
-    { label: "Mock Tests", path: "/tests" },
-    { label: "Students", path: "/students" },
-    { label: "Terms", path: "/terms" },
-    { label: "Privacy Policy", path: "/privacy" },
-  ];
-
   return (
-    <footer className="bg-[#1A1A1A] border-t border-white/5 py-4 mt-auto">
-      <div className="max-w-[1200px] mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
-        
-        {/* Left Side: Copyright and Links */}
-        <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-4 gap-y-2 text-[13px] text-white/40">
-          <span className="font-medium">Copyright © {currentYear} Orbit</span>
-          
-          {footerLinks.map((link) => (
-            <React.Fragment key={link.label}>
-              <span className="text-white/10 hidden md:inline">|</span>
-              <Link 
-                to={link.path} 
-                className="hover:text-white transition-colors"
-              >
-                {link.label}
-              </Link>
-            </React.Fragment>
+    <footer className="mt-auto border-t border-line bg-surface pb-[var(--mobile-nav-h)]">
+      <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8 pt-10 pb-6">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-9 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
+          <div className="col-span-2 md:col-span-1">
+            <Logo />
+            <p className="mt-3 max-w-[30ch] text-sm text-muted">JEE practice, contests and revision for Physics, Chemistry and Maths.</p>
+          </div>
+          {COLUMNS.map(([title, links]) => (
+            <nav key={title} aria-label={title}>
+              <h2 className="text-sm">{title}</h2>
+              <ul className="mt-3 space-y-2 text-sm text-muted">
+                {links.map(([label, to]) => <li key={to}><Link to={to} className="hover:text-ink transition-colors">{label}</Link></li>)}
+              </ul>
+            </nav>
           ))}
         </div>
-
-        {/* Right Side: Region/Flag */}
-        <div className="flex items-center gap-2 text-[13px] text-white/40">
-          <div className="w-5 h-3.5 rounded-sm overflow-hidden flex flex-col shadow-sm border border-white/10">
-            <div className="h-1/3 bg-[#FF9933]"></div>
-            <div className="h-1/3 bg-white flex items-center justify-center">
-              <div className="w-1 h-1 rounded-full bg-[#000080]"></div>
-            </div>
-            <div className="h-1/3 bg-[#138808]"></div>
-          </div>
-          <span className="font-medium">India</span>
+        <div className="mt-10 pt-5 border-t border-line-soft flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-faint">
+          <span>Copyright © {new Date().getFullYear()} Orbit</span>
+          <Link to="/terms" className="hover:text-ink">Terms</Link>
+          <Link to="/privacy" className="hover:text-ink">Privacy Policy</Link>
+          <span className="sm:ml-auto">Made in India</span>
         </div>
       </div>
     </footer>
   );
 }
-

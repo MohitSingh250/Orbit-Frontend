@@ -1,49 +1,21 @@
-import React, { useState, useEffect } from 'react';
-import { ArrowUp } from 'lucide-react';
+import { useEffect, useState } from "react";
+import { ArrowUp } from "lucide-react";
 
 export default function BackToTop() {
-  const [isVisible, setIsVisible] = useState(false);
-
-  // Show button when page is scrolled upto given distance
-  const toggleVisibility = () => {
-    if (window.pageYOffset > 300) {
-      setIsVisible(true);
-    } else {
-      setIsVisible(false);
-    }
-  };
-
-  // Set the top cordinate to 0
-  // make scrolling smooth
-  const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth',
-    });
-  };
+  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    window.addEventListener('scroll', toggleVisibility);
-    return () => {
-      window.removeEventListener('scroll', toggleVisibility);
-    };
+    const onScroll = () => setVisible(window.scrollY > 900);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return (
-    <>
-      {isVisible && (
-        <div 
-          onClick={scrollToTop}
-          className="
-            fixed bottom-24 right-6 z-50 
-            p-3 rounded-full shadow-lg cursor-pointer transition-all duration-300
-            bg-[var(--dark-pastel-green)] text-white hover:bg-[var(--aqua)] hover:-translate-y-1
-            border border-[var(--white)]/10 backdrop-blur-sm
-          "
-        >
-          <ArrowUp size={24} strokeWidth={2.5} />
-        </div>
-      )}
-    </>
+    <button
+      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Back to top" tabIndex={visible ? 0 : -1}
+      className={`icon-btn icon-btn-outline !rounded-full !w-11 !h-11 shadow-pop fixed right-4 md:right-6 bottom-[calc(var(--mobile-nav-h)+16px)] md:bottom-6 z-30 transition-all duration-200 ${visible ? "" : "opacity-0 translate-y-3 pointer-events-none"}`}
+    >
+      <ArrowUp size={19} />
+    </button>
   );
 }

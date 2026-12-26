@@ -1,15 +1,9 @@
-import React from "react";
 import { useNavigate } from "react-router-dom";
 import { formatDistanceToNow } from "date-fns";
-import { Bell, CheckCheck, Coins, Info, MessageSquare, Package, Trophy } from "lucide-react";
+import { CheckCheck, Coins, Info, MessageSquare, Package, Trophy } from "lucide-react";
+import EmptyState from "./EmptyState";
 
-const ICONS = {
-  contest: <Trophy size={16} className="text-[var(--brand-orange)]" />,
-  coins: <Coins size={16} className="text-[var(--brand-orange)]" />,
-  comment: <MessageSquare size={16} className="text-[var(--accent-blue)]" />,
-  order: <Package size={16} className="text-[var(--color-success)]" />,
-  info: <Info size={16} className="text-[var(--accent-blue)]" />,
-};
+const ICONS = { contest: Trophy, coins: Coins, comment: MessageSquare, order: Package, info: Info };
 
 export default function NotificationDropdown({ notifications, unread, onRead, onClose }) {
   const navigate = useNavigate();
@@ -23,40 +17,27 @@ export default function NotificationDropdown({ notifications, unread, onRead, on
   };
 
   return (
-    <div className="absolute top-[45px] -right-20 sm:right-0 w-[min(320px,90vw)] bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl shadow-2xl overflow-hidden z-[100]">
-      <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border-primary)]">
-        <h3 className="text-sm font-bold text-[var(--text-primary)]">Notifications</h3>
-        {unread > 0 && (
-          <button onClick={() => onRead()} className="flex items-center gap-1 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
-            <CheckCheck size={14} /> Mark all read
-          </button>
-        )}
+    <div className="menu animate-pop fixed sm:absolute inset-x-3 sm:inset-x-auto top-[calc(var(--header-h)+8px)] sm:top-[calc(100%+10px)] sm:right-0 sm:w-[360px] overflow-hidden origin-top-right">
+      <div className="flex items-center justify-between h-12 pl-4 pr-2 border-b border-line-soft">
+        <h2 className="text-[15px]">Notifications</h2>
+        {unread > 0 && <button onClick={() => onRead()} className="btn btn-sm btn-ghost"><CheckCheck size={15} /> Mark all read</button>}
       </div>
-      <div className="max-h-[400px] overflow-y-auto custom-scrollbar">
-        {notifications.length === 0 && (
-          <div className="p-8 text-center text-sm text-[var(--text-tertiary)]">
-            <Bell size={24} className="mx-auto mb-2 opacity-40" />
-            Nothing new yet
-          </div>
-        )}
-        {notifications.map((n) => (
-          <button
-            key={n._id}
-            onClick={() => open(n)}
-            className="w-full text-left flex gap-3 p-4 hover:bg-[var(--bg-tertiary)] transition-colors border-b border-[var(--border-primary)] last:border-0"
-          >
-            <span className="mt-1 shrink-0">{ICONS[n.type] || ICONS.info}</span>
-            <span className="flex-1 min-w-0">
-              <span className={`block text-[13px] leading-snug ${n.read ? "text-[var(--text-secondary)]" : "text-[var(--text-primary)] font-medium"}`}>
-                {n.message}
+
+      <div className="max-h-[420px] overflow-y-auto">
+        {notifications.length === 0 && <EmptyState compact title="Nothing new yet" text="Contest reminders, replies and coins show up here." />}
+        {notifications.map((n) => {
+          const Icon = ICONS[n.type] || Info;
+          return (
+            <button key={n._id} onClick={() => open(n)} className="w-full flex gap-3 px-4 py-3 text-left border-b border-line-soft last:border-0 hover:bg-fill transition-colors">
+              <Icon size={17} className={`mt-0.5 shrink-0 ${n.read ? "text-faint" : "text-brand-text"}`} />
+              <span className="flex-1 min-w-0">
+                <span className={`block text-sm leading-snug ${n.read ? "text-muted" : "font-medium"}`}>{n.message}</span>
+                <span className="block mt-0.5 text-xs text-faint">{formatDistanceToNow(new Date(n.createdAt), { addSuffix: true })}</span>
               </span>
-              <span className="text-[11px] text-[var(--text-tertiary)]">
-                {formatDistanceToNow(new Date(n.createdAt), { addSuffix: true })}
-              </span>
-            </span>
-            {!n.read && <span className="mt-2 w-2 h-2 rounded-full bg-[var(--brand-orange)] shrink-0" />}
-          </button>
-        ))}
+              {!n.read && <span className="mt-1.5 w-2 h-2 rounded-full bg-brand shrink-0"><span className="sr-only">Unread</span></span>}
+            </button>
+          );
+        })}
       </div>
     </div>
   );

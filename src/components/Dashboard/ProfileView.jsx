@@ -23,7 +23,7 @@ export default function ProfileView({ data, streak, action }) {
   const [allTopics, setAllTopics] = useState(false);
 
   const subjects = Object.entries(data.subjectStats || {}).sort(byCorrect);
-  const topics = Object.entries(data.topicStats || {}).filter(([, s]) => s.correct > 0).sort(byCorrect);
+  const topics = Object.entries(data.topicStats || {}).filter(([topic, s]) => topic !== "Unknown" && s.correct > 0).sort(byCorrect);
   const links = [["GitHub", data.github, Github], ["LinkedIn", data.linkedin, Linkedin], ["Website", data.website, Globe]].filter(([, url]) => /^https?:/i.test(url || ""));
   const community = [["Reputation", data.reputation], ["Solutions", data.solutions], ["Discussions", data.discuss], ["Profile views", data.views]];
   const meta = "inline-flex items-center gap-1.5 min-w-0";

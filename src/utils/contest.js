@@ -1,3 +1,6 @@
+import { formatDuration } from "./day";
+import { plural } from "./format";
+
 const time = (date) => new Date(date).getTime();
 
 /**
@@ -22,6 +25,13 @@ export const isAdvanced = (contest) => contest.format === "jee-advanced" || (!co
 /** JEE Main is flame orange, JEE Advanced is violet, on every contest page. */
 export const contestColor = (contest) => (isAdvanced(contest) ? "var(--accent-purple)" : "var(--brand-orange)");
 
+/** Length, questions and registered students in words. A part that is not known yet is left out. */
+export const contestFacts = ({ startTime, endTime, questionCount, participantCount }) => [
+  formatDuration(time(endTime) - time(startTime)),
+  questionCount > 0 && plural(questionCount, "question"),
+  participantCount > 0 && `${participantCount.toLocaleString("en-IN")} registered`,
+].filter(Boolean);
+
 /** What a student can do next with a contest that is live or still to come. */
 export const nextStep = ({ me }, live) => {
   if (me?.submittedAt) return "Your paper is in";
@@ -40,6 +50,8 @@ export const marksText = ({ inputType, points, negativePoints }) =>
 
 export const contestTime = (date) =>
   new Date(date).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+
+export const clockTime = (date) => new Date(date).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 
 /** Like NTA: the share of students who scored the same or less. */
 export const percentile = (rank, participants) =>

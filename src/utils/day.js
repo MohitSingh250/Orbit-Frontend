@@ -23,3 +23,17 @@ export function formatDuration(ms) {
   if (!h) return `${m} min`;
   return m ? `${h} h ${m} min` : `${h} h`;
 }
+
+/** "Today", "Tomorrow" or "In 3 days", counted in Indian days. */
+export function daysUntil(date) {
+  const days = Math.round((new Date(istDay(date)) - new Date(istDay())) / 86400000);
+  return days <= 0 ? "Today" : days === 1 ? "Tomorrow" : `In ${days} days`;
+}
+
+/** The rough time left: "14 days", "1 day 3 h" or "2 h 5 min". */
+export function timeLeft(ms) {
+  const days = Math.floor(ms / 86400000);
+  if (days >= 3) return `${days} days`;
+  if (days >= 1) return `${days} ${days === 1 ? "day" : "days"} ${Math.floor((ms % 86400000) / 3600000)} h`;
+  return formatDuration(ms);
+}

@@ -7,7 +7,7 @@ import Difficulty from "../components/ui/Difficulty";
 import Page from "../components/ui/Page";
 import { PageSkeleton } from "../components/ui/Skeleton";
 import Tabs from "../components/ui/Tabs";
-import { istDay } from "../utils/day";
+import { daysUntil } from "../utils/day";
 import { errorMessage } from "../utils/errors";
 import { plural } from "../utils/format";
 
@@ -16,11 +16,6 @@ const EMPTY = {
   due: ["Nothing to revise right now", "Problems you get wrong come back here the next day."],
   upcoming: ["No revision is planned yet", "Get one wrong and it is planned for you."],
   mistakes: ["No unsolved mistakes", "Every problem you tried is solved. Well done!"],
-};
-
-const inDays = (date) => {
-  const days = Math.round((new Date(istDay(date)) - new Date(istDay())) / 86400000);
-  return days <= 0 ? "Today" : days === 1 ? "Tomorrow" : `In ${days} days`;
 };
 
 /** Filled bubbles are the rounds already passed. */
@@ -68,7 +63,7 @@ export default function Revision() {
                 ) : (
                   <>
                     <Rounds stage={row.stage} stages={row.stages} />
-                    {tab === "upcoming" && <span className="ml-auto sm:w-20 text-right text-[13px] text-muted">{inDays(row.dueAt)}</span>}
+                    {tab === "upcoming" && <span className="ml-auto sm:w-20 text-right text-[13px] text-muted">{daysUntil(row.dueAt)}</span>}
                   </>
                 )}
               </Link>

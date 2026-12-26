@@ -1,10 +1,11 @@
 import { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Gift, ShoppingBag } from "lucide-react";
+import { Check, Gift, ShoppingBag } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "../api";
 import EmptyState from "../components/EmptyState";
 import Missions from "../components/Missions";
+import Bar from "../components/ui/Bar";
 import Coins from "../components/ui/Coins";
 import Modal from "../components/ui/Modal";
 import Page from "../components/ui/Page";
@@ -20,6 +21,17 @@ const DELIVERY_TEXT = {
   digital: "The download link appears on your Orders page after an admin confirms the order.",
   instant: "Ready to use right away.",
 };
+/** What a student still needs for an item, or that the coins are enough. */
+function Reach({ price, balance }) {
+  if (price <= balance) return <span className="mt-3 flex items-center gap-1.5 text-[13px] font-medium text-success"><Check size={14} strokeWidth={3} /> You have enough coins</span>;
+  return (
+    <span className="mt-3 block">
+      <Bar value={balance / price} color="var(--color-medium)" label={`${balance} of ${price} coins`} />
+      <span className="mt-1.5 block text-[13px] text-faint">{(price - balance).toLocaleString("en-IN")} more to go</span>
+    </span>
+  );
+}
+
 const EMPTY_SHIPPING = { name: "", phone: "", address: "" };
 
 export default function Store() {
@@ -33,6 +45,7 @@ export default function Store() {
   const [code, setCode] = useState("");
   const [sendingCode, setSendingCode] = useState(false);
   const [activeCategory, setActiveCategory] = useState("All");
+  const [inReach, setInReach] = useState(false);
   const [activeTab, setActiveTab] = useState("redeem"); // "redeem" | "earn"
 
   useEffect(() => {
@@ -42,8 +55,8 @@ export default function Store() {
   }, []);
 
   const categories = ["All", ...new Set((items || []).map((item) => item.category))];
-  const filteredItems = (items || []).filter((item) => activeCategory === "All" || item.category === activeCategory);
   const balance = user?.orbitCoins || 0;
+  const filteredItems = (items || []).filter((item) => (activeCategory === "All" || item.category === activeCategory) && (!inReach || item.price <= balance));
   const missing = selectedItem ? selectedItem.price - balance : 0;
 
   const handleRedeem = async (e) => {
@@ -101,18 +114,23 @@ export default function Store() {
           {categories.length > 2 && (
             <div className="flex gap-2 mb-6 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
               {categories.map((category) => <button key={category} onClick={() => setActiveCategory(category)} aria-pressed={activeCategory === category} className="chip">{category}</button>)}
+              {user && <button type="button" onClick={() => setInReach(!inReach)} aria-pressed={inReach} className="chip sm:ml-auto">I can afford</button>}
             </div>
           )}
           {error && <EmptyState compact title="Store unavailable" text={error} />}
           {!items && !error && <CardsSkeleton height="h-[300px]" />}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {items && filteredItems.length === 0 && (
+            <EmptyState compact title="Nothing here for your coins yet" text="Complete a few missions and look again."><button type="button" onClick={() => setActiveTab("earn")} className="btn btn-secondary">Earn coins</button></EmptyState>
+          )}
+          <div key={`${activeCategory} ${inReach}`} className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {filteredItems.map((item) => (
-              <button key={item.id} type="button" onClick={() => setSelectedItem(item)} className="card card-link overflow-hidden flex flex-col text-left">
-                <span className="block w-full aspect-[16/10] bg-fill p-4"><img src={item.image} alt="" loading="lazy" className="w-full h-full object-contain" /></span>
+              <button key={item.id} type="button" onClick={() => setSelectedItem(item)} className="group card card-link overflow-hidden flex flex-col text-left">
+                <span className="block w-full aspect-[16/10] bg-fill p-4 overflow-hidden"><img src={item.image} alt="" loading="lazy" className="w-full h-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.06]" /></span>
                 <span className="flex-1 flex flex-col w-full p-5">
                   <span className="font-semibold leading-snug">{item.name}</span>
                   <span className="mt-1 mb-4 text-sm text-muted line-clamp-2">{item.description}</span>
                   <span className="mt-auto flex items-center justify-between"><Coins amount={item.price} /><span className="text-[13px] text-faint">{item.category}</span></span>
+                  {user && <Reach price={item.price} balance={balance} />}
                 </span>
               </button>
             ))}

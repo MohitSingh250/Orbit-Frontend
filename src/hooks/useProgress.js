@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { lessMotion } from "../utils/motion";
 
 /**
  * Goes from 0 to 1 in `ms` milliseconds while `running`, then calls `onDone`.
@@ -14,7 +15,7 @@ export default function useProgress(running, ms, onDone) {
 
   useEffect(() => {
     if (!running) return;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const still = lessMotion();
     let start;
     let frame = requestAnimationFrame(function step(now) {
       start ??= now;

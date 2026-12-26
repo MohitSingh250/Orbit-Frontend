@@ -25,7 +25,7 @@ function RatingLine({ history }) {
     <>
       <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} fill="none" role="img" aria-label={`Rating after each contest, from ${ratings[0]} to ${ratings.at(-1)}`} className="mt-4 block w-full overflow-visible">
         <path d={`M0 ${HEIGHT}H${WIDTH}`} stroke="var(--border-primary)" />
-        <polyline points={points.map((p) => p.join(",")).join(" ")} stroke="var(--brand-orange)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+        <polyline points={points.map((p) => p.join(",")).join(" ")} stroke="var(--brand-orange)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" pathLength="1" className="draw" />
         {points.map(([x, y], i) => {
           const last = i === points.length - 1;
           const { title, date, rating, rank } = history[i];

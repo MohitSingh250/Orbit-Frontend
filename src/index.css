@@ -243,6 +243,10 @@
   }
   .card-link { transition: border-color 0.18s, transform 0.18s var(--ease), box-shadow 0.18s; }
   .card-link:hover { border-color: var(--text-tertiary); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .card-link:active { transform: translateY(0) scale(0.995); }
+  /* The planet of OrbitArt travels on along its orbit; the orbits meet in the top right corner. */
+  .orbit-planet { transform-origin: 120px 0; transition: transform 0.9s var(--ease); }
+  .card-link:is(:hover, :focus-visible) .orbit-planet { transform: rotate(var(--swing)); }
   .menu {
     background-color: var(--bg-secondary);
     border: 1px solid var(--border-primary);
@@ -361,6 +365,19 @@
   .tab:hover { color: var(--text-primary); }
   .tab[aria-selected="true"], .tab[aria-current="page"] { color: var(--text-primary); }
   .tab[aria-selected="true"]::after, .tab[aria-current="page"]::after { transform: scale(1); }
+  /* In a tab list one planet moves from tab to tab. */
+  .tab-row .tab::after { content: none; }
+  .tab-planet {
+    position: absolute;
+    left: -2.5px;
+    bottom: 5px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background-color: var(--brand-orange);
+    pointer-events: none;
+    transition: transform 0.4s var(--ease);
+  }
 
   /* Answer bubble, as on an OMR sheet: an empty ring that fills when it is chosen */
   .bubble {
@@ -398,6 +415,20 @@
   .option[data-state="right"] .bubble { border-color: var(--color-success); background-color: var(--color-success); color: var(--bg-primary); }
   .option[data-state="wrong"] { border-color: var(--color-error); background-color: color-mix(in srgb, var(--color-error) 9%, var(--bg-secondary)); }
   .option[data-state="wrong"] .bubble { border-color: var(--color-error); background-color: var(--color-error); color: var(--bg-primary); }
+  .option-ruled-out { border-style: dashed; color: var(--text-tertiary); }
+  .option-ruled-out > :last-child { text-decoration: line-through; opacity: 0.7; }
+
+  /* The moment an answer is checked. Only where a student answers, not in a list of old answers. */
+  .answers-live .option[data-state="right"] .bubble { position: relative; animation: bubble-pop 0.45s var(--ease); }
+  .answers-live .option[data-state="right"] .bubble::after {
+    content: "";
+    position: absolute;
+    inset: -1.5px;
+    border: 2px solid var(--color-success);
+    border-radius: 50%;
+    animation: ring-out 0.7s ease-out forwards;
+  }
+  .answers-live .option[data-state="wrong"], .answers-live .input[aria-invalid="true"] { animation: shake 0.34s ease-out; }
 
   /* Over the video of the home page: dark behind the words, clearer behind the question card. */
   .hero-shade {
@@ -468,12 +499,51 @@
 @keyframes sheet-in { from { transform: translateY(24px); opacity: 0; } }
 @keyframes drawer-in { from { transform: translateX(var(--from, -100%)); } }
 @keyframes fade-in { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; translate: 0 10px; } }
+@keyframes appear { from { opacity: 0; scale: 0.7; } }
+@keyframes grow-up { from { scale: 1 0; } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes shake { 20% { translate: -5px 0; } 40% { translate: 5px 0; } 60% { translate: -3px 0; } 80% { translate: 2px 0; } }
+@keyframes bubble-pop { 0% { transform: scale(0.8); } 55% { transform: scale(1.2); } }
+@keyframes ring-out { to { transform: scale(2.1); opacity: 0; } }
+@keyframes coin-spin { from { transform: rotateY(0); } to { transform: rotateY(720deg); } }
+@keyframes flame-jump { 35% { transform: translateY(-4px) scale(1.25); } 65% { transform: scale(0.94); } }
+@keyframes row-flash { from, 55% { background-color: color-mix(in srgb, var(--brand-orange) 34%, transparent); } }
 @keyframes aim-sweep { from { transform: rotate(-38deg); } to { transform: rotate(-84deg); } }
 @keyframes lamp-breathe { to { opacity: 0.55; } }
 @keyframes shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
 
+/* The parts of a list or grid come in one after the other. */
+.stagger > * { animation: rise 0.4s var(--ease) backwards; }
+.stagger > :nth-child(2) { animation-delay: 40ms; }
+.stagger > :nth-child(3) { animation-delay: 80ms; }
+.stagger > :nth-child(4) { animation-delay: 120ms; }
+.stagger > :nth-child(5) { animation-delay: 160ms; }
+.stagger > :nth-child(6) { animation-delay: 200ms; }
+.stagger > :nth-child(n + 7) { animation-delay: 240ms; }
+
+/* A line that draws itself; it needs pathLength="1". */
+.draw { stroke-dasharray: 1; animation: draw 1.1s var(--ease) backwards; }
+.ring-fill { transition: stroke-dashoffset 0.9s var(--ease), transform 0.9s var(--ease); }
+.coin-spin { animation: coin-spin 0.9s var(--ease); }
+.flame-jump { animation: flame-jump 0.6s var(--ease); }
+.row-flash { animation: row-flash 1.6s ease-out; }
+
+/* Parts that open and close slide, in browsers that can animate to the height of the content. */
+@supports (interpolate-size: allow-keywords) {
+  details { interpolate-size: allow-keywords; }
+  details::details-content { block-size: 0; overflow-y: clip; transition: block-size 0.28s var(--ease), content-visibility 0.28s allow-discrete; }
+  details[open]::details-content { block-size: auto; }
+}
+
+/* Light and dark fade into each other. */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.3s; }
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
   *, *::before, *::after {
+    animation-delay: 0s !important;
+    transition-delay: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

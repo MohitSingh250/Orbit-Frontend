@@ -1,28 +1,37 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import toast from "react-hot-toast";
+import { errorMessage } from "../utils/errors";
+import { AuthContext } from "../context/AuthContext";
 import api from "../api/index.js";
 import ProblemTable from "../components/ProblemTable";
 import ProblemFilters from "../components/ProblemFilters";
 import Calendar from "../components/OrbitCalendar";
-import FeaturedWidgets from "../components/FeaturedWidgets";
 import ImportantChapters from "../components/ImportantChapters";
 
 import PromoCards from "../components/ProblemList/PromoCards";
 import MobileFloatingMenu from "../components/MobileFloatingMenu";
-import { Loader2, Layout, PanelLeft } from "lucide-react";
+import { Loader2, PanelLeft } from "lucide-react";
 import { useSidebar } from "../context/SidebarContext";
+
+const FILTERS = ["q", "subject", "topic", "difficulty", "tags", "status", "exam", "year", "sort"];
 
 export default function ProblemList() {
   const { open } = useSidebar();
-  const [filters, setFilters] = useState({
-    q: "",
-    subject: "",
-    topic: "",
-    difficulty: "",
-  });
+  const { user } = useContext(AuthContext);
+  const userId = user?._id;
+  // Filters live in the address, so links, the back button and a refresh keep them.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const filterKey = searchParams.toString();
+  const filters = useMemo(() => {
+    const params = new URLSearchParams(filterKey);
+    return Object.fromEntries(FILTERS.map((name) => [name, params.get(name) || ""]));
+  }, [filterKey]);
 
   const [loadedData, setLoadedData] = useState([]);
-  const [dailyProblem, setDailyProblem] = useState(null);
-  const [page, setPage] = useState(1);
+  // The page number belongs to one set of filters; other filters start again from the first page.
+  const [position, setPosition] = useState({ key: filterKey, page: 1 });
+  const page = position.key === filterKey ? position.page : 1;
   const [loading, setLoading] = useState(false);
   const [moreData, setMoreData] = useState(true);
   const [activeMobileWidget, setActiveMobileWidget] = useState(null); // 'calendar' | 'chapters' | null
@@ -30,21 +39,9 @@ export default function ProblemList() {
 
   const [userStats, setUserStats] = useState({ totalSolved: 0, totalProblems: 0 });
 
-  // Fetch Daily Problem for Widgets
-  useEffect(() => {
-    const fetchDaily = async () => {
-      try {
-        const res = await api.get("/problems/daily-problem");
-        setDailyProblem(res.data);
-      } catch (err) {
-        console.error("Error fetching daily problem:", err);
-      }
-    };
-    fetchDaily();
-  }, []);
-
   // Fetch User Stats for Filter Header
   useEffect(() => {
+    if (!userId) return;
     const fetchUserStats = async () => {
       try {
         const res = await api.get("/users/me/dashboard");
@@ -57,75 +54,45 @@ export default function ProblemList() {
       }
     };
     fetchUserStats();
-  }, []);
+  }, [userId]);
 
-  const fetchProblems = async (reset = false) => {
-    try {
-      setLoading(true);
+  const setFilters = useCallback((update) => {
+    const next = typeof update === "function" ? update(filters) : update;
+    setSearchParams(FILTERS.filter((name) => next[name]).map((name) => [name, String(next[name])]), { replace: true });
+  }, [filters, setSearchParams]);
 
-      const params = { ...filters, page: reset ? 1 : page, limit: pageSize };
-      const res = await api.get("/problems", { params });
-      
-      let data = [];
-      let total = 0;
-
-      // Handle both old (array) and new (object) response formats
-      if (Array.isArray(res.data)) {
-        data = res.data;
-      } else if (res.data && Array.isArray(res.data.problems)) {
-        data = res.data.problems;
-        total = res.data.total;
-      }
-
-      if (Array.isArray(data)) {
-        setLoadedData((prev) =>
-          reset ? data : [...prev, ...data]
-        );
-
-        if (data.length < pageSize) {
-          setMoreData(false);
-        } else {
-          setMoreData(true);
-        }
-      }
-    } catch (err) {
-      console.error("Error fetching problems:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // 🧩 Run when filters change → reset + refetch
   useEffect(() => {
-    setPage(1);
-    fetchProblems(true); // ✅ immediate fetch on filter change
-  }, [filters]);
+    let current = true;
+    setLoading(true);
+    api.get("/problems", { params: { ...filters, page, limit: pageSize } })
+      .then((res) => {
+        if (!current) return;
+        const data = Array.isArray(res.data) ? res.data : res.data.problems || [];
+        setLoadedData((prev) => (page === 1 ? data : [...prev, ...data]));
+        setMoreData(data.length === pageSize);
+      })
+      .catch((err) => {
+        if (!current) return;
+        setMoreData(false);
+        toast.error(errorMessage(err, "Could not load problems"));
+      })
+      .finally(() => current && setLoading(false));
+    return () => {
+      current = false;
+    };
+  }, [filters, page, userId]);
 
-  // 🧩 Run when page changes → fetch more
+  // Load the next page near the bottom of the page.
   useEffect(() => {
-    if (page > 1) {
-      fetchProblems(false);
-    }
-  }, [page]);
-
-  // 🧭 Infinite scroll logic
-  const handleScroll = () => {
-    if (
-      window.innerHeight + document.documentElement.scrollTop + 1 >=
-      document.documentElement.offsetHeight
-    ) {
-      if (!loading && moreData) {
-        setPage((prev) => prev + 1);
-      }
-    }
-  };
-
-
-  // ♻️ Scroll listener
-  useEffect(() => {
+    const handleScroll = () => {
+      const { scrollTop, offsetHeight } = document.documentElement;
+      if (!loading && moreData && window.innerHeight + scrollTop + 200 >= offsetHeight) setPosition({ key: filterKey, page: page + 1 });
+    };
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
-  }, [loading, moreData]);
+  }, [loading, moreData, filterKey, page]);
+
+  const selectTopic = (topic) => setFilters((prev) => ({ ...prev, topic }));
 
   return (
     <div className="min-h-screen w-full bg-[var(--bg-primary)] text-[var(--text-primary)] font-sans selection:bg-[var(--brand-orange)]/30 pb-20 transition-colors duration-300">
@@ -191,7 +158,7 @@ export default function ProblemList() {
              <div onClick={() => setActiveMobileWidget('calendar')} className="cursor-pointer hover:opacity-90 transition-opacity">
                 <Calendar className="pointer-events-none" />
              </div>
-             <ImportantChapters />
+             <ImportantChapters activeTopic={filters.topic} onSelect={selectTopic} />
           </aside>
 
         </div>
@@ -206,12 +173,12 @@ export default function ProblemList() {
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
            <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setActiveMobileWidget(null)} />
            <div className="relative z-10 w-full max-w-md animate-scale-in">
-              <Calendar isMobileModal={true} onClose={() => setActiveMobileWidget(null)} />
+              <Calendar onClose={() => setActiveMobileWidget(null)} />
            </div>
         </div>
       )}
       {activeMobileWidget === 'chapters' && (
-        <ImportantChapters isMobileModal={true} onClose={() => setActiveMobileWidget(null)} />
+        <ImportantChapters isMobileModal={true} activeTopic={filters.topic} onSelect={selectTopic} onClose={() => setActiveMobileWidget(null)} />
       )}
 
     </div>

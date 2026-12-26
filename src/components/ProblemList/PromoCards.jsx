@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import api from "../../api";
-import { Target, FlaskConical, Settings, Sigma, ArrowUpRight, Triangle, Zap, Sparkles, Map, ChevronLeft, ChevronRight } from "lucide-react";
+import { Target, FlaskConical, Settings, Sigma, ArrowUpRight, Triangle, Zap, Sparkles, Map, Timer, ChevronLeft, ChevronRight } from "lucide-react";
 
 export default function PromoCards() {
   const navigate = useNavigate();
@@ -74,18 +74,20 @@ export default function PromoCards() {
         className="flex gap-5 overflow-x-auto scrollbar-hide scroll-smooth pb-2"
         style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
       >
-        {/* 1. Quest Card (Fixed) */}
-        <div 
-          onClick={() => navigate('/quest')}
-          className="relative w-[270px] h-[135px] overflow-hidden rounded-xl shrink-0 cursor-pointer hover:scale-[1.02] transition-transform shadow-lg"
-          style={{
-            backgroundImage: 'url(/store/quest_card.png)',
-            backgroundSize: 'cover',
-            backgroundPosition: 'center'
-          }}
-        >
-          {/* Empty - image has all content */}
-        </div>
+        {/* 1. Fixed cards */}
+        {[
+          ["/quest", "Quest", "Turn JEE practice into an adventure", "Begin now", Map, "from-[#4c3fb3] to-[#7a4fd0]"],
+          ["/tests", "Mock tests", "Full JEE Main papers with real marking", "Take a test", Timer, "from-[#0f766e] to-[#0d9488]"],
+        ].map(([to, title, text, action, Icon, gradient]) => (
+          <Link key={to} to={to} className={`relative w-[270px] h-[135px] overflow-hidden rounded-xl bg-gradient-to-br ${gradient} p-5 flex flex-col justify-between shrink-0 text-white hover:scale-[1.02] transition-transform shadow-lg`}>
+            <Icon size={100} className="absolute -bottom-4 -right-4 opacity-20 rotate-12" />
+            <span className="relative">
+              <span className="block text-lg font-bold leading-tight">{title}</span>
+              <span className="block text-xs mt-1">{text}</span>
+            </span>
+            <span className="relative self-start px-4 py-1.5 rounded-full bg-white text-[#1a1a1a] text-xs font-bold">{action}</span>
+          </Link>
+        ))}
 
         {/* 2. Dynamic Study Plan Cards */}
         {plans.map((plan, i) => {

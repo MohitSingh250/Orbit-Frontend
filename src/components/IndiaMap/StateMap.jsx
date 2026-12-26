@@ -29,7 +29,9 @@ export default function StateMap({ stateName, onBack }) {
         let proj = geoMercator();
         try {
           proj = proj.fitSize([650, 650], geo);
-        } catch {}
+        } catch {
+          // Keep the default projection when the shape cannot be fitted.
+        }
 
         setProjection({
           scale: proj.scale() || 2000,

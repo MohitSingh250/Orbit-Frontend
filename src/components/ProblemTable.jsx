@@ -2,16 +2,17 @@ import React, { useContext, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import api from '../api';
-import { CheckCircle2, Circle, FileText } from 'lucide-react';
+import { CheckCircle2, Circle, CircleDot, Lock, Trash2 } from 'lucide-react';
 
 const HighlightText = ({ text, query }) => {
   if (!query || !query.trim()) return text;
   
-  const parts = text.split(new RegExp(`(${query})`, 'gi'));
+  const escaped = query.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const parts = text.split(new RegExp(`(${escaped})`, 'gi'));
   return (
     <span>
       {parts.map((part, i) => 
-        part.toLowerCase() === query.toLowerCase() ? (
+        part.toLowerCase() === query.trim().toLowerCase() ? (
           <mark key={i} className="bg-[var(--brand-orange)]/30 text-[var(--brand-orange)] rounded-sm px-0.5">
             {part}
           </mark>
@@ -23,25 +24,24 @@ const HighlightText = ({ text, query }) => {
   );
 };
 
-export default function ProblemTable({ problems, loading, searchQuery }) {
+export default function ProblemTable({ problems, loading, searchQuery, onRemove }) {
   const { user } = useContext(AuthContext);
   const [solvedIds, setSolvedIds] = useState(new Set());
+  // The library sends a status with every row; saved lists do not.
+  const needsSolved = Boolean(user?._id) && problems.some((p) => p.status === undefined);
 
   useEffect(() => {
     const fetchSolved = async () => {
-      if (!user?._id) return;
+      if (!needsSolved) return;
       try {
-        const res = await api.get(`/submissions/user/${user._id}`);
-        const solved = res.data
-          .filter(sub => sub.isCorrect)
-          .map(sub => sub.problemId);
-        setSolvedIds(new Set(solved));
+        const res = await api.get("/users/me/solved");
+        setSolvedIds(new Set(res.data.map(String)));
       } catch (err) {
         console.error("Failed to fetch solved problems", err);
       }
     };
     fetchSolved();
-  }, [user]);
+  }, [needsSolved]);
 
   const getDifficultyColor = (diff) => {
     switch (diff?.toLowerCase()) {
@@ -63,21 +63,20 @@ export default function ProblemTable({ problems, loading, searchQuery }) {
   }
 
   return (
-    <div className="w-full overflow-hidden rounded-lg bg-transparent">
+    <div className="w-full overflow-x-auto rounded-lg bg-transparent">
       <table className="w-full text-left text-sm border-separate border-spacing-y-0.5">
         <thead className="text-[var(--text-secondary)] text-xs uppercase tracking-wider">
           <tr>
             <th className="px-4 py-3 w-12 text-center font-medium border-b border-transparent">Status</th>
             <th className="px-4 py-3 font-medium border-b border-transparent">Title</th>
-            <th className="px-4 py-3 w-24 font-medium border-b border-transparent">Acceptance</th>
+            <th className="hidden sm:table-cell px-4 py-3 w-24 font-medium border-b border-transparent">Acceptance</th>
             <th className="px-4 py-3 w-24 font-medium border-b border-transparent">Difficulty</th>
-            <th className="px-4 py-3 w-12 font-medium border-b border-transparent">Frequency</th>
+            {onRemove && <th className="px-4 py-3 w-12"><span className="sr-only">Remove</span></th>}
           </tr>
         </thead>
         <tbody>
           {problems.map((problem, index) => {
-            const isSolved = solvedIds.has(problem._id);
-            const acceptance = (Math.random() * 40 + 30).toFixed(1); // Mock data
+            const isSolved = problem.status === "solved" || solvedIds.has(problem._id);
             const rowBg = index % 2 === 0 ? 'bg-[var(--bg-secondary)]' : 'bg-[var(--bg-primary)]';
 
             return (
@@ -87,7 +86,9 @@ export default function ProblemTable({ problems, loading, searchQuery }) {
               >
                 <td className={`px-4 py-2 text-center rounded-l-lg ${rowBg} transition-colors`}>
                   {isSolved ? (
-                    <CheckCircle2 size={16} className="text-[var(--color-success)] mx-auto" />
+                    <CheckCircle2 size={16} aria-label="Solved" className="text-[var(--color-success)] mx-auto" />
+                  ) : problem.status === "attempted" ? (
+                    <CircleDot size={16} aria-label="Attempted" className="text-[var(--color-medium)] mx-auto" />
                   ) : (
                     <Circle size={16} className="text-[var(--text-tertiary)] mx-auto opacity-0 group-hover:opacity-100 transition-opacity" />
                   )}
@@ -98,22 +99,27 @@ export default function ProblemTable({ problems, loading, searchQuery }) {
                     className="text-[var(--text-primary)] transition-colors flex items-center gap-2"
                   >
                     <HighlightText text={problem.title} query={searchQuery} />
+                    {problem.isPremium && <Lock size={13} className="text-[var(--brand-orange)] shrink-0" aria-label="Premium problem" />}
+                    {problem.exam && <span className="hidden md:inline shrink-0 px-1.5 py-0.5 rounded text-[11px] font-normal bg-[var(--bg-tertiary)] text-[var(--text-secondary)]">{[problem.exam, problem.examYear].filter(Boolean).join(" ")}</span>}
                   </Link>
                 </td>
-                <td className={`px-4 py-2 text-[var(--text-secondary)] ${rowBg} transition-colors`}>
-                  {acceptance}%
+                <td className={`hidden sm:table-cell px-4 py-2 text-[var(--text-secondary)] ${rowBg} transition-colors`}>
+                  {problem.acceptance == null ? "–" : `${problem.acceptance}%`}
                 </td>
-                <td className={`px-4 py-2 font-medium ${getDifficultyColor(problem.difficulty)} ${rowBg} transition-colors`}>
+                <td className={`px-4 py-2 font-medium ${onRemove ? '' : 'rounded-r-lg'} ${getDifficultyColor(problem.difficulty)} ${rowBg} transition-colors`}>
                   {problem.difficulty?.toLowerCase()}
                 </td>
-                <td className={`px-4 py-2 text-center rounded-r-lg ${rowBg} transition-colors`}>
-                   <div className="flex items-center justify-center gap-1 opacity-50">
-                      <div className="w-1 h-3 bg-[var(--text-tertiary)] rounded-full h-[4px]" />
-                      <div className="w-1 h-3 bg-[var(--text-tertiary)] rounded-full h-[6px]" />
-                      <div className="w-1 h-3 bg-[var(--text-tertiary)] rounded-full h-[8px]" />
-                      <div className="w-1 h-3 bg-[var(--text-tertiary)] rounded-full h-[4px]" />
-                   </div>
-                </td>
+                {onRemove && (
+                  <td className={`px-4 py-2 text-center rounded-r-lg ${rowBg} transition-colors`}>
+                    <button
+                      onClick={() => onRemove(problem)}
+                      aria-label={`Remove ${problem.title} from this list`}
+                      className="p-1 text-[var(--text-tertiary)] hover:text-[var(--color-hard)]"
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </td>
+                )}
               </tr>
             );
           })}

@@ -1,6 +1,13 @@
-import React, { useState, useEffect, useRef } from "react";
-import { Search, ChevronDown, ChevronUp, SlidersHorizontal, ArrowUpDown, ChevronsRight, Atom, FlaskConical, Calculator, Layers, Code2, Database, Terminal, Cpu } from "lucide-react";
+import React, { useContext, useState, useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
+import { Search, ChevronDown, ChevronUp, SlidersHorizontal, Shuffle, ChevronsRight, X, Atom, FlaskConical, Calculator, Layers, Code2, Database, Terminal, Cpu } from "lucide-react";
 import api from "../api/index.js";
+import { AuthContext } from "../context/AuthContext";
+
+const STATUS = { todo: "Not started", attempted: "Attempted", solved: "Solved" };
+const ORDER = { "": "Newest first", oldest: "Oldest first", easiest: "Easiest first", hardest: "Hardest first" };
+const SELECT = "w-full px-3 py-2 rounded-lg text-sm bg-[var(--bg-tertiary)] text-[var(--text-primary)] outline-none cursor-pointer";
 
 export default function ProblemFilters({ filters, setFilters, userStats }) {
   const [showAllTopics, setShowAllTopics] = useState(false);
@@ -13,6 +20,46 @@ export default function ProblemFilters({ filters, setFilters, userStats }) {
   const [localSearch, setLocalSearch] = useState(filters.q);
   const [showFilters, setShowFilters] = useState(false);
   const scrollRef = useRef(null);
+  const panelRef = useRef(null);
+  const navigate = useNavigate();
+  const { user } = useContext(AuthContext);
+  const [exams, setExams] = useState([]);
+  const set = (patch) => setFilters((prev) => ({ ...prev, ...patch }));
+
+  useEffect(() => {
+    api.get("/problems/exams").then((res) => setExams(res.data)).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (!showFilters) return undefined;
+    const close = (e) => {
+      if (e.key === "Escape" || (e.type === "pointerdown" && !panelRef.current?.contains(e.target))) setShowFilters(false);
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [showFilters]);
+
+  // What is chosen, in words. A click on a chip removes that filter.
+  const chips = [
+    filters.status && [STATUS[filters.status], { status: "" }],
+    filters.exam && [[filters.exam, filters.year].filter(Boolean).join(" "), { exam: "", year: "" }],
+    filters.topic && [filters.topic, { topic: "" }],
+    filters.sort && [ORDER[filters.sort], { sort: "" }],
+    ...(filters.tags ? filters.tags.split(",").map((tag) => [`#${tag}`, { tags: filters.tags.split(",").filter((t) => t !== tag).join(",") }]) : []),
+  ].filter(Boolean);
+
+  const openRandom = async () => {
+    try {
+      const res = await api.get("/problems/random/problem");
+      navigate(`/problems/${res.data._id}`);
+    } catch {
+      toast.error("Could not pick a problem");
+    }
+  };
 
   const scrollRight = () => {
     if (scrollRef.current) {
@@ -254,62 +301,81 @@ export default function ProblemFilters({ filters, setFilters, userStats }) {
             </div>
             
             {/* Filter Button */}
-            <div className="relative">
-                <button 
+            <div ref={panelRef} className="sm:relative">
+                <button
                     onClick={() => setShowFilters(!showFilters)}
+                    aria-label="More filters"
+                    aria-expanded={showFilters}
                     className={`p-2 rounded-full border transition-colors ${
-                    showFilters || filters.tags 
-                        ? "bg-[var(--brand-orange)]/10 border-[var(--brand-orange)] text-[var(--brand-orange)]" 
+                    showFilters || filters.tags || filters.status || filters.exam || filters.sort
+                        ? "bg-[var(--brand-orange)]/10 border-[var(--brand-orange)] text-[var(--brand-orange)]"
                         : "bg-[var(--bg-secondary)] border-[var(--border-primary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     }`}
                 >
                     <SlidersHorizontal size={18} />
                 </button>
 
-                {/* Dropdown Menu */}
                 {showFilters && (
-                    <div className="absolute left-0 top-full mt-2 w-64 bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl shadow-xl z-50 p-4 animate-in fade-in zoom-in-95 duration-200">
-                    <div className="flex items-center justify-between mb-3">
-                        <span className="text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">Filter by Tags</span>
-                        {filters.tags && (
-                        <button 
-                            onClick={() => setFilters({ ...filters, tags: "", page: 1 })}
-                            className="text-[10px] text-[var(--brand-orange)] hover:underline"
-                        >
-                            Clear
-                        </button>
+                    <div className="fixed inset-x-4 bottom-4 sm:absolute sm:inset-auto sm:left-0 sm:top-full sm:mt-2 sm:w-80 bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl shadow-xl z-[60] p-4 space-y-4 text-xs text-[var(--text-tertiary)]">
+                        {user && (
+                            <label className="block space-y-1.5"><span>Status</span>
+                                <select value={filters.status} onChange={(e) => set({ status: e.target.value })} className={SELECT}>
+                                    <option value="">Any</option>
+                                    {Object.entries(STATUS).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+                                </select>
+                            </label>
                         )}
-                    </div>
-                    
-                    <div className="flex flex-wrap gap-2 max-h-60 overflow-y-auto custom-scrollbar">
-                        {loadingTags ? (
-                        <span className="text-xs text-[var(--text-tertiary)]">Loading tags...</span>
-                        ) : (
-                        tags.map((tag) => {
-                            const isActive = filters.tags?.split(",").includes(tag.id);
-                            return (
-                            <button
-                                key={tag.id}
-                                onClick={() => handleTagClick(tag.id)}
-                                className={`px-2.5 py-1 rounded-md text-xs font-medium transition-all border ${
-                                isActive
-                                    ? "bg-[var(--brand-orange)] text-[var(--bg-primary)] border-[var(--brand-orange)]"
-                                    : "bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border-[var(--border-secondary)] hover:border-[var(--text-tertiary)]"
-                                }`}
-                            >
-                                {tag.label}
-                                <span className="ml-1.5 opacity-60 text-[10px]">{tag.count}</span>
-                            </button>
-                            );
-                        })
+                        {exams.length > 0 && (
+                            <div className="grid grid-cols-2 gap-3">
+                                <label className="space-y-1.5"><span>Past paper</span>
+                                    <select value={filters.exam} onChange={(e) => set({ exam: e.target.value, year: "" })} className={SELECT}>
+                                        <option value="">All problems</option>
+                                        {exams.map(({ exam }) => <option key={exam} value={exam}>{exam}</option>)}
+                                    </select>
+                                </label>
+                                <label className="space-y-1.5"><span>Year</span>
+                                    <select value={filters.year} disabled={!filters.exam} onChange={(e) => set({ year: e.target.value })} className={`${SELECT} disabled:opacity-40`}>
+                                        <option value="">Any</option>
+                                        {exams.find(({ exam }) => exam === filters.exam)?.years.map(({ year, count }) => <option key={year} value={year}>{year} ({count})</option>)}
+                                    </select>
+                                </label>
+                            </div>
                         )}
-                    </div>
+                        <label className="block space-y-1.5"><span>Order</span>
+                            <select value={filters.sort} onChange={(e) => set({ sort: e.target.value })} className={SELECT}>
+                                {Object.entries(ORDER).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+                            </select>
+                        </label>
+                        <div className="space-y-1.5">
+                            <span>Tags</span>
+                            <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto custom-scrollbar">
+                                {loadingTags ? <span>Loading tags...</span> : tags.map((tag) => {
+                                    const isActive = filters.tags?.split(",").includes(tag.id);
+                                    return (
+                                        <button
+                                            key={tag.id}
+                                            onClick={() => handleTagClick(tag.id)}
+                                            aria-pressed={isActive}
+                                            className={`px-2.5 py-1 rounded-md text-xs font-medium ${isActive ? "bg-[var(--brand-orange)] text-[#1a1a1a]" : "bg-[var(--bg-tertiary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"}`}
+                                        >
+                                            {tag.label} <span className="opacity-60 text-[10px]">{tag.count}</span>
+                                        </button>
+                                    );
+                                })}
+                                {!loadingTags && tags.length === 0 && <span>No tags yet</span>}
+                            </div>
+                        </div>
                     </div>
                 )}
             </div>
 
-            <button className="p-2 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-primary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
-                <ArrowUpDown size={18} />
+            <button
+                onClick={openRandom}
+                title="Random problem"
+                aria-label="Random problem"
+                className="p-2 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-primary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+            >
+                <Shuffle size={18} />
             </button>
         </div>
         
@@ -341,6 +407,15 @@ export default function ProblemFilters({ filters, setFilters, userStats }) {
            </span>
         </div>
       </div>
+
+      {chips.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          {chips.map(([label, removal]) => (
+            <button key={label} onClick={() => set(removal)} aria-label={`Remove filter ${label}`} className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--bg-tertiary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]">{label} <X size={12} /></button>
+          ))}
+          <button onClick={() => setFilters({ q: filters.q })} className="px-1 text-[var(--text-tertiary)] hover:text-[var(--text-primary)]">Clear all</button>
+        </div>
+      )}
     </div>
   );
 }

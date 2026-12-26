@@ -19,5 +19,6 @@ const TOPIC_WORDS = [
   ["maths", /math|calculus|trigono|algebra|geometry/i],
 ];
 
-/** The subject style of a study plan or quest, guessed from its title. */
-export const topicStyle = (title = "") => subjectStyle(TOPIC_WORDS.find(([, words]) => words.test(title))?.[0]);
+/** The subject of a study plan or quest, guessed from its title. Undefined when it covers several. */
+export const topicSubject = (title = "") => TOPIC_WORDS.find(([, words]) => words.test(title))?.[0];
+export const topicStyle = (title) => subjectStyle(topicSubject(title));

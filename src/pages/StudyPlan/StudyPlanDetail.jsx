@@ -6,6 +6,7 @@ import api from "../../api";
 import { AuthContext } from "../../context/AuthContext";
 import EmptyState from "../../components/EmptyState";
 import StudyPlanModal from "../../components/StudyPlan/StudyPlanModal";
+import Count from "../../components/ui/Count";
 import Difficulty from "../../components/ui/Difficulty";
 import OrbitRing from "../../components/ui/OrbitRing";
 import Page from "../../components/ui/Page";
@@ -25,6 +26,7 @@ export default function StudyPlanDetail() {
   const [progress, setProgress] = useState({ solvedProblems: [], isCompleted: false, started: false });
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  const [hideSolved, setHideSolved] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -78,7 +80,7 @@ export default function StudyPlanDetail() {
   if (loading || !plan) return <PageSkeleton />;
 
   const problems = plan.modules.flatMap((m) => m.problemIds);
-  const total = plan.totalProblems || problems.length;
+  const total = problems.length;
   const isSolved = (problem) => progress.solvedProblems.includes(problem._id);
   const solved = progress.solvedProblems.length;
   const next = problems.find((problem) => !isSolved(problem));
@@ -98,19 +100,27 @@ export default function StudyPlanDetail() {
     >
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
         <div className="space-y-4 min-w-0">
+          {solved > 0 && next && (
+            <button type="button" aria-pressed={hideSolved} onClick={() => setHideSolved(!hideSolved)} className="chip">Only what is left</button>
+          )}
           {plan.modules.map((module, index) => (
             <details key={index} open className="group card overflow-hidden">
               <summary className="flex items-center gap-3 px-4 sm:px-5 py-4 list-none [&::-webkit-details-marker]:hidden hover:bg-fill/60 transition-colors">
                 <h2 className="flex-1 min-w-0 text-base">{module.title}</h2>
-                <span className="text-sm text-faint">{module.problemIds.filter(isSolved).length} of {module.problemIds.length}</span>
+                <span aria-hidden="true" className="hidden sm:flex gap-1">
+                  {module.problemIds.slice(0, 12).map((problem) => <i key={problem._id} className={`w-2 h-2 rounded-full transition-colors ${isSolved(problem) ? "bg-success" : problem === next && progress.started ? "bg-brand" : "bg-line"}`} />)}
+                </span>
+                <span className="text-sm text-faint tabular-nums">{module.problemIds.filter(isSolved).length} of {module.problemIds.length}</span>
                 <ChevronDown size={18} className="text-faint transition-transform group-open:rotate-180" />
               </summary>
               <ul className="border-t border-line-soft divide-y divide-line-soft">
-                {module.problemIds.map((problem) => (
+                {hideSolved && module.problemIds.every(isSolved) && <li className="px-4 sm:px-5 py-3 text-sm text-success font-medium">Everything here is solved.</li>}
+                {module.problemIds.filter((problem) => !hideSolved || !isSolved(problem)).map((problem) => (
                   <li key={problem._id}>
-                    <Link to={problemLink(problem)} className="flex items-center gap-3.5 px-4 sm:px-5 py-3 hover:bg-fill/60 transition-colors">
+                    <Link to={problemLink(problem)} className={`flex items-center gap-3.5 px-4 sm:px-5 py-3 transition-colors ${problem === next && progress.started ? "bg-brand/10 hover:bg-brand/15" : "hover:bg-fill/60"}`}>
                       <StatusRing status={isSolved(problem) ? "solved" : undefined} />
                       <span className={`flex-1 min-w-0 truncate font-medium ${isSolved(problem) ? "text-muted" : ""}`}>{problem.title}</span>
+                      {problem === next && progress.started && <span className="text-[13px] font-semibold text-brand-text">Next</span>}
                       <Difficulty level={problem.difficulty} />
                     </Link>
                   </li>
@@ -123,7 +133,7 @@ export default function StudyPlanDetail() {
         <aside className="space-y-8 order-first lg:order-none">
           <div className="flex items-center gap-4">
             <OrbitRing value={total ? solved / total : 0} size={72} stroke={5} color="var(--color-success)" label={`${solved} of ${total} solved`}>
-              <span className="font-bold">{total ? Math.round((solved / total) * 100) : 0}%</span>
+              <span className="font-bold tabular-nums"><Count value={total ? Math.round((solved / total) * 100) : 0} from={0} />%</span>
             </OrbitRing>
             <p className="text-sm text-muted"><b className="block text-base text-ink">{solved} of {total} solved</b>{plural(plan.modules.length, "part")}</p>
           </div>

@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import api from "../../api";
-import { Search, Trash2, Plus, ExternalLink, Edit, Trophy, Calendar, Clock, FileCode } from "lucide-react";
+import { Search, Trash2, Plus, ExternalLink, Edit, Trophy, Calendar, Clock, FileCode, Award } from "lucide-react";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
+import { errorMessage } from "../../utils/errors";
 
 export default function ContestManagement() {
   const [contests, setContests] = useState([]);
@@ -17,7 +18,7 @@ export default function ContestManagement() {
     setLoading(true);
     api.get("/admin/contests")
       .then((res) => setContests(res.data?.contests ?? []))
-      .catch((err) => console.error(err))
+      .catch((err) => toast.error(errorMessage(err, "Could not load contests")))
       .finally(() => setLoading(false));
   };
 
@@ -29,8 +30,21 @@ export default function ContestManagement() {
         setContests(contests.filter(c => c._id !== id));
         toast.success("Contest deleted successfully");
       })
-      .catch(err => toast.error("Failed to delete contest"));
+      .catch((err) => toast.error(errorMessage(err, "Failed to delete contest")));
   };
+
+  const handleFinalize = async (contest) => {
+    if (!window.confirm(`Give out ratings and coins for "${contest.title}"? This cannot be undone.`)) return;
+    try {
+      const { data } = await api.post(`/admin/contests/${contest._id}/finalize`);
+      toast.success(data.message);
+      fetchContests();
+    } catch (err) {
+      toast.error(errorMessage(err, "Could not finalize the contest"));
+    }
+  };
+
+  const canFinalize = (contest) => !contest.finalizedAt && new Date(contest.endTime).getTime() + 60000 < Date.now();
 
   const filteredContests = contests.filter(c => 
     c.title.toLowerCase().includes(search.toLowerCase())
@@ -38,9 +52,9 @@ export default function ContestManagement() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
         <h1 className="text-3xl font-bold text-white">Contest Management</h1>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-4">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8A8A8A]" size={18} />
             <input 
@@ -60,7 +74,7 @@ export default function ContestManagement() {
         </div>
       </div>
 
-      <div className="bg-[#282828] border border-[#3E3E3E] rounded-2xl overflow-hidden">
+      <div className="bg-[#282828] border border-[#3E3E3E] rounded-2xl overflow-x-auto">
         <table className="w-full text-left">
           <thead className="bg-[#3E3E3E] text-[#8A8A8A] text-xs uppercase font-bold">
             <tr>
@@ -99,9 +113,19 @@ export default function ContestManagement() {
                   </td>
                   <td className="p-4 text-[#DAE0DE]">
                     {contest.participants?.length || 0}
+                    {contest.finalizedAt && <span className="block text-xs text-green-500">Finalized</span>}
                   </td>
                   <td className="p-4 text-right">
                     <div className="flex items-center justify-end gap-2">
+                      {canFinalize(contest) && (
+                        <button
+                          onClick={() => handleFinalize(contest)}
+                          className="p-2 rounded-lg bg-green-500/10 text-green-500 hover:bg-green-500/20 transition-colors"
+                          title="Give out ratings and rewards"
+                        >
+                          <Award size={16} />
+                        </button>
+                      )}
                       <Link 
                         to={`/admin/contests/${contest._id}/problems`}
                         className="p-2 rounded-lg bg-[#FFA217]/10 text-[#FFA217] hover:bg-[#FFA217]/20 transition-colors"

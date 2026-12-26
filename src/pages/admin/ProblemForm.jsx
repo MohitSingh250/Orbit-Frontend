@@ -1,5 +1,7 @@
-import { useState, useEffect } from "react";
-import { Save, X, Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { X, Plus } from "lucide-react";
+import AnswerFields from "./AnswerFields";
+import { EMPTY_OPTIONS } from "./problemDefaults";
 
 export default function ProblemForm({ initialData, onSubmit, onCancel, loading }) {
   const [formData, setFormData] = useState({
@@ -10,11 +12,17 @@ export default function ProblemForm({ initialData, onSubmit, onCancel, loading }
     topics: [],
     tags: [],
     inputType: "mcq_single",
-    options: [{ id: "A", text: "" }, { id: "B", text: "" }, { id: "C", text: "" }, { id: "D", text: "" }],
+    options: EMPTY_OPTIONS,
     correctAnswer: "",
     points: 1,
+    numericTolerance: 0.001,
+    isPremium: false,
+    hints: [],
     solution: "",
-    ...initialData
+    ...initialData,
+    exam: initialData?.exam || "",
+    examYear: initialData?.examYear || "",
+    examSession: initialData?.examSession || "",
   });
 
   const [tagInput, setTagInput] = useState("");
@@ -25,11 +33,7 @@ export default function ProblemForm({ initialData, onSubmit, onCancel, loading }
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleOptionChange = (index, value) => {
-    const newOptions = [...formData.options];
-    newOptions[index].text = value;
-    setFormData(prev => ({ ...prev, options: newOptions }));
-  };
+  const setHints = (hints) => setFormData((prev) => ({ ...prev, hints }));
 
   const addTag = (e) => {
     if (e.key === 'Enter' && tagInput.trim()) {
@@ -61,11 +65,19 @@ export default function ProblemForm({ initialData, onSubmit, onCancel, loading }
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSubmit(formData);
+    // Text typed without pressing Enter still counts.
+    const withPending = (list, text) => (text.trim() && !list.includes(text.trim()) ? [...list, text.trim()] : list);
+    onSubmit({
+      ...formData,
+      ...(!formData.exam && { examYear: "", examSession: "" }),
+      topics: withPending(formData.topics, topicInput),
+      tags: withPending(formData.tags, tagInput),
+      hints: formData.hints.filter((h) => h.text.trim()).map((h, i) => ({ level: i + 1, text: h.text.trim() })),
+    });
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8 bg-[#282828] p-8 rounded-2xl border border-[#3E3E3E]">
+    <form onSubmit={handleSubmit} className="space-y-8 bg-[#282828] p-4 sm:p-8 rounded-2xl border border-[#3E3E3E]">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="space-y-2">
           <label className="text-sm font-bold text-[#8A8A8A] uppercase">Title</label>
@@ -165,67 +177,49 @@ export default function ProblemForm({ initialData, onSubmit, onCancel, loading }
         </div>
       </div>
 
-      <div className="space-y-6 border-t border-[#3E3E3E] pt-8">
-        <div className="flex items-center justify-between">
-          <h3 className="text-lg font-bold text-white">Answer Configuration</h3>
-          <div className="flex items-center gap-4">
-            <label className="text-sm font-bold text-[#8A8A8A] uppercase">Input Type</label>
-            <select
-              name="inputType"
-              value={formData.inputType}
-              onChange={handleChange}
-              className="px-4 py-2 rounded-lg bg-[#1A1A1A] border border-[#3E3E3E] text-white focus:border-[#FFA217] outline-none transition-all text-sm"
-            >
-              <option value="mcq_single">MCQ (Single Correct)</option>
-              <option value="numeric">Numeric</option>
-            </select>
-          </div>
+      <div className="space-y-2">
+        <span className="text-sm font-bold text-[#8A8A8A] uppercase">Asked in (previous-year questions)</span>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <select name="exam" aria-label="Exam" value={formData.exam} onChange={handleChange} className="w-full px-4 py-3 rounded-xl bg-[#1A1A1A] border border-[#3E3E3E] text-white focus:border-[#FFA217] outline-none">
+            <option value="">Not from an exam</option>
+            <option value="JEE Main">JEE Main</option>
+            <option value="JEE Advanced">JEE Advanced</option>
+          </select>
+          <input name="examYear" type="number" min="1990" max="2100" aria-label="Year" placeholder="Year, for example 2024" value={formData.examYear} onChange={handleChange} disabled={!formData.exam} required={Boolean(formData.exam)} className="w-full px-4 py-3 rounded-xl bg-[#1A1A1A] border border-[#3E3E3E] text-white focus:border-[#FFA217] outline-none disabled:opacity-40" />
+          <input name="examSession" aria-label="Session" placeholder="Session, for example 27 Jan, shift 1" value={formData.examSession} onChange={handleChange} disabled={!formData.exam} className="w-full px-4 py-3 rounded-xl bg-[#1A1A1A] border border-[#3E3E3E] text-white focus:border-[#FFA217] outline-none disabled:opacity-40" />
         </div>
-
-        {formData.inputType === "mcq_single" && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {formData.options.map((opt, idx) => (
-              <div key={opt.id} className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-[#3E3E3E] flex items-center justify-center font-bold text-white shrink-0">
-                  {opt.id}
-                </div>
-                <input
-                  type="text"
-                  value={opt.text}
-                  onChange={(e) => handleOptionChange(idx, e.target.value)}
-                  className="flex-1 px-4 py-2 rounded-xl bg-[#1A1A1A] border border-[#3E3E3E] text-white focus:border-[#FFA217] outline-none transition-all"
-                  placeholder={`Option ${opt.id}`}
-                />
-                <input 
-                  type="radio" 
-                  name="correctAnswer" 
-                  value={opt.id}
-                  checked={formData.correctAnswer === opt.id}
-                  onChange={handleChange}
-                  className="w-5 h-5 accent-[#FFA217]"
-                />
-              </div>
-            ))}
-          </div>
-        )}
-
-        {formData.inputType === "numeric" && (
-          <div className="space-y-2">
-            <label className="text-sm font-bold text-[#8A8A8A] uppercase">Correct Numeric Value</label>
-            <input
-              type="number"
-              step="any"
-              name="correctAnswer"
-              value={formData.correctAnswer}
-              onChange={handleChange}
-              className="w-full px-4 py-3 rounded-xl bg-[#1A1A1A] border border-[#3E3E3E] text-white focus:border-[#FFA217] outline-none transition-all"
-              placeholder="e.g. 42.5"
-            />
-          </div>
-        )}
       </div>
 
+      <AnswerFields value={formData} onChange={(patch) => setFormData((prev) => ({ ...prev, ...patch }))} />
+
       <div className="space-y-2 border-t border-[#3E3E3E] pt-8">
+        <div className="space-y-3 pb-6">
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-bold text-[#8A8A8A] uppercase">Hints</span>
+            <button type="button" onClick={() => setHints([...formData.hints, { text: "" }])} className="text-xs font-bold text-[#FFA217] hover:underline flex items-center gap-1">
+              <Plus size={14} /> Add Hint
+            </button>
+          </div>
+          {formData.hints.map((hint, idx) => (
+            <div key={idx} className="flex items-center gap-3">
+              <input
+                type="text"
+                aria-label={`Hint ${idx + 1}`}
+                value={hint.text}
+                onChange={(e) => setHints(formData.hints.map((h, i) => (i === idx ? { ...h, text: e.target.value } : h)))}
+                className="flex-1 px-4 py-2 rounded-xl bg-[#1A1A1A] border border-[#3E3E3E] text-white focus:border-[#FFA217] outline-none"
+                placeholder={`Hint ${idx + 1}`}
+              />
+              <button type="button" aria-label={`Remove hint ${idx + 1}`} onClick={() => setHints(formData.hints.filter((_, i) => i !== idx))} className="p-2 text-red-500">
+                <X size={16} />
+              </button>
+            </div>
+          ))}
+          <label className="flex items-center gap-3 pt-3 text-sm text-white">
+            <input type="checkbox" checked={Boolean(formData.isPremium)} onChange={(e) => setFormData((prev) => ({ ...prev, isPremium: e.target.checked }))} className="w-4 h-4 accent-[#FFA217]" />
+            Premium problem (only Premium members can open it)
+          </label>
+        </div>
         <label className="text-sm font-bold text-[#8A8A8A] uppercase">Solution / Editorial (Markdown)</label>
         <textarea
           name="solution"

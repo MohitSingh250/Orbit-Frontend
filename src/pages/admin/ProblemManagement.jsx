@@ -1,24 +1,14 @@
-import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import api from "../../api";
+import useAdminSearch from "../../hooks/useAdminSearch";
+import { errorMessage } from "../../utils/errors";
+import AdminPager from "./AdminPager";
 import { Search, Trash2, Plus, ExternalLink, Edit } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export default function ProblemManagement() {
-  const [problems, setProblems] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
-
-  useEffect(() => {
-    fetchProblems();
-  }, []);
-
-  const fetchProblems = () => {
-    setLoading(true);
-    api.get("/problems") // Using public endpoint for now, ideally admin endpoint with more data
-      .then((res) => setProblems(res.data?.problems ?? []))
-      .catch((err) => console.error(err))
-      .finally(() => setLoading(false));
-  };
+  const { search, setSearch, items: problems, setItems: setProblems, total, loading, error, page, pages, setPage } =
+    useAdminSearch("/admin/problems", "problems");
 
   const handleDelete = (id) => {
     if (!window.confirm("Are you sure you want to delete this problem? This action cannot be undone.")) return;
@@ -27,18 +17,14 @@ export default function ProblemManagement() {
       .then(() => {
         setProblems(problems.filter(p => p._id !== id));
       })
-      .catch(err => alert("Failed to delete problem"));
+      .catch((err) => toast.error(errorMessage(err, "Failed to delete problem")));
   };
-
-  const filteredProblems = problems.filter(p => 
-    p.title.toLowerCase().includes(search.toLowerCase())
-  );
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
         <h1 className="text-3xl font-bold text-white">Problem Management</h1>
-        <div className="flex gap-4">
+        <div className="flex flex-wrap gap-4">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8A8A8A]" size={18} />
             <input 
@@ -58,7 +44,7 @@ export default function ProblemManagement() {
         </div>
       </div>
 
-      <div className="bg-[#282828] border border-[#3E3E3E] rounded-2xl overflow-hidden">
+      <div className="bg-[#282828] border border-[#3E3E3E] rounded-2xl overflow-x-auto">
         <table className="w-full text-left">
           <thead className="bg-[#3E3E3E] text-[#8A8A8A] text-xs uppercase font-bold">
             <tr>
@@ -71,14 +57,17 @@ export default function ProblemManagement() {
           <tbody className="divide-y divide-[#3E3E3E]">
             {loading ? (
               <tr><td colSpan="4" className="p-8 text-center text-[#8A8A8A]">Loading problems...</td></tr>
-            ) : filteredProblems.length === 0 ? (
+            ) : error ? (
+              <tr><td colSpan="5" role="alert" className="p-8 text-center text-red-500">{error}</td></tr>
+            ) : problems.length === 0 ? (
               <tr><td colSpan="4" className="p-8 text-center text-[#8A8A8A]">No problems found.</td></tr>
             ) : (
-              filteredProblems.map((problem) => (
+              problems.map((problem) => (
                 <tr key={problem._id} className="hover:bg-[#3E3E3E]/30 transition-colors">
                   <td className="p-4">
                     <Link to={`/problems/${problem._id}`} className="font-medium text-white hover:text-[#FFA217] flex items-center gap-2 group">
                       {problem.title}
+                      {problem.isPremium && <span className="px-2 py-0.5 rounded bg-[#FFA217]/10 text-[#FFA217] text-[10px] font-bold">Premium</span>}
                       <ExternalLink size={14} className="opacity-0 group-hover:opacity-100 transition-opacity" />
                     </Link>
                   </td>
@@ -92,7 +81,7 @@ export default function ProblemManagement() {
                     </span>
                   </td>
                   <td className="p-4 text-[#DAE0DE]">
-                    {problem.acceptanceRate ? `${problem.acceptanceRate}%` : 'N/A'}
+                    {problem.acceptance === null ? "No attempts" : `${problem.acceptance}% of ${problem.attempts}`}
                   </td>
                   <td className="p-4 text-right">
                     <div className="flex items-center justify-end gap-2">
@@ -118,6 +107,7 @@ export default function ProblemManagement() {
           </tbody>
         </table>
       </div>
+      <AdminPager page={page} pages={pages} total={total} onChange={setPage} />
     </div>
   );
 }

@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import api from "../../api";
 import { Search, Trash2, MessageSquare, ExternalLink } from "lucide-react";
 import { Link } from "react-router-dom";
+import toast from "react-hot-toast";
+import { errorMessage } from "../../utils/errors";
 
 export default function DiscussionModeration() {
   const [discussions, setDiscussions] = useState([]);
@@ -14,17 +16,9 @@ export default function DiscussionModeration() {
 
   const fetchDiscussions = () => {
     setLoading(true);
-    // Ideally we'd have an admin endpoint to get ALL discussions, including reported ones
-    // For now, fetching recent ones via public API or a new admin endpoint if I added one.
-    // I didn't add getAllDiscussions to admin controller, so I'll use the public list endpoint but it might be paginated or filtered.
-    // Actually, I should have added getAllDiscussions to admin controller. 
-    // Let's assume I'll use the public one for now, but really I should update admin controller.
-    // Wait, the public endpoint requires problemId usually. 
-    // I need to update adminController to fetch all discussions.
-    
     api.get("/admin/discussions")
       .then((res) => setDiscussions(res.data?.discussions ?? []))
-      .catch((err) => console.error(err))
+      .catch((err) => toast.error(errorMessage(err, "Could not load discussions")))
       .finally(() => setLoading(false));
   };
 
@@ -35,17 +29,17 @@ export default function DiscussionModeration() {
       .then(() => {
         setDiscussions(discussions.filter(d => d._id !== id));
       })
-      .catch(err => alert("Failed to delete discussion"));
+      .catch((err) => toast.error(errorMessage(err, "Failed to delete discussion")));
   };
 
   const filteredDiscussions = discussions.filter(d => 
-    d.title.toLowerCase().includes(search.toLowerCase()) ||
-    d.content.toLowerCase().includes(search.toLowerCase())
+    (d.title || "").toLowerCase().includes(search.toLowerCase()) ||
+    (d.content || "").toLowerCase().includes(search.toLowerCase())
   );
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
         <h1 className="text-3xl font-bold text-white">Discussion Moderation</h1>
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8A8A8A]" size={18} />
@@ -59,7 +53,7 @@ export default function DiscussionModeration() {
         </div>
       </div>
 
-      <div className="bg-[#282828] border border-[#3E3E3E] rounded-2xl overflow-hidden">
+      <div className="bg-[#282828] border border-[#3E3E3E] rounded-2xl overflow-x-auto">
         <table className="w-full text-left">
           <thead className="bg-[#3E3E3E] text-[#8A8A8A] text-xs uppercase font-bold">
             <tr>
@@ -83,7 +77,7 @@ export default function DiscussionModeration() {
                       {discussion.title}
                       <ExternalLink size={14} className="opacity-0 group-hover:opacity-100 transition-opacity" />
                     </Link>
-                    <p className="text-xs text-[#8A8A8A] mt-1 truncate max-w-md">{discussion.content.substring(0, 100)}...</p>
+                    <p className="text-xs text-[#8A8A8A] mt-1 truncate max-w-md">{discussion.content}</p>
                   </td>
                   <td className="p-4 text-[#DAE0DE]">
                     {discussion.author?.username || "Unknown"}

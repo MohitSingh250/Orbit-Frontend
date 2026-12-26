@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import api from "../../api";
-import { Search, Trash2, Plus, ArrowLeft, Edit, FileCode, ExternalLink } from "lucide-react";
+import { Trash2, Plus, ArrowLeft, Edit, FileCode } from "lucide-react";
 import toast from "react-hot-toast";
 
 export default function ContestProblemManagement() {
@@ -11,11 +11,7 @@ export default function ContestProblemManagement() {
   const [problems, setProblems] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchContestAndProblems();
-  }, [contestId]);
-
-  const fetchContestAndProblems = async () => {
+  const fetchContestAndProblems = useCallback(async () => {
     setLoading(true);
     try {
       const res = await api.get(`/admin/contests/${contestId}`);
@@ -28,13 +24,16 @@ export default function ContestProblemManagement() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [contestId, navigate]);
+
+  useEffect(() => {
+    fetchContestAndProblems();
+  }, [fetchContestAndProblems]);
 
   const handleDelete = async (problemId) => {
     if (!window.confirm("Are you sure you want to delete this contest problem?")) return;
 
     try {
-      // I need a delete route for contest problems in admin
       await api.delete(`/admin/contests/${contestId}/problems/${problemId}`);
       setProblems(problems.filter(p => p._id !== problemId));
       toast.success("Problem removed from contest");
@@ -48,7 +47,7 @@ export default function ContestProblemManagement() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
         <div>
           <button 
             onClick={() => navigate("/admin/contests")}
@@ -69,7 +68,7 @@ export default function ContestProblemManagement() {
         </Link>
       </div>
 
-      <div className="bg-[#282828] border border-[#3E3E3E] rounded-2xl overflow-hidden">
+      <div className="bg-[#282828] border border-[#3E3E3E] rounded-2xl overflow-x-auto">
         <table className="w-full text-left">
           <thead className="bg-[#3E3E3E] text-[#8A8A8A] text-xs uppercase font-bold">
             <tr>

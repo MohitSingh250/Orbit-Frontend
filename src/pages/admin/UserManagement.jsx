@@ -1,23 +1,16 @@
-import { useEffect, useState } from "react";
+import { useContext } from "react";
+import toast from "react-hot-toast";
+import { AuthContext } from "../../context/AuthContext";
 import api from "../../api";
-import { Search, Shield, Ban, CheckCircle, MoreVertical } from "lucide-react";
+import useAdminSearch from "../../hooks/useAdminSearch";
+import { errorMessage } from "../../utils/errors";
+import AdminPager from "./AdminPager";
+import { Search, Shield, ShieldOff, Ban, CheckCircle } from "lucide-react";
 
 export default function UserManagement() {
-  const [users, setUsers] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
-
-  useEffect(() => {
-    fetchUsers();
-  }, []);
-
-  const fetchUsers = () => {
-    setLoading(true);
-    api.get("/admin/users")
-      .then((res) => setUsers(res.data?.users ?? []))
-      .catch((err) => console.error(err))
-      .finally(() => setLoading(false));
-  };
+  const { user: me } = useContext(AuthContext);
+  const { search, setSearch, items: users, setItems: setUsers, total, loading, error, page, pages, setPage } =
+    useAdminSearch("/admin/users", "users");
 
   const handleBan = (userId, currentStatus) => {
     if (!window.confirm(`Are you sure you want to ${currentStatus ? "unban" : "ban"} this user?`)) return;
@@ -26,28 +19,23 @@ export default function UserManagement() {
       .then(() => {
         setUsers(users.map(u => u._id === userId ? { ...u, isBanned: !currentStatus } : u));
       })
-      .catch(err => alert("Failed to update ban status"));
+      .catch((err) => toast.error(errorMessage(err, "Failed to update ban status")));
   };
 
   const handleRoleChange = (userId, newRole) => {
-    if (!window.confirm(`Promote user to ${newRole}?`)) return;
+    if (!window.confirm(newRole === "admin" ? "Give this user full admin access?" : "Remove admin access from this user?")) return;
 
     const roles = newRole === 'admin' ? ['user', 'admin'] : ['user'];
     api.put(`/admin/users/${userId}/role`, { roles })
       .then(() => {
         setUsers(users.map(u => u._id === userId ? { ...u, roles } : u));
       })
-      .catch(err => alert("Failed to update role"));
+      .catch((err) => toast.error(errorMessage(err, "Failed to update role")));
   };
-
-  const filteredUsers = users.filter(u => 
-    u.username.toLowerCase().includes(search.toLowerCase()) || 
-    u.email.toLowerCase().includes(search.toLowerCase())
-  );
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
         <h1 className="text-3xl font-bold text-white">User Management</h1>
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8A8A8A]" size={18} />
@@ -61,7 +49,7 @@ export default function UserManagement() {
         </div>
       </div>
 
-      <div className="bg-[#282828] border border-[#3E3E3E] rounded-2xl overflow-hidden">
+      <div className="bg-[#282828] border border-[#3E3E3E] rounded-2xl overflow-x-auto">
         <table className="w-full text-left">
           <thead className="bg-[#3E3E3E] text-[#8A8A8A] text-xs uppercase font-bold">
             <tr>
@@ -75,10 +63,12 @@ export default function UserManagement() {
           <tbody className="divide-y divide-[#3E3E3E]">
             {loading ? (
               <tr><td colSpan="5" className="p-8 text-center text-[#8A8A8A]">Loading users...</td></tr>
-            ) : filteredUsers.length === 0 ? (
+            ) : error ? (
+              <tr><td colSpan="5" role="alert" className="p-8 text-center text-red-500">{error}</td></tr>
+            ) : users.length === 0 ? (
               <tr><td colSpan="5" className="p-8 text-center text-[#8A8A8A]">No users found.</td></tr>
             ) : (
-              filteredUsers.map((user) => (
+              users.map((user) => (
                 <tr key={user._id} className="hover:bg-[#3E3E3E]/30 transition-colors">
                   <td className="p-4">
                     <div className="flex items-center gap-3">
@@ -111,7 +101,7 @@ export default function UserManagement() {
                   </td>
                   <td className="p-4 text-right">
                     <div className="flex items-center justify-end gap-2">
-                      <button 
+                      {user._id !== me?._id && <button 
                         onClick={() => handleBan(user._id, user.isBanned)}
                         className={`p-2 rounded-lg transition-colors ${
                           user.isBanned 
@@ -121,8 +111,17 @@ export default function UserManagement() {
                         title={user.isBanned ? "Unban User" : "Ban User"}
                       >
                         <Ban size={16} />
-                      </button>
+                      </button>}
                       
+                      {user.roles.includes('admin') && user._id !== me?._id && (
+                        <button
+                          onClick={() => handleRoleChange(user._id, 'user')}
+                          className="p-2 rounded-lg bg-[#3E3E3E] text-[#DAE0DE] hover:bg-[#4E4E4E] transition-colors"
+                          title="Remove admin access"
+                        >
+                          <ShieldOff size={16} />
+                        </button>
+                      )}
                       {!user.roles.includes('admin') && (
                         <button 
                           onClick={() => handleRoleChange(user._id, 'admin')}
@@ -140,6 +139,7 @@ export default function UserManagement() {
           </tbody>
         </table>
       </div>
+      <AdminPager page={page} pages={pages} total={total} onChange={setPage} />
     </div>
   );
 }

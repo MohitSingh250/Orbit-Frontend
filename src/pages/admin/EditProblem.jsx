@@ -13,8 +13,8 @@ export default function EditProblem() {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    api.get(`/problems/${id}`)
-      .then((res) => setProblem(res.data))
+    api.get(`/admin/problems/${id}`)
+      .then((res) => setProblem(res.data.problem))
       .catch((err) => {
         console.error(err);
         toast.error("Failed to fetch problem");

@@ -1,19 +1,18 @@
 import { useState } from "react";
-import { Save, X, Calendar, Clock } from "lucide-react";
+import { Calendar, Clock } from "lucide-react";
+import toast from "react-hot-toast";
+import { toLocalInput } from "../../utils/day";
 
 export default function ContestForm({ initialData, onSubmit, onCancel, loading }) {
+  // Only what this form edits, so saving cannot overwrite participants or problems.
   const [formData, setFormData] = useState({
-    title: "",
-    contestNumber: "",
-    type: "weekly",
-    startTime: "",
-    endTime: "",
-    difficulty: "medium",
-    bannerImage: "",
-    ...initialData,
-    // Format dates for input[type="datetime-local"]
-    startTime: initialData?.startTime ? new Date(initialData.startTime).toISOString().slice(0, 16) : "",
-    endTime: initialData?.endTime ? new Date(initialData.endTime).toISOString().slice(0, 16) : "",
+    title: initialData?.title || "",
+    contestNumber: initialData?.contestNumber || "",
+    type: initialData?.type || "weekly",
+    difficulty: initialData?.difficulty || "medium",
+    bannerImage: initialData?.bannerImage || "",
+    startTime: toLocalInput(initialData?.startTime),
+    endTime: toLocalInput(initialData?.endTime),
   });
 
   const handleChange = (e) => {
@@ -23,11 +22,19 @@ export default function ContestForm({ initialData, onSubmit, onCancel, loading }
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSubmit(formData);
+    const start = new Date(formData.startTime);
+    const end = new Date(formData.endTime);
+    if (end <= start) return toast.error("The contest must end after it starts");
+    onSubmit({
+      ...formData,
+      contestNumber: formData.contestNumber ? Number(formData.contestNumber) : undefined,
+      startTime: start.toISOString(),
+      endTime: end.toISOString(),
+    });
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8 bg-[#282828] p-8 rounded-2xl border border-[#3E3E3E]">
+    <form onSubmit={handleSubmit} className="space-y-8 bg-[#282828] p-4 sm:p-8 rounded-2xl border border-[#3E3E3E]">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="space-y-2">
           <label className="text-sm font-bold text-[#8A8A8A] uppercase">Contest Title</label>
@@ -49,9 +56,9 @@ export default function ContestForm({ initialData, onSubmit, onCancel, loading }
             name="contestNumber"
             value={formData.contestNumber}
             onChange={handleChange}
-            required
+            min="1"
             className="w-full px-4 py-3 rounded-xl bg-[#1A1A1A] border border-[#3E3E3E] text-white focus:border-[#FFA217] outline-none transition-all"
-            placeholder="e.g. 42"
+            placeholder="Leave empty for the next number"
           />
         </div>
       </div>
@@ -92,7 +99,7 @@ export default function ContestForm({ initialData, onSubmit, onCancel, loading }
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="space-y-2">
           <label className="text-sm font-bold text-[#8A8A8A] uppercase flex items-center gap-2">
-            <Calendar size={14} /> Start Time
+            <Calendar size={14} /> Start (your local time)
           </label>
           <input
             type="datetime-local"
@@ -106,7 +113,7 @@ export default function ContestForm({ initialData, onSubmit, onCancel, loading }
 
         <div className="space-y-2">
           <label className="text-sm font-bold text-[#8A8A8A] uppercase flex items-center gap-2">
-            <Clock size={14} /> End Time
+            <Clock size={14} /> End (your local time)
           </label>
           <input
             type="datetime-local"

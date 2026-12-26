@@ -1,145 +1,90 @@
 import { useContext } from "react";
 import toast from "react-hot-toast";
-import { AuthContext } from "../../context/AuthContext";
+import { Ban, Shield, ShieldOff, UserCheck } from "lucide-react";
 import api from "../../api";
+import Avatar from "../../components/Avatar";
+import Page from "../../components/ui/Page";
+import SearchBox from "../../components/ui/SearchBox";
+import { AuthContext } from "../../context/AuthContext";
 import useAdminSearch from "../../hooks/useAdminSearch";
+import confirmAction from "../../utils/confirm";
 import { errorMessage } from "../../utils/errors";
 import AdminPager from "./AdminPager";
-import { Search, Shield, ShieldOff, Ban, CheckCircle } from "lucide-react";
+import AdminTable, { RowActions } from "./AdminTable";
 
 export default function UserManagement() {
   const { user: me } = useContext(AuthContext);
   const { search, setSearch, items: users, setItems: setUsers, total, loading, error, page, pages, setPage } =
     useAdminSearch("/admin/users", "users");
 
-  const handleBan = (userId, currentStatus) => {
-    if (!window.confirm(`Are you sure you want to ${currentStatus ? "unban" : "ban"} this user?`)) return;
+  const update = (userId, patch) => setUsers(users.map((u) => (u._id === userId ? { ...u, ...patch } : u)));
 
-    api.put(`/admin/users/${userId}/ban`, { isBanned: !currentStatus })
-      .then(() => {
-        setUsers(users.map(u => u._id === userId ? { ...u, isBanned: !currentStatus } : u));
-      })
-      .catch((err) => toast.error(errorMessage(err, "Failed to update ban status")));
+  const handleBan = async ({ _id, username, isBanned }) => {
+    const sure = await confirmAction({
+      title: isBanned ? `Unban ${username}?` : `Ban ${username}?`,
+      text: isBanned ? "This person can sign in again." : "This person can no longer use the account until you unban it.",
+      action: isBanned ? "Unban" : "Ban",
+      danger: !isBanned,
+    });
+    if (!sure) return;
+    try {
+      await api.put(`/admin/users/${_id}/ban`, { isBanned: !isBanned });
+      update(_id, { isBanned: !isBanned });
+    } catch (err) {
+      toast.error(errorMessage(err, "Failed to update ban status"));
+    }
   };
 
-  const handleRoleChange = (userId, newRole) => {
-    if (!window.confirm(newRole === "admin" ? "Give this user full admin access?" : "Remove admin access from this user?")) return;
-
-    const roles = newRole === 'admin' ? ['user', 'admin'] : ['user'];
-    api.put(`/admin/users/${userId}/role`, { roles })
-      .then(() => {
-        setUsers(users.map(u => u._id === userId ? { ...u, roles } : u));
-      })
-      .catch((err) => toast.error(errorMessage(err, "Failed to update role")));
+  const handleRole = async ({ _id, username }, makeAdmin) => {
+    const sure = await confirmAction({
+      title: makeAdmin ? `Make ${username} an admin?` : `Remove admin access from ${username}?`,
+      text: makeAdmin ? "Admins can change everything in this panel." : "This person becomes a normal user.",
+      action: makeAdmin ? "Make admin" : "Remove access",
+      danger: !makeAdmin,
+    });
+    if (!sure) return;
+    const roles = makeAdmin ? ["user", "admin"] : ["user"];
+    try {
+      await api.put(`/admin/users/${_id}/role`, { roles });
+      update(_id, { roles });
+    } catch (err) {
+      toast.error(errorMessage(err, "Failed to update role"));
+    }
   };
 
   return (
-    <div>
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
-        <h1 className="text-3xl font-bold text-white">User Management</h1>
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8A8A8A]" size={18} />
-          <input 
-            type="text" 
-            placeholder="Search users..." 
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-10 pr-4 py-2 rounded-xl bg-[#282828] border border-[#3E3E3E] text-white focus:border-[#FFA217] outline-none w-64"
-          />
-        </div>
-      </div>
-
-      <div className="bg-[#282828] border border-[#3E3E3E] rounded-2xl overflow-x-auto">
-        <table className="w-full text-left">
-          <thead className="bg-[#3E3E3E] text-[#8A8A8A] text-xs uppercase font-bold">
-            <tr>
-              <th className="p-4">User</th>
-              <th className="p-4">Email</th>
-              <th className="p-4">Role</th>
-              <th className="p-4">Status</th>
-              <th className="p-4 text-right">Actions</th>
+    <Page title="Users" actions={<SearchBox value={search} onChange={setSearch} label="Search users" />}>
+      <AdminTable columns={["User", "Email", "Role", "Status", "Actions"]} loading={loading} error={error} empty={users.length === 0 && "No users found"} minWidth="min-w-[720px]">
+        {users.map((user) => {
+          const isAdmin = user.roles.includes("admin");
+          const isMe = user._id === me?._id;
+          return (
+            <tr key={user._id}>
+              <td>
+                <span className="flex items-center gap-3 font-semibold">
+                  <Avatar src={user.avatar} alt="" className="w-8 h-8 rounded-full object-cover" /> {user.username}{isMe && <span className="font-medium text-brand-text">(you)</span>}
+                </span>
+              </td>
+              <td className="text-muted">{user.email}</td>
+              <td>{isAdmin ? <span className="tag bg-violet/15 text-violet"><Shield size={12} /> Admin</span> : <span className="text-muted">User</span>}</td>
+              <td><span className={`font-medium ${user.isBanned ? "text-danger" : "text-success"}`}>{user.isBanned ? "Banned" : "Active"}</span></td>
+              <RowActions>
+                {!isMe && (
+                  <>
+                    <button onClick={() => handleRole(user, !isAdmin)} title={isAdmin ? "Remove admin access" : "Make admin"} aria-label={isAdmin ? "Remove admin access" : "Make admin"} className="icon-btn">
+                      {isAdmin ? <ShieldOff size={17} /> : <Shield size={17} />}
+                    </button>
+                    <button onClick={() => handleBan(user)} title={user.isBanned ? "Unban user" : "Ban user"} aria-label={user.isBanned ? "Unban user" : "Ban user"} className="icon-btn hover:!text-danger">
+                      {user.isBanned ? <UserCheck size={17} /> : <Ban size={17} />}
+                    </button>
+                  </>
+                )}
+              </RowActions>
             </tr>
-          </thead>
-          <tbody className="divide-y divide-[#3E3E3E]">
-            {loading ? (
-              <tr><td colSpan="5" className="p-8 text-center text-[#8A8A8A]">Loading users...</td></tr>
-            ) : error ? (
-              <tr><td colSpan="5" role="alert" className="p-8 text-center text-red-500">{error}</td></tr>
-            ) : users.length === 0 ? (
-              <tr><td colSpan="5" className="p-8 text-center text-[#8A8A8A]">No users found.</td></tr>
-            ) : (
-              users.map((user) => (
-                <tr key={user._id} className="hover:bg-[#3E3E3E]/30 transition-colors">
-                  <td className="p-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-[#3E3E3E] flex items-center justify-center font-bold text-white">
-                        {user.username[0].toUpperCase()}
-                      </div>
-                      <span className="font-medium text-white">{user.username}</span>
-                    </div>
-                  </td>
-                  <td className="p-4 text-[#DAE0DE]">{user.email}</td>
-                  <td className="p-4">
-                    {user.roles.includes('admin') ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-purple-500/10 text-purple-500 text-xs font-bold border border-purple-500/20">
-                        <Shield size={12} /> Admin
-                      </span>
-                    ) : (
-                      <span className="text-[#8A8A8A] text-sm">User</span>
-                    )}
-                  </td>
-                  <td className="p-4">
-                    {user.isBanned ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-red-500/10 text-red-500 text-xs font-bold border border-red-500/20">
-                        <Ban size={12} /> Banned
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-green-500/10 text-green-500 text-xs font-bold border border-green-500/20">
-                        <CheckCircle size={12} /> Active
-                      </span>
-                    )}
-                  </td>
-                  <td className="p-4 text-right">
-                    <div className="flex items-center justify-end gap-2">
-                      {user._id !== me?._id && <button 
-                        onClick={() => handleBan(user._id, user.isBanned)}
-                        className={`p-2 rounded-lg transition-colors ${
-                          user.isBanned 
-                            ? "bg-green-500/10 text-green-500 hover:bg-green-500/20" 
-                            : "bg-red-500/10 text-red-500 hover:bg-red-500/20"
-                        }`}
-                        title={user.isBanned ? "Unban User" : "Ban User"}
-                      >
-                        <Ban size={16} />
-                      </button>}
-                      
-                      {user.roles.includes('admin') && user._id !== me?._id && (
-                        <button
-                          onClick={() => handleRoleChange(user._id, 'user')}
-                          className="p-2 rounded-lg bg-[#3E3E3E] text-[#DAE0DE] hover:bg-[#4E4E4E] transition-colors"
-                          title="Remove admin access"
-                        >
-                          <ShieldOff size={16} />
-                        </button>
-                      )}
-                      {!user.roles.includes('admin') && (
-                        <button 
-                          onClick={() => handleRoleChange(user._id, 'admin')}
-                          className="p-2 rounded-lg bg-purple-500/10 text-purple-500 hover:bg-purple-500/20 transition-colors"
-                          title="Promote to Admin"
-                        >
-                          <Shield size={16} />
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+          );
+        })}
+      </AdminTable>
       <AdminPager page={page} pages={pages} total={total} onChange={setPage} />
-    </div>
+    </Page>
   );
 }

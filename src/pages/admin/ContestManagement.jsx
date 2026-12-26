@@ -1,160 +1,92 @@
-import { useEffect, useState } from "react";
-import api from "../../api";
-import { Search, Trash2, Plus, ExternalLink, Edit, Trophy, Calendar, Clock, FileCode, Award } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
+import { Award, ListChecks, Pencil, Plus, ShieldCheck, Trash2 } from "lucide-react";
+import api from "../../api";
+import Page from "../../components/ui/Page";
+import SearchBox from "../../components/ui/SearchBox";
+import confirmAction from "../../utils/confirm";
+import { FORMATS } from "../../utils/contest";
 import { errorMessage } from "../../utils/errors";
+import { dateTime } from "../../utils/format";
+import AdminTable, { RowActions } from "./AdminTable";
+
+const canFinalize = (contest) => !contest.finalizedAt && new Date(contest.endTime).getTime() + 60000 < Date.now();
+
+function progress(contest) {
+  if (contest.finalizedAt) return ["Finalized", "text-success"];
+  return contest.resultsAt ? ["Results are out", "text-muted"] : [`${contest.questionCount} questions`, "text-muted"];
+}
 
 export default function ContestManagement() {
   const [contests, setContests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
 
-  useEffect(() => {
-    fetchContests();
-  }, []);
-
-  const fetchContests = () => {
+  const load = useCallback(() => {
     setLoading(true);
     api.get("/admin/contests")
       .then((res) => setContests(res.data?.contests ?? []))
       .catch((err) => toast.error(errorMessage(err, "Could not load contests")))
       .finally(() => setLoading(false));
-  };
+  }, []);
+  useEffect(load, [load]);
 
-  const handleDelete = (id) => {
-    if (!window.confirm("Are you sure you want to delete this contest?")) return;
-
-    api.delete(`/admin/contests/${id}`)
-      .then(() => {
-        setContests(contests.filter(c => c._id !== id));
-        toast.success("Contest deleted successfully");
-      })
-      .catch((err) => toast.error(errorMessage(err, "Failed to delete contest")));
-  };
-
-  const handleFinalize = async (contest) => {
-    if (!window.confirm(`Give out ratings and coins for "${contest.title}"? This cannot be undone.`)) return;
+  const handleDelete = async ({ _id, title }) => {
+    if (!(await confirmAction({ title: `Delete "${title}"?`, text: "All its papers and results are deleted too. This cannot be undone.", action: "Delete contest", danger: true }))) return;
     try {
-      const { data } = await api.post(`/admin/contests/${contest._id}/finalize`);
+      await api.delete(`/admin/contests/${_id}`);
+      setContests(contests.filter((c) => c._id !== _id));
+      toast.success("Contest deleted");
+    } catch (err) {
+      toast.error(errorMessage(err, "Failed to delete contest"));
+    }
+  };
+
+  const handleFinalize = async ({ _id, title }) => {
+    if (!(await confirmAction({ title: `Finalize "${title}"?`, text: "This gives out ratings and coins. It cannot be undone.", action: "Finalize" }))) return;
+    try {
+      const { data } = await api.post(`/admin/contests/${_id}/finalize`);
       toast.success(data.message);
-      fetchContests();
+      load();
     } catch (err) {
       toast.error(errorMessage(err, "Could not finalize the contest"));
     }
   };
 
-  const canFinalize = (contest) => !contest.finalizedAt && new Date(contest.endTime).getTime() + 60000 < Date.now();
-
-  const filteredContests = contests.filter(c => 
-    c.title.toLowerCase().includes(search.toLowerCase())
-  );
+  const shown = contests.filter((c) => c.title.toLowerCase().includes(search.toLowerCase()));
 
   return (
-    <div>
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
-        <h1 className="text-3xl font-bold text-white">Contest Management</h1>
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8A8A8A]" size={18} />
-            <input 
-              type="text" 
-              placeholder="Search contests..." 
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-10 pr-4 py-2 rounded-xl bg-[#282828] border border-[#3E3E3E] text-white focus:border-[#FFA217] outline-none w-64"
-            />
-          </div>
-          <Link 
-            to="/admin/contests/create"
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#FFA217] text-black font-bold hover:bg-[#FFA217]/90 transition-colors"
-          >
-            <Plus size={18} /> Create New
-          </Link>
-        </div>
-      </div>
-
-      <div className="bg-[#282828] border border-[#3E3E3E] rounded-2xl overflow-x-auto">
-        <table className="w-full text-left">
-          <thead className="bg-[#3E3E3E] text-[#8A8A8A] text-xs uppercase font-bold">
-            <tr>
-              <th className="p-4">Contest</th>
-              <th className="p-4">Type</th>
-              <th className="p-4">Start Time</th>
-              <th className="p-4">Participants</th>
-              <th className="p-4 text-right">Actions</th>
+    <Page
+      title="Contests"
+      actions={(
+        <>
+          <SearchBox value={search} onChange={setSearch} label="Search contests" />
+          <Link to="/admin/contests/create" className="btn btn-primary"><Plus size={17} /> New contest</Link>
+        </>
+      )}
+    >
+      <AdminTable columns={["Contest", "Paper", "Start", "Registered", "Progress", "Actions"]} loading={loading} empty={shown.length === 0 && "No contests found"} minWidth="min-w-[860px]">
+        {shown.map((contest) => {
+          const [text, color] = progress(contest);
+          return (
+            <tr key={contest._id}>
+              <td><Link to={`/contest/${contest._id}`} className="font-semibold hover:text-brand-text transition-colors">{contest.title}</Link></td>
+              <td className="text-muted capitalize">{FORMATS[contest.format]?.label || contest.type}</td>
+              <td className="text-muted whitespace-nowrap">{dateTime(contest.startTime)}</td>
+              <td className="text-muted">{contest.participantCount}</td>
+              <td className={`font-medium whitespace-nowrap ${color}`}>{text}</td>
+              <RowActions>
+                {canFinalize(contest) && <button onClick={() => handleFinalize(contest)} title="Give out ratings and coins" aria-label="Give out ratings and coins" className="icon-btn !text-success"><Award size={17} /></button>}
+                {new Date(contest.startTime) < Date.now() && <Link to={`/admin/contests/${contest._id}/integrity`} title="Fair play" aria-label="Fair play" className="icon-btn"><ShieldCheck size={17} /></Link>}
+                <Link to={`/admin/contests/${contest._id}/problems`} title="Problems" aria-label="Problems" className="icon-btn"><ListChecks size={17} /></Link>
+                <Link to={`/admin/contests/edit/${contest._id}`} title="Edit contest" aria-label="Edit contest" className="icon-btn"><Pencil size={16} /></Link>
+                <button onClick={() => handleDelete(contest)} title="Delete contest" aria-label="Delete contest" className="icon-btn hover:!text-danger"><Trash2 size={17} /></button>
+              </RowActions>
             </tr>
-          </thead>
-          <tbody className="divide-y divide-[#3E3E3E]">
-            {loading ? (
-              <tr><td colSpan="5" className="p-8 text-center text-[#8A8A8A]">Loading contests...</td></tr>
-            ) : filteredContests.length === 0 ? (
-              <tr><td colSpan="5" className="p-8 text-center text-[#8A8A8A]">No contests found.</td></tr>
-            ) : (
-              filteredContests.map((contest) => (
-                <tr key={contest._id} className="hover:bg-[#3E3E3E]/30 transition-colors">
-                  <td className="p-4">
-                    <Link to={`/contest/${contest._id}`} className="font-medium text-white hover:text-[#FFA217] flex items-center gap-2 group">
-                      <Trophy size={16} className="text-[#FFA217]" />
-                      {contest.title}
-                      <ExternalLink size={14} className="opacity-0 group-hover:opacity-100 transition-opacity" />
-                    </Link>
-                  </td>
-                  <td className="p-4">
-                    <span className="px-2 py-1 rounded bg-[#3E3E3E] text-[#DAE0DE] text-[10px] font-bold uppercase">
-                      {contest.type}
-                    </span>
-                  </td>
-                  <td className="p-4 text-[#DAE0DE]">
-                    <div className="flex flex-col text-xs">
-                      <span className="flex items-center gap-1"><Calendar size={12} /> {new Date(contest.startTime).toLocaleDateString()}</span>
-                      <span className="flex items-center gap-1 text-[#8A8A8A]"><Clock size={12} /> {new Date(contest.startTime).toLocaleTimeString()}</span>
-                    </div>
-                  </td>
-                  <td className="p-4 text-[#DAE0DE]">
-                    {contest.participants?.length || 0}
-                    {contest.finalizedAt && <span className="block text-xs text-green-500">Finalized</span>}
-                  </td>
-                  <td className="p-4 text-right">
-                    <div className="flex items-center justify-end gap-2">
-                      {canFinalize(contest) && (
-                        <button
-                          onClick={() => handleFinalize(contest)}
-                          className="p-2 rounded-lg bg-green-500/10 text-green-500 hover:bg-green-500/20 transition-colors"
-                          title="Give out ratings and rewards"
-                        >
-                          <Award size={16} />
-                        </button>
-                      )}
-                      <Link 
-                        to={`/admin/contests/${contest._id}/problems`}
-                        className="p-2 rounded-lg bg-[#FFA217]/10 text-[#FFA217] hover:bg-[#FFA217]/20 transition-colors"
-                        title="Manage Problems"
-                      >
-                        <FileCode size={16} />
-                      </Link>
-                      <Link 
-                        to={`/admin/contests/edit/${contest._id}`}
-                        className="p-2 rounded-lg bg-blue-500/10 text-blue-500 hover:bg-blue-500/20 transition-colors"
-                        title="Edit Contest"
-                      >
-                        <Edit size={16} />
-                      </Link>
-                      <button 
-                        onClick={() => handleDelete(contest._id)}
-                        className="p-2 rounded-lg bg-red-500/10 text-red-500 hover:bg-red-500/20 transition-colors"
-                        title="Delete Contest"
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
-    </div>
+          );
+        })}
+      </AdminTable>
+    </Page>
   );
 }

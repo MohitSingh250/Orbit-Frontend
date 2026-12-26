@@ -1,87 +1,76 @@
 import { useEffect, useState } from "react";
-import api from "../../api";
 import { Link } from "react-router-dom";
-import { Users, FileCode, MessageSquare, Trophy } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import api from "../../api";
+import Page from "../../components/ui/Page";
+import Skeleton, { CardsSkeleton } from "../../components/ui/Skeleton";
 import { errorMessage } from "../../utils/errors";
+import { shortDate } from "../../utils/format";
 import ActivityChart from "./ActivityChart";
 
+const FIGURES = [["Users", "users", "/admin/users"], ["Problems", "problems", "/admin/problems"], ["Contests", "contests", "/admin/contests"], ["Discussions", "discussions", "/admin/discussions"]];
+const QUEUES = [["Store orders to send", "pendingOrders", "/admin/orders"], ["Contributions to review", "pendingContributions", "/admin/contributions"]];
+
 export default function AdminDashboard() {
-  const [stats, setStats] = useState({ users: 0, problems: 0, discussions: 0, contests: 0 });
-  const [loading, setLoading] = useState(true);
+  const [stats, setStats] = useState(null);
   const [error, setError] = useState(null);
 
   useEffect(() => {
     api.get("/admin/stats")
       .then((res) => setStats(res.data))
-      .catch((err) => setError(errorMessage(err, "Could not load the statistics")))
-      .finally(() => setLoading(false));
+      .catch((err) => setError(errorMessage(err, "Could not load the statistics")));
   }, []);
 
-  const cards = [
-    { label: "Total Users", value: stats.users, icon: Users, color: "text-blue-500", bg: "bg-blue-500/10" },
-    { label: "Problems", value: stats.problems, icon: FileCode, color: "text-green-500", bg: "bg-green-500/10" },
-    { label: "Discussions", value: stats.discussions, icon: MessageSquare, color: "text-purple-500", bg: "bg-purple-500/10" },
-    { label: "Contests", value: stats.contests, icon: Trophy, color: "text-yellow-500", bg: "bg-yellow-500/10" },
-  ];
-
   return (
-    <div>
-      <h1 className="text-3xl font-bold text-white mb-8">Dashboard Overview</h1>
+    <Page title="Overview">
+      {error && <p role="alert" className="notice notice-error mb-5">{error}</p>}
 
-      {error && <p role="alert" className="mb-6 text-red-500">{error}</p>}
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
-        {cards.map((card, idx) => (
-          <div key={idx} className="bg-[#282828] border border-[#3E3E3E] p-6 rounded-2xl flex items-center gap-4">
-            <div className={`p-4 rounded-xl ${card.bg} ${card.color}`}>
-              <card.icon size={24} />
-            </div>
-            <div>
-              <p className="text-[#8A8A8A] text-sm font-medium">{card.label}</p>
-              {loading ? (
-                <div className="h-8 w-16 bg-[#3E3E3E] rounded animate-pulse mt-1" />
-              ) : (
-                <h3 className="text-3xl font-bold text-white">{card.value}</h3>
-              )}
-            </div>
-          </div>
+      <div className="card grid grid-cols-2 lg:grid-cols-4 overflow-hidden">
+        {FIGURES.map(([label, key, to], i) => (
+          <Link key={key} to={to} className={`p-5 sm:p-6 border-line hover:bg-fill/50 transition-colors ${i % 2 ? "border-l" : ""} ${i > 1 ? "max-lg:border-t" : ""} ${i === 2 ? "lg:border-l" : ""}`}>
+            <span className="block text-sm text-muted">{label}</span>
+            {stats ? <span className="block mt-1 text-[32px] leading-tight font-bold tracking-[-0.02em]">{Number(stats[key] || 0).toLocaleString("en-IN")}</span> : <Skeleton className="mt-2 h-8 w-20" />}
+          </Link>
         ))}
       </div>
 
-      {!loading && !error && (
+      {!stats && !error && <CardsSkeleton cards={2} height="h-72" className="mt-5 grid gap-5 lg:grid-cols-2" />}
+
+      {stats && (
         <>
-          <div className="grid gap-6 md:grid-cols-2 mb-6">
-            {[
-              ["/admin/orders", stats.pendingOrders, "store orders waiting"],
-              ["/admin/contributions", stats.pendingContributions, "contributions to review"],
-            ].map(([to, count, text]) => (
-              <Link key={to} to={to} className="bg-[#282828] border border-[#3E3E3E] hover:border-[#FFA217] rounded-2xl p-6 text-[#DAE0DE]">
-                <span className="text-2xl font-bold text-white mr-2">{count || 0}</span> {text}
+          <div className="mt-5 grid gap-5 sm:grid-cols-2">
+            {QUEUES.map(([label, key, to]) => (
+              <Link key={key} to={to} className="card card-link flex items-center gap-4 px-5 sm:px-6 py-4 group">
+                <span className={`text-2xl font-bold ${stats[key] ? "text-brand-text" : "text-faint"}`}>{stats[key] || 0}</span>
+                <span className="font-medium">{label}</span>
+                <ArrowRight size={17} className="ml-auto text-faint group-hover:text-ink transition-colors" />
               </Link>
             ))}
           </div>
 
           {stats.activity && (
             <>
-              <div className="grid gap-6 lg:grid-cols-2">
+              <div className="mt-5 grid gap-5 lg:grid-cols-2">
                 <ActivityChart title="Submissions" data={stats.activity} dataKey="submissions" />
                 <ActivityChart title="New users" data={stats.activity} dataKey="users" />
               </div>
-              <details className="mt-4 text-sm text-[#8A8A8A]">
-                <summary className="cursor-pointer">Show as a table</summary>
-                <table className="mt-3 w-full max-w-md text-left">
-                  <thead><tr><th className="py-1">Day</th><th>Submissions</th><th>New users</th></tr></thead>
-                  <tbody>
-                    {[...stats.activity].reverse().map((day) => (
-                      <tr key={day.date} className="border-t border-[#3E3E3E] tabular-nums"><td className="py-1">{day.date}</td><td>{day.submissions}</td><td>{day.users}</td></tr>
-                    ))}
-                  </tbody>
-                </table>
+              <details className="mt-4">
+                <summary className="inline-block text-sm font-medium text-muted hover:text-ink">Show as a table</summary>
+                <div className="card mt-3 max-w-lg max-h-96 overflow-y-auto">
+                  <table className="table">
+                    <thead><tr><th>Day</th><th className="text-right">Submissions</th><th className="text-right">New users</th></tr></thead>
+                    <tbody>
+                      {[...stats.activity].reverse().map((day) => (
+                        <tr key={day.date}><td>{shortDate(`${day.date}T00:00:00`)}</td><td className="text-right">{day.submissions}</td><td className="text-right">{day.users}</td></tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </details>
             </>
           )}
         </>
       )}
-    </div>
+    </Page>
   );
 }

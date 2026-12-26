@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../api";
+import Page from "../../components/ui/Page";
 import ProblemForm from "./ProblemForm";
-import { ArrowLeft } from "lucide-react";
 import toast from "react-hot-toast";
 
 export default function CreateProblem() {
@@ -13,7 +13,7 @@ export default function CreateProblem() {
     setLoading(true);
     try {
       await api.post("/admin/problems", formData);
-      toast.success("Problem created successfully!");
+      toast.success("Problem created");
       navigate("/admin/problems");
     } catch (err) {
       console.error(err);
@@ -24,22 +24,8 @@ export default function CreateProblem() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto">
-      <button 
-        onClick={() => navigate("/admin/problems")}
-        className="mb-8 flex items-center gap-2 text-[#8A8A8A] hover:text-white transition-colors text-sm font-medium"
-      >
-        <ArrowLeft size={16} />
-        Back to Problems
-      </button>
-
-      <h1 className="text-3xl font-bold text-white mb-8">Create New Problem</h1>
-      
-      <ProblemForm 
-        onSubmit={handleSubmit} 
-        onCancel={() => navigate("/admin/problems")} 
-        loading={loading} 
-      />
-    </div>
+    <Page width="medium" back={["Problems", "/admin/problems"]} title="New problem">
+      <ProblemForm onSubmit={handleSubmit} onCancel={() => navigate("/admin/problems")} loading={loading} />
+    </Page>
   );
 }

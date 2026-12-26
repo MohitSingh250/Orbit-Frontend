@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import api from "../../api";
+import Page from "../../components/ui/Page";
+import { PageSkeleton } from "../../components/ui/Skeleton";
 import ProblemForm from "./ProblemForm";
-import { ArrowLeft } from "lucide-react";
 import toast from "react-hot-toast";
 
 export default function EditProblem() {
@@ -27,7 +28,7 @@ export default function EditProblem() {
     setSaving(true);
     try {
       await api.put(`/admin/problems/${id}`, formData);
-      toast.success("Problem updated successfully!");
+      toast.success("Problem updated");
       navigate("/admin/problems");
     } catch (err) {
       console.error(err);
@@ -37,26 +38,11 @@ export default function EditProblem() {
     }
   };
 
-  if (loading) return <div className="text-center py-20 text-[#8A8A8A]">Loading problem...</div>;
+  if (loading) return <PageSkeleton />;
 
   return (
-    <div className="max-w-4xl mx-auto">
-      <button 
-        onClick={() => navigate("/admin/problems")}
-        className="mb-8 flex items-center gap-2 text-[#8A8A8A] hover:text-white transition-colors text-sm font-medium"
-      >
-        <ArrowLeft size={16} />
-        Back to Problems
-      </button>
-
-      <h1 className="text-3xl font-bold text-white mb-8">Edit Problem</h1>
-      
-      <ProblemForm 
-        initialData={problem}
-        onSubmit={handleSubmit} 
-        onCancel={() => navigate("/admin/problems")} 
-        loading={saving} 
-      />
-    </div>
+    <Page width="medium" back={["Problems", "/admin/problems"]} title="Edit problem">
+      <ProblemForm initialData={problem} onSubmit={handleSubmit} onCancel={() => navigate("/admin/problems")} loading={saving} />
+    </Page>
   );
 }

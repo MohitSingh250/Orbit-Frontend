@@ -1,20 +1,23 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
 import api from "../../api";
-import useAdminQueue from "../../hooks/useAdminQueue";
+import Coins from "../../components/ui/Coins";
+import Field from "../../components/ui/Field";
+import confirmAction from "../../utils/confirm";
 import { errorMessage } from "../../utils/errors";
-import QueueHeader from "./QueueHeader";
+import { dateTime } from "../../utils/format";
+import AdminQueue from "./AdminQueue";
 
-const inputClass = "w-full px-4 py-2 rounded-xl bg-[#1A1A1A] border border-[#3E3E3E] text-white text-sm focus:border-[#FFA217] outline-none";
+const STATUS_COLOR = { pending: "text-medium", completed: "text-success", cancelled: "text-faint" };
 
-function OrderCard({ order, onDone }) {
+function OrderCard({ item: order, onDone }) {
   const [deliveryUrl, setDeliveryUrl] = useState("");
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
   const isShipped = Boolean(order.shipping?.address);
 
   const update = async (status) => {
-    if (status === "cancelled" && !window.confirm(`Cancel this order and give back ${order.price} coins?`)) return;
+    if (status === "cancelled" && !(await confirmAction({ title: "Cancel this order?", text: `The student gets ${order.price} coins back.`, action: "Cancel and refund", danger: true }))) return;
     setSaving(true);
     try {
       await api.put(`/admin/orders/${order._id}`, { status, deliveryUrl: deliveryUrl.trim(), note: note.trim() });
@@ -27,27 +30,23 @@ function OrderCard({ order, onDone }) {
   };
 
   return (
-    <div className="bg-[#282828] border border-[#3E3E3E] rounded-2xl p-6">
+    <article className="card p-5 sm:p-6">
       <div className="flex flex-wrap justify-between gap-3">
-        <div>
-          <h2 className="font-bold text-white">{order.itemName}</h2>
-          <p className="text-sm text-[#8A8A8A]">
-            {order.userId?.username || "Deleted user"} {order.userId?.email && `(${order.userId.email})`}, {new Date(order.createdAt).toLocaleString()}
+        <div className="min-w-0">
+          <h2 className="text-base">{order.itemName}</h2>
+          <p className="text-sm text-muted break-words">
+            {order.userId?.username || "Deleted user"} {order.userId?.email && `(${order.userId.email})`}, {dateTime(order.createdAt)}
           </p>
         </div>
         <div className="text-right text-sm">
-          <div className="text-[#FFA217] font-bold">{order.price.toLocaleString()} coins</div>
-          <div className="capitalize text-[#8A8A8A]">{order.status}</div>
+          <Coins amount={order.price} />
+          <div className={`capitalize font-medium ${STATUS_COLOR[order.status] || ""}`}>{order.status}</div>
         </div>
       </div>
 
-      {isShipped && (
-        <p className="mt-4 text-sm text-[#DAE0DE] whitespace-pre-line">
-          Send to: {order.shipping.name}, {order.shipping.phone}{"\n"}{order.shipping.address}
-        </p>
-      )}
-      {order.deliveryUrl && <p className="mt-4 text-sm break-all">Link: {order.deliveryUrl}</p>}
-      {order.note && <p className="mt-2 text-sm">Note: {order.note}</p>}
+      {isShipped && <p className="notice mt-4 whitespace-pre-line">Send to: {order.shipping.name}, {order.shipping.phone}{"\n"}{order.shipping.address}</p>}
+      {order.deliveryUrl && <p className="mt-4 text-sm break-all"><span className="text-faint">Link:</span> {order.deliveryUrl}</p>}
+      {order.note && <p className="mt-2 text-sm"><span className="text-faint">Note:</span> {order.note}</p>}
 
       {order.status === "pending" && (
         <form
@@ -55,32 +54,20 @@ function OrderCard({ order, onDone }) {
             e.preventDefault();
             update("completed");
           }}
-          className="mt-5 grid gap-3 md:grid-cols-2"
+          className="mt-5 pt-5 border-t border-line-soft grid gap-4 md:grid-cols-2"
         >
-          <input type="url" aria-label="Link for the customer" required={!isShipped} value={deliveryUrl} onChange={(e) => setDeliveryUrl(e.target.value)} placeholder={isShipped ? "Tracking link (optional)" : "Download link for the customer"} className={inputClass} />
-          <input aria-label="Note for the customer" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note for the customer (optional)" className={inputClass} />
-          <div className="flex gap-3 md:col-span-2">
-            <button disabled={saving} className="px-5 py-2 rounded-xl bg-[#FFA217] text-black font-bold text-sm disabled:opacity-50">Mark completed</button>
-            <button type="button" disabled={saving} onClick={() => update("cancelled")} className="px-5 py-2 rounded-xl bg-red-500/10 text-red-500 font-bold text-sm disabled:opacity-50">Cancel and refund</button>
+          <Field label={isShipped ? "Tracking link (optional)" : "Download link"} type="url" required={!isShipped} value={deliveryUrl} onChange={(e) => setDeliveryUrl(e.target.value)} placeholder="https://" />
+          <Field label="Note for the student (optional)" value={note} onChange={(e) => setNote(e.target.value)} />
+          <div className="flex flex-wrap gap-2 md:col-span-2">
+            <button disabled={saving} className="btn btn-primary">Mark completed</button>
+            <button type="button" disabled={saving} onClick={() => update("cancelled")} className="btn btn-secondary">Cancel and refund</button>
           </div>
         </form>
       )}
-    </div>
+    </article>
   );
 }
 
 export default function OrderManagement() {
-  const { status, setStatus, items, error, reload } = useAdminQueue("/admin/orders", "orders");
-
-  return (
-    <div>
-      <QueueHeader title="Store Orders" status={status} onStatus={setStatus} statuses={["pending", "completed", "cancelled"]} />
-      {error && <p role="alert" className="text-red-500">{error}</p>}
-      {!items && !error && <p className="text-[#8A8A8A]">Loading orders...</p>}
-      {items?.length === 0 && <p className="text-[#8A8A8A]">No orders here.</p>}
-      <div className="space-y-4">
-        {items?.map((order) => <OrderCard key={order._id} order={order} onDone={reload} />)}
-      </div>
-    </div>
-  );
+  return <AdminQueue title="Store orders" url="/admin/orders" name="orders" statuses={["pending", "completed", "cancelled"]} Card={OrderCard} />;
 }

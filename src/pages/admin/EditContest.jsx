@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import api from "../../api";
+import Page from "../../components/ui/Page";
+import { PageSkeleton } from "../../components/ui/Skeleton";
 import ContestForm from "./ContestForm";
-import { ArrowLeft } from "lucide-react";
 import toast from "react-hot-toast";
 
 export default function EditContest() {
@@ -27,7 +28,7 @@ export default function EditContest() {
     setSaving(true);
     try {
       await api.put(`/admin/contests/${id}`, formData);
-      toast.success("Contest updated successfully!");
+      toast.success("Contest updated");
       navigate("/admin/contests");
     } catch (err) {
       console.error(err);
@@ -37,26 +38,11 @@ export default function EditContest() {
     }
   };
 
-  if (loading) return <div className="text-center py-20 text-[#8A8A8A]">Loading contest...</div>;
+  if (loading) return <PageSkeleton />;
 
   return (
-    <div className="max-w-4xl mx-auto">
-      <button 
-        onClick={() => navigate("/admin/contests")}
-        className="mb-8 flex items-center gap-2 text-[#8A8A8A] hover:text-white transition-colors text-sm font-medium"
-      >
-        <ArrowLeft size={16} />
-        Back to Contests
-      </button>
-
-      <h1 className="text-3xl font-bold text-white mb-8">Edit Contest</h1>
-      
-      <ContestForm 
-        initialData={contest}
-        onSubmit={handleSubmit} 
-        onCancel={() => navigate("/admin/contests")} 
-        loading={saving} 
-      />
-    </div>
+    <Page width="medium" back={["Contests", "/admin/contests"]} title="Edit contest">
+      <ContestForm initialData={contest} onSubmit={handleSubmit} onCancel={() => navigate("/admin/contests")} loading={saving} />
+    </Page>
   );
 }

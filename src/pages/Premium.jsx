@@ -1,13 +1,16 @@
-import React, { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
-import { Check, Star } from "lucide-react";
+import { Check } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "../api";
-import Spinner from "../components/Spinner";
+import EmptyState from "../components/EmptyState";
+import OrbitArt from "../components/ui/OrbitArt";
+import Page from "../components/ui/Page";
+import Skeleton from "../components/ui/Skeleton";
 import { AuthContext } from "../context/AuthContext";
 import useLoginGuard from "../hooks/useLoginGuard";
 import { errorMessage } from "../utils/errors";
+import { shortDate } from "../utils/format";
 
 const PLAN_TEXT = {
   monthly: { period: "for 30 days", description: "Good for a short revision period." },
@@ -37,6 +40,7 @@ export default function Premium() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [paying, setPaying] = useState(null);
+  const [chosenId, setChosenId] = useState(null);
 
   useEffect(() => {
     api
@@ -83,74 +87,47 @@ export default function Premium() {
     }
   };
 
+  const plans = data?.plans || [];
+  const chosen = plans.find((plan) => plan.id === chosenId) || plans[0];
+
   return (
-    <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] pb-20">
-      <div className="relative pt-20 pb-16 px-6 overflow-hidden border-b border-[var(--border-primary)]">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-[var(--brand-orange)]/10 rounded-full blur-[120px] opacity-50" />
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="relative z-10 max-w-3xl mx-auto text-center"
-        >
-          <Star size={32} fill="currentColor" className="mx-auto mb-6 text-[var(--brand-orange)]" />
-          <h1 className="text-4xl md:text-6xl font-black mb-6 tracking-tight leading-tight">
-            <span className="text-gradient-orange">Orbit Premium</span>
-          </h1>
-          <p className="text-[var(--text-secondary)] text-lg max-w-2xl mx-auto leading-relaxed">
-            Unlock the Premium problems. Everything else on Orbit stays free.
+    <Page>
+      <div className="grid gap-10 lg:gap-16 lg:grid-cols-[minmax(0,1fr)_440px] items-start">
+        <div className="lg:pt-6">
+          <h1 className="text-[34px] md:text-[44px] leading-[1.08]">Orbit Premium</h1>
+          <p className="mt-4 text-lg text-muted max-w-[44ch]">Unlock the Premium problems. Everything else on Orbit stays free.</p>
+          {user?.isPremium && <p className="notice notice-success mt-6 w-fit font-semibold">You have Premium{user.premiumUntil ? ` until ${shortDate(user.premiumUntil)}` : ""}</p>}
+          <ul className="mt-8 space-y-4">
+            {BENEFITS.map((benefit) => (
+              <li key={benefit} className="flex items-start gap-3"><span className="bubble !w-6 !h-6 !bg-success !border-success !text-canvas"><Check size={14} strokeWidth={3} /></span> {benefit}</li>
+            ))}
+          </ul>
+          <p className="mt-10 pt-6 border-t border-line text-muted max-w-[52ch]">
+            No card? You can also get 30 days of Premium in the store with 6,000 OrbitCoins. <Link to="/store" className="link whitespace-nowrap">Go to the store</Link>
           </p>
-          {user?.isPremium && (
-            <p className="mt-6 inline-block px-5 py-2 rounded-full bg-[var(--color-success)]/10 text-[var(--color-success)] font-semibold">
-              You have Premium{user.premiumUntil ? ` until ${new Date(user.premiumUntil).toLocaleDateString()}` : ""}
-            </p>
-          )}
-        </motion.div>
-      </div>
+        </div>
 
-      <div className="max-w-[1100px] mx-auto px-6 mt-12">
-        {error && <p role="alert" className="text-center text-[var(--color-error)] py-10">{error}</p>}
-        {!data && !error && <Spinner className="py-20" />}
-
-        {data && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {data.plans.map((plan) => (
-              <div key={plan.id} className="flex flex-col p-8 rounded-3xl border bg-[var(--bg-secondary)] border-[var(--border-primary)]">
-                <h2 className="text-xl font-bold mb-2">{plan.name}</h2>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-4xl font-black">₹{(plan.amount / 100).toLocaleString("en-IN")}</span>
-                  <span className="text-[var(--text-secondary)] text-sm">{PLAN_TEXT[plan.id]?.period || `for ${plan.days} days`}</span>
-                </div>
-                <p className="text-[var(--text-secondary)] text-sm mt-4 mb-6">{PLAN_TEXT[plan.id]?.description}</p>
-                <ul className="space-y-3 mb-8 flex-1">
-                  {BENEFITS.map((benefit) => (
-                    <li key={benefit} className="flex items-start gap-3 text-sm text-[var(--text-secondary)]">
-                      <Check size={16} className="mt-0.5 text-[var(--color-success)] shrink-0" /> {benefit}
-                    </li>
-                  ))}
-                </ul>
-                {data.enabled && (
-                  <button
-                    onClick={() => buy(plan)}
-                    disabled={paying !== null}
-                    className="w-full py-3.5 rounded-2xl font-bold bg-[var(--brand-orange)] text-black hover:bg-[var(--brand-orange-hover)] transition-colors disabled:opacity-60"
-                  >
-                    {paying === plan.id ? "Opening payment..." : user?.isPremium ? "Extend Premium" : "Get Premium"}
-                  </button>
-                )}
-              </div>
+        <section className="card relative overflow-hidden p-5 sm:p-7">
+          <OrbitArt />
+          <h2 className="mb-5 text-lg">Choose a plan</h2>
+          {error && <EmptyState compact title="Plans unavailable" text={error} />}
+          {!data && !error && <div role="status" aria-label="Loading" className="space-y-3">{[1, 2, 3].map((n) => <Skeleton key={n} className="h-[74px] !rounded-xl" />)}</div>}
+          <div role="radiogroup" aria-label="Plan" className="relative space-y-2.5">
+            {plans.map((plan) => (
+              <label key={plan.id} className="option" data-state={chosen.id === plan.id ? "chosen" : undefined}>
+                <input type="radio" name="plan" checked={chosen.id === plan.id} onChange={() => setChosenId(plan.id)} className="sr-only" />
+                <span className="bubble !w-6 !h-6">{chosen.id === plan.id && <Check size={14} strokeWidth={3} />}</span>
+                <span className="flex-1 min-w-0"><span className="block font-semibold">{plan.name}</span><span className="block text-[13px] text-muted">{PLAN_TEXT[plan.id]?.description}</span></span>
+                <span className="text-right"><span className="block text-lg font-bold">₹{(plan.amount / 100).toLocaleString("en-IN")}</span><span className="block text-[13px] text-faint whitespace-nowrap">{PLAN_TEXT[plan.id]?.period || `for ${plan.days} days`}</span></span>
+              </label>
             ))}
           </div>
-        )}
-
-        <div className="mt-12 p-8 rounded-3xl border border-[var(--border-primary)] bg-[var(--bg-secondary)] text-center">
-          {data && !data.enabled && <p className="mb-2 font-semibold">Online payment is not available yet.</p>}
-          <p className="text-[var(--text-secondary)] mb-5">You can also get 30 days of Premium in the store with 6,000 OrbitCoins.</p>
-          <Link to="/store" className="inline-block px-6 py-2.5 rounded-xl border border-[var(--brand-orange)] text-[var(--brand-orange)] font-semibold">
-            Go to the store
-          </Link>
-        </div>
+          {data && !data.enabled && <p className="notice mt-5">Online payment is not available yet.</p>}
+          {data?.enabled && chosen && (
+            <button onClick={() => buy(chosen)} disabled={paying !== null} className="btn btn-primary btn-lg w-full mt-5">{paying ? "Opening payment…" : user?.isPremium ? "Extend Premium" : "Get Premium"}</button>
+          )}
+        </section>
       </div>
-    </div>
+    </Page>
   );
 }

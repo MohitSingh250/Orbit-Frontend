@@ -1,15 +1,13 @@
-import React, { useCallback, useContext, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
-import { CheckCircle2, ChevronRight } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import api from "../api";
 import { AuthContext } from "../context/AuthContext";
 import { errorMessage } from "../utils/errors";
 import EmptyState from "./EmptyState";
-import Spinner from "./Spinner";
-
-const actionClass =
-  "inline-flex items-center gap-1 text-[var(--brand-orange)] text-xs font-bold border border-dashed border-[var(--brand-orange)]/50 px-4 py-1.5 rounded-lg hover:bg-[var(--brand-orange)]/5 transition-all disabled:opacity-50";
+import Coins from "./ui/Coins";
+import { RowsSkeleton } from "./ui/Skeleton";
 
 export default function Missions() {
   const { user, refreshUser } = useContext(AuthContext);
@@ -30,13 +28,13 @@ export default function Missions() {
 
   if (!user) {
     return (
-      <EmptyState title="Sign in to earn OrbitCoins" text="Missions track your own progress, so you need an account.">
-        <Link to="/login" state={{ from: "/earn" }} className="px-6 py-2.5 rounded-lg bg-[var(--brand-orange)] text-white font-semibold">Sign in</Link>
+      <EmptyState compact title="Sign in to earn OrbitCoins" text="Missions track your own progress, so you need an account.">
+        <Link to="/login" state={{ from: "/earn" }} className="btn btn-primary">Sign in</Link>
       </EmptyState>
     );
   }
-  if (error) return <EmptyState title="Missions unavailable" text={error} />;
-  if (!groups) return <Spinner />;
+  if (error) return <EmptyState compact title="Missions unavailable" text={error} />;
+  if (!groups) return <div className="card"><RowsSkeleton rows={6} /></div>;
 
   const checkIn = async () => {
     setClaiming(true);
@@ -53,40 +51,25 @@ export default function Missions() {
   };
 
   const renderAction = (mission) => {
-    if (mission.done) {
-      return (
-        <span className="inline-flex items-center gap-1.5 text-[var(--color-success)] text-xs font-bold">
-          <CheckCircle2 size={14} /> Done
-        </span>
-      );
-    }
-    if (mission.claimable) {
-      return <button onClick={checkIn} disabled={claiming} className={actionClass}>Check in</button>;
-    }
-    return mission.link ? <Link to={mission.link} className={actionClass}>Go to mission <ChevronRight size={12} /></Link> : null;
+    if (mission.done) return <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-success"><CheckCircle2 size={16} /> Done</span>;
+    if (mission.claimable) return <button onClick={checkIn} disabled={claiming} className="btn btn-primary btn-sm">Check in</button>;
+    return mission.link ? <Link to={mission.link} className="btn btn-secondary btn-sm">Go</Link> : null;
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-6 mt-16 mb-20 space-y-16">
+    <div className="animate-fade space-y-8">
       {groups.map((group) => (
         <section key={group.title}>
-          <h2 className="text-xl font-medium text-center text-[var(--text-secondary)] mb-8">{group.title}</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <h2 className="mb-3 text-lg">{group.title}</h2>
+          <ul className="card divide-y divide-line-soft">
             {group.missions.map((mission) => (
-              <div key={mission.id} className="bg-[var(--bg-secondary)] rounded-2xl p-6 border border-[var(--border-primary)] flex items-center gap-6">
-                <div className="flex flex-col items-center gap-1 shrink-0">
-                  <div className="w-12 h-12 rounded-full bg-gradient-to-b from-yellow-300 to-yellow-500 border border-yellow-600 flex items-center justify-center shadow-sm">
-                    <div className="w-6 h-6 rounded-full bg-yellow-200/50"></div>
-                  </div>
-                  <span className="text-[var(--brand-orange)] font-bold text-sm">+{mission.reward.toLocaleString()}</span>
-                </div>
-                <div className="flex-grow">
-                  <h3 className="text-[var(--text-primary)] font-medium text-sm mb-3">{mission.title}</h3>
-                  {renderAction(mission)}
-                </div>
-              </div>
+              <li key={mission.id} className="flex items-center gap-4 px-4 sm:px-5 py-3.5 min-h-[60px]">
+                <span className={`flex-1 min-w-0 font-medium ${mission.done ? "text-muted" : ""}`}>{mission.title}</span>
+                <Coins amount={mission.reward} sign="+" className="text-sm" />
+                <span className="w-[88px] flex justify-end">{renderAction(mission)}</span>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
       ))}
     </div>

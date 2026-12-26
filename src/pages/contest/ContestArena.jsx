@@ -27,6 +27,7 @@ const LIVE_INSTRUCTIONS = [
 /** Why the paper cannot be opened now, if so: [title, text] */
 function whyNot({ contest, virtual, phase }) {
   const { me } = contest;
+  if (virtual && contest.resultsAt && !contest.questionCount) return ["This contest has no paper", "It ended without questions. Please pick another one."];
   if (virtual) return contest.resultsAt ? null : ["Virtual mode is not open yet", "It opens when the results of the contest are out."];
   if (me?.disqualified) return ["You were disqualified from this contest", "Open the contest page to see more."];
   if (phase === "ended") return ["This contest has ended", "You can still take it in virtual mode when the results are out."];

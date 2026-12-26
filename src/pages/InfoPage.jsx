@@ -1,13 +1,13 @@
-import React from "react";
 import { Link } from "react-router-dom";
+import Page from "../components/ui/Page";
 
 const PAGES = {
   help: {
-    title: "Help Center",
+    title: "Help",
     sections: [
       ["How do I start?", "Open Problems, pick a subject and solve. You can try problems without an account, but you need one to submit answers and save progress."],
-      ["How do contests work?", "Register on the contest page, enter the arena when it starts, and submit all your answers together. If the time runs out, they are submitted for you as long as the page is open. Finished contests can be taken again in virtual mode."],
-      ["How do mock tests work?", "Choose a ready-made paper or build your own on the Mock tests page. Answers are saved while you work. When the time is up the test is submitted for you, and you get every solution."],
+      ["How do contests work?", "Register on the contest page and enter when it starts. There is a JEE Main contest every Sunday at 9 AM and a JEE Advanced contest every second Saturday at 8 PM, Indian time. Your answers are saved while you work, and the paper is handed in for you when the time is up. Finished contests can be taken again in virtual mode."],
+      ["When do I see my score?", "Scores, ranks and solutions come out for everyone right after the contest ends. Ratings and coins follow two hours later, so that admins can check answers and unusual papers first."],
       ["What is the revision list?", "A problem you answer wrongly comes back after 1, 3, 7, 15 and 30 days. It leaves the list when you get it right each time."],
       ["How do streaks work?", "A streak grows each day you solve a problem. Days follow Indian time."],
       ["What are OrbitCoins?", "You earn coins from missions and contests and spend them in the store. The Earn page lists every way to get them."],
@@ -40,7 +40,7 @@ const PAGES = {
     title: "Terms of Use",
     sections: [
       ["Your account", "Keep your password private. You are responsible for what happens in your account."],
-      ["Fair play", "Do not cheat in contests, share answers while a contest is running, or use several accounts to gain coins or rating. Accounts that do this can be suspended."],
+      ["Fair play", "In contests, work alone: no AI tools, no help from others, no searching for solutions, and no sharing of questions or answers before the end. Do not use several accounts to gain coins or rating. We disqualify papers that break these rules and can suspend the account."],
       ["What you post", "You keep your rights to what you write. By posting it, you let Orbit show it on the site. Do not post anything illegal, abusive or copied without permission. We can remove posts that break these rules."],
       ["OrbitCoins", "Coins have no cash value and cannot be sold or moved to another account. If we cannot deliver a store order, we give the coins back."],
       ["Premium", "Premium opens the problems marked Premium for the period you bought."],
@@ -50,11 +50,12 @@ const PAGES = {
   privacy: {
     title: "Privacy Policy",
     sections: [
-      ["What we keep", "Your username, email, password in hashed form, and the profile details you choose to add. We also keep your answers, mock tests, notes, lists, posts, contest results and coin history."],
+      ["What we keep", "Your username, email, password in hashed form, and the profile details you choose to add. We also keep your answers, notes, lists, posts, contest results and coin history."],
+      ["During contests", "We count how often you leave the contest page, for how long, and on how many devices you opened the paper. We also compare papers with each other. Admins use this to look into cheating."],
       ["What others can see", "Your username, picture, state, profile details, rating, contest results, solved problems, daily activity and posts are public. Your email, notes and private lists are not."],
       ["Store orders", "If you order something that has to be posted, we keep the name, phone number and address you enter. Admins use them to send it."],
       ["Other services", "Google handles Google sign-in and usage statistics. Cloudinary stores uploaded pictures. Razorpay handles payments, and Orbit does not receive your card details."],
-      ["In your browser", "Your sign-in, theme and unfinished contest answers are stored in your browser."],
+      ["In your browser", "Your sign-in and theme are stored in your browser. Contest answers that could not be sent yet wait there too."],
     ],
   },
 };
@@ -62,19 +63,16 @@ const PAGES = {
 export default function InfoPage({ page }) {
   const { title, sections, link } = PAGES[page];
   return (
-    <div className="max-w-3xl w-full mx-auto px-6 py-16">
-      <h1 className="text-4xl font-bold mb-10">{title}</h1>
+    <Page title={title} width="narrow">
       <div className="space-y-8">
         {sections.map(([heading, text]) => (
           <section key={heading}>
-            <h2 className="text-lg font-semibold mb-2">{heading}</h2>
-            <p className="text-[var(--text-secondary)] leading-relaxed">{text}</p>
+            <h2 className="text-lg">{heading}</h2>
+            <p className="mt-1.5 max-w-[68ch] text-muted leading-relaxed">{text}</p>
           </section>
         ))}
       </div>
-      {link && (
-        <Link to={link[0]} className="inline-block mt-10 px-6 py-2.5 rounded-xl bg-[var(--brand-orange)] text-black font-bold">{link[1]}</Link>
-      )}
-    </div>
+      {link && <Link to={link[0]} className="btn btn-primary mt-10">{link[1]}</Link>}
+    </Page>
   );
 }

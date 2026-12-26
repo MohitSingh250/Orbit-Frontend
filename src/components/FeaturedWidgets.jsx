@@ -15,26 +15,26 @@ export default function FeaturedWidgets({ dailyProblem }) {
         onClick={() => dailyProblem && navigate(`/problems/${dailyProblem._id}`)}
         className="
           group relative overflow-hidden rounded-xl cursor-pointer
-          bg-gradient-to-br from-[var(--bg-secondary)] to-[var(--bg-tertiary)]
-          border border-[var(--border-primary)]
-          hover:border-[var(--brand-orange)]/50
+          bg-gradient-to-br from-surface to-fill
+          border border-line
+          hover:border-brand/50
           transition-all duration-300 shadow-sm hover:shadow-md h-[180px]
         "
       >
-        <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--brand-orange)]/5 rounded-full blur-3xl -mr-10 -mt-10" />
+        <div className="absolute top-0 right-0 w-32 h-32 bg-brand/5 rounded-full blur-3xl -mr-10 -mt-10" />
         
         <div className="p-5 relative z-10 h-full flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-3">
                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-[var(--brand-orange)]/10 flex items-center justify-center text-[var(--brand-orange)]">
+                  <div className="w-8 h-8 rounded-lg bg-brand/10 flex items-center justify-center text-brand-text">
                      <CalendarDays size={18} />
                   </div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">Daily Challenge</span>
+                  <span className="text-xs font-bold uppercase tracking-wider text-muted">Daily Challenge</span>
                </div>
-               <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--brand-orange)] text-white">NEW</span>
+               <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-brand text-brand-ink">NEW</span>
             </div>
-            <h3 className="text-lg font-bold text-[var(--text-primary)] line-clamp-2 group-hover:text-[var(--brand-orange)] transition-colors">
+            <h3 className="text-lg font-bold text-ink line-clamp-2 group-hover:text-brand-text transition-colors">
               {dailyProblem ? dailyProblem.title : "Loading..."}
             </h3>
           </div>
@@ -42,14 +42,14 @@ export default function FeaturedWidgets({ dailyProblem }) {
           <div className="flex items-center justify-between mt-2">
              <div className="flex items-center gap-2">
                 <span className={`text-xs font-bold px-2 py-1 rounded-md ${
-                   dailyProblem?.difficulty === 'Hard' ? 'bg-red-500/10 text-red-500' :
+                   dailyProblem?.difficulty === 'Hard' ? 'bg-danger/10 text-danger' :
                    dailyProblem?.difficulty === 'Medium' ? 'bg-orange-500/10 text-orange-500' :
-                   'bg-green-500/10 text-green-500'
+                   'bg-success/10 text-success'
                 }`}>
                    {dailyProblem?.difficulty || 'Easy'}
                 </span>
              </div>
-             <button className="px-4 py-1.5 rounded-full bg-[var(--text-primary)] text-[var(--bg-primary)] text-xs font-bold hover:opacity-90 transition-opacity">
+             <button className="px-4 py-1.5 rounded-full bg-ink text-canvas text-xs font-bold hover:opacity-90 transition-opacity">
                 Solve Now
              </button>
           </div>
@@ -72,7 +72,7 @@ export default function FeaturedWidgets({ dailyProblem }) {
         
         <div className="p-5 relative z-10 h-full flex flex-col justify-between text-white">
           <div>
-            <h3 className="text-xl font-black mb-1">JEE Premium Store</h3>
+            <h3 className="text-xl font-bold mb-1">JEE Premium Store</h3>
             <p className="text-blue-100 text-xs font-medium max-w-[80%]">
                Get access to premium JEE books, formula sheets, and study material.
             </p>
@@ -105,7 +105,7 @@ export default function FeaturedWidgets({ dailyProblem }) {
                    All India Series
                 </span>
              </div>
-            <h3 className="text-xl font-black mb-1">Mock Test Series</h3>
+            <h3 className="text-xl font-bold mb-1">Mock Test Series</h3>
             <p className="text-purple-100 text-xs font-medium max-w-[80%]">
                Practice with full-length JEE Mains & Advanced mock tests.
             </p>
@@ -116,7 +116,7 @@ export default function FeaturedWidgets({ dailyProblem }) {
                 Start Testing
              </button>
              <div className="text-right">
-                <span className="text-2xl font-black opacity-30">LIVE</span>
+                <span className="text-2xl font-bold opacity-30">LIVE</span>
              </div>
           </div>
         </div>

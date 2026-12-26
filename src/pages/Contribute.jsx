@@ -1,9 +1,13 @@
-import React, { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import api from "../api";
 import Markdown from "../components/Markdown";
+import Coins from "../components/ui/Coins";
+import Field from "../components/ui/Field";
+import Page from "../components/ui/Page";
 import { errorMessage } from "../utils/errors";
+import { shortDate } from "../utils/format";
 
 const TYPES = {
   question: { label: "JEE question", reward: 1000, hint: "Write the full question, the options if any, the correct answer and a short solution." },
@@ -11,14 +15,7 @@ const TYPES = {
   issue: { label: "Content issue", reward: 100, hint: "Say what is wrong and what it should be, and link the page." },
   violation: { label: "Contest violation", reward: 100, hint: "Say which contest it was, who was involved and what you saw." },
 };
-const STATUS_CLASS = {
-  pending: "text-[var(--color-medium)]",
-  approved: "text-[var(--color-success)]",
-  rejected: "text-[var(--color-hard)]",
-};
-const inputClass =
-  "w-full px-4 py-3 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-primary)] text-sm placeholder-[var(--text-tertiary)] focus:outline-none focus:border-[var(--brand-orange)]";
-
+const STATUS = { pending: ["In review", "text-medium"], approved: ["Approved", "text-success"], rejected: ["Not accepted", "text-danger"] };
 export default function Contribute() {
   const [params, setParams] = useSearchParams();
   const type = TYPES[params.get("type")] ? params.get("type") : "question";
@@ -57,64 +54,55 @@ export default function Contribute() {
   };
 
   return (
-    <div className="max-w-3xl w-full mx-auto px-6 py-12">
-      <h1 className="text-3xl font-bold mb-2">Contribute</h1>
-      <p className="text-[var(--text-secondary)] mb-8">An admin reviews what you send. You get the coins if it is approved.</p>
-
-      <div className="flex flex-wrap gap-2 mb-6">
-        {Object.entries(TYPES).map(([id, item]) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={type === id}
-            onClick={() => setParams({ type: id }, { replace: true })}
-            className={`px-4 py-2 rounded-xl text-sm font-semibold border ${
-              type === id ? "bg-[var(--brand-orange)] border-[var(--brand-orange)] text-black" : "border-[var(--border-primary)] text-[var(--text-secondary)]"
-            }`}
-          >
-            {item.label} (+{item.reward.toLocaleString()})
-          </button>
-        ))}
-      </div>
-
-      <form onSubmit={submit} className="space-y-4 p-6 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-primary)]">
-        <p className="text-sm text-[var(--text-secondary)]">{TYPES[type].hint} Use $...$ for maths.</p>
-        <input name="title" required maxLength={200} aria-label="Title" placeholder="Title" value={form.title} onChange={set} className={inputClass} />
-        {preview ? (
-          <div className="prose prose-theme max-w-none min-h-[200px] p-4 rounded-xl border border-[var(--border-primary)]">
-            <Markdown>{form.content || "Nothing to preview yet."}</Markdown>
+    <Page title="Contribute" description="Send a question, a solution or a report. An admin reads it, and you get the coins if it is approved." width="narrow">
+      <form onSubmit={submit} className="space-y-6">
+        <fieldset>
+          <legend className="label">What are you sending?</legend>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {Object.entries(TYPES).map(([id, item]) => (
+              <label key={id} className="option !py-3" data-state={type === id ? "chosen" : undefined}>
+                <input type="radio" name="type" checked={type === id} onChange={() => setParams({ type: id }, { replace: true })} className="sr-only" />
+                <span className="bubble !w-5 !h-5" />
+                <span className="flex-1 text-sm font-semibold">{item.label}</span>
+                <Coins amount={item.reward} sign="+" size={15} className="text-sm" />
+              </label>
+            ))}
           </div>
-        ) : (
-          <textarea name="content" required maxLength={10000} rows={10} aria-label="Details" placeholder="Details" value={form.content} onChange={set} className={inputClass} />
-        )}
-        <input name="link" maxLength={500} aria-label="Link" placeholder="Link (optional), starting with https://" value={form.link} onChange={set} className={inputClass} />
-        <div className="flex gap-3">
-          <button disabled={sending || !form.content.trim()} className="px-6 py-2.5 rounded-xl bg-[var(--brand-orange)] text-black font-bold disabled:opacity-60">
-            {sending ? "Sending..." : "Send for review"}
-          </button>
-          <button type="button" onClick={() => setPreview(!preview)} className="px-6 py-2.5 rounded-xl border border-[var(--border-primary)] font-semibold">
-            {preview ? "Edit" : "Preview"}
-          </button>
+        </fieldset>
+        <Field label="Title" name="title" required maxLength={200} value={form.title} onChange={set} />
+        <div>
+          <div className="flex items-end justify-between gap-4 mb-1.5">
+            <span className="label !mb-0">Details</span>
+            <button type="button" onClick={() => setPreview(!preview)} className="btn btn-ghost btn-sm -mr-3">{preview ? "Edit" : "Preview"}</button>
+          </div>
+          {preview ? (
+            <div className="card min-h-[240px] p-4"><Markdown className="text-[15px]">{form.content || "Nothing to preview yet."}</Markdown></div>
+          ) : (
+            <textarea name="content" required maxLength={10000} rows={10} aria-label="Details" value={form.content} onChange={set} className="input resize-y" />
+          )}
+          <p className="hint mt-1.5">{TYPES[type].hint} Write maths between dollar signs: $x^2$.</p>
         </div>
+        <Field label="Link (optional)" name="link" maxLength={500} placeholder="https://" value={form.link} onChange={set} />
+        <button disabled={sending || !form.content.trim()} className="btn btn-primary">{sending ? "Sending…" : "Send for review"}</button>
       </form>
 
       {mine?.length > 0 && (
         <section className="mt-12">
-          <h2 className="text-xl font-bold mb-4">Your contributions</h2>
-          <ul className="space-y-3">
-            {mine.map((item) => (
-              <li key={item._id} className="p-4 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-secondary)]">
-                <div className="flex justify-between gap-4">
-                  <span className="font-semibold">{item.title}</span>
-                  <span className={`text-sm capitalize ${STATUS_CLASS[item.status]}`}>{item.status}</span>
-                </div>
-                <p className="text-xs text-[var(--text-tertiary)] mt-1">{TYPES[item.type]?.label}, {new Date(item.createdAt).toLocaleDateString()}</p>
-                {item.reviewNote && <p className="text-sm text-[var(--text-secondary)] mt-2">{item.reviewNote}</p>}
-              </li>
-            ))}
+          <h2 className="mb-4 text-lg">Your contributions</h2>
+          <ul className="card divide-y divide-line-soft">
+            {mine.map((item) => {
+              const [label, color] = STATUS[item.status] || [item.status, "text-muted"];
+              return (
+                <li key={item._id} className="p-5">
+                  <div className="flex justify-between gap-4"><span className="min-w-0 font-semibold break-words">{item.title}</span><span className={`text-sm font-medium whitespace-nowrap ${color}`}>{label}</span></div>
+                  <p className="mt-0.5 text-[13px] text-faint">{TYPES[item.type]?.label} · {shortDate(item.createdAt)}</p>
+                  {item.reviewNote && <p className="mt-2 text-sm text-muted break-words">{item.reviewNote}</p>}
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}
-    </div>
+    </Page>
   );
 }

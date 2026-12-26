@@ -47,11 +47,11 @@ export default function ContestResult() {
   if (!result) return <PageSkeleton />;
 
   const back = [pending ? "Contest page" : result.contest.title, `/contest/${contestId}`];
-  if (!pending) return <Page back={back} width="medium"><ResultView result={result} /></Page>;
+  if (!pending) return <Page back={back} width="medium" tabTitle={`Result: ${result.contest.title}`}><ResultView result={result} /></Page>;
 
   const counting = Date.now() < readyAt;
   return (
-    <Page back={back} width="narrow">
+    <Page back={back} width="narrow" tabTitle="Your result">
       <div className="card px-6 py-12 text-center">
         <OrbitScene className="mx-auto w-[190px] mb-7" />
         <h1 className="text-[26px]">{result.submittedAt ? "Your paper is in" : "Your answers are saved"}</h1>

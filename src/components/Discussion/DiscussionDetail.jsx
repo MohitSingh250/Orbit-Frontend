@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import api, { uploadImage } from "../../api";
 import { AuthContext } from "../../context/AuthContext";
 import useLoginGuard from "../../hooks/useLoginGuard";
+import usePageTitle from "../../hooks/usePageTitle";
 import confirmAction from "../../utils/confirm";
 import { errorMessage } from "../../utils/errors";
 import { plural, shortDate } from "../../utils/format";
@@ -21,6 +22,7 @@ export default function DiscussionDetail({ discussionId, onBack }) {
   const requireLogin = useLoginGuard();
   const [discussion, setDiscussion] = useState(null);
   const [error, setError] = useState(null);
+  usePageTitle(discussion?.title);
   const [comments, setComments] = useState([]);
   const [commentSort, setCommentSort] = useState("best");
   const [newComment, setNewComment] = useState("");
@@ -168,7 +170,7 @@ export default function DiscussionDetail({ discussionId, onBack }) {
       <article>
         <h1 className="text-2xl md:text-[30px] leading-tight break-words">{discussion.title}</h1>
         <div className="flex items-center gap-3 mt-4 mb-6 text-[13px] text-faint">
-          <Avatar src={author?.avatar} className="w-9 h-9 rounded-full object-cover" />
+          <Avatar src={author?.avatar} name={author?.username} className="w-9 h-9 rounded-full object-cover" />
           <div>
             <p className="text-sm font-semibold text-ink">
               {author ? <Link to={`/profile/${author._id}`} className="hover:text-brand-text">{author.username}</Link> : "Deleted user"}

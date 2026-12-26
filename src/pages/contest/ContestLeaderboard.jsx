@@ -24,20 +24,21 @@ const clock = (ms) => {
 function Row({ row, mine, subjects, finalized }) {
   return (
     <tr className={mine ? "bg-brand/10 hover:!bg-brand/15" : ""}>
-      <td><RankMark rank={row.rank} /></td>
-      <td>
+      <td className="max-md:!pr-0"><RankMark rank={row.rank} /></td>
+      <td className="max-md:w-full max-md:max-w-0">
         <Link to={`/profile/${row.user._id}`} className="flex items-center gap-3 min-w-0 hover:text-brand-text transition-colors">
-          <Avatar src={row.user.avatar} alt="" className="w-9 h-9 rounded-full object-cover shrink-0" />
+          <Avatar src={row.user.avatar} name={row.user.username} className="w-9 h-9 rounded-full object-cover shrink-0" />
           <span className="min-w-0">
-            <span className="block font-semibold truncate max-w-[160px] sm:max-w-[240px]">{row.user.username}{mine && <span className="font-medium text-brand-text"> (you)</span>}</span>
-            {row.user.location && <span className="block text-[13px] text-faint truncate max-w-[160px]">{row.user.location}</span>}
+            <span className="block font-semibold truncate md:max-w-[240px]">{row.user.username}{mine && <span className="font-medium text-brand-text"> (you)</span>}</span>
+            <span className="md:hidden block text-[13px] text-faint truncate">{clock(row.timeTakenMs)}</span>
+            {row.user.location && <span className="hidden md:block text-[13px] text-faint truncate max-w-[160px]">{row.user.location}</span>}
           </span>
         </Link>
       </td>
       <td className="text-right font-semibold">{minus(row.score)}</td>
-      <td className="text-right text-muted !normal-nums">{clock(row.timeTakenMs)}</td>
-      {subjects.map((s) => <td key={s} className="text-right text-muted">{row.subjects[s] === undefined ? "–" : minus(row.subjects[s])}</td>)}
-      <td className="text-right text-muted !normal-nums">{row.accuracy === null ? "–" : `${row.accuracy}%`}</td>
+      <td className="hidden md:table-cell text-right text-muted !normal-nums">{clock(row.timeTakenMs)}</td>
+      {subjects.map((s) => <td key={s} className="hidden md:table-cell text-right text-muted">{row.subjects[s] === undefined ? "–" : minus(row.subjects[s])}</td>)}
+      <td className="hidden md:table-cell text-right text-muted !normal-nums">{row.accuracy === null ? "–" : `${row.accuracy}%`}</td>
       {finalized && <td className={`text-right font-semibold ${row.ratingChange > 0 ? "text-success" : row.ratingChange < 0 ? "text-danger" : ""}`}>{signed(row.ratingChange || 0)}</td>}
     </tr>
   );
@@ -93,7 +94,7 @@ export default function ContestLeaderboard() {
 
   return (
     <Page
-      back={[contest.title, `/contest/${contestId}`]} title="Ranking"
+      back={[contest.title, `/contest/${contestId}`]} title="Ranking" tabTitle={`Ranking: ${contest.title}`}
       description={!board.published ? `${participants} registered` : `${participants} took part. ${finalized ? "These results are final." : "Ranks can still change until ratings come out, two hours after the end."}`}
       actions={board.published && (
         <label className="relative w-full sm:w-64">
@@ -109,15 +110,15 @@ export default function ContestLeaderboard() {
       ) : (
         <>
           <div className="card overflow-x-auto">
-            <table className="table min-w-[760px]">
+            <table className="table md:min-w-[720px]">
               <thead>
                 <tr>
-                  <th>Rank</th>
+                  <th className="max-md:!pr-0">Rank</th>
                   <th>Name</th>
                   <th className="text-right">Score</th>
-                  <th className="text-right">Finish time</th>
-                  {subjects.map((s) => <th key={s} className="text-right">{s}</th>)}
-                  <th className="text-right">Accuracy</th>
+                  <th className="hidden md:table-cell text-right">Finish time</th>
+                  {subjects.map((s) => <th key={s} className="hidden md:table-cell text-right">{s}</th>)}
+                  <th className="hidden md:table-cell text-right">Accuracy</th>
                   {finalized && <th className="text-right">Rating</th>}
                 </tr>
               </thead>

@@ -39,6 +39,7 @@ export default function Dashboard() {
   return (
     <>
       <ProfileView
+        own
         data={data}
         streak={streak}
         action={<button onClick={() => setShowEdit(true)} className="btn btn-secondary">Edit profile</button>}

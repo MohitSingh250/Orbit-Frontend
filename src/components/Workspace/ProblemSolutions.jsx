@@ -132,7 +132,7 @@ export default function ProblemSolutions({ problemId, unlocked, canReveal, onRev
           return (
             <details key={s._id} className="group rounded-xl border border-line open:bg-canvas transition-colors">
               <summary className="flex items-center gap-3 p-4 list-none [&::-webkit-details-marker]:hidden">
-                <Avatar src={s.author.avatar} alt="" className="w-9 h-9 rounded-full object-cover shrink-0" />
+                <Avatar src={s.author.avatar} name={s.author.username} className="w-9 h-9 rounded-full object-cover shrink-0" />
                 <span className="flex-1 min-w-0">
                   <span className="block text-[15px] font-semibold truncate">{s.title}</span>
                   <span className="block text-[13px] text-faint truncate">{s.author.username} · {timeAgo(s.createdAt)}</span>

@@ -18,7 +18,7 @@ const capital = (word) => word[0].toUpperCase() + word.slice(1);
 const byCorrect = ([, a], [, b]) => b.correct - a.correct;
 
 /** The page body shared by the dashboard (own data) and public profiles. `action` is the button beside the name. */
-export default function ProfileView({ data, streak, action }) {
+export default function ProfileView({ data, streak, action, own = false }) {
   const [level, setLevel] = useState(null);
   const [allTopics, setAllTopics] = useState(false);
 
@@ -29,9 +29,9 @@ export default function ProfileView({ data, streak, action }) {
   const meta = "inline-flex items-center gap-1.5 min-w-0";
 
   return (
-    <Page>
+    <Page tabTitle={own ? "Dashboard" : data.username}>
       <header className="flex flex-wrap items-start gap-x-5 gap-y-4 mb-8">
-        <Avatar src={data.avatar} className="w-20 h-20 md:w-24 md:h-24 rounded-full object-cover border border-line" />
+        <Avatar src={data.avatar} name={data.username} alt={`Picture of ${data.username}`} className="w-20 h-20 md:w-24 md:h-24 rounded-full object-cover border border-line" />
         <div className="flex-1 min-w-[220px]">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <h1 className="text-[26px] md:text-[32px] leading-tight break-all">{data.username}</h1>
@@ -80,7 +80,7 @@ export default function ProfileView({ data, streak, action }) {
 
         <aside className="space-y-4">
           <div className="card p-5"><BadgeCard badges={data.badges} upcoming={data.upcomingBadges} /></div>
-          <div className="card p-5"><RatingDistribution rating={data.rating} topPercent={data.topPercent ?? null} buckets={data.ratingDistribution} /></div>
+          <div className="card p-5"><RatingDistribution own={own} rating={data.rating} topPercent={data.topPercent ?? null} buckets={data.ratingDistribution} /></div>
           <section className="card p-5">
             <h2 className="mb-4 text-base">Subjects</h2>
             <ul className="space-y-4">

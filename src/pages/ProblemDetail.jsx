@@ -10,6 +10,7 @@ import ProblemEditor from "../components/Workspace/ProblemEditor";
 import ProblemSolutions from "../components/Workspace/ProblemSolutions";
 import ProblemSubmissions from "../components/Workspace/ProblemSubmissions";
 import WorkspaceLayout from "../components/Workspace/WorkspaceLayout";
+import usePageTitle from "../hooks/usePageTitle";
 import useProblem from "../hooks/useProblem";
 
 function Neighbor({ problem, label, Icon }) {
@@ -24,6 +25,7 @@ export default function ProblemDetail() {
   const activeTab = searchParams.get("tab") || "description";
   const { problem, setProblem, error, answer, setAnswer, msg, submissions, submitting, submit, reveal, startedAt } = useProblem(id);
   const [neighbors, setNeighbors] = useState({});
+  usePageTitle(problem?.title);
 
   useEffect(() => {
     let current = true;
@@ -96,6 +98,9 @@ export default function ProblemDetail() {
             startedAt={startedAt}
             nextProblem={studyPlanId ? null : neighbors.next}
             onOpenSolutions={() => openTab("solutions")}
+            onReveal={canReveal ? async () => {
+              if (await reveal()) openTab("description");
+            } : null}
           />
         )}
       >

@@ -1,3 +1,4 @@
+import usePageTitle from "../../hooks/usePageTitle";
 import BackLink from "./BackLink";
 
 const WIDTHS = { narrow: "max-w-[760px]", medium: "max-w-[960px]", default: "max-w-[1160px]", wide: "max-w-[1360px]" };
@@ -5,8 +6,10 @@ const WIDTHS = { narrow: "max-w-[760px]", medium: "max-w-[960px]", default: "max
 /**
  * The frame of a normal page: width, spacing, heading and entrance. `back` is [label, address].
  * `hero` is a full-width section above the frame; the page heading is then inside the hero.
+ * `tabTitle` names the browser tab when the heading is not in `title`.
  */
-export default function Page({ title, description, actions, back, hero, width = "default", className = "", children }) {
+export default function Page({ title, tabTitle = title, description, actions, back, hero, width = "default", className = "", children }) {
+  usePageTitle(tabTitle);
   const Frame = hero ? "div" : "main";
   const frame = (
     <Frame className={`animate-page mx-auto w-full flex-1 px-4 sm:px-6 lg:px-8 pt-6 md:pt-10 pb-16 ${WIDTHS[width]} ${className}`}>

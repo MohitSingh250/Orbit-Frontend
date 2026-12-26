@@ -119,7 +119,7 @@ export default function Header() {
 
               <div className="relative ml-1">
                 <button onClick={() => toggle("profile")} aria-expanded={menu === "profile"} aria-label="Account menu" className="block rounded-full">
-                  <Avatar src={user.avatar} alt="" className="w-8 h-8 rounded-full object-cover border border-line hover:border-faint transition-colors" />
+                  <Avatar src={user.avatar} name={user.username} className="w-8 h-8 rounded-full object-cover border border-line hover:border-faint transition-colors" />
                 </button>
                 {menu === "profile" && (
                   <ProfileMenu

@@ -9,6 +9,7 @@ import PaperTable from "../../components/Contest/PaperTable";
 import Spinner from "../../components/Spinner";
 import Page from "../../components/ui/Page";
 import useNow from "../../hooks/useNow";
+import usePageTitle from "../../hooks/usePageTitle";
 import { contestPhase, withLocalClock } from "../../utils/contest";
 import { formatDuration } from "../../utils/day";
 import { errorMessage } from "../../utils/errors";
@@ -27,7 +28,8 @@ const LIVE_INSTRUCTIONS = [
 /** Why the paper cannot be opened now, if so: [title, text] */
 function whyNot({ contest, virtual, phase }) {
   const { me } = contest;
-  if (virtual) return contest.resultsAt ? null : ["Virtual mode is not open yet", "It opens when the results of the contest are out."];
+  if (virtual && !contest.resultsAt) return ["Virtual mode is not open yet", "It opens when the results of the contest are out."];
+  if (virtual) return contest.questionCount ? null : ["This contest has no questions", "Pick another past contest for virtual mode."];
   if (me?.disqualified) return ["You were disqualified from this contest", "Open the contest page to see more."];
   if (phase === "ended") return ["This contest has ended", "You can still take it in virtual mode when the results are out."];
   if (!me) return ["You are not registered", "Register on the contest page first."];
@@ -49,6 +51,7 @@ export default function ContestArena() {
   const [error, setError] = useState(null);
   const [fair, setFair] = useState(false);
   const [opening, setOpening] = useState(false);
+  usePageTitle(contest?.title || (paper && "Contest"));
 
   const finish = useCallback((entryId) => {
     sessionStorage.removeItem(sessionKey);

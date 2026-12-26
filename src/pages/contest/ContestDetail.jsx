@@ -8,9 +8,9 @@ import BigCountdown from "../../components/Contest/BigCountdown";
 import LampHero from "../../components/Contest/LampHero";
 import PaperTable from "../../components/Contest/PaperTable";
 import PhaseLabel from "../../components/Contest/PhaseLabel";
+import QuestionList from "../../components/Contest/QuestionList";
 import BackLink from "../../components/ui/BackLink";
 import Coins from "../../components/ui/Coins";
-import Difficulty from "../../components/ui/Difficulty";
 import Page from "../../components/ui/Page";
 import { PageSkeleton } from "../../components/ui/Skeleton";
 import { AuthContext } from "../../context/AuthContext";
@@ -167,22 +167,12 @@ export default function ContestDetail() {
   );
 
   return (
-    <Page hero={hero}>
+    <Page hero={hero} tabTitle={contest.title}>
       <div className="grid lg:grid-cols-[minmax(0,1fr)_320px] gap-5 items-start">
         <div className="space-y-5 min-w-0">
           {problems.length > 0 && (
             <Section title="Questions">
-              <ul className="max-h-[480px] overflow-y-auto -mx-2 px-2">
-                {problems.map((q, i) => (
-                  <li key={q._id} className="flex items-center gap-3 py-3 border-b border-line-soft last:border-0 text-sm">
-                    <span className="w-6 text-faint">{i + 1}</span>
-                    {q.practiceId ? <Link to={`/problems/${q.practiceId}`} className="flex-1 min-w-0 truncate font-medium hover:text-brand-text transition-colors">{q.title}</Link> : <span className="flex-1 min-w-0 truncate font-medium">{q.title}</span>}
-                    <span className="hidden sm:block w-20 text-muted">{q.subject}</span>
-                    <Difficulty level={q.difficulty} className="w-[82px]" />
-                    <span title="Got it right" className="w-10 text-right text-muted">{q.accuracy === null ? "–" : `${q.accuracy}%`}</span>
-                  </li>
-                ))}
-              </ul>
+              <QuestionList problems={problems} />
             </Section>
           )}
           <Section title="Paper">

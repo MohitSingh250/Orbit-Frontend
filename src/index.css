@@ -38,6 +38,12 @@
   --accent-blue: #2E97CF;
   --accent-purple: #DDA0EC;
 
+  /* Metals look the same in both themes, so a gold coin never turns brown. */
+  --gold: #F2C14E;
+  --silver: #C3C7CC;
+  --bronze: #DB9A63;
+  --metal-ink: #2A1C05;
+
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.32);
   --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.5);
@@ -78,6 +84,11 @@
   --color-error: #BC2A30;
   --accent-blue: #0A6A94;
   --accent-purple: #7A3FC0;
+
+  --gold: #F0B93A;
+  --silver: #BFC4CA;
+  --bronze: #D9935A;
+  --metal-ink: #2A1C05;
 
   --shadow-sm: 0 1px 2px rgba(26, 24, 22, 0.05);
   --shadow-md: 0 6px 20px rgba(26, 24, 22, 0.08);
@@ -120,6 +131,10 @@
   --color-brand-ink: var(--brand-ink);
   --color-info: var(--accent-blue);
   --color-violet: var(--accent-purple);
+  --color-gold: var(--gold);
+  --color-silver: var(--silver);
+  --color-bronze: var(--bronze);
+  --color-metal-ink: var(--metal-ink);
 
   --shadow-card: var(--shadow-sm);
   --shadow-pop: var(--shadow-md);
@@ -464,6 +479,22 @@
 @utility no-scrollbar {
   scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
+}
+
+/* A row that scrolls sideways fades at the edge where there is more. Browsers without scroll timelines show no fade. */
+@property --fade-start { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --fade-end { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes scroll-fade {
+  0% { --fade-start: 0px; --fade-end: 36px; }
+  8%, 92% { --fade-start: 36px; --fade-end: 36px; }
+  100% { --fade-start: 36px; --fade-end: 0px; }
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-fade {
+    mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+    animation: scroll-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
 }
 
 .prose-theme {

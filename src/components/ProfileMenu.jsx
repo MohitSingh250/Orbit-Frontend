@@ -26,7 +26,7 @@ function MenuContent({ user, onSignOut, onClose }) {
   return (
     <>
       <Link to="/dashboard" onClick={onClose} className="flex items-center gap-3 p-2 rounded-[10px] hover:bg-fill transition-colors">
-        <Avatar src={user?.avatar} alt="" className="w-11 h-11 rounded-full object-cover border border-line" />
+        <Avatar src={user?.avatar} name={user?.username} className="w-11 h-11 rounded-full object-cover border border-line" />
         <span className="min-w-0">
           <span className="block font-semibold truncate">{user?.username || "User"}</span>
           <span className="block text-[13px] text-muted">{user?.isPremium && "Premium, "}{(user?.orbitCoins ?? 0).toLocaleString()} OrbitCoins</span>

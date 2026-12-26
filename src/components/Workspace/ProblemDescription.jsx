@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronRight, Eye, Lightbulb, Lock } from "lucide-react";
 import Markdown from "../Markdown";
@@ -33,6 +33,13 @@ function Hints({ hints }) {
 }
 
 export default function ProblemDescription({ problem, isQuestMode, onChange, onReveal }) {
+  const solution = useRef(null);
+  const wasRevealed = useRef(problem?.revealed);
+  // The button may be far below the answer that it opens.
+  useEffect(() => {
+    if (problem?.revealed && !wasRevealed.current) solution.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    wasRevealed.current = problem?.revealed;
+  }, [problem?.revealed]);
   if (!problem) return null;
 
   const hasAnswer = problem.correctAnswer !== undefined && problem.correctAnswer !== null && problem.correctAnswer !== "";
@@ -68,7 +75,7 @@ export default function ProblemDescription({ problem, isQuestMode, onChange, onR
       <Markdown className="text-[16px] leading-[1.75]">{problem.statement}</Markdown>
 
       {(problem.solution || hasAnswer) && (
-        <details open={problem.revealed && !problem.solved} className="group mt-8 rounded-xl border border-line">
+        <details ref={solution} open={problem.revealed && !problem.solved} className="group mt-8 rounded-xl border border-line">
           <summary className="flex items-center gap-2 px-4 py-3.5 text-sm font-semibold list-none [&::-webkit-details-marker]:hidden">
             Answer and solution <ChevronRight size={16} className="ml-auto text-faint transition-transform group-open:rotate-90" />
           </summary>

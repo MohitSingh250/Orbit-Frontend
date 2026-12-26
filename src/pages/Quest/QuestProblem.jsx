@@ -7,6 +7,7 @@ import ProblemSubmissions from "../../components/Workspace/ProblemSubmissions";
 import WorkspaceLayout from "../../components/Workspace/WorkspaceLayout";
 import EmptyState from "../../components/EmptyState";
 import Spinner from "../../components/Spinner";
+import usePageTitle from "../../hooks/usePageTitle";
 import useProblem from "../../hooks/useProblem";
 import { errorMessage } from "../../utils/errors";
 import { ArrowLeft, FileText, History } from "lucide-react";
@@ -22,6 +23,7 @@ export default function QuestProblem() {
   const { problem, setProblem, error, answer, setAnswer, msg, submissions, submitting, submit, reveal, startedAt } = useProblem(id);
   const [activeTab, setActiveTab] = useState("description"); // 'description' | 'submissions'
   const [questNode, setQuestNode] = useState(null);
+  usePageTitle(problem?.title);
 
   useEffect(() => {
     if (!questId || !nodeId) return;
@@ -91,6 +93,9 @@ export default function QuestProblem() {
             startedAt={startedAt}
             nextProblemId={nextProblemId}
             onNextProblem={() => navigate(`/quest/problem/${nextProblemId}?questId=${questId}&nodeId=${nodeId}`)}
+            onReveal={problem.attempted && !problem.solved && !problem.revealed ? async () => {
+              if (await reveal()) setActiveTab("description");
+            } : null}
           />
         )}
       >

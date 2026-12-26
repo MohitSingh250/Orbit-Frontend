@@ -7,6 +7,7 @@ import Page from "../../components/ui/Page";
 import SearchBox from "../../components/ui/SearchBox";
 import useAdminSearch from "../../hooks/useAdminSearch";
 import confirmAction from "../../utils/confirm";
+import { TYPE_LABEL } from "../../utils/contest";
 import { errorMessage } from "../../utils/errors";
 import AdminPager from "./AdminPager";
 import AdminTable, { RowActions } from "./AdminTable";
@@ -35,13 +36,15 @@ export default function ProblemManagement() {
         </>
       )}
     >
-      <AdminTable columns={["Title", "Difficulty", "Acceptance", "Actions"]} loading={loading} error={error} empty={problems.length === 0 && "No problems found"}>
+      <AdminTable minWidth="min-w-[820px]" columns={["Title", "Subject", "Answer type", "Difficulty", "Acceptance", "Actions"]} loading={loading} error={error} empty={problems.length === 0 && "No problems found"}>
         {problems.map((problem) => (
           <tr key={problem._id}>
             <td>
               <Link to={`/problems/${problem._id}`} className="font-semibold hover:text-brand-text transition-colors">{problem.title}</Link>
-              {problem.isPremium && <span className="tag ml-2 text-medium">Premium</span>}
+              {problem.isPremium && <span className="tag ml-2">Premium</span>}
             </td>
+            <td className="text-muted">{problem.subject || "–"}</td>
+            <td className="text-muted">{TYPE_LABEL[problem.inputType] || "–"}</td>
             <td><Difficulty level={problem.difficulty} /></td>
             <td className="text-muted">{problem.acceptance === null ? "No attempts" : `${problem.acceptance}% of ${problem.attempts}`}</td>
             <RowActions>

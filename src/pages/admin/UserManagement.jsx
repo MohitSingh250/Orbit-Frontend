@@ -62,7 +62,7 @@ export default function UserManagement() {
             <tr key={user._id}>
               <td>
                 <span className="flex items-center gap-3 font-semibold">
-                  <Avatar src={user.avatar} alt="" className="w-8 h-8 rounded-full object-cover" /> {user.username}{isMe && <span className="font-medium text-brand-text">(you)</span>}
+                  <Avatar src={user.avatar} name={user.username} className="w-8 h-8 rounded-full object-cover" /> {user.username}{isMe && <span className="font-medium text-brand-text">(you)</span>}
                 </span>
               </td>
               <td className="text-muted">{user.email}</td>

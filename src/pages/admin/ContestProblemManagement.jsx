@@ -8,6 +8,7 @@ import { PageSkeleton } from "../../components/ui/Skeleton";
 import confirmAction from "../../utils/confirm";
 import { TYPE_LABEL } from "../../utils/contest";
 import { errorMessage } from "../../utils/errors";
+import { plural } from "../../utils/format";
 import AdminTable, { RowActions } from "./AdminTable";
 
 export default function ContestProblemManagement() {
@@ -66,7 +67,7 @@ export default function ContestProblemManagement() {
   const missing = contest.missing.reduce((sum, m) => sum + m.need, 0);
   return (
     <Page
-      back={["Contests", "/admin/contests"]} title={contest.title} description={`${problems.length} ${problems.length === 1 ? "problem" : "problems"} in this contest.`}
+      back={["Contests", "/admin/contests"]} title={contest.title} description={`${plural(problems.length, "problem")} in this contest.`}
       actions={(
         <>
           {contest.resultsAt && !contest.finalizedAt && <button onClick={() => run("regrade")} disabled={busy} title="After you corrected an answer" className="btn btn-secondary">Grade again</button>}
@@ -77,7 +78,7 @@ export default function ContestProblemManagement() {
       {missing > 0 && new Date(contest.startTime) > Date.now() && (
         <section className="card mb-5 p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-base">{missing} questions are missing</h2>
+            <h2 className="text-base">{plural(missing, "question")} missing</h2>
             <button onClick={() => run("fill")} disabled={busy} className="btn btn-sm btn-secondary">Fill from the question bank</button>
           </div>
           <ul className="mt-3 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-1 text-sm text-muted">

@@ -7,6 +7,7 @@ import Skeleton, { CardsSkeleton } from "../../components/ui/Skeleton";
 import { errorMessage } from "../../utils/errors";
 import { shortDate } from "../../utils/format";
 import ActivityChart from "./ActivityChart";
+import ContestReadiness from "./ContestReadiness";
 
 const FIGURES = [["Users", "users", "/admin/users"], ["Problems", "problems", "/admin/problems"], ["Contests", "contests", "/admin/contests"], ["Discussions", "discussions", "/admin/discussions"]];
 const QUEUES = [["Store orders to send", "pendingOrders", "/admin/orders"], ["Contributions to review", "pendingContributions", "/admin/contributions"]];
@@ -47,6 +48,8 @@ export default function AdminDashboard() {
               </Link>
             ))}
           </div>
+
+          <ContestReadiness />
 
           {stats.activity && (
             <>

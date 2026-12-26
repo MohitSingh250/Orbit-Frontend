@@ -1,6 +1,8 @@
+import { useEffect, useRef } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { ArrowLeft, FileText, Inbox, LayoutDashboard, MessagesSquare, Package, Plus, Ticket, Trophy, Users } from "lucide-react";
 import Logo from "../../components/Logo";
+import { centerInRow } from "../../utils/scroll";
 
 const NAV = [
   ["/admin", "Overview", LayoutDashboard],
@@ -21,6 +23,8 @@ const activePath = (pathname) =>
 export default function AdminLayout() {
   const { pathname } = useLocation();
   const active = activePath(pathname);
+  const row = useRef(null);
+  useEffect(() => centerInRow(row.current, "[aria-current=page]"), [active]);
 
   return (
     <div className="flex-1 flex max-lg:flex-col min-w-0">
@@ -29,9 +33,11 @@ export default function AdminLayout() {
           <Logo /> <span className="tag">Admin</span>
           <Link to="/" className="lg:hidden btn btn-sm btn-ghost ml-auto -mr-2">Exit</Link>
         </div>
-        <nav aria-label="Admin" className="lg:hidden flex overflow-x-auto no-scrollbar px-1 border-t border-line-soft">
-          {NAV.map(([path, label]) => <Link key={path} to={path} aria-current={path === active ? "page" : undefined} className="tab">{label}</Link>)}
-        </nav>
+        <div className="lg:hidden border-t border-line-soft">
+          <nav ref={row} aria-label="Admin" className="flex overflow-x-auto no-scrollbar scroll-fade px-1">
+            {NAV.map(([path, label]) => <Link key={path} to={path} aria-current={path === active ? "page" : undefined} className="tab">{label}</Link>)}
+          </nav>
+        </div>
         <nav aria-label="Admin" className="hidden lg:block flex-1 overflow-y-auto px-3 space-y-0.5">
           {NAV.map(([path, label, Icon]) => (
             <Link key={path} to={path} aria-current={path === active ? "page" : undefined} className="menu-item">

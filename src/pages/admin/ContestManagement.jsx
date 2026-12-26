@@ -8,14 +8,18 @@ import SearchBox from "../../components/ui/SearchBox";
 import confirmAction from "../../utils/confirm";
 import { FORMATS } from "../../utils/contest";
 import { errorMessage } from "../../utils/errors";
-import { dateTime } from "../../utils/format";
+import { dateTime, plural } from "../../utils/format";
 import AdminTable, { RowActions } from "./AdminTable";
 
 const canFinalize = (contest) => !contest.finalizedAt && new Date(contest.endTime).getTime() + 60000 < Date.now();
 
 function progress(contest) {
   if (contest.finalizedAt) return ["Finalized", "text-success"];
-  return contest.resultsAt ? ["Results are out", "text-muted"] : [`${contest.questionCount} questions`, "text-muted"];
+  if (contest.resultsAt) return ["Results are out", "text-muted"];
+  const { questionCount: count, format } = contest;
+  const size = FORMATS[format]?.size;
+  if (!size || count === size) return [plural(count, "question"), "text-muted"];
+  return [count < size ? `${count} of ${size} questions` : `${count} questions instead of ${size}`, "text-medium"];
 }
 
 export default function ContestManagement() {

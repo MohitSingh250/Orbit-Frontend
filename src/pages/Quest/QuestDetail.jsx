@@ -1,18 +1,18 @@
 import { useContext, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Star } from "lucide-react";
+import { ArrowRight, Gift, Star } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "../../api";
 import { AuthContext } from "../../context/AuthContext";
 import EmptyState from "../../components/EmptyState";
 import QuestModal from "../../components/Quest/QuestModal";
 import QuestPath from "../../components/Quest/QuestPath";
+import Count from "../../components/ui/Count";
 import OrbitRing from "../../components/ui/OrbitRing";
 import Page from "../../components/ui/Page";
 import { PageSkeleton } from "../../components/ui/Skeleton";
 import useLoginGuard from "../../hooks/useLoginGuard";
 import { errorMessage } from "../../utils/errors";
-import { plural } from "../../utils/format";
 
 const NO_PROGRESS = { completedNodes: [], solvedProblems: [], activeNode: null, stars: 0, chestsOpened: [] };
 
@@ -84,9 +84,8 @@ export default function QuestDetail() {
     openReward(node);
   };
 
-  const handleStartQuest = () => {
-    const ids = selectedNode.problemIds || [];
-    const target = ids.find((pid) => !progress.solvedProblems.includes(pid)) || ids[0];
+  const openProblem = (index) => {
+    const target = levelProblems[index];
     if (!target) return toast.error("This level has no problems yet");
     navigate(`/quest/problem/${target}?questId=${id}&nodeId=${selectedNode.id}`);
   };
@@ -98,19 +97,26 @@ export default function QuestDetail() {
     <Page
       title={quest.title} description={quest.description} back={["All quests", "/quest"]}
       actions={(
-        <div className="flex items-center gap-5">
-          <span title="Stars" className="flex items-center gap-1.5 font-semibold tabular-nums"><Star size={17} className="text-medium fill-current" /> {plural(progress.stars, "star")}</span>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+          <span title="Stars" className="flex items-center gap-1.5 font-semibold tabular-nums"><Star size={17} className="text-medium fill-current" /> <span><Count value={progress.stars} /> {progress.stars === 1 ? "star" : "stars"}</span></span>
           <span className="flex items-center gap-3">
             <OrbitRing value={done / allNodes.length} size={44} color="var(--color-success)" label={`${done} of ${allNodes.length} levels done`} />
             <span className="text-sm leading-tight text-muted"><b className="block text-base leading-tight text-ink tabular-nums">{done} of {allNodes.length}</b> levels</span>
           </span>
+          {nextNode && (
+            <button type="button" onClick={() => handleNodeClick(nextNode)} disabled={opening} className="btn btn-primary">
+              {nextNode.type === "node" ? <>{done ? "Continue" : "Start"} <ArrowRight size={16} /></> : <><Gift size={16} /> Open the {nextNode.type === "chest" ? "chest" : "mystery"}</>}
+            </button>
+          )}
         </div>
       )}
     >
       <div className="card py-8 sm:py-12 px-2 overflow-hidden">
         {quest.sections.map((section) => (
           <section key={section.id} className="mb-8 last:mb-0">
-            <h2 className="mb-6 text-center text-base text-muted">{section.title}</h2>
+            <h2 className="mb-6 text-center text-base text-muted">
+              {section.title} <span className="ml-1.5 text-sm font-medium text-faint">{section.nodes.filter((node) => progress.completedNodes.includes(node.id)).length} of {section.nodes.length}</span>
+            </h2>
             <QuestPath nodes={section.nodes} statusOf={getNodeStatus} onOpen={handleNodeClick} />
           </section>
         ))}
@@ -120,10 +126,9 @@ export default function QuestDetail() {
       <QuestModal
         isOpen={selectedNode !== null}
         title={selectedNode?.title}
-        problems={levelProblems.length}
-        solved={levelProblems.filter((pid) => progress.solvedProblems.includes(pid)).length}
+        problems={levelProblems.map((pid) => progress.solvedProblems.includes(pid))}
         onClose={() => setSelectedNode(null)}
-        onConfirm={handleStartQuest}
+        onOpen={openProblem}
       />
     </Page>
   );

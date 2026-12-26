@@ -1,23 +1,34 @@
 import Modal from "../ui/Modal";
 
-export default function QuestModal({ isOpen, onClose, onConfirm, title, problems = 0, solved = 0 }) {
+/** What waits in one level. `problems` holds whether each one is solved; a click on a bubble opens that problem. */
+export default function QuestModal({ isOpen, onClose, onOpen, title, problems = [] }) {
+  const solved = problems.filter(Boolean).length;
+  const next = Math.max(0, problems.indexOf(false));
   return (
     <Modal
       open={isOpen} onClose={onClose} size="sm" title={title || "Ready to begin?"}
       footer={(
         <>
           <button onClick={onClose} className="btn btn-ghost">Maybe later</button>
-          <button onClick={onConfirm} className="btn btn-primary">{solved > 0 && solved < problems ? "Continue" : "Start"}</button>
+          <button onClick={() => onOpen(next)} className="btn btn-primary">{solved === 0 ? "Start" : solved < problems.length ? "Continue" : "Practise again"}</button>
         </>
       )}
     >
       <p className="text-muted">Solve every problem in this level to complete it and open the next one.</p>
-      {problems > 0 && (
-        <div className="mt-5 flex items-center gap-2" role="img" aria-label={`${solved} of ${problems} problems solved`}>
-          {Array.from({ length: problems }, (_, i) => (
-            <span key={i} className={`bubble ${i < solved ? "!bg-success !border-success !text-canvas" : ""}`}>{i + 1}</span>
-          ))}
-        </div>
+      {problems.length > 0 && (
+        <>
+          <div className="stagger mt-5 flex flex-wrap items-center gap-2">
+            {problems.map((done, i) => (
+              <button
+                key={i} type="button" onClick={() => onOpen(i)} aria-label={`Problem ${i + 1}, ${done ? "solved" : "not solved"}`}
+                className={`bubble transition !w-10 !h-10 hover:scale-110 ${done ? "!bg-success !border-success !text-canvas" : i === next ? "!border-brand !text-ink" : "hover:!border-ink hover:!text-ink"}`}
+              >
+                {i + 1}
+              </button>
+            ))}
+          </div>
+          <p className="mt-3 text-[13px] text-faint">{solved} of {problems.length} solved. Choose any problem to open it.</p>
+        </>
       )}
     </Modal>
   );

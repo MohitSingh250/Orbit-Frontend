@@ -1,10 +1,14 @@
 import React, { useState, useContext } from "react";
 import { AuthContext } from "../context/AuthContext";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronRight, ChevronLeft, Check, Sparkles, BookOpen, Target, Award, Gift } from "lucide-react";
+import { ChevronRight, ChevronLeft, Check } from "lucide-react";
+import { Link, Navigate, useLocation } from "react-router-dom";
+import { errorMessage } from "../utils/errors";
+import { passwordProblem, usernameProblem } from "../utils/account";
 
 export default function Signup() {
-  const { signup } = useContext(AuthContext);
+  const { user, signup } = useContext(AuthContext);
+  const { state } = useLocation();
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState(null);
@@ -27,11 +31,11 @@ export default function Signup() {
 
   const states = [
     "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", 
-    "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", 
+    "Delhi", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jammu & Kashmir", "Jharkhand", 
     "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", 
     "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab", 
     "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", 
-    "Uttar Pradesh", "Uttarakhand", "West Bengal"
+    "Uttar Pradesh", "Uttarakhand", "West Bengal", "Chandigarh", "Ladakh", "Puducherry"
   ];
 
   const classes = ["9th", "10th", "11th", "12th", "Dropper", "College", "Other"];
@@ -40,8 +44,8 @@ export default function Signup() {
     { id: "intermediate", label: "Intermediate", desc: "Have some experience" },
     { id: "advanced", label: "Advanced", desc: "Looking for a challenge" }
   ];
-  const goals = ["JEE Mains", "JEE Advanced", "NEET", "Boards", "Olympiads", "Placement", "General Coding"];
-  const interestOptions = ["Physics", "Chemistry", "Mathematics", "Biology", "Data Structures", "Algorithms", "Web Dev", "AI/ML"];
+  const goals = ["JEE Mains", "JEE Advanced", "NEET", "Boards", "Olympiads"];
+  const interestOptions = ["Physics", "Chemistry", "Mathematics", "Biology"];
 
   const toggleGoal = (goal) => {
     setLearningGoals(prev => prev.includes(goal) ? prev.filter(g => g !== goal) : [...prev, goal]);
@@ -52,8 +56,11 @@ export default function Signup() {
   };
 
   const nextStep = () => {
-    if (step === 1 && (!username || !email || !password || !location)) {
-      return setErr("Please fill all basic details");
+    if (step === 1) {
+      const problem =
+        (!username || !email || !password || !location) ? "Please fill all basic details"
+        : usernameProblem(username.trim()) || passwordProblem(password);
+      if (problem) return setErr(problem);
     }
     setErr(null);
     setStep(prev => prev + 1);
@@ -84,9 +91,9 @@ export default function Signup() {
         referral,
         coupon
       };
-      await signup(username, email, password, onboardingData);
+      await signup(username.trim(), email.trim(), password, onboardingData);
     } catch (error) {
-      setErr(error?.response?.data?.message || "Signup failed");
+      setErr(errorMessage(error, "Signup failed"));
     } finally {
       setLoading(false);
     }
@@ -97,6 +104,8 @@ export default function Signup() {
     visible: { opacity: 1 },
     exit: { opacity: 0 }
   };
+
+  if (user) return <Navigate to={state?.from || "/problems"} replace />;
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-[var(--bg-primary)] text-[var(--text-primary)] p-6">
@@ -165,7 +174,8 @@ export default function Signup() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="w-full px-4 py-3 rounded-lg bg-[var(--bg-tertiary)] border border-[var(--border-secondary)] text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:border-[var(--brand-orange)] transition-colors text-sm"
-                    placeholder="Password"
+                    placeholder="Password (at least 8 characters)"
+                    autoComplete="new-password"
                   />
                 </motion.div>
               )}
@@ -314,7 +324,7 @@ export default function Signup() {
             
             <div className="text-center mt-8 text-sm">
                <span className="text-[var(--text-tertiary)]">Already have an account? </span>
-               <a href="/login" className="text-[var(--brand-orange)] font-bold hover:underline">Sign In</a>
+               <Link to="/login" state={state} className="text-[var(--brand-orange)] font-bold hover:underline">Sign In</Link>
             </div>
           </form>
         </div>

@@ -1,78 +1,73 @@
 import React, { useState, useContext } from "react";
-import { AuthContext } from "../context/AuthContext";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { GoogleLogin } from "@react-oauth/google";
+import { AuthContext } from "../context/AuthContext";
+import { ThemeContext } from "../context/ThemeContext";
+import AuthCard, { authInput, authButton } from "../components/AuthCard";
+import { errorMessage } from "../utils/errors";
 
 export default function Login() {
-  const { login, googleLogin } = useContext(AuthContext);
+  const { user, login, googleLogin } = useContext(AuthContext);
+  const { theme } = useContext(ThemeContext);
+  const location = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [err, setErr] = useState(null);
+  const [busy, setBusy] = useState(false);
 
-  const submit = async (e) => {
-    e.preventDefault();
+  const run = async (action, fallback) => {
     setErr(null);
+    setBusy(true);
     try {
-      await login(email, password);
+      await action();
     } catch (e) {
-      setErr(e?.response?.data?.message || "Login failed");
+      setErr(errorMessage(e, fallback));
+    } finally {
+      setBusy(false);
     }
   };
 
+  const submit = (e) => {
+    e.preventDefault();
+    run(() => login(email.trim(), password), "Login failed");
+  };
+
+  if (user) return <Navigate to={location.state?.from || "/problems"} replace />;
+
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-[var(--bg-primary)]">
-      
-      <div className="w-full max-w-[400px] mx-4">
-        <div className="bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl shadow-sm p-8">
-          
-          <div className="text-center mb-8">
-             <div className="flex justify-center mb-4">
-                <img src="/orbit.png" alt="Orbit" className="h-10 w-10 opacity-100" /> 
-             </div>
-             <h1 className="text-2xl font-semibold text-[var(--text-primary)] mb-2">
-                Sign in
-             </h1>
-          </div>
+    <AuthCard title="Sign in" error={err} notice={location.state?.notice}>
+      <form onSubmit={submit} className="space-y-4">
+        <input
+          type="email"
+          required
+          autoComplete="email"
+          aria-label="Email address"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className={authInput}
+          placeholder="Email address"
+        />
+        <input
+          type="password"
+          required
+          autoComplete="current-password"
+          aria-label="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          className={authInput}
+          placeholder="Password"
+        />
+        <button type="submit" disabled={busy} className={authButton}>
+          {busy ? "Signing in..." : "Sign In"}
+        </button>
+        <div className="flex justify-between items-center text-xs">
+          <Link to="/forgot-password" className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]">Forgot Password?</Link>
+          <Link to="/signup" state={location.state} className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]">Sign Up</Link>
+        </div>
+      </form>
 
-          {err && (
-            <div className="mb-6 p-3 rounded bg-red-500/10 border border-red-500/20 text-red-500 text-sm text-center">
-              {err}
-            </div>
-          )}
-
-          <form onSubmit={submit} className="space-y-4">
-            <div className="space-y-1">
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-3 py-2.5 rounded bg-[var(--bg-tertiary)] border border-[var(--border-primary)] text-[var(--text-primary)] placeholder-[var(--text-tertiary)] text-sm focus:outline-none focus:border-[var(--text-secondary)] transition-colors"
-                placeholder="Email address"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-3 py-2.5 rounded bg-[var(--bg-tertiary)] border border-[var(--border-primary)] text-[var(--text-primary)] placeholder-[var(--text-tertiary)] text-sm focus:outline-none focus:border-[var(--text-secondary)] transition-colors"
-                placeholder="Password"
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="w-full py-2.5 rounded bg-[var(--brand-orange)] text-white font-medium text-sm hover:bg-[var(--brand-orange-hover)] transition-colors shadow-lg shadow-[var(--brand-orange)]/20"
-            >
-              Sign In
-            </button>
-            
-            <div className="flex justify-between items-center text-xs">
-               <a href="#" className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]">Forgot Password?</a>
-               <a href="/signup" className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]">Sign Up</a>
-            </div>
-          </form>
-
+      {import.meta.env.VITE_GOOGLE_CLIENT_ID && (
+        <>
           <div className="relative my-6">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-[var(--border-secondary)]"></div>
@@ -81,17 +76,16 @@ export default function Login() {
               <span className="bg-[var(--bg-secondary)] px-2 text-[var(--text-tertiary)]">or</span>
             </div>
           </div>
-
           <div className="flex justify-center">
-             <GoogleLogin
-               onSuccess={(cred) => googleLogin(cred.credential)}
-               onError={() => setErr("Google Login Failed")}
-               theme={document.documentElement.getAttribute("data-theme") === "dark" ? "filled_black" : "outline"}
-               shape="circle"
-             />
+            <GoogleLogin
+              onSuccess={(cred) => run(() => googleLogin(cred.credential), "Google login failed")}
+              onError={() => setErr("Google login failed")}
+              theme={theme === "dark" ? "filled_black" : "outline"}
+              shape="circle"
+            />
           </div>
-        </div>
-      </div>
-    </div>
+        </>
+      )}
+    </AuthCard>
   );
 }

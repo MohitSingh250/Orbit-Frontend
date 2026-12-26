@@ -1,17 +1,20 @@
-import { useState, useEffect, useCallback } from "react";
-import { MessageSquare, ThumbsUp, Plus, Search, Eye } from "lucide-react";
-import DiscussionDetail from "./DiscussionDetail";
-import CreateDiscussion from "./CreateDiscussion";
-import useLoginGuard from "../../hooks/useLoginGuard";
-import Avatar from "../Avatar";
+import { useCallback, useEffect, useState } from "react";
+import { Plus, Search } from "lucide-react";
 import api from "../../api";
+import useLoginGuard from "../../hooks/useLoginGuard";
+import EmptyState from "../EmptyState";
+import { RowsSkeleton } from "../ui/Skeleton";
+import CreateDiscussion from "./CreateDiscussion";
+import DiscussionDetail from "./DiscussionDetail";
+import PostRow from "./PostRow";
 
+/** The discussions about one problem, inside the workspace panel. */
 export default function DiscussionList({ problemId }) {
   const requireLogin = useLoginGuard();
   const [discussions, setDiscussions] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [view, setView] = useState("list"); // 'list' | 'detail' | 'create'
-  const [selectedDiscussion, setSelectedDiscussion] = useState(null);
+  const [creating, setCreating] = useState(false);
+  const [openId, setOpenId] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
 
   const fetchDiscussions = useCallback(async () => {
@@ -30,128 +33,40 @@ export default function DiscussionList({ problemId }) {
     fetchDiscussions();
   }, [fetchDiscussions]);
 
-  const filteredDiscussions = discussions.filter(d => 
-    d.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    d.tags?.some(t => t.toLowerCase().includes(searchQuery.toLowerCase()))
-  );
+  const backToList = () => {
+    setOpenId(null);
+    setCreating(false);
+    fetchDiscussions();
+  };
 
-  if (view === "detail" && selectedDiscussion) {
-    return (
-      <div className="h-full bg-[var(--bg-primary)]">
-        <DiscussionDetail 
-          discussionId={selectedDiscussion._id} 
-          onBack={() => {
-            setView("list");
-            fetchDiscussions();
-          }} 
-        />
-      </div>
-    );
-  }
+  if (openId) return <div className="px-4 sm:px-6 lg:px-8 py-5"><DiscussionDetail discussionId={openId} onBack={backToList} /></div>;
+  if (creating) return <CreateDiscussion problemId={problemId} onBack={() => setCreating(false)} onCreated={backToList} />;
 
-  if (view === "create") {
-    return (
-      <div className="h-full bg-[var(--bg-primary)]">
-        <CreateDiscussion 
-          problemId={problemId} 
-          onBack={() => setView("list")} 
-          onCreated={() => {
-            setView("list");
-            fetchDiscussions();
-          }}
-        />
-      </div>
-    );
-  }
+  const wanted = searchQuery.toLowerCase();
+  const visible = discussions.filter((d) => d.title.toLowerCase().includes(wanted) || d.tags?.some((t) => t.toLowerCase().includes(wanted)));
 
   return (
-    <div className="h-full flex flex-col bg-[var(--bg-primary)] text-[var(--text-primary)] font-sans">
-      {/* Header */}
-      <div className="px-6 py-4 border-b border-[var(--border-primary)] flex items-center justify-between gap-4 bg-[var(--bg-secondary)]">
-        <div className="relative flex-1 max-w-md group">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] group-focus-within:text-[var(--brand-orange)] transition-colors" size={16} />
-          <input 
-            type="text" 
-            placeholder="Search discussions..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-1.5 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-lg text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--brand-orange)] transition-all placeholder:text-[var(--text-tertiary)]"
-          />
+    <>
+      <div className="flex items-center gap-3 px-4 sm:px-6 lg:px-8 py-4">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-faint" size={16} />
+          <input type="search" aria-label="Search discussions" placeholder="Search discussions" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="input !pl-9" />
         </div>
-        <button 
-          onClick={() => requireLogin("Sign in to start a discussion") && setView("create")}
-          className="flex items-center gap-2 px-4 py-1.5 bg-[#2DB55D] hover:bg-[#269a4f] text-white text-sm font-bold rounded-lg transition-all shrink-0"
-        >
-          <Plus size={16} />
-          New Post
-        </button>
+        <button type="button" onClick={() => requireLogin("Sign in to start a discussion") && setCreating(true)} className="btn btn-primary"><Plus size={16} /> New post</button>
       </div>
-
-      {/* List */}
-      <div className="flex-1 overflow-y-auto custom-scrollbar">
-        {loading ? (
-          <div className="flex flex-col items-center justify-center h-40 space-y-4">
-            <div className="w-8 h-8 border-2 border-[var(--brand-orange)] border-t-transparent animate-spin rounded-full"></div>
-          </div>
-        ) : filteredDiscussions.length > 0 ? (
-          <div className="divide-y divide-[var(--border-primary)]">
-            {filteredDiscussions.map((d) => (
-              <div 
-                key={d._id}
-                onClick={() => {
-                  setSelectedDiscussion(d);
-                  setView("detail");
-                }}
-                className="group p-6 hover:bg-[var(--bg-secondary)]/50 transition-all cursor-pointer"
-              >
-                <div className="flex items-start gap-4">
-                  <Avatar src={d.author?.avatar} className="w-8 h-8 shrink-0 rounded-full object-cover" />
-                  
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 text-[12px] mb-1">
-                      <span className="font-medium text-[var(--text-primary)]">{d.author?.username || "Deleted user"}</span>
-                      <span className="text-[var(--text-tertiary)]">•</span>
-                      <span className="text-[var(--text-tertiary)]">{new Date(d.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
-                    </div>
-                    
-                    <h3 className="text-[15px] font-bold text-[var(--text-primary)] group-hover:text-[#2DB55D] transition-colors mb-2 line-clamp-1">
-                      {d.title}
-                    </h3>
-                    
-                    <div className="flex items-center gap-4 text-[12px] text-[var(--text-tertiary)]">
-                      <div className="flex items-center gap-1">
-                        <ThumbsUp size={12} />
-                        <span>{d.upvotes?.length || 0}</span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <MessageSquare size={12} />
-                        <span>{d.commentCount || 0}</span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <Eye size={12} />
-                        <span>{d.views || 0}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {d.category && (
-                    <div className="hidden sm:block">
-                      <span className="px-2 py-0.5 bg-[var(--bg-tertiary)] text-[var(--text-primary)] text-[10px] font-bold rounded uppercase tracking-wider">
-                        {d.category}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="flex flex-col items-center justify-center h-60 text-[var(--text-tertiary)] space-y-4">
-            <MessageSquare size={48} className="opacity-10" />
-            <p className="text-sm font-medium">No discussions yet</p>
-          </div>
-        )}
-      </div>
-    </div>
+      {loading ? (
+        <RowsSkeleton rows={4} className="px-4" />
+      ) : visible.length > 0 ? (
+        <ul className="border-t border-line-soft divide-y divide-line-soft">
+          {visible.map((d) => (
+            <li key={d._id}>
+              <button type="button" onClick={() => setOpenId(d._id)} className="group w-full flex items-start gap-3.5 px-4 sm:px-6 lg:px-8 py-4 text-left hover:bg-fill/60 transition-colors"><PostRow post={d} /></button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <EmptyState compact title={wanted ? "Nothing matches" : "No discussions yet"} text={wanted ? "Try another word." : "Ask how others solved it, or explain your trick."} />
+      )}
+    </>
   );
 }

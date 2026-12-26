@@ -1,15 +1,17 @@
 import { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Image as ImageIcon, MessageSquare, Share2, ThumbsUp, Trash2 } from "lucide-react";
+import { ArrowLeft, Image as ImageIcon, Share2, ThumbsUp, Trash2 } from "lucide-react";
 import toast from "react-hot-toast";
 import api, { uploadImage } from "../../api";
 import { AuthContext } from "../../context/AuthContext";
 import useLoginGuard from "../../hooks/useLoginGuard";
+import confirmAction from "../../utils/confirm";
 import { errorMessage } from "../../utils/errors";
+import { plural, shortDate } from "../../utils/format";
 import Avatar from "../Avatar";
 import EmptyState from "../EmptyState";
 import Markdown from "../Markdown";
-import Spinner from "../Spinner";
+import Skeleton from "../ui/Skeleton";
 import Comment from "./Comment";
 
 const toggleId = (ids = [], id) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]);
@@ -108,7 +110,7 @@ export default function DiscussionDetail({ discussionId, onBack }) {
   };
 
   const handleDeleteComment = async ({ _id, replies }) => {
-    if (!window.confirm(replies?.length ? "Delete this comment and its replies?" : "Delete this comment?")) return;
+    if (!(await confirmAction({ title: replies?.length ? "Delete this comment and its replies?" : "Delete this comment?", action: "Delete", danger: true }))) return;
     try {
       await api.delete(`/discussions/comments/${_id}`);
       setComments((prev) => prev.filter((c) => c._id !== _id).map((c) => ({ ...c, replies: c.replies?.filter((r) => r._id !== _id) })));
@@ -119,7 +121,7 @@ export default function DiscussionDetail({ discussionId, onBack }) {
   };
 
   const handleDelete = async () => {
-    if (!window.confirm("Delete this discussion and all its comments?")) return;
+    if (!(await confirmAction({ title: "Delete this discussion?", text: "All its comments are deleted too.", action: "Delete", danger: true }))) return;
     try {
       await api.delete(`/discussions/${discussionId}`);
       toast.success("Discussion deleted");
@@ -141,149 +143,111 @@ export default function DiscussionDetail({ discussionId, onBack }) {
   if (error) {
     return (
       <EmptyState title="Discussion unavailable" text={error}>
-        <button onClick={onBack} className="text-[var(--brand-orange)] font-semibold">Go back</button>
+        <button onClick={onBack} className="btn btn-secondary">Go back</button>
       </EmptyState>
     );
   }
-  if (!discussion) return <Spinner />;
+  if (!discussion) {
+    return (
+      <div role="status" aria-label="Loading" className="space-y-4 py-4">
+        <Skeleton className="h-8 w-3/4" />
+        <Skeleton className="h-4 w-48" />
+        <Skeleton className="h-40 w-full" />
+      </div>
+    );
+  }
 
   const { author } = discussion;
   const isUpvoted = discussion.upvotes?.includes(user?._id);
   const canDelete = user && (user._id === author?._id || user.roles?.includes("admin"));
 
   return (
-    <div className="h-full flex flex-col bg-[var(--bg-primary)] text-[var(--text-primary)] font-sans">
-      <div className="px-6 py-4 flex items-center justify-between">
-        <button onClick={onBack} aria-label="Back to discussions" className="p-2 hover:bg-[var(--bg-secondary)] rounded-lg text-[var(--text-tertiary)] hover:text-[var(--text-primary)]">
-          <ArrowLeft size={20} />
-        </button>
-        {canDelete && (
-          <button onClick={handleDelete} aria-label="Delete discussion" className="p-2 hover:bg-[var(--bg-secondary)] rounded-lg text-[var(--text-tertiary)] hover:text-[var(--color-hard)]">
-            <Trash2 size={18} />
-          </button>
-        )}
-      </div>
+    <div className="animate-fade">
+      <button onClick={onBack} aria-label="Back to discussions" className="btn btn-ghost btn-sm -ml-3 mb-4"><ArrowLeft size={16} /> Discussions</button>
 
-      <div className="flex-1 overflow-y-auto px-6 pb-20 custom-scrollbar">
-        <div className="max-w-4xl mx-auto">
-          <h1 className="text-2xl font-bold mb-6 leading-tight">{discussion.title}</h1>
-
-          <div className="flex items-center gap-3 mb-8">
-            <Avatar src={author?.avatar} className="w-10 h-10 rounded-full object-cover" />
-            <div>
-              {author ? (
-                <Link to={`/profile/${author._id}`} className="text-sm font-medium hover:text-[var(--brand-orange)]">{author.username}</Link>
-              ) : (
-                <span className="text-sm font-medium">Deleted user</span>
-              )}
-              {author?.roles?.includes("admin") && <span className="ml-2 text-[11px] font-bold text-[var(--color-success)]">Admin</span>}
-              <p className="text-[12px] text-[var(--text-tertiary)]">
-                {new Date(discussion.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })} • {discussion.views || 0} views
-              </p>
-            </div>
-          </div>
-
-          <Markdown className="text-[15px] mb-8">{discussion.content}</Markdown>
-
-          {discussion.tags?.length > 0 && (
-            <div className="flex flex-wrap gap-2 mb-8">
-              {discussion.tags.map((tag) => <span key={tag} className="px-2 py-1 rounded bg-[var(--bg-tertiary)] text-xs text-[var(--text-secondary)]">#{tag}</span>)}
-            </div>
-          )}
-
-          <div className="flex items-center gap-6 mb-12 pb-8 border-b border-[var(--border-primary)] text-sm font-medium text-[var(--text-tertiary)]">
-            <button
-              onClick={handleUpvote}
-              aria-label="Upvote"
-              aria-pressed={Boolean(isUpvoted)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--bg-secondary)] ${isUpvoted ? "text-[var(--brand-orange)]" : "hover:text-[var(--text-primary)]"}`}
-            >
-              <ThumbsUp size={16} className={isUpvoted ? "fill-current" : ""} /> {discussion.upvotes?.length || 0}
-            </button>
-            <span className="flex items-center gap-1.5"><MessageSquare size={16} /> {discussion.commentCount || 0}</span>
-            <button onClick={handleShare} className="flex items-center gap-1.5 hover:text-[var(--text-primary)]"><Share2 size={16} /> Share</button>
-          </div>
-
-          <div className="space-y-8">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold">Comments ({discussion.commentCount || 0})</h2>
-              <div className="flex items-center gap-3 text-sm text-[var(--text-tertiary)]">
-                {[["best", "Best"], ["newest", "Newest"]].map(([value, label]) => (
-                  <button key={value} onClick={() => setCommentSort(value)} className={`font-medium ${commentSort === value ? "text-[var(--text-primary)]" : "hover:text-[var(--text-primary)]"}`}>{label}</button>
-                ))}
-              </div>
-            </div>
-
-            <form onSubmit={addComment} className="bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl overflow-hidden">
-              <textarea
-                aria-label="Your comment"
-                placeholder={user ? "Write a comment. Markdown and $LaTeX$ work here." : "Sign in to comment"}
-                disabled={!user || submitting}
-                maxLength={10000}
-                value={newComment}
-                onChange={(e) => setNewComment(e.target.value)}
-                className="w-full p-4 bg-transparent text-[14px] focus:outline-none resize-none min-h-[120px] placeholder:text-[var(--text-tertiary)]"
-              />
-              <div className="px-4 py-3 bg-[var(--bg-tertiary)] flex items-center justify-between border-t border-[var(--border-primary)]">
-                {user ? (
-                  <label title="Add an image" className="cursor-pointer text-[var(--text-tertiary)] hover:text-[var(--text-primary)]">
-                    <ImageIcon size={18} />
-                    <input type="file" aria-label="Add an image" className="sr-only" accept="image/*" onChange={handleImageUpload} />
-                  </label>
-                ) : (
-                  <Link to="/login" className="text-sm font-semibold text-[var(--brand-orange)]">Sign in</Link>
-                )}
-                <button type="submit" disabled={!user || submitting || !newComment.trim()} className="px-4 py-1.5 bg-[#2DB55D] hover:bg-[#269a4f] text-white text-sm font-bold rounded-lg disabled:opacity-50">
-                  {submitting ? "Posting..." : "Comment"}
-                </button>
-              </div>
-            </form>
-
-            <div className="space-y-6 pt-4">
-              {comments.map((comment) => (
-                <Comment
-                  key={comment._id}
-                  comment={comment}
-                  user={user}
-                  onUpvote={handleCommentUpvote}
-                  onDelete={handleDeleteComment}
-                  onReply={() => {
-                    if (!requireLogin("Sign in to reply")) return;
-                    setReplyContent("");
-                    setReplyingTo(replyingTo === comment._id ? null : comment._id);
-                  }}
-                >
-                  {replyingTo === comment._id && (
-                    <form onSubmit={(e) => addComment(e, comment._id)} className="mt-4 space-y-3">
-                      <textarea
-                        aria-label="Your reply"
-                        placeholder="Write a reply..."
-                        autoFocus
-                        maxLength={10000}
-                        value={replyContent}
-                        onChange={(e) => setReplyContent(e.target.value)}
-                        className="w-full p-3 bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-lg text-sm focus:outline-none focus:border-[var(--brand-orange)] resize-none min-h-[80px]"
-                      />
-                      <div className="flex justify-end gap-2 text-xs font-bold">
-                        <button type="button" onClick={() => setReplyingTo(null)} className="px-3 py-1 text-[var(--text-tertiary)] hover:text-[var(--text-primary)]">Cancel</button>
-                        <button type="submit" disabled={submitting || !replyContent.trim()} className="px-3 py-1 bg-[#2DB55D] hover:bg-[#269a4f] text-white rounded disabled:opacity-50">Reply</button>
-                      </div>
-                    </form>
-                  )}
-                  {comment.replies?.length > 0 && (
-                    <div className="mt-4 space-y-4 pl-4 border-l border-[var(--border-primary)]">
-                      {comment.replies.map((reply) => (
-                        <Comment key={reply._id} comment={reply} user={user} onUpvote={handleCommentUpvote} onDelete={handleDeleteComment} />
-                      ))}
-                    </div>
-                  )}
-                </Comment>
-              ))}
-              {comments.length === 0 && <p className="text-sm text-[var(--text-tertiary)]">No comments yet.</p>}
-            </div>
+      <article>
+        <h1 className="text-2xl md:text-[30px] leading-tight break-words">{discussion.title}</h1>
+        <div className="flex items-center gap-3 mt-4 mb-6 text-[13px] text-faint">
+          <Avatar src={author?.avatar} className="w-9 h-9 rounded-full object-cover" />
+          <div>
+            <p className="text-sm font-semibold text-ink">
+              {author ? <Link to={`/profile/${author._id}`} className="hover:text-brand-text">{author.username}</Link> : "Deleted user"}
+              {author?.roles?.includes("admin") && <span className="tag ml-2 !text-success">Admin</span>}
+            </p>
+            <p>{shortDate(discussion.createdAt)} · {plural(discussion.views, "view")}</p>
           </div>
         </div>
-      </div>
+
+        <Markdown className="text-base leading-relaxed break-words">{discussion.content}</Markdown>
+        {discussion.tags?.length > 0 && <div className="flex flex-wrap gap-2 mt-6">{discussion.tags.map((tag) => <span key={tag} className="tag">#{tag}</span>)}</div>}
+
+        <div className="flex items-center gap-2 mt-6 pb-6 border-b border-line">
+          <button onClick={handleUpvote} aria-label="Upvote" aria-pressed={Boolean(isUpvoted)} className={`btn btn-secondary btn-sm tabular-nums ${isUpvoted ? "!text-brand-text !border-brand" : ""}`}>
+            <ThumbsUp size={15} className={isUpvoted ? "fill-current" : ""} /> {discussion.upvotes?.length || 0}
+          </button>
+          <button onClick={handleShare} className="btn btn-ghost btn-sm"><Share2 size={15} /> Share</button>
+          {canDelete && <button onClick={handleDelete} aria-label="Delete discussion" className="btn btn-ghost btn-sm ml-auto hover:!text-danger"><Trash2 size={15} /> Delete</button>}
+        </div>
+      </article>
+
+      <section className="mt-6">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-lg">{discussion.commentCount ? plural(discussion.commentCount, "comment") : "Comments"}</h2>
+          <div className="flex gap-1">
+            {[["best", "Best"], ["newest", "Newest"]].map(([value, label]) => (
+              <button key={value} onClick={() => setCommentSort(value)} aria-pressed={commentSort === value} className="btn btn-ghost btn-sm aria-pressed:text-ink aria-pressed:bg-fill">{label}</button>
+            ))}
+          </div>
+        </div>
+
+        <form onSubmit={addComment} className="mb-8">
+          <textarea
+            aria-label="Your comment" maxLength={10000} value={newComment} disabled={!user || submitting} onChange={(e) => setNewComment(e.target.value)}
+            placeholder={user ? "Write a comment. Markdown and $LaTeX$ work here." : "Sign in to comment"} className="input min-h-[96px] resize-y"
+          />
+          <div className="flex items-center justify-between mt-2">
+            {user ? (
+              <label title="Add an image" className="btn btn-ghost btn-sm -ml-3"><ImageIcon size={16} /> Image<input type="file" aria-label="Add an image" className="sr-only" accept="image/*" onChange={handleImageUpload} /></label>
+            ) : (
+              <Link to="/login" className="link text-sm">Sign in</Link>
+            )}
+            <button type="submit" disabled={!user || submitting || !newComment.trim()} className="btn btn-primary btn-sm">{submitting ? "Posting…" : "Comment"}</button>
+          </div>
+        </form>
+
+        <div className="space-y-6">
+          {comments.map((comment) => (
+            <Comment
+              key={comment._id}
+              comment={comment}
+              user={user}
+              onUpvote={handleCommentUpvote}
+              onDelete={handleDeleteComment}
+              onReply={() => {
+                if (!requireLogin("Sign in to reply")) return;
+                setReplyContent("");
+                setReplyingTo(replyingTo === comment._id ? null : comment._id);
+              }}
+            >
+              {replyingTo === comment._id && (
+                <form onSubmit={(e) => addComment(e, comment._id)} className="animate-pop mt-3">
+                  <textarea aria-label="Your reply" placeholder="Write a reply" autoFocus maxLength={10000} value={replyContent} onChange={(e) => setReplyContent(e.target.value)} className="input min-h-[80px] resize-y" />
+                  <div className="flex justify-end gap-2 mt-2">
+                    <button type="button" onClick={() => setReplyingTo(null)} className="btn btn-ghost btn-sm">Cancel</button>
+                    <button type="submit" disabled={submitting || !replyContent.trim()} className="btn btn-primary btn-sm">Reply</button>
+                  </div>
+                </form>
+              )}
+              {comment.replies?.length > 0 && (
+                <div className="mt-4 space-y-5 pl-4 border-l border-line">
+                  {comment.replies.map((reply) => <Comment key={reply._id} comment={reply} user={user} onUpvote={handleCommentUpvote} onDelete={handleDeleteComment} />)}
+                </div>
+              )}
+            </Comment>
+          ))}
+          {comments.length === 0 && <p className="text-sm text-muted">No comments yet. Yours can be the first.</p>}
+        </div>
+      </section>
     </div>
   );
 }

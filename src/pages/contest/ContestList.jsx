@@ -4,7 +4,10 @@ import api from "../../api";
 import ContestCard from "./ContestCard";
 import FeaturedContest from "./FeaturedContest";
 import GlobalRankingWidget from "./GlobalRankingWidget";
+import DayTile from "../../components/Contest/DayTile";
 import LampHero from "../../components/Contest/LampHero";
+import MyRating from "../../components/Contest/MyRating";
+import RankMark from "../../components/Contest/RankMark";
 import EmptyState from "../../components/EmptyState";
 import Page from "../../components/ui/Page";
 import Pager from "../../components/ui/Pager";
@@ -13,27 +16,17 @@ import Tabs from "../../components/ui/Tabs";
 import { AuthContext } from "../../context/AuthContext";
 import useLoginGuard from "../../hooks/useLoginGuard";
 import useNow from "../../hooks/useNow";
-import { FORMATS, contestColor, contestPhase, minus, signed, withLocalClock } from "../../utils/contest";
+import { FORMATS, contestColor, contestFacts, contestPhase, minus, signed, withLocalClock } from "../../utils/contest";
 import { errorMessage } from "../../utils/errors";
 
 const VIEWS = [["past", "Past contests"], ["mine", "My contests"]];
 
 const RHYTHM = "JEE Main every Sunday at 9 AM IST. JEE Advanced every second Saturday at 8 PM IST.";
 
-/** The day of a contest, like a page of a calendar. */
-function DayTile({ date }) {
-  const day = new Date(date);
-  return (
-    <span aria-hidden="true" className="w-11 h-12 shrink-0 flex flex-col items-center justify-center rounded-[10px] bg-fill">
-      <span className="text-[17px] leading-none font-semibold">{day.getDate()}</span>
-      <span className="mt-1 text-[11px] leading-none text-muted">{day.toLocaleString(undefined, { month: "short" })}</span>
-    </span>
-  );
-}
-
 function PastContest({ contest }) {
   const { me } = contest;
   const done = me?.rank && me.score !== undefined;
+  const empty = !contest.questionCount;
   return (
     <li className="flex max-sm:flex-wrap items-center gap-3 sm:gap-4 px-4 sm:px-5 py-3.5 border-b border-line-soft last:border-0">
       <DayTile date={contest.startTime} />
@@ -41,19 +34,49 @@ function PastContest({ contest }) {
         <Link to={`/contest/${contest._id}`} className="block font-semibold truncate hover:text-brand-text transition-colors">{contest.title}</Link>
         <p className="mt-0.5 text-[13px] text-faint truncate">
           <span aria-hidden="true" className="inline-block w-1.5 h-1.5 mr-1.5 mb-0.5 rounded-full" style={{ backgroundColor: contestColor(contest) }} />
-          {FORMATS[contest.format]?.label || "Contest"}{contest.participantCount > 0 && ` · ${contest.participantCount} registered`}
+          {[FORMATS[contest.format]?.label, ...contestFacts(contest)].filter(Boolean).join(", ")}
         </p>
       </div>
       {done && (
-        <Link to={`/contest/${contest._id}/result`} title="See my result" className="max-sm:flex-1 max-sm:pl-14 sm:text-right text-sm hover:text-brand-text transition-colors">
-          <span className="block font-semibold">Rank {me.rank}</span>
-          <span className="block text-[13px] text-faint">{minus(me.score)} marks{Number.isFinite(me.ratingChange) && `, ${signed(me.ratingChange)}`}</span>
+        <Link to={`/contest/${contest._id}/result`} title="See my result" className="max-sm:flex-1 max-sm:pl-14 flex items-center gap-2.5 text-sm group">
+          <RankMark rank={me.rank} />
+          <span>
+            <span className="block font-semibold group-hover:text-brand-text transition-colors">Rank {me.rank}</span>
+            <span className="block text-[13px] text-muted">
+              {minus(me.score)} marks{Number.isFinite(me.ratingChange) && <>, <span className={me.ratingChange > 0 ? "text-success" : me.ratingChange < 0 ? "text-danger" : ""}>{signed(me.ratingChange)}</span></>}
+            </span>
+          </span>
         </Link>
       )}
-      <Link to={contest.resultsAt ? `/contest/${contest._id}/arena?mode=virtual` : `/contest/${contest._id}`} className="btn btn-sm btn-secondary shrink-0">
-        {contest.resultsAt ? "Virtual" : "Results soon"}
-      </Link>
+      {empty ? <span className="px-3 text-[13px] text-faint">No paper</span> : (
+        <Link to={contest.resultsAt ? `/contest/${contest._id}/arena?mode=virtual` : `/contest/${contest._id}`} className="btn btn-sm btn-secondary shrink-0">
+          {contest.resultsAt ? "Take it now" : "Results soon"}
+        </Link>
+      )}
     </li>
+  );
+}
+
+const STEPS = [
+  ["Register", "Free, and possible until the contest ends."],
+  ["Sit the paper", "The JEE pattern and marking, with one clock for everyone."],
+  ["See your rank", "With every solution. You can also take past papers whenever you like."],
+];
+
+/** For students without a contest rating yet. */
+function FirstContest() {
+  return (
+    <section className="card p-5">
+      <h2 className="mb-4 text-lg">Your first contest</h2>
+      <ol className="space-y-4">
+        {STEPS.map(([title, text], i) => (
+          <li key={title} className="flex gap-3.5">
+            <span aria-hidden="true" className="bubble">{i + 1}</span>
+            <span><span className="block font-semibold">{title}</span><span className="block text-sm text-muted">{text}</span></span>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 
@@ -147,7 +170,10 @@ export default function ContestList() {
             <Pager page={page} hasMore={hasMore} onChange={setPage} className="p-4 border-t border-line" />
           </section>
         </div>
-        <GlobalRankingWidget />
+        <div className="space-y-6">
+          {user?.contestHistory?.length > 0 ? <MyRating userId={user._id} /> : <FirstContest />}
+          <GlobalRankingWidget />
+        </div>
       </div>
     </Page>
   );

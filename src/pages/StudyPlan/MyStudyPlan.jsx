@@ -7,14 +7,14 @@ import OrbitRing from "../../components/ui/OrbitRing";
 import Page from "../../components/ui/Page";
 import { CardsSkeleton } from "../../components/ui/Skeleton";
 import { plural } from "../../utils/format";
+import { planProgress } from "../../utils/plans";
 
 const DAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
 
 function OngoingPlan({ progress }) {
   const plan = progress.planId;
   if (!plan) return null;
-  const total = plan.totalProblems || 0;
-  const solved = progress.solvedProblems.length;
+  const { solved, total, nextLink } = planProgress(progress);
   const schedule = progress.schedule || {};
   const days = schedule.daysOfWeek || [];
 
@@ -24,7 +24,7 @@ function OngoingPlan({ progress }) {
         <span className="text-sm font-bold">{total ? Math.round((solved / total) * 100) : 0}%</span>
       </OrbitRing>
       <div className="flex-1 min-w-[200px]">
-        <h3 className="text-lg leading-snug">{plan.title}</h3>
+        <h3 className="text-lg leading-snug"><Link to={`/study-plan/${plan._id}`} className="hover:text-brand-text transition-colors">{plan.title}</Link></h3>
         <p className="text-sm text-muted">{solved} of {plural(total, "problem")} solved</p>
         {days.length > 0 && (
           <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] text-muted">
@@ -35,7 +35,7 @@ function OngoingPlan({ progress }) {
           </div>
         )}
       </div>
-      <Link to={`/study-plan/${plan._id}`} className="btn btn-primary">Continue <ArrowRight size={16} /></Link>
+      <Link to={nextLink} className="btn btn-primary">{solved ? "Continue" : "Start"} <ArrowRight size={16} /></Link>
     </li>
   );
 }
@@ -62,7 +62,7 @@ export default function MyStudyPlan() {
       {loading ? (
         <CardsSkeleton cards={2} className="grid gap-4" height="h-32" />
       ) : ongoing.length > 0 ? (
-        <ul className="grid gap-4">{ongoing.map((progress) => <OngoingPlan key={progress._id} progress={progress} />)}</ul>
+        <ul className="stagger grid gap-4">{ongoing.map((progress) => <OngoingPlan key={progress._id} progress={progress} />)}</ul>
       ) : (
         <div className="card">
           <EmptyState compact title={failed ? "Could not load your plans" : "No plan in progress"} text={failed ? "Refresh the page to try again." : "Pick a plan and it stays here until you finish it."}>

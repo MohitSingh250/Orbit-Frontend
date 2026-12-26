@@ -1,207 +1,101 @@
 import { useEffect, useState } from "react";
 import api from "../api";
-import { PieChart, BarChart2, TrendingUp, Award, CheckCircle2, Clock, Target, Loader2 } from "lucide-react";
-import EmptyState from "../components/EmptyState";
-import { errorMessage } from "../utils/errors";
 import SolvedProblemsChart from "../components/Dashboard/SolvedProblemsChart";
+import EmptyState from "../components/EmptyState";
+import Bar from "../components/ui/Bar";
+import Difficulty from "../components/ui/Difficulty";
+import OrbitRing from "../components/ui/OrbitRing";
+import Page from "../components/ui/Page";
+import { PageSkeleton } from "../components/ui/Skeleton";
+import { errorMessage } from "../utils/errors";
+import { timeAgo } from "../utils/format";
+import { subjectName, subjectStyle } from "../utils/subjects";
 
 export default function Progress() {
   const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    const fetchProgress = async () => {
-      try {
-        const res = await api.get("/users/me/dashboard");
-        setData(res.data);
-      } catch (err) {
-        setError(errorMessage(err, "Refresh the page to try again"));
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchProgress();
+    api.get("/users/me/dashboard")
+      .then((res) => setData(res.data))
+      .catch((err) => setError(errorMessage(err, "Refresh the page to try again")));
   }, []);
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center text-[var(--text-secondary)]">
-        <Loader2 className="animate-spin mr-2" /> Loading progress...
-      </div>
-    );
-  }
-
-  if (!data) return <EmptyState title="Could not load your progress" text={error} />;
+  if (error) return <EmptyState title="Could not load your progress" text={error} />;
+  if (!data) return <PageSkeleton />;
 
   const subjects = Object.entries(data.subjectStats || {});
   const topics = Object.entries(data.topicStats || {}).filter(([, s]) => s.correct > 0).sort(([, a], [, b]) => b.correct - a.correct).slice(0, 6);
+  const accuracy = Math.round(data.accuracy || 0);
+  const levels = [["easy", data.easySolved, data.totalEasy], ["medium", data.mediumSolved, data.totalMedium], ["hard", data.hardSolved, data.totalHard]];
+  const facts = [
+    ["Global rank", data.globalRank ? `#${data.globalRank.toLocaleString("en-IN")}` : "Not rated yet"],
+    ["Among rated players", data.topPercent ? `Top ${data.topPercent}%` : "–"],
+    ["Reputation", (data.reputation || 0).toLocaleString("en-IN")],
+    ["Last solved", data.solvedProblems?.[0] ? timeAgo(data.solvedProblems[0].solvedAt) : "Nothing yet"],
+  ];
 
   return (
-    <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] p-6 pb-20">
-      <div className="max-w-6xl mx-auto">
-        <div className="flex items-center gap-3 mb-8">
-          <div className="p-3 rounded-xl bg-[var(--brand-orange)]/10 text-[var(--brand-orange)]">
-            <TrendingUp size={24} />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold">My Progress</h1>
-            <p className="text-[var(--text-secondary)] text-sm">
-              Detailed breakdown of your learning journey
-            </p>
-          </div>
-        </div>
+    <Page title="Progress" description="What you have solved, how often you are right, and where you are strong.">
+      <div className="grid gap-4 lg:grid-cols-3">
+        <section className="card p-6 lg:col-span-2 flex flex-col sm:flex-row items-center gap-8 sm:gap-10">
+          <SolvedProblemsChart
+            easy={data.easySolved || 0} medium={data.mediumSolved || 0} hard={data.hardSolved || 0} total={data.totalSolved || 0}
+            totalEasy={data.totalEasy || 0} totalMedium={data.totalMedium || 0} totalHard={data.totalHard || 0}
+          />
+          <ul className="flex-1 w-full space-y-5">
+            {levels.map(([level, solved = 0, total = 0]) => (
+              <li key={level}>
+                <div className="flex items-baseline justify-between mb-2"><Difficulty level={level} /><span className="font-semibold">{solved} <span className="text-sm font-normal text-faint">of {total}</span></span></div>
+                <Bar value={solved / (total || 1)} color={`var(--color-${level})`} />
+              </li>
+            ))}
+          </ul>
+        </section>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-          {/* Overall Stats Card */}
-          <div className="lg:col-span-2 bg-[var(--bg-secondary)] rounded-2xl border border-[var(--border-primary)] p-8 flex flex-col sm:flex-row items-center gap-8 sm:gap-12">
-            <div className="shrink-0">
-              <SolvedProblemsChart 
-                easy={data.easySolved || 0} 
-                medium={data.mediumSolved || 0} 
-                hard={data.hardSolved || 0} 
-                total={data.totalSolved || 0} 
-                totalEasy={data.totalEasy || 0}
-                totalMedium={data.totalMedium || 0}
-                totalHard={data.totalHard || 0}
-              />
-            </div>
-            <div className="flex-1 w-full space-y-6">
-              <div className="grid grid-cols-3 gap-4">
-                <StatBox label="Easy" solved={data.easySolved} total={data.totalEasy} color="var(--color-easy)" />
-                <StatBox label="Med." solved={data.mediumSolved} total={data.totalMedium} color="var(--color-medium)" />
-                <StatBox label="Hard" solved={data.hardSolved} total={data.totalHard} color="var(--color-hard)" />
-              </div>
-              <div className="pt-4 border-t border-[var(--border-primary)]">
-                <div className="flex justify-between items-center mb-2">
-                  <span className="text-sm text-[var(--text-secondary)]">Overall Accuracy</span>
-                  <span className="text-sm font-bold">{data.accuracy || 0}%</span>
-                </div>
-                <div className="h-2 bg-[var(--bg-tertiary)] rounded-full overflow-hidden">
-                  <div 
-                    className="h-full bg-[var(--brand-orange)] rounded-full transition-all duration-1000" 
-                    style={{ width: `${data.accuracy || 0}%` }}
-                  ></div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Points & Rank Card */}
-          <div className="bg-[var(--bg-secondary)] rounded-2xl border border-[var(--border-primary)] p-8 flex flex-col justify-between">
-            <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-[var(--color-medium)]/10 text-[var(--color-medium)]">
-                    <Award size={20} />
-                  </div>
-                  <span className="text-sm font-medium text-[var(--text-secondary)]">Global Rank</span>
-                </div>
-                <span className="text-xl font-bold">{data.globalRank ? `#${data.globalRank}` : "Not rated yet"}</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-[var(--accent-blue)]/10 text-[var(--accent-blue)]">
-                    <Target size={20} />
-                  </div>
-                  <span className="text-sm font-medium text-[var(--text-secondary)]">Among rated players</span>
-                </div>
-                <span className="text-xl font-bold">{data.topPercent ? `Top ${data.topPercent}%` : "–"}</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-[var(--color-success)]/10 text-[var(--color-success)]">
-                    <CheckCircle2 size={20} />
-                  </div>
-                  <span className="text-sm font-medium text-[var(--text-secondary)]">Reputation</span>
-                </div>
-                <span className="text-xl font-bold">{data.reputation || 0}</span>
-              </div>
-            </div>
-            <div className="mt-8 p-4 bg-[var(--bg-tertiary)]/50 rounded-xl border border-[var(--border-primary)]">
-              <div className="flex items-center gap-2 text-xs text-[var(--text-tertiary)] mb-1">
-                <Clock size={12} />
-                <span>Last Activity</span>
-              </div>
-              <div className="text-sm font-medium">
-                {data.solvedProblems?.[0] ? new Date(data.solvedProblems[0].solvedAt).toLocaleDateString() : "No activity"}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Subject Stats */}
-          <div className="bg-[var(--bg-secondary)] rounded-2xl border border-[var(--border-primary)] p-6">
-            <h3 className="text-lg font-bold mb-6 flex items-center gap-2">
-              <PieChart size={18} className="text-[var(--brand-orange)]" />
-              Subject Breakdown
-            </h3>
-            <div className="space-y-4">
-              {subjects.length === 0 && <p className="text-sm text-[var(--text-tertiary)]">Nothing attempted yet.</p>}
-              {subjects.map(([subject, stats]) => (
-                <div key={subject} className="space-y-2">
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm font-medium">{subject}</span>
-                    <span className="text-xs text-[var(--text-secondary)]">
-                      <span className="font-bold text-[var(--text-primary)]">{stats.correct}</span> correct of {stats.attempts} ({Math.round(stats.accuracy)}%)
-                    </span>
-                  </div>
-                  <div className="h-1.5 bg-[var(--bg-tertiary)] rounded-full overflow-hidden">
-                    <div 
-                      className="h-full bg-[var(--brand-orange)] rounded-full" 
-                      style={{ width: `${Math.min(100, stats.accuracy)}%` }}
-                    ></div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Topic Stats */}
-          <div className="bg-[var(--bg-secondary)] rounded-2xl border border-[var(--border-primary)] p-6">
-            <h3 className="text-lg font-bold mb-6 flex items-center gap-2">
-              <BarChart2 size={18} className="text-[var(--accent-blue)]" />
-              Strongest Topics
-            </h3>
-            <div className="space-y-4">
-              {topics.length === 0 && <p className="text-sm text-[var(--text-tertiary)]">Solve a few problems to see your best topics.</p>}
-              {topics.map(([topic, stats]) => (
-                  <div key={topic} className="flex items-center justify-between p-3 bg-[var(--bg-tertiary)]/30 rounded-xl border border-[var(--border-primary)]/50">
-                    <span className="text-sm font-medium">{topic}</span>
-                    <div className="flex items-center gap-3">
-                      <div className="text-right">
-                        <div className="text-xs font-bold">{stats.correct}</div>
-                        <div className="text-[10px] text-[var(--text-tertiary)] uppercase">Correct</div>
-                      </div>
-                      <div className="w-10 h-10 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-primary)] flex items-center justify-center text-[10px] font-bold text-[var(--brand-orange)]">
-                        {Math.round(stats.accuracy)}%
-                      </div>
-                    </div>
-                  </div>
-                ))}
-            </div>
-          </div>
-        </div>
+        <section className="card p-6 flex flex-col items-center justify-center text-center">
+          <OrbitRing value={accuracy / 100} size={124} stroke={6} label={`Accuracy ${accuracy}%`}><span className="text-[28px] font-bold">{accuracy}%</span></OrbitRing>
+          <h2 className="mt-4 text-base">Accuracy</h2>
+          <p className="text-sm text-muted">Right answers among all your answers</p>
+        </section>
       </div>
-    </div>
-  );
-}
 
-function StatBox({ label, solved, total, color }) {
-  const percentage = Math.min(100, (solved / (total || 1)) * 100);
-  return (
-    <div className="space-y-2">
-      <div className="flex justify-between items-end">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]" style={{ color }}>{label}</span>
-        <span className="text-sm font-bold">{solved}<span className="text-[var(--text-tertiary)] font-normal text-xs">/{total}</span></span>
+      <dl className="my-4 card grid grid-cols-2 lg:grid-cols-4 gap-px bg-line overflow-hidden">
+        {facts.map(([label, value]) => <div key={label} className="p-5 bg-surface"><dt className="text-[13px] text-faint">{label}</dt><dd className="mt-0.5 text-lg font-semibold">{value}</dd></div>)}
+      </dl>
+
+      <div className="grid gap-4 lg:grid-cols-2 items-start">
+        <section className="card p-6">
+          <h2 className="mb-5 text-lg">Subjects</h2>
+          {subjects.length === 0 && <p className="text-sm text-muted">Nothing attempted yet.</p>}
+          <ul className="space-y-5">
+            {subjects.map(([subject, stats]) => {
+              const { color, Icon } = subjectStyle(subject);
+              return (
+                <li key={subject}>
+                  <div className="flex items-center justify-between gap-3 mb-2">
+                    <span className="flex items-center gap-2 font-medium"><Icon size={16} style={{ color }} aria-hidden="true" /> {subjectName(subject)}</span>
+                    <span className="text-sm text-muted">{stats.correct} right of {stats.attempts} ({Math.round(stats.accuracy)}%)</span>
+                  </div>
+                  <Bar value={stats.accuracy / 100} color={color} />
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+        <section className="card overflow-hidden">
+          <h2 className="px-6 pt-6 pb-3 text-lg">Strongest topics</h2>
+          {topics.length === 0 && <p className="px-6 pb-6 text-sm text-muted">Solve a few problems to see your best topics.</p>}
+          {topics.length > 0 && (
+            <table className="table">
+              <thead><tr><th className="!pl-6">Topic</th><th className="text-right">Solved</th><th className="!pr-6 text-right">Accuracy</th></tr></thead>
+              <tbody>
+                {topics.map(([topic, stats]) => <tr key={topic}><td className="!pl-6 font-medium">{topic}</td><td className="text-right">{stats.correct}</td><td className="!pr-6 text-right !normal-nums text-muted">{Math.round(stats.accuracy)}%</td></tr>)}
+              </tbody>
+            </table>
+          )}
+        </section>
       </div>
-      <div className="h-1.5 bg-[var(--bg-tertiary)] rounded-full overflow-hidden">
-        <div 
-          className="h-full rounded-full transition-all duration-1000" 
-          style={{ width: `${percentage}%`, backgroundColor: color }}
-        ></div>
-      </div>
-    </div>
+    </Page>
   );
 }

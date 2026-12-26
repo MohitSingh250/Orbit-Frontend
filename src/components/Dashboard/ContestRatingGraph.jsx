@@ -1,15 +1,17 @@
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Link } from "react-router-dom";
 import { Medal } from "lucide-react";
+import EmptyState from "../EmptyState";
+import { shortDate } from "../../utils/format";
 
-const day = (date, year) => new Date(date).toLocaleDateString("en-US", { day: "numeric", month: "short", ...(year && { year: "numeric" }) });
+const day = (date) => new Date(date).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 const TIER_HELP = { Topper: "Top 5% of rated players, with a rating of 1600 or more", Scholar: "Top 25% of rated players, with a rating of 1600 or more" };
 
 function Stat({ label, children, className = "" }) {
   return (
     <div className={className}>
-      <div className="text-xs text-[var(--text-tertiary)] mb-0.5">{label}</div>
-      <div className="text-[var(--text-primary)]">{children}</div>
+      <div className="text-[13px] text-faint">{label}</div>
+      <div>{children}</div>
     </div>
   );
 }
@@ -18,11 +20,11 @@ function ContestTip({ active, payload }) {
   if (!active || !payload?.length) return null;
   const { title, date, rating, change, rank } = payload[0].payload;
   return (
-    <div className="px-3 py-2 rounded-lg text-xs bg-[var(--bg-primary)] border border-[var(--border-primary)] shadow-lg text-[var(--text-secondary)]">
-      <div className="font-semibold text-[var(--text-primary)]">{title}</div>
-      <div className="mb-1">{day(date, true)}</div>
-      <div>Rating <b className="text-[var(--text-primary)]">{rating}</b>{change !== null && ` (${change >= 0 ? "+" : "−"}${Math.abs(change)})`}</div>
-      {rank && <div>Rank <b className="text-[var(--text-primary)]">{rank.toLocaleString()}</b></div>}
+    <div className="menu px-3 py-2 text-[13px] text-muted">
+      <div className="font-semibold text-ink">{title}</div>
+      <div className="mb-1">{shortDate(date)}</div>
+      <div>Rating <b className="text-ink">{rating}</b>{change !== null && ` (${change >= 0 ? "+" : "−"}${Math.abs(change)})`}</div>
+      {rank && <div>Rank <b className="text-ink">{rank.toLocaleString()}</b></div>}
     </div>
   );
 }
@@ -31,12 +33,9 @@ function ContestTip({ active, payload }) {
 export default function ContestRatingGraph({ rating, globalRank, ratedUsers = 0, attended = 0, tier, history = [] }) {
   if (history.length === 0) {
     return (
-      <div className="h-full min-h-[200px] flex flex-col items-center justify-center text-center gap-2">
-        <Medal size={28} className="text-[var(--text-tertiary)]" />
-        <p className="font-semibold">No contest rating yet</p>
-        <p className="text-sm text-[var(--text-tertiary)]">The rating appears after the first finished contest.</p>
-        <Link to="/contests" className="text-sm font-semibold text-[var(--brand-orange)] hover:underline">See contests</Link>
-      </div>
+      <EmptyState compact title="No contest rating yet" text="The rating appears after the first finished contest.">
+        <Link to="/contests" className="btn btn-secondary">See contests</Link>
+      </EmptyState>
     );
   }
 
@@ -54,15 +53,15 @@ export default function ContestRatingGraph({ rating, globalRank, ratedUsers = 0,
   return (
     <div>
       <div className="flex flex-wrap items-start gap-x-7 gap-y-3 mb-4">
-        <Stat label="Contest rating"><span className="text-2xl font-semibold leading-7">{rating.toLocaleString()}</span></Stat>
-        <Stat label="Global ranking">
-          <span className="text-sm font-medium leading-7">{globalRank ? globalRank.toLocaleString() : "–"}<span className="text-[var(--text-tertiary)]">/{ratedUsers.toLocaleString()}</span></span>
+        <Stat label="Contest rating"><span className="text-2xl font-bold leading-8">{rating.toLocaleString()}</span></Stat>
+        <Stat label="Global rank">
+          <span className="text-[15px] font-semibold leading-8">{globalRank ? globalRank.toLocaleString() : "–"}<span className="text-faint">/{ratedUsers.toLocaleString()}</span></span>
         </Stat>
-        <Stat label="Attended"><span className="text-sm font-medium leading-7">{attended}</span></Stat>
-        <Stat label="Highest"><span className="text-sm font-medium leading-7">{Math.max(...ratings).toLocaleString()}</span></Stat>
+        <Stat label="Attended"><span className="text-[15px] font-semibold leading-8">{attended}</span></Stat>
+        <Stat label="Highest"><span className="text-[15px] font-semibold leading-8">{Math.max(...ratings).toLocaleString()}</span></Stat>
         {tier && (
-          <span title={TIER_HELP[tier]} className="ml-auto flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--brand-orange)]/15 text-[var(--text-primary)]">
-            <Medal size={14} className="text-[var(--brand-orange)]" /> {tier}
+          <span title={TIER_HELP[tier]} className="ml-auto flex items-center gap-1.5 tag !text-ink">
+            <Medal size={14} className="text-brand-text" /> {tier}
           </span>
         )}
       </div>
@@ -70,8 +69,8 @@ export default function ContestRatingGraph({ rating, globalRank, ratedUsers = 0,
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 500, height: 150 }}>
           <LineChart data={points} margin={{ left: 0, right: 10, top: 8, bottom: 0 }} accessibilityLayer>
             <CartesianGrid stroke="var(--border-primary)" strokeOpacity={0.6} vertical={false} />
-            <XAxis dataKey="date" tickFormatter={(date) => day(date)} minTickGap={36} axisLine={false} tickLine={false} tick={{ fill: "var(--text-tertiary)", fontSize: 11 }} />
-            <YAxis domain={[ticks[0], ticks.at(-1)]} ticks={ticks} width={38} axisLine={false} tickLine={false} tick={{ fill: "var(--text-tertiary)", fontSize: 11 }} />
+            <XAxis dataKey="date" tickFormatter={(date) => day(date)} minTickGap={36} axisLine={false} tickLine={false} tick={{ fill: "var(--text-tertiary)", fontSize: 12 }} />
+            <YAxis domain={[ticks[0], ticks.at(-1)]} ticks={ticks} width={38} axisLine={false} tickLine={false} tick={{ fill: "var(--text-tertiary)", fontSize: 12 }} />
             <Tooltip content={<ContestTip />} cursor={{ stroke: "var(--text-tertiary)", strokeWidth: 1 }} />
             <Line type="linear" dataKey="rating" stroke="var(--brand-orange)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" dot={lastDot} activeDot={{ r: 5, fill: "var(--brand-orange)", stroke: "var(--bg-secondary)", strokeWidth: 2 }} isAnimationActive={false} />
           </LineChart>

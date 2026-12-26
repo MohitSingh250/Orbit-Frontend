@@ -1,26 +1,33 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { formatDistanceToNow } from "date-fns";
 import { CheckCircle2, FileText, ThumbsUp } from "lucide-react";
 import api from "../../api";
+import { timeAgo } from "../../utils/format";
+import { RowsSkeleton } from "../ui/Skeleton";
+import Tabs from "../ui/Tabs";
 
 const TABS = [["solved", "Recently solved", CheckCircle2], ["solutions", "Solutions", FileText]];
-const ago = (date) => formatDistanceToNow(new Date(date), { addSuffix: true });
 
 function Rows({ rows, empty }) {
-  if (rows.length === 0) return <p className="py-10 text-center text-sm text-[var(--text-tertiary)]">{empty}</p>;
-  return rows.map(({ key, to, title, note, date, votes }) => (
-    <Link key={key} to={to} className="flex items-center justify-between gap-4 px-4 py-3.5 rounded-lg odd:bg-[var(--bg-tertiary)]/50 hover:bg-[var(--bg-tertiary)]">
-      <span className="min-w-0">
-        <span className="block text-sm font-medium truncate">{title}</span>
-        {note && <span className="block text-xs text-[var(--text-tertiary)] truncate">{note}</span>}
-      </span>
-      <span className="flex items-center gap-4 text-xs text-[var(--text-tertiary)] shrink-0">
-        {votes !== undefined && <span className="flex items-center gap-1"><ThumbsUp size={12} /> {votes}</span>}
-        {ago(date)}
-      </span>
-    </Link>
-  ));
+  if (rows.length === 0) return <p className="py-12 text-center text-sm text-muted">{empty}</p>;
+  return (
+    <ul className="divide-y divide-line-soft">
+      {rows.map(({ key, to, title, note, date, votes }) => (
+        <li key={key}>
+          <Link to={to} className="flex items-center justify-between gap-4 px-5 py-3 hover:bg-fill/60 transition-colors">
+            <span className="min-w-0">
+              <span className="block text-sm font-medium truncate">{title}</span>
+              {note && <span className="block text-[13px] text-faint truncate">{note}</span>}
+            </span>
+            <span className="flex items-center gap-4 text-[13px] text-faint shrink-0">
+              {votes !== undefined && <span className="flex items-center gap-1.5"><ThumbsUp size={13} /> {votes}</span>}
+              {timeAgo(date)}
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 export default function RecentActivity({ userId, solved = [] }) {
@@ -29,7 +36,7 @@ export default function RecentActivity({ userId, solved = [] }) {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    if (tab !== "solutions" || solutions) return;
+    if (tab !== "solutions" || solutions) return undefined;
     let current = true;
     setFailed(false);
     api.get(`/users/${userId}/solutions`)
@@ -42,25 +49,14 @@ export default function RecentActivity({ userId, solved = [] }) {
 
   return (
     <>
-      <div role="tablist" className="flex gap-2 mb-3">
-        {TABS.map(([id, label, Icon]) => (
-          <button
-            key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
-            className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium ${tab === id ? "bg-[var(--bg-tertiary)] text-[var(--text-primary)]" : "text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"}`}
-          >
-            <Icon size={16} /> {label}
-          </button>
-        ))}
-      </div>
-      {tab === "solved" && (
-        <Rows empty="Nothing solved yet" rows={solved.slice(0, 15).map((p) => ({ key: p._id, to: `/problems/${p._id}`, title: p.title, date: p.solvedAt }))} />
-      )}
+      <Tabs tabs={TABS} active={tab} onChange={setTab} label="Activity" className="px-2 border-b border-line" />
+      {tab === "solved" && <Rows empty="Nothing solved yet" rows={solved.slice(0, 15).map((p) => ({ key: p._id, to: `/problems/${p._id}`, title: p.title, date: p.solvedAt }))} />}
       {tab === "solutions" && (failed ? (
-        <p className="py-10 text-center text-sm text-[var(--text-tertiary)]">Could not load the solutions.</p>
+        <p className="py-12 text-center text-sm text-muted">Could not load the solutions.</p>
       ) : solutions ? (
         <Rows empty="No solutions shared yet" rows={solutions.map((s) => ({ key: s._id, to: `/problems/${s.problem._id}?tab=solutions`, title: s.title, note: s.problem.title, date: s.createdAt, votes: s.upvotes }))} />
       ) : (
-        <p className="py-10 text-center text-sm text-[var(--text-tertiary)]">Loading…</p>
+        <RowsSkeleton rows={4} />
       ))}
     </>
   );

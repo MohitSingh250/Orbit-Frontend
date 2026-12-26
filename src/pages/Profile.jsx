@@ -2,7 +2,7 @@ import { useContext, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import api from "../api";
 import EmptyState from "../components/EmptyState";
-import Spinner from "../components/Spinner";
+import { PageSkeleton } from "../components/ui/Skeleton";
 import ProfileView from "../components/Dashboard/ProfileView";
 import { AuthContext } from "../context/AuthContext";
 import { errorMessage } from "../utils/errors";
@@ -28,22 +28,16 @@ export default function Profile() {
   if (error) {
     return (
       <EmptyState title="Profile unavailable" text={error}>
-        <Link to="/problems" className="text-[var(--brand-orange)] font-semibold">Go to problems</Link>
+        <Link to="/problems" className="btn btn-secondary">Go to problems</Link>
       </EmptyState>
     );
   }
-  if (!data || loading) return <Spinner />;
+  if (!data || loading) return <PageSkeleton />;
 
   return (
     <ProfileView
       data={data}
-      action={
-        user?._id === data._id && (
-          <Link to="/dashboard" className="block text-center mt-6 py-2 rounded-lg bg-[var(--color-success)]/10 text-[var(--color-success)] hover:bg-[var(--color-success)]/20 text-sm font-bold">
-            Go to dashboard
-          </Link>
-        )
-      }
+      action={user?._id === data._id && <Link to="/dashboard" className="btn btn-secondary">Go to dashboard</Link>}
     />
   );
 }

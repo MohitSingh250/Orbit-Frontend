@@ -1,146 +1,114 @@
 import { useState } from "react";
-import { Award, CalendarDays, CheckCircle2, Crown, Eye, Github, Globe, Linkedin, MapPin, MessageSquare } from "lucide-react";
+import { CalendarDays, Crown, Github, Globe, Linkedin, MapPin } from "lucide-react";
 import Avatar from "../Avatar";
 import ActivityHeatmap from "../ActivityHeatmap";
+import Bar from "../ui/Bar";
+import Difficulty from "../ui/Difficulty";
+import Page from "../ui/Page";
+import { subjectName, subjectStyle } from "../../utils/subjects";
 import BadgeCard from "./BadgeCard";
 import ContestRatingGraph from "./ContestRatingGraph";
 import RatingDistribution from "./RatingDistribution";
 import RecentActivity from "./RecentActivity";
 import SolvedProblemsChart from "./SolvedProblemsChart";
 
-const LEVELS = [["easy", "Easy"], ["medium", "Med."], ["hard", "Hard"]];
-const CARD = "bg-[var(--bg-secondary)] rounded-xl";
-const HEADING = "text-base font-semibold mb-4";
+const LEVELS = ["easy", "medium", "hard"];
 const TOPICS_SHOWN = 12;
 const capital = (word) => word[0].toUpperCase() + word.slice(1);
+const byCorrect = ([, a], [, b]) => b.correct - a.correct;
 
-function Section({ title, children }) {
-  return (
-    <section className="pt-5 mt-5 border-t border-[var(--border-primary)]">
-      <h2 className={HEADING}>{title}</h2>
-      {children}
-    </section>
-  );
-}
-
-/** The page body shared by the dashboard (own data) and public profiles. `action` is the button under the name. */
+/** The page body shared by the dashboard (own data) and public profiles. `action` is the button beside the name. */
 export default function ProfileView({ data, streak, action }) {
   const [level, setLevel] = useState(null);
   const [allTopics, setAllTopics] = useState(false);
-  const subjects = Object.entries(data.subjectStats || {}).sort(([, a], [, b]) => b.correct - a.correct);
-  const topics = Object.entries(data.topicStats || {}).filter(([, s]) => s.correct > 0).sort(([, a], [, b]) => b.correct - a.correct);
+
+  const subjects = Object.entries(data.subjectStats || {}).sort(byCorrect);
+  const topics = Object.entries(data.topicStats || {}).filter(([, s]) => s.correct > 0).sort(byCorrect);
   const links = [["GitHub", data.github, Github], ["LinkedIn", data.linkedin, Linkedin], ["Website", data.website, Globe]].filter(([, url]) => /^https?:/i.test(url || ""));
-  const community = [["Views", data.views, Eye], ["Solutions", data.solutions, CheckCircle2], ["Discuss", data.discuss, MessageSquare], ["Reputation", data.reputation, Award]];
+  const community = [["Reputation", data.reputation], ["Solutions", data.solutions], ["Discussions", data.discuss], ["Profile views", data.views]];
+  const meta = "inline-flex items-center gap-1.5 min-w-0";
 
   return (
-    <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] pb-20">
-      <div className="max-w-[1200px] mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)] gap-4 items-start">
-        <aside className={`${CARD} p-5`}>
-          <div className="flex items-start gap-4">
-            <Avatar src={data.avatar} className="w-20 h-20 rounded-lg object-cover" />
-            <div className="flex-1 min-w-0">
-              <h1 className="text-lg font-semibold flex items-center gap-2">
-                <span className="truncate">{data.username}</span>
-                {data.isPremium && <Crown size={16} className="text-[var(--brand-orange)] shrink-0" aria-label="Premium member" />}
-              </h1>
-              {data.tier && <p className="text-xs text-[var(--text-secondary)]">{data.tier}</p>}
-              <p className="mt-3 text-sm"><span className="text-[var(--text-tertiary)]">Rank</span> {data.globalRank ? data.globalRank.toLocaleString() : "–"}</p>
-            </div>
+    <Page>
+      <header className="flex flex-wrap items-start gap-x-5 gap-y-4 mb-8">
+        <Avatar src={data.avatar} className="w-20 h-20 md:w-24 md:h-24 rounded-full object-cover border border-line" />
+        <div className="flex-1 min-w-[220px]">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h1 className="text-[26px] md:text-[32px] leading-tight break-all">{data.username}</h1>
+            {data.isPremium && <Crown size={18} className="text-brand-text" aria-label="Premium member" />}
+            {data.tier && <span className="tag">{data.tier}</span>}
           </div>
-          {data.about && <p className="mt-4 text-sm text-[var(--text-secondary)] whitespace-pre-line break-words">{data.about}</p>}
-          {action}
-
-          <ul className="mt-5 space-y-3 text-sm text-[var(--text-secondary)]">
-            {data.location && <li className="flex items-center gap-3"><MapPin size={16} className="text-[var(--text-tertiary)] shrink-0" /> {data.location}</li>}
+          {data.about && <p className="mt-1.5 max-w-[62ch] text-muted whitespace-pre-line break-words">{data.about}</p>}
+          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-faint">
+            {data.location && <span className={meta}><MapPin size={15} /> {data.location}</span>}
+            {data.joinedAt && <span className={meta}><CalendarDays size={15} /> Joined {new Date(data.joinedAt).toLocaleDateString("en-IN", { month: "long", year: "numeric" })}</span>}
             {links.map(([label, url, Icon]) => (
-              <li key={label}>
-                <a href={url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 hover:text-[var(--text-primary)]">
-                  <Icon size={16} className="text-[var(--text-tertiary)] shrink-0" aria-label={label} />
-                  <span className="truncate">{url.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "")}</span>
-                </a>
-              </li>
+              <a key={label} href={url} target="_blank" rel="noopener noreferrer" className={`${meta} hover:text-ink`}>
+                <Icon size={15} aria-label={label} /> <span className="truncate max-w-[220px]">{url.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "")}</span>
+              </a>
             ))}
-            {data.joinedAt && (
-              <li className="flex items-center gap-3"><CalendarDays size={16} className="text-[var(--text-tertiary)] shrink-0" /> Joined {new Date(data.joinedAt).toLocaleDateString("en-US", { month: "long", year: "numeric" })}</li>
-            )}
-          </ul>
-          {data.skills?.length > 0 && (
-            <div className="flex flex-wrap gap-2 mt-4">
-              {data.skills.map((skill) => <span key={skill} className="px-2.5 py-1 rounded-full bg-[var(--bg-tertiary)] text-xs">{skill}</span>)}
-            </div>
-          )}
-
-          <Section title="Community stats">
-            <dl className="space-y-3.5 text-sm">
-              {community.map(([label, value, Icon]) => (
-                <div key={label} className="flex items-center gap-3">
-                  <Icon size={16} className="text-[var(--accent-blue)]" />
-                  <dt className="text-[var(--text-secondary)]">{label}</dt>
-                  <dd className="ml-auto font-medium">{(value || 0).toLocaleString()}</dd>
-                </div>
-              ))}
-            </dl>
-          </Section>
-
-          <Section title="Subjects">
-            <ul className="space-y-3 text-sm">
-              {subjects.map(([subject, stats]) => (
-                <li key={subject} className="flex items-center justify-between gap-3">
-                  <span className="px-2.5 py-1 rounded-full bg-[var(--bg-tertiary)] text-xs">{subject}</span>
-                  <span className="text-xs text-[var(--text-tertiary)]"><b className="text-sm text-[var(--text-primary)]">{stats.correct}</b> correct of {stats.attempts}</span>
-                </li>
-              ))}
-              {subjects.length === 0 && <li className="text-[var(--text-tertiary)]">Nothing attempted yet</li>}
-            </ul>
-          </Section>
-
-          <Section title="Topics">
-            <ul className="flex flex-wrap gap-x-3 gap-y-2.5 text-xs">
-              {(allTopics ? topics : topics.slice(0, TOPICS_SHOWN)).map(([topic, stats]) => (
-                <li key={topic} className="flex items-center gap-1.5"><span className="px-2.5 py-1 rounded-full bg-[var(--bg-tertiary)]">{topic}</span><span className="text-[var(--text-tertiary)]">×{stats.correct}</span></li>
-              ))}
-              {topics.length === 0 && <li className="text-sm text-[var(--text-tertiary)]">No topics yet</li>}
-            </ul>
-            {topics.length > TOPICS_SHOWN && (
-              <button onClick={() => setAllTopics(!allTopics)} className="mt-3 text-xs text-[var(--text-tertiary)] hover:text-[var(--text-primary)]">{allTopics ? "Show fewer" : `Show all ${topics.length}`}</button>
-            )}
-          </Section>
-        </aside>
-
-        <main className="space-y-4 min-w-0">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className={`${CARD} p-5 md:col-span-2 min-w-0`}>
-              <ContestRatingGraph rating={data.rating} globalRank={data.globalRank} ratedUsers={data.ratedUsers} attended={data.attended} tier={data.tier} history={data.ratingHistory} />
-            </div>
-            <div className={`${CARD} p-5`}>
-              <RatingDistribution rating={data.rating} topPercent={data.topPercent ?? null} buckets={data.ratingDistribution} />
-            </div>
           </div>
+          {data.skills?.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{data.skills.map((skill) => <span key={skill} className="tag">{skill}</span>)}</div>}
+        </div>
+        {action}
+      </header>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className={`${CARD} p-5 flex items-center justify-center gap-6`}>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] items-start">
+        <div className="space-y-4 min-w-0">
+          <div className="grid gap-4 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+            <section className="card p-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-5">
               <SolvedProblemsChart
                 easy={data.easySolved} medium={data.mediumSolved} hard={data.hardSolved} total={data.totalSolved || 0}
                 totalEasy={data.totalEasy} totalMedium={data.totalMedium} totalHard={data.totalHard} active={level}
               />
-              <div className="flex-1 max-w-[130px] space-y-2">
-                {LEVELS.map(([id, label]) => (
-                  <div key={id} onPointerEnter={() => setLevel(id)} onPointerLeave={() => setLevel(null)} className="py-2 rounded-lg bg-[var(--bg-tertiary)] text-center">
-                    <div className="flex items-center justify-center gap-1.5 text-xs font-medium"><i className="w-2 h-2 rounded-full" style={{ backgroundColor: `var(--color-${id})` }} /> {label}</div>
-                    <div className="text-sm font-medium">{data[`${id}Solved`] || 0}<span className="text-[var(--text-tertiary)] font-normal">/{data[`total${capital(id)}`] || 0}</span></div>
-                  </div>
+              <ul className="flex md:flex-col gap-x-6 gap-y-4">
+                {LEVELS.map((id) => (
+                  <li key={id} onPointerEnter={() => setLevel(id)} onPointerLeave={() => setLevel(null)}>
+                    <Difficulty level={id} />
+                    <div className="font-semibold tabular-nums">{data[`${id}Solved`] || 0} <span className="text-sm font-normal text-faint">of {data[`total${capital(id)}`] || 0}</span></div>
+                  </li>
                 ))}
-              </div>
-            </div>
-            <div className={`${CARD} p-5 min-w-0`}>
-              <BadgeCard badges={data.badges} upcoming={data.upcomingBadges} />
-            </div>
+              </ul>
+            </section>
+            <section className="card p-5 min-w-0">
+              <ContestRatingGraph rating={data.rating} globalRank={data.globalRank} ratedUsers={data.ratedUsers} attended={data.attended} tier={data.tier} history={data.ratingHistory} />
+            </section>
           </div>
+          <div className="card p-5"><ActivityHeatmap userId={data._id} currentStreak={streak?.currentStreak} /></div>
+          <div className="card overflow-hidden"><RecentActivity userId={data._id} solved={data.solvedProblems} /></div>
+        </div>
 
-          <div className={`${CARD} p-5`}><ActivityHeatmap userId={data._id} currentStreak={streak?.currentStreak} /></div>
-          <div className={`${CARD} p-4`}><RecentActivity userId={data._id} solved={data.solvedProblems} /></div>
-        </main>
+        <aside className="space-y-4">
+          <div className="card p-5"><BadgeCard badges={data.badges} upcoming={data.upcomingBadges} /></div>
+          <div className="card p-5"><RatingDistribution rating={data.rating} topPercent={data.topPercent ?? null} buckets={data.ratingDistribution} /></div>
+          <section className="card p-5">
+            <h2 className="mb-4 text-base">Subjects</h2>
+            <ul className="space-y-4">
+              {subjects.map(([subject, stats]) => (
+                <li key={subject}>
+                  <div className="flex items-baseline justify-between gap-3 mb-1.5 text-sm"><span className="font-medium">{subjectName(subject)}</span><span className="text-[13px] text-faint tabular-nums">{stats.correct} right of {stats.attempts}</span></div>
+                  <Bar value={stats.correct / (stats.attempts || 1)} color={subjectStyle(subject).color} />
+                </li>
+              ))}
+              {subjects.length === 0 && <li className="text-sm text-muted">Nothing attempted yet</li>}
+            </ul>
+          </section>
+          <section className="card p-5">
+            <h2 className="mb-3 text-base">Topics solved</h2>
+            <ul className="flex flex-wrap gap-1.5">
+              {(allTopics ? topics : topics.slice(0, TOPICS_SHOWN)).map(([topic, stats]) => <li key={topic} className="tag">{topic} <span className="text-faint tabular-nums">{stats.correct}</span></li>)}
+              {topics.length === 0 && <li className="text-sm text-muted">No topics yet</li>}
+            </ul>
+            {topics.length > TOPICS_SHOWN && <button onClick={() => setAllTopics(!allTopics)} className="btn btn-ghost btn-sm mt-2 -ml-3">{allTopics ? "Show fewer" : `Show all ${topics.length}`}</button>}
+          </section>
+          <section className="card p-5">
+            <h2 className="mb-3 text-base">Community</h2>
+            <dl className="grid grid-cols-2 gap-4">
+              {community.map(([label, value]) => <div key={label}><dd className="text-xl font-bold">{(value || 0).toLocaleString("en-IN")}</dd><dt className="text-[13px] text-faint">{label}</dt></div>)}
+            </dl>
+          </section>
+        </aside>
       </div>
-    </div>
+    </Page>
   );
 }

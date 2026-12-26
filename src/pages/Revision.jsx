@@ -3,15 +3,19 @@ import { Link } from "react-router-dom";
 import { ArrowRight, CalendarClock, RotateCcw, XCircle } from "lucide-react";
 import api from "../api";
 import EmptyState from "../components/EmptyState";
-import Spinner from "../components/Spinner";
+import Difficulty from "../components/ui/Difficulty";
+import Page from "../components/ui/Page";
+import { PageSkeleton } from "../components/ui/Skeleton";
+import Tabs from "../components/ui/Tabs";
 import { istDay } from "../utils/day";
 import { errorMessage } from "../utils/errors";
+import { plural } from "../utils/format";
 
 const TABS = [["due", "Due now", RotateCcw], ["upcoming", "Coming up", CalendarClock], ["mistakes", "Unsolved mistakes", XCircle]];
 const EMPTY = {
-  due: "Nothing to revise right now. Problems you get wrong come back here the next day.",
-  upcoming: "No revision is planned yet.",
-  mistakes: "No unsolved mistakes. Well done!",
+  due: ["Nothing to revise right now", "Problems you get wrong come back here the next day."],
+  upcoming: ["No revision is planned yet", "Get one wrong and it is planned for you."],
+  mistakes: ["No unsolved mistakes", "Every problem you tried is solved. Well done!"],
 };
 
 const inDays = (date) => {
@@ -19,11 +23,11 @@ const inDays = (date) => {
   return days <= 0 ? "Today" : days === 1 ? "Tomorrow" : `In ${days} days`;
 };
 
-/** Filled dots are the rounds already passed. */
+/** Filled bubbles are the rounds already passed. */
 function Rounds({ stage, stages }) {
   return (
-    <span className="flex items-center gap-1" title={`${stage} of ${stages} rounds done`} aria-label={`${stage} of ${stages} rounds done`}>
-      {Array.from({ length: stages }, (_, i) => <i key={i} className={`w-2 h-2 rounded-full ${i < stage ? "bg-[var(--color-success)]" : "bg-[var(--bg-tertiary)] border border-[var(--border-primary)]"}`} />)}
+    <span role="img" className="flex items-center gap-1" title={`${stage} of ${stages} rounds done`} aria-label={`${stage} of ${stages} rounds done`}>
+      {Array.from({ length: stages }, (_, i) => <i key={i} className={`w-2.5 h-2.5 rounded-full border-[1.5px] ${i < stage ? "bg-success border-success" : "border-faint"}`} />)}
     </span>
   );
 }
@@ -38,47 +42,40 @@ export default function Revision() {
   }, []);
 
   if (error) return <EmptyState title="Revision unavailable" text={error} />;
-  if (!data) return <Spinner />;
+  if (!data) return <PageSkeleton />;
   const rows = data[tab];
 
   return (
-    <div className="w-full max-w-4xl mx-auto px-4 py-8">
-      <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
-        <div>
-          <h1 className="text-2xl font-semibold">Revision</h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)] max-w-xl">A problem you get wrong comes back after 1, 3, 7, 15 and 30 days. Answer it correctly each time and it leaves the list.</p>
-        </div>
-        {data.due.length > 0 && <Link to={`/problems/${data.due[0].problem._id}`} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-[var(--brand-orange)] text-[#1a1a1a]">Start revision <ArrowRight size={16} /></Link>}
+    <Page
+      title="Revision" width="narrow"
+      description="A problem you get wrong comes back after 1, 3, 7, 15 and 30 days. Answer it correctly each time and it leaves the list."
+      actions={data.due.length > 0 && <Link to={`/problems/${data.due[0].problem._id}`} className="btn btn-primary">Start revision <ArrowRight size={16} /></Link>}
+    >
+      <Tabs tabs={TABS.map(([id, label, Icon]) => [id, label, Icon, data[id].length])} active={tab} onChange={setTab} label="Revision" className="-mx-3 mb-4" />
+      <div key={tab} className="card animate-fade overflow-hidden">
+        {rows.length === 0 && <EmptyState compact title={EMPTY[tab][0]} text={EMPTY[tab][1]} />}
+        <ul className="divide-y divide-line-soft">
+          {rows.map((row) => (
+            <li key={row.problem._id}>
+              <Link to={`/problems/${row.problem._id}`} className="flex flex-wrap sm:flex-nowrap items-center gap-x-5 gap-y-2 px-4 sm:px-5 py-3.5 hover:bg-fill/60 transition-colors">
+                <span className="w-full sm:w-auto sm:flex-1 min-w-0">
+                  <span className="block font-medium truncate">{row.problem.title}</span>
+                  <span className="block text-[13px] text-faint truncate">{[row.problem.subject, row.problem.topics?.[0]].filter(Boolean).join(" · ")}</span>
+                </span>
+                <Difficulty level={row.problem.difficulty} className="sm:w-20" />
+                {tab === "mistakes" ? (
+                  <span className="ml-auto text-right text-[13px] text-faint tabular-nums">{plural(row.attempts, "try", "tries")}</span>
+                ) : (
+                  <>
+                    <Rounds stage={row.stage} stages={row.stages} />
+                    {tab === "upcoming" && <span className="ml-auto sm:w-20 text-right text-[13px] text-muted">{inDays(row.dueAt)}</span>}
+                  </>
+                )}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
-
-      <div role="tablist" className="flex gap-2 overflow-x-auto pb-1 mb-3">
-        {TABS.map(([id, label, Icon]) => (
-          <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium ${tab === id ? "bg-[var(--bg-tertiary)]" : "text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"}`}>
-            <Icon size={16} /> {label} <span className="text-xs text-[var(--text-tertiary)]">{data[id].length}</span>
-          </button>
-        ))}
-      </div>
-
-      <div className="rounded-xl bg-[var(--bg-secondary)] p-2">
-        {rows.length === 0 && <p className="py-12 px-4 text-center text-sm text-[var(--text-tertiary)]">{EMPTY[tab]}</p>}
-        {rows.map((row) => (
-          <Link key={row.problem._id} to={`/problems/${row.problem._id}`} className="flex items-center gap-4 px-3 py-3 rounded-lg odd:bg-[var(--bg-tertiary)]/40 hover:bg-[var(--bg-tertiary)]">
-            <span className="flex-1 min-w-0">
-              <span className="block text-sm font-medium truncate">{row.problem.title}</span>
-              <span className="block text-xs text-[var(--text-tertiary)] truncate">{[row.problem.subject, row.problem.topics?.[0]].filter(Boolean).join(" · ")}</span>
-            </span>
-            <span className="text-xs capitalize" style={{ color: `var(--color-${row.problem.difficulty})` }}>{row.problem.difficulty}</span>
-            {tab === "mistakes" ? (
-              <span className="w-20 text-right text-xs text-[var(--text-tertiary)]">{row.attempts} {row.attempts === 1 ? "try" : "tries"}</span>
-            ) : (
-              <>
-                <Rounds stage={row.stage} stages={row.stages} />
-                {tab === "upcoming" && <span className="w-20 text-right text-xs text-[var(--text-tertiary)]">{inDays(row.dueAt)}</span>}
-              </>
-            )}
-          </Link>
-        ))}
-      </div>
-    </div>
+    </Page>
   );
 }

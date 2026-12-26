@@ -1,149 +1,89 @@
-import React, { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight, Trophy } from "lucide-react";
 import api from "../../api";
+import EmptyState from "../../components/EmptyState";
+import OrbitRing from "../../components/ui/OrbitRing";
+import Page from "../../components/ui/Page";
+import { CardsSkeleton } from "../../components/ui/Skeleton";
+import { plural } from "../../utils/format";
 
-import { ChevronLeft, Play, Calendar, Zap, Trophy } from "lucide-react";
+const DAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+
+function OngoingPlan({ progress }) {
+  const plan = progress.planId;
+  if (!plan) return null;
+  const total = plan.totalProblems || 0;
+  const solved = progress.solvedProblems.length;
+  const schedule = progress.schedule || {};
+  const days = schedule.daysOfWeek || [];
+
+  return (
+    <li className="card p-5 flex flex-wrap items-center gap-x-5 gap-y-4">
+      <OrbitRing value={total ? solved / total : 0} size={64} color="var(--color-success)" label={`${solved} of ${total} solved`}>
+        <span className="text-sm font-bold">{total ? Math.round((solved / total) * 100) : 0}%</span>
+      </OrbitRing>
+      <div className="flex-1 min-w-[200px]">
+        <h3 className="text-lg leading-snug">{plan.title}</h3>
+        <p className="text-sm text-muted">{solved} of {plural(total, "problem")} solved</p>
+        {days.length > 0 && (
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] text-muted">
+            <span className="flex gap-1" role="img" aria-label={`Every ${days.join(", ")}`}>
+              {DAYS.map((day) => <span key={day} className={`bubble !w-6 !h-6 !text-[11px] ${days.includes(day) ? "!bg-ink !border-ink !text-canvas" : "!border-line"}`}>{day[0]}</span>)}
+            </span>
+            {schedule.problemsPerDay} a day
+          </div>
+        )}
+      </div>
+      <Link to={`/study-plan/${plan._id}`} className="btn btn-primary">Continue <ArrowRight size={16} /></Link>
+    </li>
+  );
+}
 
 export default function MyStudyPlan() {
-  const navigate = useNavigate();
   const [plans, setPlans] = useState([]);
   const [failed, setFailed] = useState(false);
-  const ongoing = plans.filter((p) => !p.isCompleted);
-  const completed = plans.filter((p) => p.isCompleted);
   const [loading, setLoading] = useState(true);
+  const ongoing = plans.filter((p) => !p.isCompleted);
+  const completed = plans.filter((p) => p.isCompleted && p.planId);
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const res = await api.get("/study-plans/my");
-        setPlans(res.data);
-        setLoading(false);
-      } catch (err) {
+    api.get("/study-plans/my")
+      .then((res) => setPlans(res.data))
+      .catch((err) => {
         console.error(err);
         setFailed(true);
-        setLoading(false);
-      }
-    };
-    fetchData();
+      })
+      .finally(() => setLoading(false));
   }, []);
 
   return (
-      <div className="flex-1 p-8 overflow-y-auto h-screen">
-        <div className="max-w-4xl mx-auto">
-          {/* Header */}
-          <div className="flex items-center gap-4 mb-8">
-            <button onClick={() => navigate(-1)} className="p-2 rounded-lg bg-[var(--bg-tertiary)] hover:bg-[var(--bg-secondary)] text-[var(--text-tertiary)] hover:text-[var(--text-primary)] transition-colors border border-[var(--border-primary)]">
-               <ChevronLeft size={20} />
-            </button>
-            <h1 className="text-2xl font-bold">My Study Plan</h1>
-          </div>
-
-          {/* Ongoing Section */}
-          <div className="mb-12">
-            <h2 className="text-lg font-bold mb-6">Ongoing</h2>
-            
-            {loading ? (
-               <div className="h-32 bg-[var(--bg-tertiary)] rounded-xl animate-pulse"></div>
-            ) : ongoing.length > 0 ? (
-               <div className="grid grid-cols-1 gap-6">
-                  {ongoing.map(progress => {
-                     const plan = progress.planId;
-                     if (!plan) return null;
-
-                     const totalProblems = plan.totalProblems || 0;
-                     const solvedCount = progress.solvedProblems.length;
-                     const percent = totalProblems > 0 ? Math.round((solvedCount / totalProblems) * 100) : 0;
-                     const schedule = progress.schedule || { daysOfWeek: [] };
-
-                     return (
-                        <div key={plan._id} className="flex flex-col md:flex-row gap-6 p-6 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-primary)] hover:border-[var(--brand-orange)]/50 transition-all">
-                           {/* Icon */}
-                           <div className="w-20 h-20 rounded-xl bg-[var(--bg-tertiary)] flex items-center justify-center text-[var(--accent-blue)] shrink-0 border border-[var(--border-primary)]">
-                              <Zap size={32} fill="currentColor" />
-                           </div>
-                           
-                           {/* Content */}
-                           <div className="flex-1">
-                              <div className="flex justify-between items-start mb-2">
-                                 <h3 className="text-xl font-bold">{plan.title}</h3>
-                                 <Link 
-                                    to={`/study-plan/${plan._id}`}
-                                    className="px-6 py-2 rounded-lg bg-[var(--text-primary)] text-[var(--bg-primary)] font-bold text-sm hover:opacity-90 transition-colors flex items-center gap-2"
-                                 >
-                                    <Play size={14} fill="currentColor" /> Resume
-                                 </Link>
-                              </div>
-                              
-                              <p className="text-sm text-[var(--text-secondary)] mb-4 line-clamp-1">{plan.description}</p>
-                              
-                              {/* Progress Bar */}
-                              <div className="mb-4">
-                                 <div className="flex justify-between text-xs mb-1">
-                                    <span className="text-[var(--text-primary)] font-medium">{percent}% Completed</span>
-                                    <span className="text-[var(--text-tertiary)]">{solvedCount}/{totalProblems}</span>
-                                 </div>
-                                 <div className="w-full h-2 bg-[var(--bg-tertiary)] rounded-full overflow-hidden">
-                                    <div className="h-full bg-[var(--color-success)]" style={{ width: `${percent}%` }}></div>
-                                 </div>
-                              </div>
-
-                              {/* Schedule Info */}
-                              {schedule.daysOfWeek.length > 0 && (
-                                 <div className="flex items-center gap-4 text-xs text-[var(--text-secondary)] bg-[var(--bg-tertiary)] p-3 rounded-lg inline-flex">
-                                    <div className="flex items-center gap-2">
-                                       <Calendar size={14} />
-                                       <span>Schedule:</span>
-                                    </div>
-                                    <div className="flex gap-1">
-                                       {['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'].map(day => (
-                                          <span 
-                                             key={day} 
-                                             className={`w-5 h-5 flex items-center justify-center rounded ${schedule.daysOfWeek.includes(day) ? 'bg-[var(--color-success)] text-[var(--bg-primary)] font-bold' : 'bg-[var(--bg-secondary)] text-[var(--text-tertiary)]'}`}
-                                          >
-                                             {day[0]}
-                                          </span>
-                                       ))}
-                                    </div>
-                                    <div className="pl-4 border-l border-[var(--border-primary)]">
-                                       <span className="text-[var(--text-primary)] font-bold">{schedule.problemsPerDay}</span> problems/day
-                                    </div>
-                                 </div>
-                              )}
-                           </div>
-                        </div>
-                     );
-                  })}
-               </div>
-            ) : (
-               <div className="text-[var(--text-tertiary)] text-center py-12 bg-[var(--bg-secondary)]/50 rounded-2xl border border-dashed border-[var(--border-primary)]">
-                  <p className="mb-4">{failed ? "Could not load your plans. Refresh the page to try again." : "You have no plans in progress."}</p>
-                  <Link to="/study-plan" className="text-[var(--color-success)] hover:underline">Browse Plans</Link>
-               </div>
-            )}
-          </div>
-
-          {/* History Section */}
-          <div>
-            <h2 className="text-lg font-bold mb-6">History</h2>
-            {completed.length === 0 ? (
-              <div className="text-[var(--text-tertiary)] text-center py-12 border-2 border-dashed border-[var(--border-primary)] rounded-2xl">
-                No completed plans yet.
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {completed.map(({ _id, planId, solvedProblems }) => (
-                  <Link key={_id} to={`/study-plan/${planId._id}`} className="flex items-center gap-4 p-4 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-primary)] hover:border-[var(--brand-orange)]/50">
-                    <Trophy size={20} className="text-[var(--brand-orange)]" />
-                    <span className="flex-1 font-bold">{planId.title}</span>
-                    <span className="text-xs text-[var(--text-tertiary)]">{solvedProblems.length} problems solved</span>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </div>
-
+    <Page title="My study plans" back={["All study plans", "/study-plan"]} width="narrow">
+      {loading ? (
+        <CardsSkeleton cards={2} className="grid gap-4" height="h-32" />
+      ) : ongoing.length > 0 ? (
+        <ul className="grid gap-4">{ongoing.map((progress) => <OngoingPlan key={progress._id} progress={progress} />)}</ul>
+      ) : (
+        <div className="card">
+          <EmptyState compact title={failed ? "Could not load your plans" : "No plan in progress"} text={failed ? "Refresh the page to try again." : "Pick a plan and it stays here until you finish it."}>
+            {!failed && <Link to="/study-plan" className="btn btn-primary">Browse plans</Link>}
+          </EmptyState>
         </div>
-      </div>
-
+      )}
+      {completed.length > 0 && (
+        <section className="mt-10">
+          <h2 className="mb-4 text-lg">Finished</h2>
+          <div className="card divide-y divide-line-soft overflow-hidden">
+            {completed.map(({ _id, planId, solvedProblems }) => (
+              <Link key={_id} to={`/study-plan/${planId._id}`} className="flex items-center gap-4 px-4 py-4 hover:bg-fill/60 transition-colors">
+                <Trophy size={19} className="text-medium" />
+                <span className="flex-1 min-w-0 font-semibold truncate">{planId.title}</span>
+                <span className="text-sm text-faint whitespace-nowrap">{plural(solvedProblems.length, "problem")}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+    </Page>
   );
 }

@@ -1,14 +1,15 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams, useNavigate } from "react-router-dom";
 import api from "../../api/index";
 import ProblemDescription from "../../components/Workspace/ProblemDescription";
 import ProblemEditor from "../../components/Workspace/ProblemEditor";
 import ProblemSubmissions from "../../components/Workspace/ProblemSubmissions";
+import WorkspaceLayout from "../../components/Workspace/WorkspaceLayout";
 import EmptyState from "../../components/EmptyState";
 import Spinner from "../../components/Spinner";
 import useProblem from "../../hooks/useProblem";
 import { errorMessage } from "../../utils/errors";
-import { FileText, History, ChevronLeft, Map } from "lucide-react";
+import { ArrowLeft, FileText, History } from "lucide-react";
 import toast from "react-hot-toast";
 import confetti from "canvas-confetti";
 
@@ -54,102 +55,48 @@ export default function QuestProblem() {
   if (error) {
     return (
       <EmptyState title="Problem unavailable" text={error}>
-        <Link to={questId ? `/quest/${questId}` : "/quest"} className="px-5 py-2 rounded-lg bg-[var(--brand-orange)] text-white text-sm font-bold">Back to the quest</Link>
+        <Link to={questId ? `/quest/${questId}` : "/quest"} className="btn btn-primary">Back to the quest</Link>
       </EmptyState>
     );
   }
   if (!problem) return <Spinner className="min-h-screen" />;
 
+  const position = problemIds.indexOf(id);
+
   return (
-    <div className="lg:h-screen flex flex-col bg-[var(--bg-primary)] lg:overflow-hidden">
-      {/* Quest Header */}
-      <div className="h-16 border-b border-[var(--border-primary)] bg-[var(--bg-secondary)] flex items-center justify-between px-6 shadow-sm z-50">
-        <div className="flex items-center gap-4">
-          <button 
-            onClick={() => navigate(questId ? `/quest/${questId}` : "/quest")}
-            className="flex items-center gap-2 text-[var(--text-tertiary)] hover:text-[var(--text-primary)] transition-colors text-sm font-bold uppercase tracking-wide"
-          >
-            <ChevronLeft size={18} />
-            Map
-          </button>
-          <div className="h-6 w-[1px] bg-[var(--border-primary)]"></div>
-          <div className="flex items-center gap-2 text-[var(--color-easy)] font-black tracking-wider">
-            <Map size={20} />
-            <span>QUEST MODE</span>
+    <main className="flex flex-col flex-1 lg:h-dvh lg:flex-none">
+      <header className="flex items-center gap-4 h-14 shrink-0 px-4 sm:px-6 bg-surface border-b border-line">
+        <Link to={questId ? `/quest/${questId}` : "/quest"} className="btn btn-ghost btn-sm -ml-3"><ArrowLeft size={16} /> Map</Link>
+        <p className="flex-1 min-w-0 truncate text-center font-semibold">{questNode?.title || "Quest"}</p>
+        {position >= 0 && (
+          <div className="flex items-center gap-1.5" role="img" aria-label={`Problem ${position + 1} of ${problemIds.length}`}>
+            {problemIds.map((pid, i) => <span key={pid + i} className={`w-2.5 h-2.5 rounded-full border-[1.5px] ${i === position ? "bg-brand border-brand" : i < position ? "bg-success border-success" : "border-faint"}`} />)}
           </div>
-        </div>
-        
-        <div className="hidden md:block absolute left-1/2 -translate-x-1/2 max-w-[40%] truncate text-lg font-bold text-[var(--text-primary)]">
-          {problem.title}
-        </div>
+        )}
+      </header>
 
-        <div className="w-[150px] flex justify-end">
-           {problemIds.length > 0 && (
-             <div className="px-3 py-1 rounded-full bg-[var(--bg-tertiary)] border border-[var(--border-primary)] text-xs font-mono text-[var(--text-tertiary)]">
-               Problem <span className="text-[var(--text-primary)] font-bold">{problemIds.indexOf(id) + 1}</span>
-               <span className="mx-1">/</span>
-               <span>{problemIds.length}</span>
-             </div>
-           )}
-        </div> 
-      </div>
-
-      <div className="flex-1 flex flex-col lg:flex-row lg:overflow-hidden">
-        {/* LEFT PANEL: Tabs (Description, Submissions) */}
-        <div className="w-full h-[65vh] lg:h-auto lg:w-1/2 flex flex-col border-r border-[var(--border-secondary)] bg-[var(--bg-secondary)]">
-          
-          {/* Tab Header */}
-          <div className="flex items-center h-10 bg-[var(--bg-tertiary)] border-b border-[var(--border-secondary)]">
-             <button
-                onClick={() => setActiveTab("description")}
-                className={`
-                   flex items-center gap-2 px-4 h-full text-xs font-medium transition-colors border-r border-[var(--border-secondary)]
-                   ${activeTab === "description" 
-                      ? "bg-[var(--bg-secondary)] text-[var(--text-primary)]" 
-                      : "text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)]"}
-                `}
-             >
-                <FileText size={14} />
-                Description
-             </button>
-             <button
-                onClick={() => setActiveTab("submissions")}
-                className={`
-                   flex items-center gap-2 px-4 h-full text-xs font-medium transition-colors border-r border-[var(--border-secondary)]
-                   ${activeTab === "submissions" 
-                      ? "bg-[var(--bg-secondary)] text-[var(--text-primary)]" 
-                      : "text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)]"}
-                `}
-             >
-                <History size={14} />
-                Submissions
-             </button>
-          </div>
-
-          {/* Tab Content */}
-          <div className="flex-1 overflow-hidden relative">
-             {activeTab === "description" && <ProblemDescription key={id} problem={problem} isQuestMode={!!questId} onReveal={reveal} onChange={(patch) => setProblem((p) => ({ ...p, ...patch }))} />}
-             {activeTab === "submissions" && <ProblemSubmissions key={id} problem={problem} submissions={submissions} />}
-          </div>
-
-        </div>
-
-        {/* RIGHT PANEL: Editor */}
-        <div className="w-full lg:w-1/2 flex flex-col bg-[var(--bg-primary)]">
-           <ProblemEditor 
-              key={id}
-              problem={problem} 
-              answer={answer} 
-              setAnswer={setAnswer} 
-              submit={handleSubmit}
-              submitting={submitting}
-              msg={msg} 
-              startedAt={startedAt}
-              nextProblemId={nextProblemId}
-              onNextProblem={() => navigate(`/quest/problem/${nextProblemId}?questId=${questId}&nodeId=${nodeId}`)}
-           />
-        </div>
-      </div>
-    </div>
+      <WorkspaceLayout
+        active={activeTab}
+        onChange={setActiveTab}
+        tabs={[["description", "Question", FileText], ["submissions", "Submissions", History, submissions.length]]}
+        answer={(
+          <ProblemEditor
+            key={id}
+            problem={problem}
+            answer={answer}
+            setAnswer={setAnswer}
+            submit={handleSubmit}
+            submitting={submitting}
+            msg={msg}
+            startedAt={startedAt}
+            nextProblemId={nextProblemId}
+            onNextProblem={() => navigate(`/quest/problem/${nextProblemId}?questId=${questId}&nodeId=${nodeId}`)}
+          />
+        )}
+      >
+        {activeTab === "description" && <ProblemDescription key={id} problem={problem} isQuestMode={!!questId} onReveal={reveal} onChange={(patch) => setProblem((p) => ({ ...p, ...patch }))} />}
+        {activeTab === "submissions" && <ProblemSubmissions key={id} problem={problem} submissions={submissions} />}
+      </WorkspaceLayout>
+    </main>
   );
 }

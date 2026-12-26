@@ -1,15 +1,17 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { ArrowRight, CalendarClock, RotateCcw, XCircle } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowRight, CalendarClock, RotateCcw, Shuffle, XCircle } from "lucide-react";
 import api from "../api";
 import EmptyState from "../components/EmptyState";
+import DayStrip from "../components/Revision/DayStrip";
 import Difficulty from "../components/ui/Difficulty";
 import Page from "../components/ui/Page";
 import { PageSkeleton } from "../components/ui/Skeleton";
 import Tabs from "../components/ui/Tabs";
-import { daysUntil } from "../utils/day";
+import { daysUntil, istDay } from "../utils/day";
 import { errorMessage } from "../utils/errors";
 import { plural } from "../utils/format";
+import { subjectName, subjectStyle } from "../utils/subjects";
 
 const TABS = [["due", "Due now", RotateCcw], ["upcoming", "Coming up", CalendarClock], ["mistakes", "Unsolved mistakes", XCircle]];
 const EMPTY = {
@@ -17,6 +19,9 @@ const EMPTY = {
   upcoming: ["No revision is planned yet", "Get one wrong and it is planned for you."],
   mistakes: ["No unsolved mistakes", "Every problem you tried is solved. Well done!"],
 };
+const PAGE = 15;
+
+const subjectOf = ({ problem }) => problem.subject || "Unknown";
 
 /** Filled bubbles are the rounds already passed. */
 function Rounds({ stage, stages }) {
@@ -27,10 +32,40 @@ function Rounds({ stage, stages }) {
   );
 }
 
+function Row({ row, tab }) {
+  const { problem } = row;
+  return (
+    <li>
+      <Link to={`/problems/${problem._id}`} className="group flex flex-wrap sm:flex-nowrap items-center gap-x-5 gap-y-2 px-4 sm:px-5 py-3.5 hover:bg-fill/60 transition-colors">
+        <span className="w-full sm:w-auto sm:flex-1 min-w-0">
+          <span className="block font-medium truncate group-hover:text-brand-text transition-colors">{problem.title}</span>
+          <span className="mt-0.5 flex items-center gap-2 text-[13px] text-faint">
+            <span aria-hidden="true" className="w-1.5 h-1.5 shrink-0 rounded-full" style={{ backgroundColor: subjectStyle(problem.subject).color }} />
+            <span className="truncate">{[subjectName(subjectOf(row)), problem.topics?.[0]].filter(Boolean).join(", ")}</span>
+          </span>
+        </span>
+        <Difficulty level={problem.difficulty} className="sm:w-20" />
+        {tab === "mistakes" ? (
+          <span className="ml-auto text-right text-[13px] text-faint tabular-nums">{plural(row.attempts, "try", "tries")}</span>
+        ) : (
+          <>
+            <Rounds stage={row.stage} stages={row.stages} />
+            {tab === "upcoming" && <span className="ml-auto sm:w-20 text-right text-[13px] text-muted">{daysUntil(row.dueAt)}</span>}
+          </>
+        )}
+      </Link>
+    </li>
+  );
+}
+
 export default function Revision() {
+  const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [tab, setTab] = useState("due");
+  const [subject, setSubject] = useState("");
+  const [day, setDay] = useState(null);
+  const [limit, setLimit] = useState(PAGE);
 
   useEffect(() => {
     api.get("/users/me/reviews").then((res) => setData(res.data)).catch((err) => setError(errorMessage(err, "Could not load your revision list")));
@@ -38,7 +73,17 @@ export default function Revision() {
 
   if (error) return <EmptyState title="Revision unavailable" text={error} />;
   if (!data) return <PageSkeleton />;
-  const rows = data[tab];
+
+  const show = (change) => {
+    setSubject("");
+    setDay(null);
+    setLimit(PAGE);
+    change();
+  };
+  const all = data[tab];
+  const subjects = [...new Set(all.map(subjectOf))].sort();
+  const rows = all.filter((row) => (!subject || subjectOf(row) === subject) && (!day || istDay(row.dueAt) === day));
+  const openAny = () => navigate(`/problems/${rows[Math.floor(Math.random() * rows.length)].problem._id}`);
 
   return (
     <Page
@@ -46,30 +91,31 @@ export default function Revision() {
       description="A problem you get wrong comes back after 1, 3, 7, 15 and 30 days. Answer it correctly each time and it leaves the list."
       actions={data.due.length > 0 && <Link to={`/problems/${data.due[0].problem._id}`} className="btn btn-primary">Start revision <ArrowRight size={16} /></Link>}
     >
-      <Tabs tabs={TABS.map(([id, label, Icon]) => [id, label, Icon, data[id].length])} active={tab} onChange={setTab} label="Revision" className="-mx-3 mb-4" />
-      <div key={tab} className="card animate-fade overflow-hidden">
-        {rows.length === 0 && <EmptyState compact title={EMPTY[tab][0]} text={EMPTY[tab][1]} />}
-        <ul className="divide-y divide-line-soft">
-          {rows.map((row) => (
-            <li key={row.problem._id}>
-              <Link to={`/problems/${row.problem._id}`} className="flex flex-wrap sm:flex-nowrap items-center gap-x-5 gap-y-2 px-4 sm:px-5 py-3.5 hover:bg-fill/60 transition-colors">
-                <span className="w-full sm:w-auto sm:flex-1 min-w-0">
-                  <span className="block font-medium truncate">{row.problem.title}</span>
-                  <span className="block text-[13px] text-faint truncate">{[row.problem.subject, row.problem.topics?.[0]].filter(Boolean).join(" · ")}</span>
-                </span>
-                <Difficulty level={row.problem.difficulty} className="sm:w-20" />
-                {tab === "mistakes" ? (
-                  <span className="ml-auto text-right text-[13px] text-faint tabular-nums">{plural(row.attempts, "try", "tries")}</span>
-                ) : (
-                  <>
-                    <Rounds stage={row.stage} stages={row.stages} />
-                    {tab === "upcoming" && <span className="ml-auto sm:w-20 text-right text-[13px] text-muted">{daysUntil(row.dueAt)}</span>}
-                  </>
-                )}
-              </Link>
-            </li>
+      <Tabs tabs={TABS.map(([id, label, Icon]) => [id, label, Icon, data[id].length])} active={tab} onChange={(id) => show(() => setTab(id))} label="Revision" className="-mx-3 mb-4" />
+
+      {tab === "upcoming" && all.length > 0 && <DayStrip rows={all} day={day} onChange={(key) => show(() => setDay(key))} />}
+      {tab === "mistakes" && all.length > 1 && (
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          {subjects.length > 1 && ["", ...subjects].map((name) => (
+            <button key={name} type="button" aria-pressed={subject === name} onClick={() => show(() => setSubject(name))} className="chip">
+              {name && <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: subjectStyle(name).color }} />}
+              {name ? subjectName(name) : "All"} <span className="opacity-60 tabular-nums">{name ? all.filter((row) => subjectOf(row) === name).length : all.length}</span>
+            </button>
           ))}
+          <button type="button" onClick={openAny} className="btn btn-sm btn-secondary sm:ml-auto"><Shuffle size={14} /> Pick one for me</button>
+        </div>
+      )}
+
+      <div className="card overflow-hidden">
+        {rows.length === 0 && <EmptyState compact title={EMPTY[tab][0]} text={EMPTY[tab][1]} />}
+        <ul key={`${tab} ${subject} ${day}`} className="stagger divide-y divide-line-soft">
+          {rows.slice(0, limit).map((row) => <Row key={row.problem._id} row={row} tab={tab} />)}
         </ul>
+        {rows.length > limit && (
+          <button type="button" onClick={() => setLimit(limit + 2 * PAGE)} className="w-full py-3.5 border-t border-line-soft text-sm font-semibold text-muted hover:text-ink hover:bg-fill/60 transition-colors">
+            Show more ({rows.length - limit} left)
+          </button>
+        )}
       </div>
     </Page>
   );

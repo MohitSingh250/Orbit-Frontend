@@ -96,7 +96,7 @@ export default function GlobalLeaderboard() {
 
       {podium && (
         <div className={`mb-4 grid gap-4 ${me ? "md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" : ""}`}>
-          <section aria-label="The first three" className="card px-4 sm:px-8 pt-6"><Podium users={rows} /></section>
+          <section aria-label="The first three" className="card flex flex-col justify-end px-4 sm:px-8 pt-6"><Podium users={rows} /></section>
           {me && <MyPlace me={me} rows={rows} onFind={!query && list.some(isMine) ? findMe : null} />}
         </div>
       )}

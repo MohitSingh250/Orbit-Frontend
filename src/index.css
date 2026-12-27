@@ -789,6 +789,7 @@ button:not(:disabled):is(:hover, :focus-visible) .medal-shine { transform: trans
 .coin-side { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .coin-back { transform: rotateY(180deg); }
 @keyframes coin-arrive { from { transform: rotateY(-360deg); } }
+.rating-light { animation: appear 0.3s var(--ease) backwards; }
 .planet-call { animation: ring-out 2.4s ease-out infinite; }
 
 /* Light and dark fade into each other. */

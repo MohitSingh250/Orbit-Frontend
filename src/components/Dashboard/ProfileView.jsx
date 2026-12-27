@@ -7,8 +7,7 @@ import OrbitRing from "../ui/OrbitRing";
 import Page from "../ui/Page";
 import { subjectName, subjectStyle } from "../../utils/subjects";
 import BadgeCard from "./BadgeCard";
-import ContestRatingGraph from "./ContestRatingGraph";
-import RatingDistribution from "./RatingDistribution";
+import ContestCard from "./ContestCard";
 import RecentActivity from "./RecentActivity";
 import SolvedProblemsChart from "./SolvedProblemsChart";
 import YearCard from "./YearCard";
@@ -68,10 +67,11 @@ export default function ProfileView({ data, streak, action }) {
     <Page className="space-y-4">
       <ProfileHead data={data} action={action} />
 
+      <section aria-label="Contests" className="card p-5 min-w-0 overflow-hidden"><ContestCard data={data} /></section>
       <div className="card p-5 min-w-0 overflow-hidden"><YearCard userId={data._id} currentStreak={streak?.currentStreak} /></div>
       <div className="card p-5 min-w-0 overflow-hidden"><BadgeCard badges={data.badges} upcoming={data.upcomingBadges} /></div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div>
         <section className="card p-6 sm:p-7 min-w-0">
           <h2 className="mb-5 text-lg">Solved</h2>
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-9 gap-y-5">
@@ -100,12 +100,6 @@ export default function ProfileView({ data, streak, action }) {
             })}
             {subjects.length === 0 && <li className="text-sm text-muted">Nothing attempted yet</li>}
           </ul>
-        </section>
-
-        <section className="card p-6 sm:p-7 min-w-0">
-          <h2 className="mb-5 text-lg">Contests</h2>
-          <ContestRatingGraph rating={data.rating} globalRank={data.globalRank} ratedUsers={data.ratedUsers} attended={data.attended} tier={data.tier} history={data.ratingHistory} />
-          {data.ratingHistory?.length > 0 && <div className="mt-6 pt-6 border-t border-line-soft"><RatingDistribution rating={data.rating} topPercent={data.topPercent ?? null} buckets={data.ratingDistribution} /></div>}
         </section>
       </div>
 

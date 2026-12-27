@@ -1,4 +1,4 @@
-import { ChevronDown, Eye } from "lucide-react";
+import { ChevronDown, Eye, Lock } from "lucide-react";
 import Explanation from "../Explanation";
 import Markdown from "../Markdown";
 import { solutionOpen } from "../../utils/options";
@@ -11,18 +11,27 @@ const answerText = ({ options = [], correctAnswer }) => {
   return chosen.length ? `${chosen[0].id}. ${chosen[0].text}` : String(correctAnswer);
 };
 
-/** The way to the solution, and the solution once it is open. */
+const ROW = "w-full flex items-center gap-2 min-h-8 text-[16px] font-semibold";
+
+/** The answer and the solution. They are locked until the first try, and open only when the student asks for them or was right. */
 export default function ProblemHelp({ problem, onReveal, onChange }) {
   const { solved, revealed, retired, attempted, solution, correctAnswer } = problem;
   const hasAnswer = correctAnswer !== undefined && correctAnswer !== null && correctAnswer !== "";
 
+  if (!attempted && !solved && !revealed && !retired) {
+    return (
+      <div className="answer-part">
+        <p className={`${ROW} text-faint`}><Lock size={16} className="shrink-0" /> Answer and solution</p>
+        <p className="mt-0.5 pl-6 text-[13px] text-faint">Opens after your first try.</p>
+      </div>
+    );
+  }
   if (!solution && !hasAnswer) {
-    if (!attempted || solved || revealed || retired) return null;
-    return <div className="answer-part"><button type="button" onClick={onReveal} className="btn btn-ghost btn-sm -ml-3"><Eye size={15} /> Show answer and solution</button></div>;
+    return <div className="answer-part"><button type="button" onClick={onReveal} className={`${ROW} hover:text-brand-text transition-colors`}>Show answer and solution <Eye size={17} className="ml-auto shrink-0 text-faint" /></button></div>;
   }
   return (
     <details open={solutionOpen(problem)} onToggle={(e) => onChange({ solutionOpen: e.currentTarget.open })} className="answer-part group">
-      <summary className="flex items-center gap-2 min-h-8 text-[16px] font-semibold list-none [&::-webkit-details-marker]:hidden">
+      <summary className={`${ROW} hover:text-brand-text transition-colors list-none [&::-webkit-details-marker]:hidden`}>
         Answer and solution <ChevronDown size={17} className="ml-auto text-faint transition-transform group-open:rotate-180" />
       </summary>
       <div className="mt-3 space-y-4 text-[15px]">

@@ -178,8 +178,8 @@ export default function ContestDetail() {
       </dl>
       {phase !== "ended" && (
         <div className="mt-6">
-          <p className="mb-2 text-sm text-muted">{phase === "live" ? "Ends in" : "Starts in"}</p>
-          <BigCountdown target={phase === "live" ? contest.closesAt : contest.startsAt} now={now} />
+          <p className="mb-2.5 text-sm text-muted">{phase === "live" ? "Ends in" : "Starts in"}</p>
+          <BigCountdown target={phase === "live" ? contest.closesAt : contest.startsAt} now={now} open />
         </div>
       )}
       <div className="mt-7 flex flex-wrap items-center gap-3">

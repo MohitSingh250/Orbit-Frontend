@@ -9,15 +9,15 @@ export default function FeaturedContest({ contest, now }) {
   const live = contestPhase(contest, now) === "live";
   const { me } = contest;
   return (
-    <div className="md:mt-9 pt-6 border-t border-line max-w-[560px]">
+    <div className="md:mt-8 pt-6 border-t border-line max-w-[560px]">
       <PhaseLabel contest={contest} now={now} />
       <h2 className="mt-2 text-[22px] sm:text-[26px] leading-tight">
         <Link to={`/contest/${contest._id}`} className="hover:text-brand-text transition-colors">{contest.title}</Link>
       </h2>
       <p className="mt-1.5 text-muted">{contestFacts(contest).join(", ")}</p>
-      <p className="mt-5 mb-2 text-sm text-muted">{live ? "Ends in" : "Starts in"}</p>
-      <BigCountdown target={live ? contest.closesAt : contest.startsAt} now={now} />
-      <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+      <p className="mt-6 mb-2.5 text-sm text-muted">{live ? "Ends in" : "Starts in"}</p>
+      <BigCountdown target={live ? contest.closesAt : contest.startsAt} now={now} open />
+      <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
         <Link to={`/contest/${contest._id}`} className="btn btn-lg btn-primary max-sm:w-full">{nextStep(contest, live)} <ArrowRight size={17} /></Link>
         {me && !me.submittedAt && <span className="flex items-center gap-1.5 text-sm font-semibold text-success"><Check size={16} strokeWidth={3} /> You are registered</span>}
       </div>

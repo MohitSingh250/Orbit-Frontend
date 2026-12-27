@@ -15,7 +15,7 @@ const runsOf = (solved) =>
   }, []);
 
 /**
- * One month as an orbit. Every day is a small planet, solved days in a row are joined, and the big planet is the
+ * One month as a dial, with its weeks as arcs inside. Every day is a small planet, solved days in a row are joined, and the big planet is the
  * chosen day: click a day, drag the planet around, or use the arrow keys.
  * `month` YYYY-MM with `count` days, `last` the last day that can be chosen, `today` its number or 0, `solved` a Set of numbers.
  */
@@ -63,8 +63,9 @@ export default function MonthOrbit({ month, count, last, today, solved, value, o
     action();
   };
 
-  const planet = solved.has(value) ? ["var(--color-success)", "var(--bg-secondary)"] : value === today ? ["var(--brand-orange)", "var(--brand-ink)"] : ["var(--text-primary)", "var(--bg-primary)"];
+  const planet = solved.has(value) ? ["var(--gold)", "var(--gold-ink)"] : value === today ? ["var(--brand-orange)", "var(--brand-ink)"] : ["var(--text-primary)", "var(--bg-primary)"];
   const line = { cx: CENTRE, cy: CENTRE, r: RADIUS, fill: "none", pathLength: count, transform: `rotate(-90 ${CENTRE} ${CENTRE})` };
+  const weeks = Array.from({ length: Math.ceil(count / 7) }, (_, w) => [w * 7 + 1, Math.min(count, w * 7 + 7)]);
   const move = { transition: `transform ${dragging ? "0.12s" : "0.5s"} var(--ease)` };
   const [hoverX, hoverY] = place(hover, RADIUS);
 
@@ -79,8 +80,20 @@ export default function MonthOrbit({ month, count, last, today, solved, value, o
           {/* The part of the month that is behind us */}
           <circle {...line} stroke="var(--border-primary)" strokeWidth="1.5" strokeDasharray={`${last === count ? count : last - 0.5} ${count}`} />
           <g key={month}>
+            {/* The weeks: an arc fills up with the days that are solved in it */}
+            {weeks.map(([a, b]) => {
+              const share = Array.from({ length: b - a + 1 }, (_, i) => a + i).filter((d) => solved.has(d)).length / (b - a + 1);
+              const arc = { cx: CENTRE, cy: CENTRE, r: 73, fill: "none", pathLength: count, strokeWidth: 2.5, strokeLinecap: "round", transform: `rotate(${turn(a - 0.12) - 90} ${CENTRE} ${CENTRE})` };
+              const length = Math.max(0.05, b - a + 0.24);
+              return (
+                <g key={a}>
+                  <circle {...arc} stroke="var(--border-primary)" strokeDasharray={`${length} ${count}`} />
+                  {share > 0 && <circle {...arc} className="orbit-run" stroke="var(--gold)" strokeDasharray={`${length * share} ${count}`} />}
+                </g>
+              );
+            })}
             {runsOf(solved).filter(([a, b]) => b > a).map(([a, b]) => (
-              <circle key={`${a}-${b}`} {...line} className="orbit-run" stroke="var(--color-success)" strokeWidth="3" strokeDasharray={`${b - a} ${count}`} strokeDashoffset={-(a - 0.5)} />
+              <circle key={`${a}-${b}`} {...line} className="orbit-run" stroke="var(--gold)" strokeWidth="3" strokeDasharray={`${b - a} ${count}`} strokeDashoffset={-(a - 0.5)} />
             ))}
 
             {Array.from({ length: count }, (_, i) => {
@@ -90,10 +103,10 @@ export default function MonthOrbit({ month, count, last, today, solved, value, o
               const look = day > last
                 ? { r: 2, fill: "var(--border-primary)" }
                 : solved.has(day)
-                  ? { r: 5, fill: "var(--color-success)" }
+                  ? { r: 5, fill: "var(--gold)" }
                   : day === today
-                    ? { r: 5, fill: "var(--brand-orange)" }
-                    : { r: 3.75, fill: "var(--bg-secondary)", stroke: "var(--text-tertiary)", strokeWidth: 1.5 };
+                    ? { r: 4.5, fill: "var(--bg-primary)", stroke: "var(--brand-orange)", strokeWidth: 2 }
+                    : { r: 3.75, fill: "var(--bg-primary)", stroke: "var(--text-tertiary)", strokeWidth: 1.5 };
               return <circle key={day} data-day={day} cx={cx} cy={cy} {...look} className="orbit-day" style={{ scale: near === 1 ? "1.35" : near === 2 ? "1.15" : undefined, animationDelay: `${i * 9}ms` }} />;
             })}
           </g>
@@ -105,14 +118,14 @@ export default function MonthOrbit({ month, count, last, today, solved, value, o
 
           {hover > 0 && hover !== value && (
             <g key={hover} className="orbit-hover">
-              <circle cx={hoverX} cy={hoverY} r="10.5" fill={solved.has(hover) ? "var(--color-success)" : "var(--bg-hover)"} />
-              <text x={hoverX} y={hoverY} fontSize="11" fontWeight="650" fill={solved.has(hover) ? "var(--bg-secondary)" : "var(--text-primary)"}>{hover}</text>
+              <circle cx={hoverX} cy={hoverY} r="10.5" fill={solved.has(hover) ? "var(--gold)" : "var(--bg-hover)"} />
+              <text x={hoverX} y={hoverY} fontSize="11" fontWeight="650" fill={solved.has(hover) ? "var(--gold-ink)" : "var(--text-primary)"}>{hover}</text>
             </g>
           )}
 
           <g style={{ ...move, transform: `rotate(${turn(value)}deg)`, transformOrigin: "120px 120px" }}>
             <g style={{ ...move, transform: `rotate(${-turn(value)}deg)`, transformOrigin: `120px ${CENTRE - RADIUS}px` }}>
-              <circle cx={CENTRE} cy={CENTRE - RADIUS} r={dragging ? 14 : 12} fill={planet[0]} stroke="var(--bg-secondary)" strokeWidth="3" style={{ transition: "r 0.2s var(--ease), fill 0.2s" }} />
+              <circle cx={CENTRE} cy={CENTRE - RADIUS} r={dragging ? 14 : 12} fill={planet[0]} stroke="var(--bg-primary)" strokeWidth="3" style={{ transition: "r 0.2s var(--ease), fill 0.2s" }} />
               <text x={CENTRE} y={CENTRE - RADIUS} fontSize="11.5" fontWeight="700" fill={planet[1]}>{value}</text>
             </g>
           </g>

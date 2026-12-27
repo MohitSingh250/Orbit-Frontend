@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 260" width="420" height="260" role="img" aria-label="Block on a slope joined over a pulley to a hanging block" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M40 225 L280 225 L280 45Z" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M85 225A45 45 0 0 0 76 198" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="104" y="213" fill="#808080" text-anchor="middle" font-size="15">37°</text>
+<path d="M136 153 L180 120 L158.4 91.2 L114.4 124.2Z" fill="none" stroke="#f97316" stroke-width="2"/>
+<text x="146.8" y="127.4" fill="#f97316" text-anchor="middle" font-size="15">A</text>
+<text x="114.4" y="91.2" fill="#808080" text-anchor="middle" font-size="15">5 kg</text>
+<circle cx="292" cy="33" r="14" fill="none" stroke="#808080" stroke-width="2"/>
+<circle cx="292" cy="33" r="2.5" fill="#808080"/>
+<path d="M280 45 L292 33" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M169.2 105.6 L283.6 21.8" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M306 33 L306 140" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M286 140 L326 140 L326 180 L286 180Z" fill="none" stroke="#f97316" stroke-width="2"/>
+<text x="306" y="165" fill="#f97316" text-anchor="middle" font-size="15">B</text>
+<text x="336" y="165" fill="#808080" text-anchor="start" font-size="15">5 kg</text>
+</svg>

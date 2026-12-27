@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 385 250" width="385" height="250" role="img" aria-label="P-V graph with the cycle A, B, C" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M50 205 L314 205" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M320.0 205.0 L311.8 201.3 L311.8 208.7Z" fill="#808080"/>
+<path d="M50 205 L50 23.8" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M50.0 17.8 L46.3 26.0 L53.7 26.0Z" fill="#808080"/>
+<text x="327" y="210" fill="#808080" text-anchor="start" font-size="15">V in L</text>
+<text x="58" y="25.8" fill="#808080" text-anchor="start" font-size="15">P in 10⁵ Pa</text>
+<path d="M125 201 L125 209" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="125" y="225" fill="#808080" text-anchor="middle" font-size="15">1</text>
+<path d="M46 153 L54 153" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="38" y="158" fill="#808080" text-anchor="middle" font-size="15">1</text>
+<path d="M275 201 L275 209" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="275" y="225" fill="#808080" text-anchor="middle" font-size="15">3</text>
+<path d="M46 49 L54 49" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="38" y="54" fill="#808080" text-anchor="middle" font-size="15">3</text>
+<path d="M50 153 L125 153" fill="none" stroke="#808080" stroke-width="1.2" stroke-dasharray="4 5"/>
+<path d="M50 49 L275 49" fill="none" stroke="#808080" stroke-width="1.2" stroke-dasharray="4 5"/>
+<path d="M125 153 L198.819 101.819" fill="none" stroke="#f97316" stroke-width="2.2"/>
+<path d="M203.8 98.4 L194.9 100.1 L199.1 106.1Z" fill="#f97316"/>
+<path d="M200 101 L275 49" fill="none" stroke="#f97316" stroke-width="2.2"/>
+<path d="M275 49 L275 100.2" fill="none" stroke="#f97316" stroke-width="2.2"/>
+<path d="M275.0 106.2 L278.7 98.0 L271.3 98.0Z" fill="#f97316"/>
+<path d="M275 101 L275 153" fill="none" stroke="#f97316" stroke-width="2.2"/>
+<path d="M275 153 L198.5 153" fill="none" stroke="#f97316" stroke-width="2.2"/>
+<path d="M192.5 153.0 L200.7 156.7 L200.7 149.3Z" fill="#f97316"/>
+<path d="M200 153 L125 153" fill="none" stroke="#f97316" stroke-width="2.2"/>
+<text x="115" y="145" fill="#808080" text-anchor="middle" font-size="15">A</text>
+<text x="289" y="53" fill="#808080" text-anchor="middle" font-size="15">B</text>
+<text x="289" y="158" fill="#808080" text-anchor="middle" font-size="15">C</text>
+</svg>

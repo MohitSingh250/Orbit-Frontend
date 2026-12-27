@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 170" width="520" height="170" role="img" aria-label="Main scale and vernier scale of calipers" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M20 80 L500 80" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M30 80 L30 54" fill="none" stroke="#808080" stroke-width="1.6"/>
+<text x="30" y="44" fill="#808080" text-anchor="middle" font-size="15">2.0</text>
+<path d="M56 80 L56 67" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M82 80 L82 67" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M108 80 L108 67" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M134 80 L134 67" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M160 80 L160 60" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M186 80 L186 67" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M212 80 L212 67" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M238 80 L238 67" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M264 80 L264 67" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M290 80 L290 54" fill="none" stroke="#808080" stroke-width="1.6"/>
+<text x="290" y="44" fill="#808080" text-anchor="middle" font-size="15">3.0</text>
+<path d="M316 80 L316 67" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M342 80 L342 67" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M368 80 L368 67" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M394 80 L394 67" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M420 80 L420 60" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M446 80 L446 67" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M472 80 L472 67" fill="none" stroke="#808080" stroke-width="1.6"/>
+<text x="160" y="50" fill="#808080" text-anchor="middle" font-size="15">2.5</text>
+<text x="420" y="50" fill="#808080" text-anchor="middle" font-size="15">3.5</text>
+<text x="500" y="28" fill="#808080" text-anchor="end" font-size="13">main scale in cm</text>
+<path d="M115.6 80 L115.6 128 L369.6 128 L369.6 80" fill="none" stroke="#f97316" stroke-width="1.6"/>
+<path d="M123.6 80 L123.6 102" fill="none" stroke="#f97316" stroke-width="1.6"/>
+<text x="123.6" y="120" fill="#f97316" text-anchor="middle" font-size="15">0</text>
+<path d="M147 80 L147 93" fill="none" stroke="#f97316" stroke-width="1.6"/>
+<path d="M170.4 80 L170.4 93" fill="none" stroke="#f97316" stroke-width="1.6"/>
+<path d="M193.8 80 L193.8 93" fill="none" stroke="#f97316" stroke-width="1.6"/>
+<path d="M217.2 80 L217.2 93" fill="none" stroke="#f97316" stroke-width="1.6"/>
+<path d="M240.6 80 L240.6 102" fill="none" stroke="#f97316" stroke-width="1.6"/>
+<text x="240.6" y="120" fill="#f97316" text-anchor="middle" font-size="15">5</text>
+<path d="M264 80 L264 93" fill="none" stroke="#f97316" stroke-width="1.6"/>
+<path d="M287.4 80 L287.4 93" fill="none" stroke="#f97316" stroke-width="1.6"/>
+<path d="M310.8 80 L310.8 93" fill="none" stroke="#f97316" stroke-width="1.6"/>
+<path d="M334.2 80 L334.2 93" fill="none" stroke="#f97316" stroke-width="1.6"/>
+<path d="M357.6 80 L357.6 102" fill="none" stroke="#f97316" stroke-width="1.6"/>
+<text x="357.6" y="120" fill="#f97316" text-anchor="middle" font-size="15">10</text>
+<text x="240.6" y="150" fill="#f97316" text-anchor="middle" font-size="13">vernier scale</text>
+</svg>

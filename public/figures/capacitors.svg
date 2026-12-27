@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 240" width="430" height="240" role="img" aria-label="Four capacitors and a battery" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M50 50 L50 121" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M50 129 L50 200" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M65 121 L35 121" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M58 129 L42 129" fill="none" stroke="#808080" stroke-width="4"/>
+<text x="74" y="130" fill="#808080" text-anchor="start" font-size="15">12 V</text>
+<path d="M50 50 L116 50" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M124 50 L190 50" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M116 37 L116 63" fill="none" stroke="#808080" stroke-width="2.6"/>
+<path d="M124 37 L124 63" fill="none" stroke="#808080" stroke-width="2.6"/>
+<text x="120" y="30" fill="#808080" text-anchor="middle" font-size="15">6 µF</text>
+<path d="M190 50 L370 50" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M50 200 L370 200" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M230 50 L230 121" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M230 129 L230 200" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M243 121 L217 121" fill="none" stroke="#808080" stroke-width="2.6"/>
+<path d="M243 129 L217 129" fill="none" stroke="#808080" stroke-width="2.6"/>
+<text x="250" y="130" fill="#808080" text-anchor="start" font-size="15">4 µF</text>
+<path d="M370 50 L370 83.5" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M370 91.5 L370 125" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M383 83.5 L357 83.5" fill="none" stroke="#808080" stroke-width="2.6"/>
+<path d="M383 91.5 L357 91.5" fill="none" stroke="#808080" stroke-width="2.6"/>
+<text x="350" y="92.5" fill="#808080" text-anchor="end" font-size="15">3 µF</text>
+<path d="M370 125 L370 158.5" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M370 166.5 L370 200" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M383 158.5 L357 158.5" fill="none" stroke="#808080" stroke-width="2.6"/>
+<path d="M383 166.5 L357 166.5" fill="none" stroke="#808080" stroke-width="2.6"/>
+<text x="350" y="167.5" fill="#808080" text-anchor="end" font-size="15">6 µF</text>
+<path d="M190 50 L230 50" fill="none" stroke="#808080" stroke-width="2"/>
+<circle cx="230" cy="50" r="3.5" fill="#808080"/>
+<circle cx="230" cy="200" r="3.5" fill="#808080"/>
+</svg>

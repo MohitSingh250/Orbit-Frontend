@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 260" width="380" height="260" role="img" aria-label="Right-angled prism with a drop of liquid on its long face" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M110 40 L110 220 L290 220Z" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M110 204 L126 204 L126 220" fill="none" stroke="#808080" stroke-width="1.4"/>
+<path d="M176 106 A34 34 0 0 1 224 154 Z" fill="none" stroke="#f97316" stroke-width="1.8"/>
+<text x="240" y="112" fill="#f97316" text-anchor="start" font-size="15">liquid</text>
+<path d="M30 130 L79 130" fill="none" stroke="#f97316" stroke-width="2.2"/>
+<path d="M85.0 130.0 L76.8 126.3 L76.8 133.7Z" fill="#f97316"/>
+<path d="M80 130 L200 130" fill="none" stroke="#f97316" stroke-width="2.2"/>
+<path d="M200 130 L200 184" fill="none" stroke="#f97316" stroke-width="2.2"/>
+<path d="M200.0 190.0 L203.7 181.8 L196.3 181.8Z" fill="#f97316"/>
+<path d="M200 185 L200 220" fill="none" stroke="#f97316" stroke-width="2.2"/>
+<path d="M200 220 L200 244" fill="none" stroke="#f97316" stroke-width="2.2"/>
+<path d="M200.0 250.0 L203.7 241.8 L196.3 241.8Z" fill="#f97316"/>
+<path d="M200 130 L158 172" fill="none" stroke="#808080" stroke-width="1.2" stroke-dasharray="4 5"/>
+<text x="102" y="58" fill="#808080" text-anchor="end" font-size="13">45°</text>
+<text x="250" y="212" fill="#808080" text-anchor="middle" font-size="13">45°</text>
+<text x="140" y="195" fill="#808080" text-anchor="start" font-size="13">n = 1.6</text>
+</svg>

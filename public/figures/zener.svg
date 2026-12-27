@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="Zener diode circuit" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M60 45 L111 45" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M159 45 L210 45" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M111 45 L115 38 L123 52 L131 38 L139 52 L147 38 L155 52 L159 45" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="135" y="31" fill="#808080" text-anchor="middle" font-size="15">500 Ω</text>
+<path d="M210 45 L330 45" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M60 45 L60 113.5" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M60 121.5 L60 190" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M75 113.5 L45 113.5" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M68 121.5 L52 121.5" fill="none" stroke="#808080" stroke-width="4"/>
+<text x="84" y="122.5" fill="#808080" text-anchor="start" font-size="15">20 V</text>
+<path d="M60 190 L330 190" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M210 190 L210 127.5" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M210 107.5 L210 45" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M200 127.5 L220 127.5 L210 107.5Z" fill="none" stroke="#f97316" stroke-width="2"/>
+<path d="M196 112.5 L200 107.5 L220 107.5 L224 102.5" fill="none" stroke="#f97316" stroke-width="2.6"/>
+<text x="230" y="122" fill="#808080" text-anchor="start" font-size="15">8 V</text>
+<path d="M330 45 L330 93.5" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M330 141.5 L330 190" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M330 93.5 L337 97.5 L323 105.5 L337 113.5 L323 121.5 L337 129.5 L323 137.5 L330 141.5" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="344" y="122.5" fill="#808080" text-anchor="start" font-size="15">1 kΩ</text>
+<circle cx="210" cy="45" r="3.5" fill="#808080"/>
+<circle cx="210" cy="190" r="3.5" fill="#808080"/>
+</svg>

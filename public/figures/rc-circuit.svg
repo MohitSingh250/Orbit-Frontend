@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="Battery, switch, resistors and a capacitor" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M50 45 L80 45" fill="none" stroke="#808080" stroke-width="2"/>
+<circle cx="80" cy="45" r="3.5" fill="#808080"/>
+<path d="M80 45 L108 28" fill="none" stroke="#f97316" stroke-width="2.6"/>
+<circle cx="114" cy="45" r="3.5" fill="#808080"/>
+<text x="97" y="20" fill="#808080" text-anchor="middle" font-size="15">S</text>
+<path d="M114 45 L148 45" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M196 45 L230 45" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M148 45 L152 38 L160 52 L168 38 L176 52 L184 38 L192 52 L196 45" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="172" y="31" fill="#808080" text-anchor="middle" font-size="15">2 Ω</text>
+<path d="M50 45 L50 113.5" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M50 121.5 L50 190" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M65 113.5 L35 113.5" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M58 121.5 L42 121.5" fill="none" stroke="#808080" stroke-width="4"/>
+<text x="74" y="122.5" fill="#808080" text-anchor="start" font-size="15">12 V</text>
+<path d="M50 190 L350 190" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M230 45 L350 45" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M230 45 L230 93.5" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M230 141.5 L230 190" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M230 93.5 L237 97.5 L223 105.5 L237 113.5 L223 121.5 L237 129.5 L223 137.5 L230 141.5" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="244" y="122.5" fill="#808080" text-anchor="start" font-size="15">4 Ω</text>
+<path d="M350 45 L350 76" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M350 84 L350 115" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M363 76 L337 76" fill="none" stroke="#808080" stroke-width="2.6"/>
+<path d="M363 84 L337 84" fill="none" stroke="#808080" stroke-width="2.6"/>
+<text x="330" y="85" fill="#808080" text-anchor="end" font-size="15">3 µF</text>
+<path d="M350 115 L350 128.5" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M350 176.5 L350 190" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M350 128.5 L357 132.5 L343 140.5 L357 148.5 L343 156.5 L357 164.5 L343 172.5 L350 176.5" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="364" y="157.5" fill="#808080" text-anchor="start" font-size="15">4 Ω</text>
+<circle cx="230" cy="45" r="3.5" fill="#808080"/>
+<circle cx="230" cy="190" r="3.5" fill="#808080"/>
+</svg>

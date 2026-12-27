@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 475 260" width="475" height="260" role="img" aria-label="Force-position graph" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M60 125 L394 125" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M400.0 125.0 L391.8 121.3 L391.8 128.7Z" fill="#808080"/>
+<path d="M60 229 L60 19" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M60.0 13.0 L56.3 21.2 L63.7 21.2Z" fill="#808080"/>
+<text x="407" y="130" fill="#808080" text-anchor="start" font-size="15">x in m</text>
+<text x="68" y="21" fill="#808080" text-anchor="start" font-size="15">F in N</text>
+<path d="M128 121 L128 129" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="128" y="145" fill="#808080" text-anchor="middle" font-size="15">2</text>
+<path d="M230 121 L230 129" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="230" y="145" fill="#808080" text-anchor="middle" font-size="15">5</text>
+<path d="M298 121 L298 129" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="290" y="145" fill="#808080" text-anchor="middle" font-size="15">7</text>
+<path d="M366 121 L366 129" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="366" y="115" fill="#808080" text-anchor="middle" font-size="15">9</text>
+<path d="M56 45 L64 45" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="50" y="50" fill="#808080" text-anchor="end" font-size="15">10</text>
+<path d="M56 205 L64 205" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="50" y="210" fill="#808080" text-anchor="end" font-size="15">−10</text>
+<path d="M60 45 L128 45 L128 125" fill="none" stroke="#808080" stroke-width="1.2" stroke-dasharray="4 5"/>
+<path d="M230 45 L230 125" fill="none" stroke="#808080" stroke-width="1.2" stroke-dasharray="4 5"/>
+<path d="M60 205 L366 205 L366 125" fill="none" stroke="#808080" stroke-width="1.2" stroke-dasharray="4 5"/>
+<path d="M60 125 L128 45 L230 45 L366 205" fill="none" stroke="#f97316" stroke-width="2.6"/>
+</svg>

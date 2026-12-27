@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" width="400" height="240" role="img" aria-label="Battery with two diode branches" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M60 45 L101 45" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M149 45 L190 45" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M101 45 L105 38 L113 52 L121 38 L129 52 L137 38 L145 52 L149 45" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="125" y="31" fill="#808080" text-anchor="middle" font-size="15">2 Ω</text>
+<path d="M190 45 L340 45" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M60 45 L60 118.5" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M60 126.5 L60 200" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M75 118.5 L45 118.5" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M68 126.5 L52 126.5" fill="none" stroke="#808080" stroke-width="4"/>
+<text x="84" y="127.5" fill="#808080" text-anchor="start" font-size="15">10 V</text>
+<path d="M60 200 L340 200" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M210 45 L210 70" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M210 90 L210 115" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M220 70 L200 70 L210 90Z" fill="none" stroke="#f97316" stroke-width="2"/>
+<path d="M220 90 L200 90" fill="none" stroke="#f97316" stroke-width="2.6"/>
+<path d="M210 115 L210 133.5" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M210 181.5 L210 200" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M210 133.5 L217 137.5 L203 145.5 L217 153.5 L203 161.5 L217 169.5 L203 177.5 L210 181.5" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="224" y="162.5" fill="#808080" text-anchor="start" font-size="15">3 Ω</text>
+<path d="M340 115 L340 90" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M340 70 L340 45" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M330 90 L350 90 L340 70Z" fill="none" stroke="#f97316" stroke-width="2"/>
+<path d="M330 70 L350 70" fill="none" stroke="#f97316" stroke-width="2.6"/>
+<path d="M340 115 L340 133.5" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M340 181.5 L340 200" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M340 133.5 L347 137.5 L333 145.5 L347 153.5 L333 161.5 L347 169.5 L333 177.5 L340 181.5" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="354" y="162.5" fill="#808080" text-anchor="start" font-size="15">6 Ω</text>
+<path d="M190 45 L210 45" fill="none" stroke="#808080" stroke-width="2"/>
+<circle cx="210" cy="45" r="3.5" fill="#808080"/>
+<circle cx="210" cy="200" r="3.5" fill="#808080"/>
+</svg>

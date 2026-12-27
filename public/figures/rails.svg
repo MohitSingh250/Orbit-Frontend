@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 220" width="440" height="220" role="img" aria-label="A rod slides on two rails between two resistors" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M60 40 L380 40" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M60 180 L380 180" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M60 40 L60 86" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M60 134 L60 180" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M60 86 L67 90 L53 98 L67 106 L53 114 L67 122 L53 130 L60 134" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="44" y="115" fill="#808080" text-anchor="end" font-size="15">2 Ω</text>
+<path d="M380 40 L380 86" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M380 134 L380 180" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M380 86 L387 90 L373 98 L387 106 L373 114 L387 122 L373 130 L380 134" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="396" y="115" fill="#808080" text-anchor="start" font-size="15">3 Ω</text>
+<path d="M215 30 L215 190" fill="none" stroke="#f97316" stroke-width="5"/>
+<path d="M215 110 L279 110" fill="none" stroke="#f97316" stroke-width="2.2"/>
+<path d="M285.0 110.0 L276.8 106.3 L276.8 113.7Z" fill="#f97316"/>
+<text x="290" y="100" fill="#f97316" text-anchor="start" font-size="15">4 m/s</text>
+<path d="M105 63 L115 73" fill="none" stroke="#808080" stroke-width="1.4"/>
+<path d="M105 73 L115 63" fill="none" stroke="#808080" stroke-width="1.4"/>
+<path d="M105 147 L115 157" fill="none" stroke="#808080" stroke-width="1.4"/>
+<path d="M105 157 L115 147" fill="none" stroke="#808080" stroke-width="1.4"/>
+<path d="M155 63 L165 73" fill="none" stroke="#808080" stroke-width="1.4"/>
+<path d="M155 73 L165 63" fill="none" stroke="#808080" stroke-width="1.4"/>
+<path d="M155 147 L165 157" fill="none" stroke="#808080" stroke-width="1.4"/>
+<path d="M155 157 L165 147" fill="none" stroke="#808080" stroke-width="1.4"/>
+<path d="M260 63 L270 73" fill="none" stroke="#808080" stroke-width="1.4"/>
+<path d="M260 73 L270 63" fill="none" stroke="#808080" stroke-width="1.4"/>
+<path d="M260 147 L270 157" fill="none" stroke="#808080" stroke-width="1.4"/>
+<path d="M260 157 L270 147" fill="none" stroke="#808080" stroke-width="1.4"/>
+<path d="M320 63 L330 73" fill="none" stroke="#808080" stroke-width="1.4"/>
+<path d="M320 73 L330 63" fill="none" stroke="#808080" stroke-width="1.4"/>
+<path d="M320 147 L330 157" fill="none" stroke="#808080" stroke-width="1.4"/>
+<path d="M320 157 L330 147" fill="none" stroke="#808080" stroke-width="1.4"/>
+<path d="M135 110 L135 50" fill="none" stroke="#808080" stroke-width="1.2"/>
+<path d="M135.0 44.0 L131.3 52.2 L138.7 52.2Z" fill="#808080"/>
+<path d="M135 110 L135 170" fill="none" stroke="#808080" stroke-width="1.2"/>
+<path d="M135.0 176.0 L138.7 167.8 L131.3 167.8Z" fill="#808080"/>
+<text x="142" y="115" fill="#808080" text-anchor="start" font-size="13">0.5 m</text>
+</svg>

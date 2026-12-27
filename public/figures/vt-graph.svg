@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 495 260" width="495" height="260" role="img" aria-label="Velocity-time graph" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M55 125 L423.4 125" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M429.4 125.0 L421.2 121.3 L421.2 128.7Z" fill="#808080"/>
+<path d="M55 235 L55 16" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M55.0 10.0 L51.3 18.2 L58.7 18.2Z" fill="#808080"/>
+<text x="436.4" y="130" fill="#808080" text-anchor="start" font-size="15">t in s</text>
+<text x="63" y="18" fill="#808080" text-anchor="start" font-size="15">v in m/s</text>
+<path d="M151 121 L151 129" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="151" y="145" fill="#808080" text-anchor="middle" font-size="15">4</text>
+<path d="M295 121 L295 129" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="295" y="145" fill="#808080" text-anchor="middle" font-size="15">10</text>
+<path d="M343 121 L343 129" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="335" y="145" fill="#808080" text-anchor="middle" font-size="15">12</text>
+<path d="M391 121 L391 129" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="391" y="115" fill="#808080" text-anchor="middle" font-size="15">14</text>
+<path d="M51 45 L59 45" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="45" y="50" fill="#808080" text-anchor="end" font-size="15">8</text>
+<path d="M51 205 L59 205" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="45" y="210" fill="#808080" text-anchor="end" font-size="15">−8</text>
+<path d="M55 45 L151 45" fill="none" stroke="#808080" stroke-width="1.2" stroke-dasharray="4 5"/>
+<path d="M151 45 L151 125" fill="none" stroke="#808080" stroke-width="1.2" stroke-dasharray="4 5"/>
+<path d="M295 45 L295 125" fill="none" stroke="#808080" stroke-width="1.2" stroke-dasharray="4 5"/>
+<path d="M55 205 L391 205 L391 125" fill="none" stroke="#808080" stroke-width="1.2" stroke-dasharray="4 5"/>
+<path d="M55 125 L151 45 L295 45 L391 205" fill="none" stroke="#f97316" stroke-width="2.6"/>
+</svg>

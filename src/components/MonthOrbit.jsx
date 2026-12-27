@@ -70,7 +70,7 @@ export default function MonthOrbit({ month, count, last, today, solved, value, o
   const [hoverX, hoverY] = place(hover, RADIUS);
 
   return (
-    <div className="relative mx-auto w-full max-w-[290px] aspect-square select-none">
+    <div className="relative mx-auto w-full aspect-square select-none">
       <div
         role="slider" tabIndex={0} aria-label={label} aria-valuemin={1} aria-valuemax={last} aria-valuenow={value} aria-valuetext={valueText}
         onKeyDown={onKeyDown} className="absolute inset-0 rounded-full"
@@ -138,7 +138,7 @@ export default function MonthOrbit({ month, count, last, today, solved, value, o
           />
         </svg>
       </div>
-      <div className="absolute inset-0 m-auto w-[130px] h-[130px] flex flex-col items-center justify-center text-center pointer-events-none">{children}</div>
+      <div className="absolute inset-0 m-auto w-[50%] h-[50%]" style={{ "--turn": `${turn(value) / 2}deg` }}>{children}</div>
     </div>
   );
 }

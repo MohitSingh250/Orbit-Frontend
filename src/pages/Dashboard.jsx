@@ -41,7 +41,7 @@ export default function Dashboard() {
       <ProfileView
         data={data}
         streak={streak}
-        action={<button onClick={() => setShowEdit(true)} className="btn btn-secondary">Edit profile</button>}
+        action={<button onClick={() => setShowEdit(true)} className="btn btn-secondary btn-sm">Edit profile</button>}
       />
       {showEdit && (
         <EditProfileModal user={data} onClose={() => setShowEdit(false)} onUpdated={(updated) => setData((prev) => ({ ...prev, ...updated }))} />

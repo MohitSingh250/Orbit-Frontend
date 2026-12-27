@@ -1,59 +1,48 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { CalendarDays, Crown, Github, Globe, Linkedin, MapPin } from "lucide-react";
-import Avatar from "../Avatar";
+import { CalendarDays, Eye, FileText, Github, Globe, Linkedin, MapPin, MessageSquare, Star } from "lucide-react";
 import Bar from "../ui/Bar";
 import Difficulty from "../ui/Difficulty";
-import OrbitRing from "../ui/OrbitRing";
 import Page from "../ui/Page";
 import { subjectName, subjectStyle } from "../../utils/subjects";
 import BadgeCard from "./BadgeCard";
 import CardHead from "./CardHead";
 import ContestCard from "./ContestCard";
+import Pass from "./Pass";
 import RecentActivity from "./RecentActivity";
 import SolarSystem from "./SolarSystem";
 import YearCard from "./YearCard";
 
 const LEVELS = ["easy", "medium", "hard"];
-const TOPICS_SHOWN = 14;
+const TOPICS_SHOWN = 6;
 const capital = (word) => word[0].toUpperCase() + word.slice(1);
 const byCorrect = ([, a], [, b]) => b.correct - a.correct;
 
-/** Who this is. The ring around the picture is the share of all problems that is solved. */
-function ProfileHead({ data, action }) {
-  const links = [["GitHub", data.github, Github], ["LinkedIn", data.linkedin, Linkedin], ["Website", data.website, Globe]].filter(([, url]) => /^https?:/i.test(url || ""));
-  const all = (data.totalEasy || 0) + (data.totalMedium || 0) + (data.totalHard || 0);
-  const community = [["reputation", data.reputation], ["solutions", data.solutions], ["discussions", data.discuss], ["profile views", data.views]];
-  const meta = "inline-flex items-center gap-1.5 min-w-0";
-
+/** Where to find the student, when they joined and what they are good at. */
+function About({ data }) {
+  const links = [[Github, "GitHub", data.github], [Linkedin, "LinkedIn", data.linkedin], [Globe, "Website", data.website]].filter(([, , url]) => /^https?:/i.test(url || ""));
+  const row = "flex items-center gap-2.5 min-w-0";
   return (
-    <header className="card p-6 sm:p-8 flex flex-wrap sm:flex-nowrap items-start gap-x-7 gap-y-5">
-      <OrbitRing value={(data.totalSolved || 0) / (all || 1)} size={116} stroke={4} label={`${data.totalSolved || 0} of ${all} problems solved`}>
-        <Avatar src={data.avatar} className="w-[92px] h-[92px] rounded-full object-cover" />
-      </OrbitRing>
-      <div className="flex-1 min-w-[220px]">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <h1 className="text-[28px] md:text-[34px] leading-tight break-all">{data.username}</h1>
-          {data.isPremium && <Crown size={18} className="text-brand-text" aria-label="Premium member" />}
-          {data.tier && <span className="tag">{data.tier}</span>}
-        </div>
-        {data.about && <p className="mt-1 max-w-[62ch] text-muted whitespace-pre-line break-words">{data.about}</p>}
-        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
-          {data.location && <span className={meta}><MapPin size={15} /> {data.location}</span>}
-          {data.joinedAt && <span className={meta}><CalendarDays size={15} /> Joined {new Date(data.joinedAt).toLocaleDateString("en-IN", { month: "long", year: "numeric" })}</span>}
-          {links.map(([label, url, Icon]) => (
-            <a key={label} href={url} target="_blank" rel="noopener noreferrer" className={`${meta} hover:text-ink`}>
-              <Icon size={15} aria-label={label} /> <span className="truncate max-w-[220px]">{url.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "")}</span>
-            </a>
-          ))}
-        </div>
-        {data.skills?.length > 0 && <div className="mt-4 flex flex-wrap gap-1.5">{data.skills.map((skill) => <span key={skill} className="tag">{skill}</span>)}</div>}
-        <ul className="mt-5 pt-5 border-t border-line-soft flex flex-wrap gap-x-7 gap-y-1.5 text-sm text-muted">
-          {community.map(([label, value]) => <li key={label}><b className="font-semibold text-ink">{(value || 0).toLocaleString("en-IN")}</b> {label}</li>)}
-        </ul>
-      </div>
-      {action}
-    </header>
+    <section className="space-y-2.5 text-sm text-muted">
+      {data.location && <p className={row}><MapPin size={15} className="shrink-0" /> {data.location}</p>}
+      {data.joinedAt && <p className={row}><CalendarDays size={15} className="shrink-0" /> Joined {new Date(data.joinedAt).toLocaleDateString("en-IN", { month: "long", year: "numeric" })}</p>}
+      {links.map(([Icon, label, url]) => (
+        <a key={label} href={url} target="_blank" rel="noopener noreferrer" className={`${row} hover:text-ink`}><Icon size={15} aria-label={label} className="shrink-0" /> <span className="truncate">{url.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "")}</span></a>
+      ))}
+      {data.skills?.length > 0 && <p className="pt-1 flex flex-wrap gap-1.5">{data.skills.map((skill) => <span key={skill} className="tag">{skill}</span>)}</p>}
+    </section>
+  );
+}
+
+function Community({ data }) {
+  const rows = [[Star, "Reputation", data.reputation], [Eye, "Profile views", data.views], [FileText, "Solutions", data.solutions], [MessageSquare, "Discussions", data.discuss]];
+  return (
+    <section>
+      <h2 className="mb-3 text-[15px]">Community</h2>
+      <dl className="space-y-2.5 text-sm">
+        {rows.map(([Icon, label, value]) => <div key={label} className="flex items-center gap-2.5"><Icon size={15} aria-hidden="true" className="text-brand-text" /><dt className="flex-1 text-muted">{label}</dt><dd className="font-semibold">{(value || 0).toLocaleString("en-IN")}</dd></div>)}
+      </dl>
+    </section>
   );
 }
 
@@ -74,6 +63,24 @@ function Subjects({ stats, accuracy }) {
           );
         })}
         {subjects.length === 0 && <li className="text-sm text-muted">Nothing attempted yet</li>}
+      </ul>
+    </section>
+  );
+}
+
+/** The topics with the most solved problems. */
+function Topics({ stats }) {
+  const [all, setAll] = useState(false);
+  const topics = Object.entries(stats || {}).filter(([topic, s]) => topic !== "Unknown" && s.correct > 0).sort(byCorrect);
+  return (
+    <section>
+      <div className="mb-2 flex items-center justify-between min-h-8">
+        <h2 className="text-[15px]">Topics{topics.length > 0 && <span className="ml-1.5 font-medium text-faint">{topics.length}</span>}</h2>
+        {topics.length > TOPICS_SHOWN && <button type="button" onClick={() => setAll(!all)} aria-expanded={all} aria-label={all ? "Show fewer topics" : "View all topics"} className="btn btn-ghost btn-sm -mr-3">{all ? "Show fewer" : "View all"}</button>}
+      </div>
+      <ul tabIndex={all ? 0 : undefined} aria-label="Topics solved" className={all ? "h-[180px] -mr-3 pr-3 overflow-y-auto" : ""}>
+        {(all ? topics : topics.slice(0, TOPICS_SHOWN)).map(([topic, { correct }]) => <li key={topic} className="h-[30px] flex items-center justify-between gap-3 text-sm"><span className="truncate text-muted">{topic}</span><b className="font-semibold">{correct}</b></li>)}
+        {topics.length === 0 && <li className="text-sm text-muted">No topics yet</li>}
       </ul>
     </section>
   );
@@ -104,35 +111,26 @@ function Solved({ data }) {
   );
 }
 
-/** The page body shared by the dashboard (own data) and public profiles. `action` is the button beside the name. */
+/** The page body shared by the dashboard (own data) and public profiles. `action` is the button beside the share button. */
 export default function ProfileView({ data, streak, action }) {
-  const [allTopics, setAllTopics] = useState(false);
-
-  const topics = Object.entries(data.topicStats || {}).filter(([topic, s]) => topic !== "Unknown" && s.correct > 0).sort(byCorrect);
-
+  const card = "card p-5 min-w-0 overflow-hidden";
   return (
-    <Page className="space-y-4">
-      <ProfileHead data={data} action={action} />
-
-      <section aria-label="Contests" className="card p-5 min-w-0 overflow-hidden"><ContestCard data={data} /></section>
-      <div className="card p-5 min-w-0 overflow-hidden"><YearCard userId={data._id} currentStreak={streak?.currentStreak} /></div>
-      <div className="card p-5 min-w-0 overflow-hidden"><BadgeCard badges={data.badges} upcoming={data.upcomingBadges} /></div>
-
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <section className="card p-5 min-w-0 overflow-hidden"><Solved data={data} /></section>
-        <div className="card p-5 min-w-0 overflow-hidden"><Subjects stats={data.subjectStats} accuracy={data.accuracy} /></div>
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px] items-start">
-        <div className="card overflow-hidden min-w-0"><RecentActivity userId={data._id} solved={data.solvedProblems} /></div>
-        <section className="card p-6">
-          <h2 className="mb-4 text-lg">Topics solved</h2>
-          <ul className="flex flex-wrap gap-2">
-            {(allTopics ? topics : topics.slice(0, TOPICS_SHOWN)).map(([topic, stats]) => <li key={topic} className="tag !py-1 !px-2.5 !text-[13px]">{topic} <span className="text-faint tabular-nums">{stats.correct}</span></li>)}
-            {topics.length === 0 && <li className="text-sm text-muted">No topics yet</li>}
-          </ul>
-          {topics.length > TOPICS_SHOWN && <button type="button" onClick={() => setAllTopics(!allTopics)} aria-expanded={allTopics} className="btn btn-ghost btn-sm mt-3 -ml-3">{allTopics ? "Show fewer" : `Show all ${topics.length}`}</button>}
-        </section>
+    <Page className="!pt-5 md:!pt-7">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[288px_minmax(0,1fr)] lg:grid-rows-[auto_1fr] items-start">
+        <Pass data={data} action={action} />
+        <div className="min-w-0 grid grid-cols-1 gap-3 md:grid-cols-2 lg:row-span-2">
+          <section aria-label="Contests" className={`${card} md:col-span-2`}><ContestCard data={data} /></section>
+          <section className={card}><Solved data={data} /></section>
+          <section className={card}><BadgeCard badges={data.badges} upcoming={data.upcomingBadges} /></section>
+          <div className={`${card} md:col-span-2`}><YearCard userId={data._id} currentStreak={streak?.currentStreak} /></div>
+          <div className="card min-w-0 overflow-hidden md:col-span-2"><RecentActivity userId={data._id} solved={data.solvedProblems} /></div>
+        </div>
+        <div className="card p-5 grid grid-cols-1 gap-y-5 gap-x-10 sm:max-lg:grid-cols-2 lg:[&>section+section]:pt-5 lg:[&>section+section]:border-t [&>section]:border-line-soft">
+          <About data={data} />
+          <Community data={data} />
+          <Subjects stats={data.subjectStats} accuracy={data.accuracy} />
+          <Topics stats={data.topicStats} />
+        </div>
       </div>
     </Page>
   );

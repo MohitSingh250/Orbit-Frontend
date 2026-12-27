@@ -27,7 +27,7 @@ export default function SubjectCards({ counts }) {
   }, []);
 
   return (
-    <div className="mt-8 grid md:grid-cols-3 gap-4 sm:gap-5">
+    <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
       {SUBJECTS.map(([name, text], i) => {
         const { color, Icon } = subjectStyle(name);
         const top = chapters?.filter((c) => c.subject === name).slice(0, SHOWN);

@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Check } from "lucide-react";
+import { Check, Minus } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "../api";
 import EmptyState from "../components/EmptyState";
@@ -19,6 +19,20 @@ const PLAN_TEXT = {
 };
 
 const BENEFITS = ["Open every Premium problem", "Earn 35 extra OrbitCoins with the weekly Premium mission"];
+
+// [What it is, free, Premium]
+const COMPARE = [
+  ["All problems without the Premium mark, with solutions", true, true],
+  ["Contests with a rank, a rating and all solutions", true, true],
+  ["Syllabus, study plans, quests and practice sets", true, true],
+  ["Revision list, mistake log and weekly report", true, true],
+  ["Problems marked Premium", false, true],
+  ["Weekly Premium mission for 35 OrbitCoins", false, true],
+];
+
+const Mark = ({ on }) => (on
+  ? <Check size={18} strokeWidth={3} className="mx-auto text-success" role="img" aria-label="Included" />
+  : <Minus size={18} className="mx-auto text-faint" role="img" aria-label="Not included" />);
 
 // Razorpay's checkout is loaded only when someone pays.
 const loadCheckout = () =>
@@ -128,6 +142,28 @@ export default function Premium() {
           )}
         </section>
       </div>
+
+      <section className="mt-14">
+        <h2 className="text-xl">What you get</h2>
+        <table className="card mt-5 w-full overflow-hidden border-separate border-spacing-0 text-left">
+          <thead>
+            <tr className="text-sm [&>th]:py-3.5 [&>th]:font-semibold [&>th]:border-b [&>th]:border-line">
+              <th scope="col" className="pl-5 sm:pl-7"><span className="sr-only">Part of Orbit</span></th>
+              <th scope="col" className="w-20 sm:w-36 text-center text-muted">Free</th>
+              <th scope="col" className="w-24 sm:w-40 text-center text-brand-text bg-brand/8">Premium</th>
+            </tr>
+          </thead>
+          <tbody>
+            {COMPARE.map(([name, free, paid]) => (
+              <tr key={name} className="[&>*]:border-b [&>*]:border-line-soft last:[&>*]:border-0">
+                <th scope="row" className="py-4 pl-5 sm:pl-7 pr-4 font-medium text-pretty">{name}</th>
+                <td><Mark on={free} /></td>
+                <td className="bg-brand/8"><Mark on={paid} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
     </Page>
   );
 }

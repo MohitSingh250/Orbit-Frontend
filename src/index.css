@@ -474,6 +474,30 @@
   .question-sheet { flex: 1; width: 100%; max-width: 808px; margin-inline: auto; padding: 24px 16px 48px; }
   @media (min-width: 640px) { .question-sheet { padding: clamp(28px, 6.5vh, 72px) 24px 64px; } }
 
+  /* The keys under a field for a number */
+  .pad-key { height: 50px; border: 1px solid var(--border-secondary); border-radius: 12px; background-color: var(--bg-tertiary); font-size: 19px; font-weight: 550; transition: background-color 0.12s, transform 0.12s; }
+  .pad-key:hover { background-color: var(--bg-hover); }
+  .pad-key:active { transform: scale(0.96); }
+
+  /* The place of the drawing under a question, or dotted paper for rough work */
+  .sheet { --stage: var(--bg-primary); flex: 1; display: flex; flex-direction: column; margin-top: 24px; border: 1px solid var(--border-secondary); border-radius: 16px; background-color: var(--stage); overflow: hidden; }
+  .sheet-paper { min-height: 360px; background-image: radial-gradient(circle, var(--border-primary) 1px, transparent 1.4px); background-size: 22px 22px; background-position: 0 -2px; }
+  .sheet-bar { display: flex; align-items: center; gap: 2px; min-height: 46px; padding: 0 8px; border-bottom: 1px solid var(--border-secondary); background-color: var(--stage); }
+  .sheet-tool { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; color: var(--text-secondary); transition: background-color 0.15s, color 0.15s; }
+  .sheet-tool:hover:not(:disabled) { background-color: var(--bg-tertiary); color: var(--text-primary); }
+  .sheet-tool[aria-pressed="true"] { background-color: var(--bg-hover); color: var(--text-primary); }
+  .sheet-tool:disabled { opacity: 0.35; }
+  .sheet-ink { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; touch-action: none; cursor: crosshair; }
+
+  /* The quiet drawing in the room under a short question */
+  .subject-art { display: none; }
+  @media (min-width: 1024px) {
+    .subject-art { display: block; position: relative; flex: 1; margin: 12px calc(-1 * clamp(22px, 2.2vw, 34px)) -28px 0; overflow: hidden; pointer-events: none; mask-image: linear-gradient(to top left, #000 30%, transparent 78%); }
+    .subject-art svg { position: absolute; right: 0; bottom: 0; width: min(620px, 92%); height: 100%; max-height: 460px; }
+    .subject-planet { animation: subject-way 60s linear infinite; }
+  }
+  @keyframes subject-way { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+
   /* The stage of a drawing in a question, and the line under it to go through its time. */
   .figure-stage { --stage: var(--bg-secondary); margin-top: 22px; padding: 14px 12px 10px; border: 1px solid var(--border-secondary); border-radius: 16px; background-color: var(--stage); }
   .scrub { flex: 1; min-width: 0; height: 24px; margin-right: 10px; appearance: none; background: none; cursor: pointer; }

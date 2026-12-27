@@ -11,7 +11,7 @@ const SAVE_AFTER = 700;
 const RETRY_EVERY = 3000;
 const HEARTBEAT_EVERY = 60000; // also brings news of extra time
 const GRACE = 25000; // the server accepts the last answers for 30 seconds after the end
-const SAVE_TEXT = { saved: "All answers saved", saving: "Saving…", failed: "Offline. Your answers will be sent when you are back." };
+const SAVE_TEXT = { saved: ["All answers saved", "bg-success"], saving: ["Saving…", "bg-brand"], failed: ["Not sent yet", "bg-danger"] };
 
 const pick = (questions, field) => Object.fromEntries(questions.map((q) => [q._id, q[field]]));
 const toLocalClock = ({ endsAt, serverNow }) => new Date(endsAt).getTime() + Date.now() - new Date(serverNow).getTime();
@@ -24,8 +24,8 @@ const readBackup = (key, sessionId) => {
   }
 };
 
-/** The running paper. The server holds the answers and the clock; this keeps both in step with the screen. */
-export default function ExamRoom({ contestId, paper, onReopen, onFinished }) {
+/** The running paper. The server holds the answers and the clock; this keeps both in step with the screen. `length` is the time of the contest. */
+export default function ExamRoom({ contestId, paper, length, onReopen, onFinished }) {
   const navigate = useNavigate();
   const { entryId, sessionId, virtual, questions } = paper;
   const backupKey = `contest-unsaved:${entryId}`;
@@ -190,7 +190,7 @@ export default function ExamRoom({ contestId, paper, onReopen, onFinished }) {
   return (
     <ExamScreen
       title={paper.title}
-      note={virtual ? "Virtual contest" : "Live contest"}
+      virtual={virtual}
       status={SAVE_TEXT[saveState]}
       notice={!virtual && away > 0 && `You left this page ${away === 1 ? "once" : `${away} times`}. The organisers can see that. Stay here until you submit.`}
       noCopy={!virtual}
@@ -198,6 +198,7 @@ export default function ExamRoom({ contestId, paper, onReopen, onFinished }) {
       answers={answers}
       marked={marked}
       endsAt={endsAt}
+      length={length}
       onQuestion={onQuestion}
       onAnswer={(problemId, answer) => {
         setAnswers((prev) => ({ ...prev, [problemId]: answer }));

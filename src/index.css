@@ -617,6 +617,36 @@
   .paper-bubbles > .h-\[7px\] { height: 7px; margin-block: 3.5px; }
   @media (max-width: 639px) { .paper-row { grid-template-columns: repeat(var(--subjects), minmax(0, 1fr)); } .paper-row > :last-child { grid-column: 3; grid-row: 1; } }
 
+  /* The paper of a contest while it is written. On wide screens: the question, its answer and the palette as cards side by side. */
+  .exam { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background-color: var(--bg-primary); color: var(--text-primary); }
+  .exam-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 12px; flex-shrink: 0; padding: 9px 14px; background-color: var(--bg-secondary); border-bottom: 1px solid var(--border-primary); }
+  .exam-subjects { grid-column: 1 / -1; grid-row: 2; }
+  .exam-body { display: flex; flex: 1; min-height: 0; }
+  .exam-main { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+  .exam-paper { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 16px 32px; }
+  .exam-answer { margin-top: 28px; }
+  .exam-paper .subject-art { display: none; }
+  .exam-foot { display: flex; align-items: center; gap: 8px; flex-shrink: 0; padding: 12px 14px; background-color: var(--bg-secondary); border-top: 1px solid var(--border-primary); }
+  .exam-palette { position: fixed; inset-block: 0; right: 0; z-index: 20; flex-direction: column; width: 324px; max-width: 88vw; background-color: var(--bg-secondary); border-left: 1px solid var(--border-primary); }
+  @media (min-width: 640px) { .exam-paper { padding: 24px 28px 40px; } }
+  @media (min-width: 1024px) {
+    .exam { gap: 12px; padding: 12px clamp(12px, 1.4vw, 22px); }
+    .exam-bar, .exam-foot, .exam-palette, .exam-paper { border: 1px solid var(--border-primary); border-radius: 18px; background-color: var(--bg-secondary); }
+    .exam-bar { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); min-height: 58px; padding: 6px 10px 6px 18px; }
+    .exam-subjects { grid-area: auto; }
+    .exam-body, .exam-main { gap: 12px; }
+    .exam-palette { position: static; width: 300px; overflow: hidden; }
+    .exam-paper { padding: 0; scrollbar-width: thin; }
+    .exam-answer { max-width: 620px; margin: 0; padding: 4px clamp(22px, 2.2vw, 34px) 28px; }
+    .exam-answer .option:not([data-state]) { background-color: var(--bg-primary); }
+  }
+  @media (min-width: 1280px) {
+    .exam-paper { display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 28vw, 480px); gap: 12px; overflow: visible; border: 0; border-radius: 0; background: none; }
+    .exam-card { max-width: none; border: 1px solid var(--border-primary); border-radius: 18px; background-color: var(--bg-secondary); overflow-y: auto; scrollbar-width: thin; }
+    .exam-answer { padding: 22px 22px 24px; }
+    .exam-paper .subject-art { display: block; min-height: 180px; }
+  }
+
   /* Tables */
   .table { width: 100%; font-size: 14px; text-align: left; }
   .table th { padding: 10px 14px; font-size: 13px; font-weight: 550; color: var(--text-tertiary); border-bottom: 1px solid var(--border-primary); white-space: nowrap; }

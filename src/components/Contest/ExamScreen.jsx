@@ -1,38 +1,51 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Bookmark, ChevronLeft, ChevronRight, Clock, LayoutGrid, LogOut, X } from "lucide-react";
-import CountdownTimer from "../CountdownTimer";
+import { useEffect, useMemo, useState } from "react";
+import { Bookmark, ChevronLeft, ChevronRight, LayoutGrid, LogOut } from "lucide-react";
 import Markdown from "../Markdown";
+import Bar from "../ui/Bar";
 import Modal from "../ui/Modal";
-import PaletteBubble from "./PaletteBubble";
-import { PALETTE_STATES, TYPE_LABEL, marksText } from "../../utils/contest";
+import Tabs from "../ui/Tabs";
+import SubjectArt from "../Workspace/SubjectArt";
+import ExamAnswer from "./ExamAnswer";
+import ExamClock from "./ExamClock";
+import ExamPalette from "./ExamPalette";
+import { PALETTE_STATES, TYPE_LABEL } from "../../utils/contest";
+import { plural } from "../../utils/format";
+import { subjectStyle } from "../../utils/subjects";
 
-const toggle = (value, id) => {
-  const chosen = value ? value.split(",") : [];
-  return (chosen.includes(id) ? chosen.filter((c) => c !== id) : [...chosen, id]).sort().join(",");
-};
+const subjectOf = (question) => question.subject || "Questions";
+
+/** What a question brings and costs. */
+function Marks({ question: { points, negativePoints, inputType } }) {
+  return (
+    <span className="question-fact ml-auto">
+      <span className="sr-only">Marks</span>
+      <b className="font-semibold text-success">+{points ?? 1}</b>
+      <b className={`font-semibold ${negativePoints ? "text-danger" : "text-faint"}`}>{negativePoints ? `−${negativePoints}` : 0}</b>
+      {inputType === "mcq_multi" && "partial marks"}
+    </span>
+  );
+}
 
 /**
- * The paper of a contest. `answers` and `marked` are objects by question id.
+ * The paper of a contest. `answers` and `marked` are objects by question id, `status` is [text, colour class].
  * `onQuestion` is told which question is on the screen.
  */
-export default function ExamScreen({ title, note, status, notice, questions, answers, marked, onAnswer, onMark, onQuestion, endsAt, onQuit, onSubmit, submitting, submitError, noCopy }) {
+export default function ExamScreen({ title, virtual, status, notice, questions, answers, marked, onAnswer, onMark, onQuestion, endsAt, length, onQuit, onSubmit, submitting, submitError, noCopy }) {
   const [index, setIndex] = useState(0);
   const [visited, setVisited] = useState({});
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [finishing, setFinishing] = useState(false);
-  const scroller = useRef(null);
   const question = questions[index];
 
   useEffect(() => {
     setVisited((prev) => (prev[question._id] ? prev : { ...prev, [question._id]: true }));
-    scroller.current?.scrollTo(0, 0);
     onQuestion(question._id);
   }, [question._id, onQuestion]);
 
   const groups = useMemo(() => {
     const bySubject = new Map();
     questions.forEach((q, i) => {
-      const subject = q.subject || "Questions";
+      const subject = subjectOf(q);
       if (!bySubject.has(subject)) bySubject.set(subject, []);
       bySubject.get(subject).push({ ...q, index: i });
     });
@@ -47,85 +60,57 @@ export default function ExamScreen({ title, note, status, notice, questions, ans
   const counts = Object.fromEntries(PALETTE_STATES.map((s) => [s.id, 0]));
   questions.forEach((q) => (counts[stateOf(q)] += 1));
   const answeredCount = counts.answered + counts.markedAnswered;
+  const markedCount = counts.marked + counts.markedAnswered;
+  const answeredIn = (list) => list.filter((q) => answers[q._id]).length;
 
   const go = (next) => {
     setIndex(Math.min(questions.length - 1, Math.max(0, next)));
     setPaletteOpen(false);
   };
   const last = index === questions.length - 1;
-  const subject = question.subject || "Questions";
-  const value = answers[question._id] || "";
-  const multi = question.inputType === "mcq_multi";
   const isMarked = Boolean(marked[question._id]);
 
   return (
-    <div onCopy={noCopy ? (e) => e.preventDefault() : undefined} className="fixed inset-0 z-[60] flex flex-col bg-canvas text-ink">
-      <header className="h-14 shrink-0 px-3 sm:px-5 flex items-center gap-2 sm:gap-3 bg-surface border-b border-line">
-        <div className="min-w-0 flex-1">
+    <div onCopy={noCopy ? (e) => e.preventDefault() : undefined} className="exam">
+      <header className="exam-bar">
+        <div className="min-w-0">
           <h1 className="text-[15px] leading-tight truncate">{title}</h1>
-          {(note || status) && <p className="text-[13px] leading-tight text-faint truncate">{[note, status].filter(Boolean).join(" · ")}</p>}
+          <p className="mt-0.5 flex items-center gap-1.5 text-[13px] leading-tight text-faint"><span aria-hidden="true" className={`w-1.5 h-1.5 shrink-0 rounded-full ${status[1]}`} /> <span className="truncate">{virtual && <span className="max-sm:hidden">Virtual contest. </span>}{status[0]}</span></p>
         </div>
-        <div className="flex items-center gap-2 h-9 px-3 rounded-[10px] bg-fill font-semibold" aria-label="Time left">
-          <Clock size={16} className="text-brand-text" /> <CountdownTimer target={endsAt} />
+        {groups.length > 1 && (
+          <Tabs
+            label="Subjects" active={subjectOf(question)} className="tab-pills exam-subjects"
+            tabs={groups.map(([name, list]) => [name, <>{name} <span className="text-xs text-faint tabular-nums">{answeredIn(list)}/{list.length}</span></>, subjectStyle(name).Icon])}
+            onChange={(name) => go(groups.find(([subject]) => subject === name)[1][0].index)}
+          />
+        )}
+        <div className="flex items-center justify-end gap-2">
+          <ExamClock endsAt={endsAt} length={length} />
+          <button onClick={() => setPaletteOpen(true)} aria-label="Question palette" className="lg:hidden icon-btn icon-btn-outline"><LayoutGrid size={18} /></button>
+          <button onClick={onQuit} className="hidden lg:inline-flex btn btn-sm btn-ghost"><LogOut size={15} /> Leave</button>
         </div>
-        <button onClick={() => setPaletteOpen(true)} aria-label="Question palette" className="lg:hidden icon-btn icon-btn-outline"><LayoutGrid size={18} /></button>
-        <button onClick={onQuit} className="hidden lg:inline-flex btn btn-sm btn-ghost"><LogOut size={15} /> Leave</button>
       </header>
-      {notice && <p role="status" className="shrink-0 px-3 sm:px-5 py-2 text-sm bg-medium/15 border-b border-line">{notice}</p>}
+      {notice && <p role="status" className="shrink-0 px-4 py-2 text-sm bg-medium/15 max-lg:border-b border-line lg:rounded-xl">{notice}</p>}
 
-      <div className="flex-1 flex min-h-0">
-        <main className="flex-1 min-w-0 flex flex-col">
-          {groups.length > 1 && (
-            <div role="tablist" aria-label="Subjects" className="shrink-0 flex px-1 sm:px-3 overflow-x-auto no-scrollbar bg-surface border-b border-line">
-              {groups.map(([name, list]) => (
-                <button key={name} role="tab" aria-selected={name === subject} onClick={() => go(list[0].index)} className="tab">
-                  {name} <span className="text-[13px] text-faint">{list.filter((q) => answers[q._id]).length}/{list.length}</span>
-                </button>
-              ))}
-            </div>
-          )}
-
-          <div ref={scroller} className="flex-1 overflow-y-auto">
-            <div key={question._id} className="animate-fade max-w-[760px] mx-auto p-4 sm:p-8">
-              <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 pb-4 mb-6 border-b border-line text-[13px] text-faint">
-                <h2 className="text-lg">Question {index + 1}</h2>
-                <span>{[question.section, TYPE_LABEL[question.inputType] || "Answer"].filter(Boolean).join(" · ")}</span>
-                <span className="sm:ml-auto">Marks <b className="font-semibold text-ink">{marksText(question)}</b></span>
+      <div className="exam-body">
+        <main className="exam-main">
+          <div key={question._id} className="exam-paper animate-fade">
+            <section aria-label="Question" className="question-body exam-card">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="question-fact">{TYPE_LABEL[question.inputType] || "Answer"}</span>
+                {question.section && <span className="question-fact max-sm:hidden">{question.section}</span>}
+                <Marks question={question} />
               </div>
-
-              <Markdown className="text-base sm:text-[17px] leading-relaxed mb-8">{question.statement}</Markdown>
-
-              {question.inputType.startsWith("mcq") ? (
-                <div role={multi ? "group" : "radiogroup"} aria-label="Options" className="space-y-2.5">
-                  {multi && <p className="hint">Choose every correct option.</p>}
-                  {question.options?.map((option) => {
-                    const chosen = multi ? value.split(",").includes(option.id) : value === option.id;
-                    return (
-                      <button
-                        key={option.id} role={multi ? "checkbox" : "radio"} aria-checked={chosen} data-state={chosen ? "chosen" : undefined}
-                        onClick={() => onAnswer(question._id, multi ? toggle(value, option.id) : option.id)} className="option"
-                      >
-                        <span className={`bubble ${multi ? "!rounded-[8px]" : ""}`}>{String(option.id).toUpperCase()}</span>
-                        <span className="min-w-0"><Markdown inline>{option.text}</Markdown></span>
-                      </button>
-                    );
-                  })}
-                </div>
-              ) : (
-                <label className="block max-w-sm">
-                  <span className="label">{question.inputType === "numeric" ? "Type a number" : "Type your answer"}</span>
-                  <input
-                    value={value} onChange={(e) => onAnswer(question._id, e.target.value)}
-                    inputMode={question.inputType === "numeric" ? "decimal" : "text"} autoComplete="off" spellCheck="false"
-                    className="input min-h-[52px] !text-lg font-semibold"
-                  />
-                </label>
-              )}
-              {value && <button onClick={() => onAnswer(question._id, "")} className="mt-3 -ml-3 btn btn-sm btn-ghost">Clear answer</button>}
-            </div>
+              <h2 className="mt-4 text-[24px] lg:text-[28px] leading-tight">Question {index + 1}</h2>
+              <Markdown className="mt-3 text-[17px] lg:text-[19px] leading-[1.65]">{question.statement}</Markdown>
+              <SubjectArt subject={question.subject} />
+            </section>
+            <section aria-label="Your answer" className="exam-card exam-answer">
+              <ExamAnswer question={question} value={answers[question._id] || ""} onChange={(answer) => onAnswer(question._id, answer)} />
+            </section>
           </div>
 
-          <footer className="shrink-0 px-3 sm:px-5 py-3 flex items-center gap-2 bg-surface border-t border-line">
+          <footer className="exam-foot">
             <button onClick={() => go(index - 1)} disabled={index === 0} aria-label="Previous question" className="btn btn-secondary max-sm:px-3"><ChevronLeft size={17} /> <span className="hidden sm:inline">Previous</span></button>
             <button
               onClick={() => {
@@ -145,35 +130,10 @@ export default function ExamScreen({ title, note, status, notice, questions, ans
           </footer>
         </main>
 
-        {paletteOpen && <div className="lg:hidden fixed inset-0 z-10 bg-overlay animate-fade" onClick={() => setPaletteOpen(false)} />}
-        <aside aria-label="Question palette" style={{ "--from": "100%" }} className={`${paletteOpen ? "flex animate-drawer" : "hidden"} lg:flex lg:animate-none fixed lg:static inset-y-0 right-0 z-20 w-[312px] max-w-[88vw] flex-col bg-surface border-l border-line`}>
-          <div className="lg:hidden flex items-center justify-between pl-4 pr-2 h-14 border-b border-line">
-            <span className="font-semibold">Questions</span>
-            <button onClick={() => setPaletteOpen(false)} aria-label="Close" className="icon-btn"><X size={18} /></button>
-          </div>
-          <ul className="p-4 grid grid-cols-2 gap-x-3 gap-y-2.5 text-[13px] leading-tight text-muted border-b border-line">
-            {PALETTE_STATES.map((s) => (
-              <li key={s.id} className="flex items-center gap-2.5"><PaletteBubble state={s.id}>{counts[s.id]}</PaletteBubble> {s.label}</li>
-            ))}
-          </ul>
-          <div className="flex-1 overflow-y-auto p-4 space-y-6">
-            {groups.map(([name, list]) => (
-              <div key={name}>
-                {groups.length > 1 && <h3 className="text-sm mb-3">{name}</h3>}
-                <div className="grid grid-cols-6 gap-2.5">
-                  {list.map((q) => (
-                    <PaletteBubble key={q._id} state={stateOf(q)} current={q.index === index} onClick={() => go(q.index)} aria-label={`Question ${q.index + 1}, ${PALETTE_STATES.find((s) => s.id === stateOf(q)).label}`}>{q.index + 1}</PaletteBubble>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="p-4 border-t border-line space-y-2">
-            {submitError && <p role="alert" className="notice notice-error">{submitError}</p>}
-            <button onClick={() => setFinishing(true)} disabled={submitting} className="btn btn-primary w-full min-h-[44px]">{submitting ? "Submitting…" : "Submit paper"}</button>
-            <button onClick={onQuit} className="lg:hidden btn btn-ghost w-full">Leave</button>
-          </div>
-        </aside>
+        <ExamPalette
+          groups={groups} stateOf={stateOf} counts={counts} answered={answeredCount} total={questions.length} index={index} onGo={go}
+          open={paletteOpen} onClose={() => setPaletteOpen(false)} submitting={submitting} submitError={submitError} onSubmit={() => setFinishing(true)} onQuit={onQuit}
+        />
       </div>
 
       <Modal
@@ -195,11 +155,19 @@ export default function ExamScreen({ title, note, status, notice, questions, ans
           </>
         )}
       >
-        <ul className="space-y-2.5 text-sm">
-          {PALETTE_STATES.filter((s) => counts[s.id]).map((s) => (
-            <li key={s.id} className="flex items-center gap-3"><PaletteBubble state={s.id}>{counts[s.id]}</PaletteBubble> {s.label}</li>
-          ))}
+        <ul className="space-y-4">
+          {groups.map(([name, list]) => {
+            const { Icon, color } = subjectStyle(name);
+            return (
+              <li key={name} className="grid grid-cols-[104px_1fr_auto] items-center gap-3 text-sm">
+                <span className="flex items-center gap-2 font-semibold"><Icon size={16} style={{ color }} /> {name}</span>
+                <Bar value={answeredIn(list) / list.length} color="var(--color-success)" label={`${answeredIn(list)} of ${list.length} answered`} />
+                <span className="text-muted tabular-nums">{answeredIn(list)} of {list.length}</span>
+              </li>
+            );
+          })}
         </ul>
+        {markedCount > 0 && <p className="mt-5 flex items-center gap-2.5 text-sm text-muted"><Bookmark size={16} className="text-violet" /> {plural(markedCount, "question")} marked for review</p>}
       </Modal>
     </div>
   );

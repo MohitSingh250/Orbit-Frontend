@@ -45,8 +45,6 @@ export const TYPE_LABEL = {
 
 export const minus = (n) => String(n ?? 0).replace("-", "−");
 export const signed = (n) => (n > 0 ? `+${n}` : minus(n));
-export const marksText = ({ inputType, points, negativePoints }) =>
-  `+${points ?? 1} / ${negativePoints ? `−${negativePoints}` : 0}${inputType === "mcq_multi" ? ", partial marks" : ""}`;
 
 export const contestTime = (date) =>
   new Date(date).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });

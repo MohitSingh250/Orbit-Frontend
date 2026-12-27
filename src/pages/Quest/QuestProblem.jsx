@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
+import { FileText, History } from "lucide-react";
 import api from "../../api/index";
 import ProblemEditor from "../../components/Workspace/ProblemEditor";
 import ProblemHelp from "../../components/Workspace/ProblemHelp";
@@ -67,7 +68,7 @@ export default function QuestProblem() {
           setActiveTab(tab);
           window.scrollTo(0, 0);
         }}
-        tabs={[["description", "Question"], ["submissions", "Submissions", null, submissions.length]]}
+        tabs={[["description", "Question", FileText], ["submissions", "Submissions", History, submissions.length]]}
       >
         {position >= 0 && (
           <div className="hidden sm:flex items-center gap-1.5 mr-2" role="img" aria-label={`Problem ${position + 1} of ${problemIds.length}`}>

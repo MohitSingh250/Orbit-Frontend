@@ -101,6 +101,9 @@
 }
 
 :root:has(.visitor-bar) { --header-h: 72px; }
+@media (min-width: 1024px) {
+  :root:has(.question-bar) { --header-h: 70px; --page-x: clamp(14px, 1.7vw, 28px); }
+}
 
 /* The same tokens as Tailwind classes: bg-surface, text-muted, border-line, ... */
 @theme inline {
@@ -433,6 +436,26 @@
 
   /* A mark of the sentence that stands inside a formula */
   .math-mark { font-family: var(--font-sans); font-size: 0.826em; }
+
+  /* The bar over a question. On wide screens it floats over the page like the cards under it. */
+  .question-bar { position: sticky; top: 0; z-index: 40; flex-shrink: 0; height: var(--header-h); background-color: var(--bg-secondary); border-bottom: 1px solid var(--border-primary); }
+  .question-bar-row { display: grid; align-items: center; gap: 12px; height: 100%; padding-inline: 8px; }
+  @media (min-width: 640px) { .question-bar-row { padding-inline: 14px; } }
+  @media (min-width: 1024px) {
+    .question-bar { padding: 12px var(--page-x) 0; background-color: var(--bg-primary); border: 0; }
+    .question-bar-row { max-width: 1520px; margin-inline: auto; border: 1px solid var(--border-primary); border-radius: 16px; background-color: var(--bg-secondary); }
+  }
+
+  /* Tabs as pills in a groove */
+  .tab-pills { gap: 2px; padding: 4px; border: 1px solid var(--border-secondary); border-radius: 12px; background-color: var(--bg-primary); }
+  .tab-pills .tab { height: 32px; padding: 0 14px; border-radius: 8px; font-size: 13.5px; transition: color 0.15s, background-color 0.2s; }
+  .tab-pills .tab:hover { background-color: color-mix(in srgb, var(--bg-tertiary) 60%, transparent); }
+  .tab-pills .tab[aria-selected="true"] { background-color: var(--bg-tertiary); box-shadow: var(--shadow-sm); }
+  .tab-pills .tab[aria-selected="true"] svg { color: var(--brand-text); }
+  [data-theme="light"] .tab-pills .tab[aria-selected="true"] { background-color: var(--bg-secondary); box-shadow: 0 1px 3px rgb(26 24 22 / 0.14); }
+  .tab-pills .tab-planet { display: none; }
+  @media (max-width: 1199px) { .tab-pills .tab svg { display: none; } }
+  @media (max-width: 639px) { .tab-pills .tab { flex: 1; justify-content: center; padding: 0 8px; } }
 
   /* A question and its answer area. Side by side on wide screens, where the answer stays in sight while the question scrolls. */
   .workspace { flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 760px; margin-inline: auto; padding: 24px 16px 32px; }

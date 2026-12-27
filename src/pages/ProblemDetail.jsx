@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, FileText, History, MessagesSquare } from "lucide-react";
 import api from "../api";
 import DiscussionList from "../components/Discussion/DiscussionList";
 import EmptyState from "../components/EmptyState";
@@ -73,21 +73,21 @@ export default function ProblemDetail() {
         back={back}
         active={activeTab}
         onChange={openTab}
+        steps={!studyPlanId && (
+          <div className="flex">
+            <Neighbor problem={neighbors.previous} label="Previous" Icon={ChevronLeft} />
+            <Neighbor problem={neighbors.next} label="Next" Icon={ChevronRight} />
+          </div>
+        )}
         tabs={[
-          ["description", "Question"],
-          ["solutions", "Solutions", null, problem?.solutionCount],
-          ["submissions", "Submissions", null, submissions.length],
-          ["discuss", "Discuss"],
+          ["description", "Question", FileText],
+          ["solutions", "Solutions", BookOpen, problem?.solutionCount],
+          ["submissions", "Submissions", History, submissions.length],
+          ["discuss", "Discuss", MessagesSquare],
         ]}
       >
         {problem && !problem.locked && !problem.retired && <Stopwatch since={startedAt} running={!problem.justSolved} />}
         {problem && <ProblemTools key={id} problem={problem} onChange={patch} />}
-        {!studyPlanId && (
-          <>
-            <Neighbor problem={neighbors.previous} label="Previous" Icon={ChevronLeft} />
-            <Neighbor problem={neighbors.next} label="Next" Icon={ChevronRight} />
-          </>
-        )}
       </QuestionBar>
 
       {error ? (

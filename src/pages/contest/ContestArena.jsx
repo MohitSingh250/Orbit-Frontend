@@ -1,28 +1,32 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
+import { Clock, Eye, MonitorSmartphone, Save, Send, Trophy } from "lucide-react";
 import api from "../../api";
 import CountdownTimer from "../../components/CountdownTimer";
 import EmptyState from "../../components/EmptyState";
 import ExamRoom from "../../components/Contest/ExamRoom";
-import PaperTable from "../../components/Contest/PaperTable";
+import MyAdmitCard from "../../components/Contest/MyAdmitCard";
+import PaperSheet from "../../components/Contest/PaperSheet";
 import Spinner from "../../components/Spinner";
 import Page from "../../components/ui/Page";
 import useNow from "../../hooks/useNow";
 import { contestPhase, withLocalClock } from "../../utils/contest";
 import { formatDuration } from "../../utils/day";
 import { errorMessage } from "../../utils/errors";
+import { plural } from "../../utils/format";
 
-const INSTRUCTIONS = [
-  "The clock runs on our server. Closing the page does not stop it.",
-  "Your answers are saved while you work. After a crash or a lost connection, open the contest again and continue.",
-  "You can write on one device at a time. Opening the paper somewhere else closes it here.",
-  "When the time is up, the paper is handed in for you.",
+const POINTS = [
+  [Clock, "The clock does not stop", "It runs on our server, also when you close this page."],
+  [Save, "Every answer is saved", "After a crash or a lost connection, open the contest again and continue."],
+  [MonitorSmartphone, "One device at a time", "Opening the paper somewhere else closes it here."],
+  [Send, "It is handed in for you", "When the time is up, your paper goes in by itself."],
 ];
-const LIVE_INSTRUCTIONS = [
-  "Scores, ranks and solutions come out after the contest ends, for everyone at once.",
-  "We count how often you leave this page. Admins look at that, and at papers with the same unusual answers.",
+const LIVE_POINTS = [
+  [Eye, "Stay on the page", "We count how often you leave it. Admins look at that, and at papers with the same unusual answers."],
+  [Trophy, "Results for all at once", "Scores, ranks and solutions come out after the contest ends."],
 ];
+const VIRTUAL_POINTS = [[Trophy, "Your rating stays as it is", "This is practice. You see your result right after it."]];
 
 /** Why the paper cannot be opened now, if so: [title, text] */
 function whyNot({ contest, virtual, phase }) {
@@ -96,7 +100,7 @@ export default function ContestArena() {
   if (paper) {
     return (
       <ExamRoom
-        key={paper.sessionId} contestId={contestId} paper={paper} onFinished={finish}
+        key={paper.sessionId} contestId={contestId} paper={paper} length={contest && contest.closesAt - contest.startsAt} onFinished={finish}
         onReopen={() => {
           sessionStorage.removeItem(sessionKey);
           toast("Opening the paper here");
@@ -113,36 +117,44 @@ export default function ContestArena() {
 
   const waiting = !virtual && phase === "upcoming";
   const needsPromise = !virtual && !contest.running;
-  const facts = [virtual && "Virtual contest", formatDuration(contest.closesAt - contest.startsAt), contest.questionCount > 0 && `${contest.questionCount} questions`, contest.paper.maxScore > 0 && `${contest.paper.maxScore} marks`];
+  const length = contest.closesAt - contest.startsAt;
+  const facts = [virtual && "Virtual contest", formatDuration(length), contest.questionCount > 0 && plural(contest.questionCount, "question"), contest.paper.maxScore > 0 && `${contest.paper.maxScore} marks`];
   return (
-    <Page width="narrow" back={["Contest page", `/contest/${contestId}`]} title={contest.title} description={facts.filter(Boolean).join(" · ")} className="pt-10 sm:pt-14">
-      <div className="space-y-4">
-        {contest.paper.sections.length > 0 && <section className="card p-5 sm:p-6"><h2 className="mb-2 text-lg">The paper</h2><PaperTable paper={contest.paper} /></section>}
+    <Page back={["Contest page", `/contest/${contestId}`]} title={contest.title} description={facts.filter(Boolean).join(", ")}>
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] gap-5 items-start">
+        <div className="min-w-0 space-y-5">
+          {contest.paper.sections.length > 0 && <section className="card p-5 sm:p-6"><h2 className="mb-3 text-lg">Your paper</h2><PaperSheet paper={contest.paper} /></section>}
+          <section className="card p-5 sm:p-6">
+            <h2 className="mb-5 text-lg">Before you start</h2>
+            <ul className="stagger grid sm:grid-cols-2 gap-x-8 gap-y-6">
+              {[...POINTS, ...(virtual ? VIRTUAL_POINTS : LIVE_POINTS)].map(([Icon, title, text]) => (
+                <li key={title} className="flex gap-3.5">
+                  <Icon size={19} strokeWidth={1.8} className="mt-0.5 shrink-0 text-brand-text" />
+                  <span><span className="block font-semibold leading-snug">{title}</span><span className="mt-0.5 block text-sm text-muted text-pretty">{text}</span></span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
 
-        <section className="card p-5 sm:p-6">
-          <h2 className="mb-3 text-lg">Before you start</h2>
-          <ol className="list-decimal pl-5 space-y-2 text-muted marker:text-faint">
-            {[...INSTRUCTIONS, ...(virtual ? ["A virtual attempt does not change your rating. You see your result right after it."] : LIVE_INSTRUCTIONS)].map((line) => <li key={line}>{line}</li>)}
-          </ol>
-        </section>
-
-        {needsPromise && (
-          <label className="option items-start p-5" data-state={fair ? "chosen" : undefined}>
-            <input type="checkbox" checked={fair} onChange={(e) => setFair(e.target.checked)} className="mt-1 w-[18px] h-[18px] shrink-0 accent-brand" />
-            <span>I will work alone, without AI tools, other people or solutions from the internet. I know that I can be disqualified if I do not.</span>
-          </label>
-        )}
-      </div>
-
-      <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-        <button onClick={open} disabled={waiting || opening || (needsPromise && !fair)} className="btn btn-lg btn-primary max-sm:w-full">
-          {opening ? "Opening…" : contest.running ? "Continue" : virtual ? "Start virtual contest" : "Start"}
-        </button>
-        {(waiting || (!virtual && phase === "live")) && (
-          <span className="text-muted">
-            {waiting ? "Opens in" : "Ends in"} <CountdownTimer target={waiting ? contest.startsAt : contest.closesAt} className="font-semibold text-ink" />
-          </span>
-        )}
+        <div className="space-y-5 lg:sticky lg:top-[calc(var(--header-h)+20px)]">
+          {!virtual && <MyAdmitCard contest={contest} />}
+          <section aria-label="Start" className="card p-5">
+            <p className="text-sm text-muted">{virtual ? "Your time" : waiting ? "Opens in" : "Ends in"}</p>
+            {virtual
+              ? <p className="mt-1 text-[34px] leading-tight font-semibold tracking-[-0.02em]">{formatDuration(length)}</p>
+              : <CountdownTimer target={waiting ? contest.startsAt : contest.closesAt} className="block mt-1 text-[34px] leading-tight font-semibold tracking-[-0.02em]" />}
+            {needsPromise && (
+              <label className="flex items-start gap-3 mt-4 pt-4 border-t border-line-soft text-sm cursor-pointer">
+                <input type="checkbox" checked={fair} onChange={(e) => setFair(e.target.checked)} className="mt-0.5 w-[18px] h-[18px] shrink-0 accent-brand" />
+                <span>I will work alone, without AI tools, other people or solutions from the internet. I know that I can be disqualified if I do not.</span>
+              </label>
+            )}
+            <button onClick={open} disabled={waiting || opening || (needsPromise && !fair)} className="btn btn-lg btn-primary w-full mt-5">
+              {opening ? "Opening…" : contest.running ? "Continue" : virtual ? "Start virtual contest" : "Start"}
+            </button>
+          </section>
+        </div>
       </div>
     </Page>
   );

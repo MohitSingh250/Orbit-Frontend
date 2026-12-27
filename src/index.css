@@ -612,7 +612,8 @@
   /* The paper of a contest as an answer sheet */
   .paper-row { display: grid; grid-template-columns: 150px repeat(var(--subjects), minmax(0, 1fr)) 64px; gap: 8px 16px; padding-block: 16px; }
   .paper-row:first-child { padding-top: 4px; }
-  .paper-bubbles { display: flex; flex-wrap: wrap; gap: 5px; max-width: 185px; }
+  .paper-row:last-child { padding-bottom: 2px; }
+  .paper-bubbles { display: flex; flex-wrap: wrap; gap: 5px; max-width: 185px; margin-top: 3px; }
   .paper-bubbles > span { width: 14px; height: 14px; border: 1.5px solid color-mix(in srgb, var(--subject) 75%, transparent); background-color: color-mix(in srgb, var(--subject) 14%, transparent); animation: bubble-in 0.35s var(--ease) backwards; }
   .paper-bubbles > .h-\[7px\] { height: 7px; margin-block: 3.5px; }
   @media (max-width: 639px) { .paper-row { grid-template-columns: repeat(var(--subjects), minmax(0, 1fr)); } .paper-row > :last-child { grid-column: 3; grid-row: 1; } }

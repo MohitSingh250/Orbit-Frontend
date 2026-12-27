@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import useAnswerKeys from "../../hooks/useAnswerKeys";
+import { optionColumns } from "../../utils/options";
 import Markdown from "../Markdown";
 
 const idsOf = (value) => String(value ?? "").split(",").map((id) => id.trim().toUpperCase()).filter(Boolean);
@@ -40,8 +41,8 @@ export default function AnswerInput({ question, value, onChange, onSend, closed,
     return chosen.includes(key) ? (right ? "wrong" : "chosen") : undefined;
   };
   return (
-    <div ref={list} role={multi ? "group" : "radiogroup"} aria-label="Options" className="space-y-2.5">
-      {multi && <p className="hint">Choose every correct option.</p>}
+    <div ref={list} role={multi ? "group" : "radiogroup"} aria-label="Options" className={`grid gap-2.5 ${optionColumns(options)}`}>
+      {multi && <p className="hint col-span-full">Choose every correct option.</p>}
       {options.map((option) => {
         const key = String(option.id).toUpperCase();
         const state = stateOf(key);

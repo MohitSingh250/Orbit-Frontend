@@ -115,13 +115,13 @@ export default function App() {
   useEffect(() => rememberPlace(location), [location]);
 
   // A page with a question brings its own bar.
-  const fullScreen = pathname.endsWith("/arena") || pathname === "/daily" || /^\/(problems|quest\/problem)\/./.test(pathname);
+  const fullScreen = pathname.endsWith("/arena") || pathname === "/daily" || /^\/(problems|practice|quest\/problem)\/./.test(pathname);
   const isAdmin = pathname.startsWith("/admin");
   const isHome = pathname === "/";
   // The first page brings its own, on top of the video.
   const showHeader = !fullScreen && !isAdmin && !(isHome && !user && !loading);
   const showFooter = !fullScreen && !NO_FOOTER.some((p) => pathname.startsWith(p));
-  const showMobileNav = !fullScreen && !isAdmin && !/^\/practice\/./.test(pathname);
+  const showMobileNav = !fullScreen && !isAdmin;
 
   return (
     <div className="min-h-dvh flex flex-col bg-canvas text-ink relative">

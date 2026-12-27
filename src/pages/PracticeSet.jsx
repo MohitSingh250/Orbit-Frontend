@@ -9,10 +9,10 @@ import Explanation from "../components/Explanation";
 import AnswerInput from "../components/Practice/AnswerInput";
 import SetSummary from "../components/Practice/SetSummary";
 import ReasonPicker from "../components/ReasonPicker";
+import QuestionBar from "../components/Workspace/QuestionBar";
+import QuestionSkeleton from "../components/Workspace/QuestionSkeleton";
 import Stopwatch from "../components/Workspace/Stopwatch";
-import BackLink from "../components/ui/BackLink";
 import Level from "../components/ui/Level";
-import { PageSkeleton } from "../components/ui/Skeleton";
 import useLoaded from "../hooks/useLoaded";
 import { TYPE_LABEL } from "../utils/contest";
 import { shortTime } from "../utils/day";
@@ -90,9 +90,10 @@ export default function PracticeSet() {
     if (result) next.current?.focus({ preventScroll: true });
   }, [result, questionId]);
 
-  if (error) return <EmptyState title="This practice set did not open" text={error}><Link to="/practice" className="btn btn-primary">Practice sets</Link></EmptyState>;
-  if (!set) return <PageSkeleton />;
-  if (!questions.length) return <EmptyState title="These questions are gone" text="They were removed from Orbit since you made this set."><Link to="/practice" className="btn btn-primary">Make another set</Link></EmptyState>;
+  const bar = <QuestionBar back={{ to: "/practice", label: "Practice sets" }}>{question && !result && <Stopwatch key={questionId} since={since} />}</QuestionBar>;
+  if (error) return <>{bar}<EmptyState title="This practice set did not open" text={error}><Link to="/practice" className="btn btn-primary">Practice sets</Link></EmptyState></>;
+  if (!set) return <>{bar}<main className="question-sheet"><QuestionSkeleton /></main></>;
+  if (!questions.length) return <>{bar}<EmptyState title="These questions are gone" text="They were removed from Orbit since you made this set."><Link to="/practice" className="btn btn-primary">Make another set</Link></EmptyState></>;
 
   const patch = (questionId, change) => setData((old) => ({ ...old, questions: old.questions.map((q) => (q._id === questionId ? { ...q, ...change } : q)) }));
   const value = result ? question.answer : drafts[questionId] || "";
@@ -121,12 +122,9 @@ export default function PracticeSet() {
   const [Icon, tone, text] = VERDICTS[result] || [];
   return (
     <div className="flex-1 flex flex-col">
-      <main className="animate-page flex-1 w-full max-w-[760px] mx-auto px-4 sm:px-6 pt-6 md:pt-9 pb-10">
-        <BackLink to="/practice">Practice sets</BackLink>
-        <div className="flex items-start justify-between gap-4">
-          <h1 className="text-[22px] sm:text-[26px] leading-tight">{set.title}</h1>
-          {question && !result && <span className="shrink-0 -mt-0.5"><Stopwatch key={questionId} since={since} /></span>}
-        </div>
+      {bar}
+      <main className="animate-page question-sheet">
+        <h1 className="text-[24px] sm:text-[30px] leading-[1.18]">{set.title}</h1>
 
         {current === "summary" ? <div className="mt-6"><SetSummary set={set} onOpen={setIndex} /></div> : (
           <>
@@ -137,7 +135,7 @@ export default function PracticeSet() {
                 <Level problem={question} />
                 <span>{[question.chapter, TYPE_LABEL[question.inputType], question.exam && [question.exam, question.examYear].filter(Boolean).join(" ")].filter(Boolean).join(", ")}</span>
               </p>
-              <Markdown className="mb-7 text-[16px] sm:text-[17px] leading-[1.7]">{question.statement}</Markdown>
+              <Markdown className="mb-7 text-[17px] leading-[1.7]">{question.statement}</Markdown>
               <div className={result ? "answers-live" : ""}>
                 <AnswerInput question={question} value={value} onChange={(answer) => setDrafts({ ...drafts, [questionId]: answer })} onSend={() => send(false)} closed={Boolean(result)} correctAnswer={question.correctAnswer} />
               </div>
@@ -157,7 +155,7 @@ export default function PracticeSet() {
 
       {question && (
         <footer className="sticky bottom-0 z-10 bg-canvas border-t border-line">
-          <div className="max-w-[760px] mx-auto flex items-center gap-2 px-4 sm:px-6 py-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
+          <div className="max-w-[808px] mx-auto flex items-center gap-2 px-4 sm:px-6 py-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
             {result ? (
               <>
                 {last && <button type="button" onClick={() => setIndex("summary")} className="btn btn-ghost -ml-3">Summary</button>}

@@ -192,7 +192,7 @@ export default function ExamRoom({ contestId, paper, length, onReopen, onFinishe
       title={paper.title}
       virtual={virtual}
       status={SAVE_TEXT[saveState]}
-      notice={!virtual && away > 0 && `You left this page ${away === 1 ? "once" : `${away} times`}. The organisers can see that. Stay here until you submit.`}
+      notice={saveState === "failed" ? "You are offline. Go on working, your answers are kept here and sent when you are back." : !virtual && away > 0 && `You left this page ${away === 1 ? "once" : `${away} times`}. The organisers can see that. Stay here until you submit.`}
       noCopy={!virtual}
       questions={questions}
       answers={answers}

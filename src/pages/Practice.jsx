@@ -119,7 +119,7 @@ export default function Practice() {
               {available.map((c) => (
                 <button key={c.id} type="button" aria-pressed={chapters.includes(c.id)} onClick={() => toggle(c.id)} className="chip">
                   <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: subjectStyle(subject).color }} />
-                  {c.name} <span className="opacity-60 tabular-nums">{c.questions}</span>
+                  {c.name} <span className="opacity-80 tabular-nums">{c.questions}</span>
                 </button>
               ))}
             </div>

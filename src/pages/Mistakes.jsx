@@ -146,8 +146,8 @@ export default function Mistakes() {
 
         <section aria-label="Mistakes">
           <div className="mb-3 flex flex-wrap items-center gap-2">
-            <button type="button" aria-pressed={!open} onClick={() => filter(() => setOpen(false))} className="chip">All <span className="opacity-60 tabular-nums">{items.length}</span></button>
-            <button type="button" aria-pressed={open} onClick={() => filter(() => setOpen(true))} className="chip">Not solved since <span className="opacity-60 tabular-nums">{unsolved}</span></button>
+            <button type="button" aria-pressed={!open} onClick={() => filter(() => setOpen(false))} className="chip">All <span className="opacity-80 tabular-nums">{items.length}</span></button>
+            <button type="button" aria-pressed={open} onClick={() => filter(() => setOpen(true))} className="chip">Not solved since <span className="opacity-80 tabular-nums">{unsolved}</span></button>
             {(reason || chapter) && (
               <button
                 type="button" className="btn btn-sm btn-ghost"

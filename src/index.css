@@ -609,6 +609,14 @@
   a:hover > .admit-card .admit-stub { transform: translateX(-3px) rotate(-1.6deg); }
   .admit-stamp { margin-block: -4px; padding: 3px 9px; border: 1.5px solid currentColor; border-radius: 6px; font-size: 12px; font-weight: 700; color: var(--color-success); transform: rotate(4deg); }
 
+  /* The paper of a contest as an answer sheet */
+  .paper-row { display: grid; grid-template-columns: 150px repeat(var(--subjects), minmax(0, 1fr)) 64px; gap: 8px 16px; padding-block: 16px; }
+  .paper-row:first-child { padding-top: 4px; }
+  .paper-bubbles { display: flex; flex-wrap: wrap; gap: 5px; max-width: 185px; }
+  .paper-bubbles > span { width: 14px; height: 14px; border: 1.5px solid color-mix(in srgb, var(--subject) 75%, transparent); background-color: color-mix(in srgb, var(--subject) 14%, transparent); animation: bubble-in 0.35s var(--ease) backwards; }
+  .paper-bubbles > .h-\[7px\] { height: 7px; margin-block: 3.5px; }
+  @media (max-width: 639px) { .paper-row { grid-template-columns: repeat(var(--subjects), minmax(0, 1fr)); } .paper-row > :last-child { grid-column: 3; grid-row: 1; } }
+
   /* Tables */
   .table { width: 100%; font-size: 14px; text-align: left; }
   .table th { padding: 10px 14px; font-size: 13px; font-weight: 550; color: var(--text-tertiary); border-bottom: 1px solid var(--border-primary); white-space: nowrap; }
@@ -655,6 +663,7 @@
 @keyframes aim-sweep { from { transform: rotate(-38deg); } to { transform: rotate(-84deg); } }
 @keyframes lamp-arc { from { stroke-dashoffset: 1; } }
 @keyframes lamp-planet { from { transform: rotate(0deg); } }
+@keyframes bubble-in { from { opacity: 0; transform: scale(0.4); } }
 @keyframes lamp-breathe { to { opacity: 0.55; } }
 @keyframes shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
 

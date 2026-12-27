@@ -6,7 +6,7 @@ import api from "../../api";
 import EmptyState from "../../components/EmptyState";
 import BigCountdown from "../../components/Contest/BigCountdown";
 import LampHero from "../../components/Contest/LampHero";
-import PaperTable from "../../components/Contest/PaperTable";
+import PaperSheet from "../../components/Contest/PaperSheet";
 import PhaseLabel from "../../components/Contest/PhaseLabel";
 import RankMark from "../../components/Contest/RankMark";
 import Timeline from "../../components/Contest/Timeline";
@@ -215,7 +215,7 @@ export default function ContestDetail() {
             </Section>
           )}
           <Section title="Paper">
-            {paper.sections.length > 0 ? <PaperTable paper={paper} /> : <p className="text-muted">The questions are still being prepared.</p>}
+            {paper.sections.length > 0 ? <PaperSheet paper={paper} /> : <p className="text-muted">The questions are still being prepared.</p>}
           </Section>
           <Section title="How it works"><Lines items={RULES} /></Section>
           <Section title="Fair play">

@@ -166,7 +166,7 @@ export default function DiscussionDetail({ discussionId, onBack, inPage = false 
     <div className="animate-fade">
       <button onClick={onBack} aria-label="Back to discussions" className="btn btn-ghost btn-sm -ml-3 mb-4"><ArrowLeft size={16} /> Discussions</button>
 
-      <article>
+      <article className={inPage ? "" : "card p-5 sm:p-8"}>
         {inPage ? <h2 className="text-xl leading-tight break-words">{discussion.title}</h2> : <h1 className="text-2xl md:text-[30px] leading-tight break-words">{discussion.title}</h1>}
         <div className="flex items-center gap-3 mt-4 mb-6 text-[13px] text-faint">
           <Avatar src={author?.avatar} className="w-9 h-9 rounded-full object-cover" />
@@ -182,7 +182,7 @@ export default function DiscussionDetail({ discussionId, onBack, inPage = false 
         <Markdown className="text-base leading-relaxed break-words">{discussion.content}</Markdown>
         {discussion.tags?.length > 0 && <div className="flex flex-wrap gap-2 mt-6">{discussion.tags.map((tag) => <span key={tag} className="tag">#{tag}</span>)}</div>}
 
-        <div className="flex items-center gap-2 mt-6 pb-6 border-b border-line">
+        <div className={`flex items-center gap-2 mt-7 ${inPage ? "pb-6 border-b border-line" : "pt-5 border-t border-line-soft"}`}>
           <button onClick={handleUpvote} aria-label="Upvote" aria-pressed={Boolean(isUpvoted)} className={`btn btn-secondary btn-sm tabular-nums ${isUpvoted ? "!text-brand-text !border-brand" : ""}`}>
             <ThumbsUp size={15} className={isUpvoted ? "fill-current" : ""} /> {discussion.upvotes?.length || 0}
           </button>
@@ -191,7 +191,7 @@ export default function DiscussionDetail({ discussionId, onBack, inPage = false 
         </div>
       </article>
 
-      <section className="mt-6">
+      <section className={inPage ? "mt-6" : "mt-8"}>
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg">{discussion.commentCount ? plural(discussion.commentCount, "comment") : "Comments"}</h2>
           <div className="flex gap-1">

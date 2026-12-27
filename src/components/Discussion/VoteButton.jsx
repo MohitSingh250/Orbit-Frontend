@@ -32,9 +32,9 @@ export default function VoteButton({ post }) {
   return (
     <button
       type="button" onClick={toggle} aria-pressed={on} aria-label={`Upvote ${post.title}, ${count} so far`}
-      className={`shrink-0 w-12 h-[54px] flex flex-col items-center justify-center gap-1 rounded-xl border text-[13px] font-semibold tabular-nums transition active:scale-95 ${on ? "border-brand bg-brand/10 text-brand-text" : "border-line text-muted hover:border-faint hover:text-ink"}`}
+      className={`shrink-0 h-8 px-3 inline-flex items-center gap-2 rounded-full border text-[13px] font-semibold tabular-nums transition active:scale-95 ${on ? "border-brand bg-brand/10 text-brand-text" : "border-line text-muted hover:border-faint hover:text-ink"}`}
     >
-      <ThumbsUp key={on} size={16} className={vote && on ? "flame-jump" : ""} /> {count}
+      <ThumbsUp key={on} size={14} className={vote && on ? "flame-jump" : ""} /> {count}
     </button>
   );
 }

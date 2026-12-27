@@ -1,24 +1,29 @@
 import { useCallback, useContext, useEffect, useState } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { Plus, Search, X } from "lucide-react";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Compass, Megaphone, MessageCircle, Plus, Search, X } from "lucide-react";
 import api from "../api";
 import { AuthContext } from "../context/AuthContext";
 import useLoginGuard from "../hooks/useLoginGuard";
 import { errorMessage } from "../utils/errors";
+import { subjectStyle } from "../utils/subjects";
 import CreateDiscussion from "../components/Discussion/CreateDiscussion";
 import DiscussionDetail from "../components/Discussion/DiscussionDetail";
-import PostRow from "../components/Discussion/PostRow";
-import VoteButton from "../components/Discussion/VoteButton";
+import PostCard from "../components/Discussion/PostCard";
+import Avatar from "../components/Avatar";
 import EmptyState from "../components/EmptyState";
 import Page from "../components/ui/Page";
 import { RowsSkeleton } from "../components/ui/Skeleton";
 import Tabs from "../components/ui/Tabs";
 
-const CATEGORIES = [["", "All"], ...["Physics", "Chemistry", "Mathematics", "Strategy", "Updates", "General"].map((name) => [name, name])];
-const SHORTCUTS = [
-  { title: "Quests", text: "Solve level by level and collect stars", to: "/quest" },
-  { title: "Study plans", text: "Follow a set list at your own pace", to: "/study-plan" },
-  { title: "Contests", text: "See where you stand among other aspirants", to: "/contests" },
+const CATEGORIES = [
+  ["", "All"],
+  ...["Physics", "Chemistry", "Mathematics"].map((name) => [name, name, subjectStyle(name).Icon]),
+  ["Strategy", "Strategy", Compass], ["Updates", "Updates", Megaphone], ["General", "General", MessageCircle],
+];
+const ADVICE = [
+  ["Say what you tried", "Others can then see the step where it goes wrong."],
+  ["Write maths clearly", "Put it between dollar signs, like $x^2$."],
+  ["Wait for running contests", "Ask about their questions after the end."],
 ];
 
 export default function Discuss() {
@@ -79,9 +84,14 @@ export default function Discuss() {
   }
 
   return (
-    <Page title="Discuss" description="Ask a doubt, share a method, or talk about how you prepare." actions={<button onClick={start} className="btn btn-primary"><Plus size={16} /> New post</button>}>
+    <Page title="Discuss" description="Ask a doubt, share a method, or talk about how you prepare." >
       <div className="grid gap-8 lg:gap-12 lg:grid-cols-[minmax(0,1fr)_280px]">
         <section className="min-w-0">
+          <div className="card mb-5 p-3 sm:p-4 flex items-center gap-3">
+            {user && <Avatar src={user.avatar} alt="" className="w-10 h-10 shrink-0 rounded-full object-cover max-sm:hidden" />}
+            <button type="button" onClick={start} className="input flex-1 min-w-0 !min-h-[42px] text-left !text-faint truncate">What would you like to ask or share?</button>
+            <button type="button" onClick={start} className="btn btn-primary !min-h-[42px]"><Plus size={16} /> New post</button>
+          </div>
           <Tabs tabs={CATEGORIES} active={query.category} onChange={(category) => change({ category })} label="Category" className="-mx-3 border-b border-line" />
           <div className="flex flex-wrap items-center gap-3 py-4">
             <form
@@ -107,14 +117,7 @@ export default function Discuss() {
           {loading ? (
             <RowsSkeleton rows={6} />
           ) : discussions.length > 0 && !error ? (
-            <ul className="stagger divide-y divide-line-soft border-y border-line-soft">
-              {discussions.map((d) => (
-                <li key={d._id} className="flex items-start gap-4 py-5">
-                  <VoteButton post={d} />
-                  <Link to={`/discuss/${d._id}`} className="group flex-1 min-w-0 flex items-start gap-3.5"><PostRow post={d} preview votes={false} /></Link>
-                </li>
-              ))}
-            </ul>
+            <ul className="stagger space-y-3">{discussions.map((d) => <li key={d._id}><PostCard post={d} /></li>)}</ul>
           ) : (
             <EmptyState compact title={error ? "Could not load discussions" : "No discussions found"} text={error || "Try another filter, or start the first post here."}>
               {!error && <button onClick={start} className="btn btn-secondary">New post</button>}
@@ -122,23 +125,26 @@ export default function Discuss() {
           )}
         </section>
 
-        <aside className="space-y-8 lg:pt-3">
+        <aside className="space-y-9 lg:pt-3">
           <section>
             <h2 className="mb-3 text-base">Popular tags</h2>
             <div className="flex flex-wrap gap-2">
               {trendingTopics.map(({ tag, count }) => (
-                <button key={tag} onClick={() => change({ tags: tag, category: "" })} aria-pressed={query.tags === tag} className="chip"><span className="truncate max-w-[180px]">#{tag}</span> <span className="opacity-60 tabular-nums">{count}</span></button>
+                <button key={tag} onClick={() => change({ tags: tag, category: "" })} aria-pressed={query.tags === tag} className="chip"><span className="truncate max-w-[180px]">#{tag}</span> <span className="opacity-80 tabular-nums">{count}</span></button>
               ))}
               {trendingTopics.length === 0 && <p className="text-sm text-muted">No tags yet</p>}
             </div>
           </section>
           <section>
-            <h2 className="mb-1 text-base">Back to practice</h2>
-            <ul className="divide-y divide-line-soft">
-              {SHORTCUTS.map((item) => (
-                <li key={item.to}><Link to={item.to} className="group block py-3"><span className="font-semibold group-hover:text-brand-text transition-colors">{item.title}</span><span className="block text-sm text-muted">{item.text}</span></Link></li>
+            <h2 className="mb-4 text-base">Before you post</h2>
+            <ol className="space-y-4">
+              {ADVICE.map(([title, text], i) => (
+                <li key={title} className="flex gap-3">
+                  <span aria-hidden="true" className="bubble !w-6 !h-6 !text-xs">{i + 1}</span>
+                  <span className="text-sm"><span className="block font-semibold leading-6">{title}</span><span className="text-muted">{text}</span></span>
+                </li>
               ))}
-            </ul>
+            </ol>
           </section>
         </aside>
       </div>

@@ -555,6 +555,17 @@
   details[open]::details-content { block-size: auto; }
 }
 
+/* The gold of the daily problem dial and its medals */
+[data-theme="dark"] { --gold: #DDB565; --gold-light: #F8E6B6; --gold-dark: #97702E; --gold-ink: #1E1604; }
+[data-theme="light"] { --gold: #B5862E; --gold-light: #F0D696; --gold-dark: #85601F; --gold-ink: #1E1604; }
+
+/* The engraving turns with the day on the dial, and a medal catches the light when someone points at it. */
+.medal { display: block; overflow: visible; }
+.medal-share { transition: stroke-dasharray 0.9s var(--ease); }
+.medal-engraving { transform-origin: 50px 50px; transform: rotate(var(--turn, 0deg)); transition: transform 0.9s var(--ease); }
+.medal-shine { transform: translateX(-20px); }
+button:not(:disabled):is(:hover, :focus-visible) .medal-shine { transform: translateX(170px); transition: transform 0.9s ease-out; }
+
 /* Light and dark fade into each other. */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.3s; }
 

@@ -7,7 +7,7 @@ import { minus, signed } from "../../utils/contest";
 import { shortDate } from "../../utils/format";
 
 const WIDTH = 300;
-const HEIGHT = 84;
+const HEIGHT = 96;
 const EDGE = 8;
 
 /** The rating after each contest as one line. The last point is the rating of today. */
@@ -25,6 +25,7 @@ function RatingLine({ history }) {
     <>
       <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} fill="none" role="img" aria-label={`Rating after each contest, from ${ratings[0]} to ${ratings.at(-1)}`} className="mt-4 block w-full overflow-visible">
         <path d={`M0 ${HEIGHT}H${WIDTH}`} stroke="var(--border-primary)" />
+        <path d={`M${points.map((p) => p.join(" ")).join("L")}L${points.at(-1)[0]} ${HEIGHT}L${points[0][0]} ${HEIGHT}Z`} fill="var(--brand-orange)" fillOpacity="0.1" className="animate-fade" />
         <polyline points={points.map((p) => p.join(",")).join(" ")} stroke="var(--brand-orange)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" pathLength="1" className="draw" />
         {points.map(([x, y], i) => {
           const last = i === points.length - 1;
@@ -62,19 +63,21 @@ export default function MyRating({ userId }) {
   if (history.length === 0) return null;
   const change = history.length > 1 ? history.at(-1).rating - history.at(-2).rating : null;
   return (
-    <section className="card animate-fade p-5">
-      <h2 className="text-lg">Your rating</h2>
+    <section className="card animate-fade flex flex-col p-5">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-lg">Your rating</h2>
+        <Link to="/dashboard" className="flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink transition-colors">Full history <ArrowRight size={14} /></Link>
+      </div>
       <p className="mt-2 flex items-baseline gap-2.5">
         <span className="text-[34px] leading-none font-bold tracking-[-0.02em]">{me.rating}</span>
         {change !== null && <span className={`text-sm font-semibold ${change > 0 ? "text-success" : change < 0 ? "text-danger" : "text-muted"}`}>{change ? signed(change) : minus(0)} <span className="font-normal text-muted">last contest</span></span>}
       </p>
       {history.length > 1 && <RatingLine history={history} />}
-      <dl className="mt-4 flex justify-between gap-4">
+      <dl className="mt-auto pt-5 flex justify-between gap-4">
         <Fact label="Rank">{me.globalRank ? <>{me.globalRank} <span className="font-normal text-muted">of {me.ratedUsers}</span></> : "–"}</Fact>
         <Fact label="Highest">{Math.max(me.rating, ...history.map((h) => h.rating))}</Fact>
         <Fact label="Contests">{me.attended}</Fact>
       </dl>
-      <Link to="/dashboard" className="link mt-4 inline-flex items-center gap-1.5 text-sm">Full history <ArrowRight size={14} /></Link>
     </section>
   );
 }

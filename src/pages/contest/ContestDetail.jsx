@@ -4,9 +4,9 @@ import toast from "react-hot-toast";
 import { CalendarPlus, ChevronDown, Flag, ListOrdered } from "lucide-react";
 import api from "../../api";
 import EmptyState from "../../components/EmptyState";
-import AdmitCard from "../../components/Contest/AdmitCard";
 import BigCountdown from "../../components/Contest/BigCountdown";
 import LampHero from "../../components/Contest/LampHero";
+import MyAdmitCard from "../../components/Contest/MyAdmitCard";
 import PaperSheet from "../../components/Contest/PaperSheet";
 import PhaseLabel from "../../components/Contest/PhaseLabel";
 import RankMark from "../../components/Contest/RankMark";
@@ -239,13 +239,7 @@ export default function ContestDetail() {
         </div>
 
         <div className="space-y-5">
-          {me && !me.disqualified && phase !== "ended" && (
-            <AdmitCard contest={contest} stamp={me.submittedAt ? "Submitted" : "Registered"}>
-              <span className="mt-3 block text-[13px] text-faint">Admit card of</span>
-              <span className="block pr-2 text-lg font-semibold leading-snug break-words">{user?.username}</span>
-              <span className="mt-auto pt-4 block text-[13px] text-muted">{[formatDuration(contest.closesAt - contest.startsAt), contest.questionCount > 0 && `${contest.questionCount} questions`].filter(Boolean).join(", ")}</span>
-            </AdmitCard>
-          )}
+          {me && !me.disqualified && phase !== "ended" && <MyAdmitCard contest={contest} />}
           {finished.length > 0 && (
             <Section title="My virtual attempts">
               <ul className="-my-1">

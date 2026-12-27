@@ -754,6 +754,12 @@
 .medal-shine { transform: translateX(-20px); }
 button:not(:disabled):is(:hover, :focus-visible) .medal-shine { transform: translateX(170px); transition: transform 0.9s ease-out; }
 
+/* A year as a sun with one ray for each day */
+[data-theme="dark"] { --year-ray: var(--brand-orange); }
+[data-theme="light"] { --year-ray: #D96A18; }
+.year-rays { transform-origin: 160px 160px; animation: year-rise 1s var(--ease) backwards; }
+@keyframes year-rise { from { opacity: 0; transform: rotate(-24deg) scale(0.9); } }
+
 /* Light and dark fade into each other. */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.3s; }
 

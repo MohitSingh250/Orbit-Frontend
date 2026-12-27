@@ -3,11 +3,6 @@ export function istDay(date = new Date()) {
   return new Date(date).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 }
 
-/** YYYY-MM-DD for a calendar cell; month is 0-based. */
-export function dayKey(year, month, day) {
-  return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-}
-
 /** Date -> value for <input type="datetime-local">, in the browser's time zone. */
 export function toLocalInput(value) {
   if (!value) return "";

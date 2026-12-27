@@ -145,6 +145,7 @@ export default function App() {
               <Route path="/list" element={<Navigate to="/list/favorites" replace />} />
               <Route path="/list/favorites" element={<MyLists />} />
               <Route path="/study-plan/my" element={<MyStudyPlan />} />
+              <Route path="/revision" element={<Revision />} />
               <Route path="/mistakes" element={<Mistakes />} />
               <Route path="/groups" element={<Groups />} />
               <Route path="/groups/:id" element={<GroupDetail />} />
@@ -179,7 +180,6 @@ export default function App() {
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/notebook" element={<Notebook />} />
             <Route path="/progress" element={<Progress />} />
-            <Route path="/revision" element={<Revision />} />
             <Route path="/practice/:id" element={<PracticeSet />} />
             <Route path="/report" element={<Report />} />
             <Route path="/invite" element={<Invite />} />

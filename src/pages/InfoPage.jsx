@@ -1,9 +1,14 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import { ArrowRight, Plus } from "lucide-react";
+import OrbitArt from "../components/ui/OrbitArt";
 import Page from "../components/ui/Page";
+import SearchBox from "../components/ui/SearchBox";
 
 const PAGES = {
   help: {
     title: "Help",
+    description: "Short answers to what students ask most.",
     sections: [
       ["How do I start?", "Open Problems, pick a subject and solve. You can try problems without an account, but you need one to submit answers and save progress."],
       ["How do contests work?", "Register on the contest page and enter when it starts. There is a JEE Main contest every Sunday at 9 AM and a JEE Advanced contest every second Saturday at 8 PM, Indian time. Your answers are saved while you work, and the paper is handed in for you when the time is up. Finished contests can be taken again in virtual mode."],
@@ -41,6 +46,7 @@ const PAGES = {
   },
   terms: {
     title: "Terms of Use",
+    description: "The rules of Orbit in plain words.",
     sections: [
       ["Your account", "Keep your password private. You are responsible for what happens in your account."],
       ["Fair play", "In contests, work alone: no AI tools, no help from others, no searching for solutions, and no sharing of questions or answers before the end. Do not use several accounts to gain coins or rating. We disqualify papers that break these rules and can suspend the account."],
@@ -52,6 +58,7 @@ const PAGES = {
   },
   privacy: {
     title: "Privacy Policy",
+    description: "What Orbit keeps about you, and who can see it.",
     sections: [
       ["What we keep", "Your username, email, password in hashed form, and the profile details you choose to add. We also keep your answers, notes, lists, posts, contest results and coin history."],
       ["During contests", "We count how often you leave the contest page, for how long, and on how many devices you opened the paper. We also compare papers with each other. Admins use this to look into cheating."],
@@ -64,19 +71,84 @@ const PAGES = {
   },
 };
 
-export default function InfoPage({ page }) {
-  const { title, sections, link } = PAGES[page];
+const idOf = (heading) => heading.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+/** Questions that open one by one, with a search over all of them. */
+function Questions({ sections }) {
+  const [text, setText] = useState("");
+  const wanted = text.trim().toLowerCase();
+  const found = sections.filter(([heading, answer]) => `${heading} ${answer}`.toLowerCase().includes(wanted));
+
   return (
-    <Page title={title} width="narrow">
-      <div className="space-y-8">
-        {sections.map(([heading, text]) => (
-          <section key={heading}>
-            <h2 className="text-lg">{heading}</h2>
-            <p className="mt-1.5 max-w-[68ch] text-muted leading-relaxed">{text}</p>
+    <>
+      <SearchBox value={text} onChange={setText} label="Search the help" className="block w-full mb-5" />
+      {found.length === 0 && <p className="card px-6 py-10 text-center text-muted">Nothing about that yet. Ask in <Link to="/discuss" className="link">Discuss</Link>.</p>}
+      <div className="space-y-2.5">
+        {found.map(([heading, answer]) => (
+          <details key={heading} open={Boolean(wanted) || undefined} name={wanted ? undefined : "help"} className="group card overflow-hidden">
+            <summary className="flex items-center gap-4 px-5 sm:px-6 py-[18px] list-none [&::-webkit-details-marker]:hidden hover:bg-fill/60 transition-colors">
+              <h2 className="flex-1 min-w-0 text-base">{heading}</h2>
+              <Plus size={18} aria-hidden="true" className="shrink-0 text-faint transition-transform duration-300 group-open:rotate-45" />
+            </summary>
+            <p className="px-5 sm:px-6 pb-6 max-w-[70ch] text-muted leading-relaxed">{answer}</p>
+          </details>
+        ))}
+      </div>
+    </>
+  );
+}
+
+/** A longer text with its headings beside it. */
+function Article({ sections }) {
+  return (
+    <div className="grid gap-x-14 lg:grid-cols-[220px_minmax(0,1fr)] items-start">
+      <nav aria-label="On this page" className="max-lg:hidden sticky top-[calc(var(--header-h)+24px)]">
+        <ol className="space-y-1 border-l border-line">
+          {sections.map(([heading]) => <li key={heading}><a href={`#${idOf(heading)}`} className="block -ml-px pl-4 py-1 border-l border-transparent text-sm text-muted hover:text-ink hover:border-brand transition-colors">{heading}</a></li>)}
+        </ol>
+      </nav>
+      <div className="card divide-y divide-line-soft px-6 sm:px-9">
+        {sections.map(([heading, text], i) => (
+          <section key={heading} id={idOf(heading)} className="py-7 flex gap-5">
+            <span aria-hidden="true" className="bubble max-sm:hidden">{i + 1}</span>
+            <div>
+              <h2 className="text-lg">{heading}</h2>
+              <p className="mt-1.5 max-w-[66ch] text-muted leading-relaxed">{text}</p>
+            </div>
           </section>
         ))}
       </div>
-      {link && <Link to={link[0]} className="btn btn-primary mt-10">{link[1]}</Link>}
-    </Page>
+    </div>
   );
+}
+
+/** One or two short notes. */
+function Notes({ sections, link }) {
+  return (
+    <div className="card relative overflow-hidden p-7 sm:p-10">
+      <OrbitArt className="scale-[1.35] origin-top-right max-sm:hidden" />
+      <div className="relative space-y-7 max-w-[56ch]">
+        {sections.map(([heading, text]) => (
+          <section key={heading}>
+            <h2 className="text-xl">{heading}</h2>
+            <p className="mt-2 text-muted leading-relaxed">{text}</p>
+          </section>
+        ))}
+        <Link to={link[0]} className="btn btn-primary">{link[1]} <ArrowRight size={16} /></Link>
+      </div>
+    </div>
+  );
+}
+
+export default function InfoPage({ page }) {
+  const { title, description, sections, link } = PAGES[page];
+  const long = page === "terms" || page === "privacy";
+  if (page === "help") {
+    return (
+      <Page title={title} description={description} width="narrow" actions={<Link to={link[0]} className="btn btn-secondary">{link[1]}</Link>}>
+        <Questions sections={sections} />
+      </Page>
+    );
+  }
+  return <Page title={title} description={description} width={long ? "default" : "narrow"}>{long ? <Article sections={sections} /> : <Notes sections={sections} link={link} />}</Page>;
 }

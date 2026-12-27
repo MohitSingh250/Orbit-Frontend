@@ -425,6 +425,7 @@
   }
   .option:hover { border-color: var(--text-tertiary); }
   .option:has(:focus-visible) { outline: 2px solid var(--brand-orange); outline-offset: 2px; }
+  .option[data-state]:has(:focus-visible) { outline-color: color-mix(in srgb, currentColor 28%, transparent); }
   .option[data-state="chosen"] { border-color: var(--brand-orange); background-color: color-mix(in srgb, var(--brand-orange) 8%, var(--bg-secondary)); }
   .option[data-state="chosen"] .bubble { border-color: var(--brand-orange); background-color: var(--brand-orange); color: var(--brand-ink); transform: scale(1.06); }
   .option[data-state="right"] { border-color: var(--color-success); background-color: color-mix(in srgb, var(--color-success) 9%, var(--bg-secondary)); }
@@ -433,9 +434,6 @@
   .option[data-state="wrong"] .bubble { border-color: var(--color-error); background-color: var(--color-error); color: var(--bg-primary); }
   .option-ruled-out { border-style: dashed; color: var(--text-tertiary); }
   .option-ruled-out > :last-child { text-decoration: line-through; opacity: 0.7; }
-
-  /* A mark of the sentence that stands inside a formula */
-  .math-mark { font-family: var(--font-sans); font-size: 0.826em; }
 
   /* The bar over a question. On wide screens it floats over the page like the cards under it. */
   .question-bar { position: sticky; top: 0; z-index: 40; flex-shrink: 0; height: var(--header-h); background-color: var(--bg-secondary); border-bottom: 1px solid var(--border-primary); }
@@ -457,27 +455,56 @@
   @media (max-width: 1199px) { .tab-pills .tab svg { display: none; } }
   @media (max-width: 639px) { .tab-pills .tab { flex: 1; justify-content: center; padding: 0 8px; } }
 
-  /* A question and its answer area. Side by side on wide screens, where the answer stays in sight while the question scrolls. */
-  .workspace { flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 760px; margin-inline: auto; padding: 24px 16px 32px; }
-  .workspace > footer, .question-sheet > footer { margin-top: 32px; }
+  /* A question and its answer area. On wide screens they are two cards of the same height, and the answer stays in sight. */
+  .workspace { flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 760px; margin-inline: auto; padding: 20px 16px 32px; }
   @media (min-width: 640px) { .workspace { padding-inline: 24px; } }
+  .workspace-question { display: contents; }
+  .question-body { display: flex; flex-direction: column; min-width: 0; }
+  .workspace-answer { order: 1; margin-top: 28px; }
+  .question-foot { order: 2; margin-top: 32px; border-top: 1px solid var(--border-secondary); }
   @media (min-width: 1024px) {
-    .workspace { display: grid; grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); grid-template-rows: 1fr auto; max-width: none; padding: 0; }
-    .workspace > * { min-width: 0; padding: 34px clamp(24px, 3vw, 48px); }
-    .workspace > footer { margin-top: 0; padding-block: 0 18px; }
-    .workspace > .workspace-answer { grid-area: 1 / 2 / 3; position: sticky; top: var(--header-h); height: calc(100dvh - var(--header-h)); overflow-y: auto; border-left: 1px solid var(--border-secondary); background-color: var(--bg-secondary); }
-    .workspace-text { max-width: 740px; margin-inline: auto; }
-    .workspace-answer > .workspace-text { max-width: 580px; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) clamp(384px, 36vw, 560px); align-content: start; gap: 12px; max-width: calc(1520px + 2 * var(--page-x)); padding: 12px var(--page-x) 20px; }
+    .workspace-card { min-width: 0; border: 1px solid var(--border-primary); border-radius: 20px; background-color: var(--bg-secondary); }
+    .workspace-question { display: flex; flex-direction: column; min-height: min(840px, calc(100dvh - var(--header-h) - 32px)); }
+    .question-body { position: relative; flex: 1; padding: 22px clamp(22px, 2.2vw, 34px) 28px; }
+    .workspace .question-foot { margin-top: 0; padding-inline: clamp(22px, 2.2vw, 34px); }
+    .workspace-answer { position: sticky; top: calc(var(--header-h) + 12px); max-height: calc(100dvh - var(--header-h) - 32px); margin-top: 0; padding: 22px clamp(20px, 1.7vw, 26px) 24px; overflow-y: auto; scrollbar-width: thin; }
+    .workspace-answer .option:not([data-state]) { background-color: var(--bg-primary); }
   }
+  .workspace-answer .bubble { width: 32px; height: 32px; }
+  .answer-part { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-secondary); }
+  .answer-part:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 
-  /* One question of a set, in the middle of the page */
-  .question-sheet { flex: 1; width: 100%; max-width: 808px; margin-inline: auto; padding: 24px 16px 48px; }
-  @media (min-width: 640px) { .question-sheet { padding: clamp(28px, 6.5vh, 72px) 24px 64px; } }
+  /* The quiet drawing in the room under a short question */
+  .subject-art { display: none; }
+  @media (min-width: 1024px) {
+    .subject-art { display: block; position: relative; flex: 1; margin: 12px calc(-1 * clamp(22px, 2.2vw, 34px)) -28px 0; overflow: hidden; pointer-events: none; mask-image: linear-gradient(to top left, #000 30%, transparent 78%); }
+    .subject-art svg { position: absolute; right: 0; bottom: 0; width: min(620px, 92%); height: 100%; max-height: 460px; }
+    .subject-planet { animation: subject-way 60s linear infinite; }
+  }
+  @keyframes subject-way { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+
+  /* A row under a question that opens with a click */
+  .fold { border-bottom: 1px solid var(--border-secondary); }
+  .fold > summary { display: flex; align-items: center; gap: 10px; min-height: 52px; font-size: 15px; font-weight: 550; list-style: none; cursor: pointer; }
+  .fold > summary::-webkit-details-marker { display: none; }
+  .fold > summary:hover { color: var(--brand-text); }
+  .question-rating { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; }
+
+  /* A mark of the sentence that stands inside a formula */
+  .math-mark { font-family: var(--font-sans); font-size: 0.826em; }
+
+  /* One fact about a question: its level, chapter or paper */
+  .question-fact { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 11px; border: 1px solid var(--border-primary); border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--text-secondary); }
 
   /* The keys under a field for a number */
   .pad-key { height: 50px; border: 1px solid var(--border-secondary); border-radius: 12px; background-color: var(--bg-tertiary); font-size: 19px; font-weight: 550; transition: background-color 0.12s, transform 0.12s; }
   .pad-key:hover { background-color: var(--bg-hover); }
   .pad-key:active { transform: scale(0.96); }
+
+  /* One question of a set, in the middle of the page */
+  .question-sheet { flex: 1; width: 100%; max-width: 808px; margin-inline: auto; padding: 24px 16px 48px; }
+  @media (min-width: 640px) { .question-sheet { padding: clamp(28px, 6.5vh, 72px) 24px 64px; } }
 
   /* The place of the drawing under a question, or dotted paper for rough work */
   .sheet { --stage: var(--bg-primary); flex: 1; display: flex; flex-direction: column; margin-top: 24px; border: 1px solid var(--border-secondary); border-radius: 16px; background-color: var(--stage); overflow: hidden; }
@@ -489,45 +516,29 @@
   .sheet-tool:disabled { opacity: 0.35; }
   .sheet-ink { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; touch-action: none; cursor: crosshair; }
 
-  /* The quiet drawing in the room under a short question */
-  .subject-art { display: none; }
-  @media (min-width: 1024px) {
-    .subject-art { display: block; position: relative; flex: 1; margin: 12px calc(-1 * clamp(22px, 2.2vw, 34px)) -28px 0; overflow: hidden; pointer-events: none; mask-image: linear-gradient(to top left, #000 30%, transparent 78%); }
-    .subject-art svg { position: absolute; right: 0; bottom: 0; width: min(620px, 92%); height: 100%; max-height: 460px; }
-    .subject-planet { animation: subject-way 60s linear infinite; }
-  }
-  @keyframes subject-way { from { offset-distance: 0%; } to { offset-distance: 100%; } }
-
-  /* The stage of a drawing in a question, and the line under it to go through its time. */
-  .figure-stage { --stage: var(--bg-secondary); margin-top: 22px; padding: 14px 12px 10px; border: 1px solid var(--border-secondary); border-radius: 16px; background-color: var(--stage); }
+  /* The moving drawing of a question, and the line under it to go through its time. */
+  .figure-stage { padding: 14px 16px 12px; }
   .scrub { flex: 1; min-width: 0; height: 24px; margin-right: 10px; appearance: none; background: none; cursor: pointer; }
   .scrub::-webkit-slider-runnable-track { height: 3px; border-radius: 3px; background: linear-gradient(to right, var(--text-tertiary) var(--gone), var(--border-primary) var(--gone)); }
   .scrub::-moz-range-track { height: 3px; border-radius: 3px; background: linear-gradient(to right, var(--text-tertiary) var(--gone), var(--border-primary) var(--gone)); }
   .scrub::-webkit-slider-thumb { appearance: none; width: 13px; height: 13px; margin-top: -5px; border-radius: 50%; background-color: var(--text-primary); }
   .scrub::-moz-range-thumb { width: 13px; height: 13px; border: 0; border-radius: 50%; background-color: var(--text-primary); }
 
-  /* The buttons under an answer. It takes the colour of the verdict and stays in sight while the question is longer than the screen. */
-  .answer-dock {
-    position: sticky;
-    bottom: calc(10px + env(safe-area-inset-bottom));
-    z-index: 10;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
-    margin-top: 20px;
-    padding: 10px 10px 10px 16px;
-    border: 1px solid var(--border-primary);
-    border-radius: 14px;
-    background-color: var(--bg-secondary);
-    box-shadow: var(--shadow-md);
-    transition: background-color 0.25s, border-color 0.25s;
+  /* The verdict and the buttons under an answer. On small screens they stay in sight at the bottom. */
+  .answer-dock { margin-top: 16px; border-radius: 16px; transition: background-color 0.25s; }
+  .answer-dock[data-tone] { padding: 16px; background-color: color-mix(in srgb, var(--tone) 12%, var(--bg-secondary)); }
+  .answer-dock[data-tone] .answer-actions { margin-top: 14px; }
+  .answer-actions { display: flex; gap: 8px; }
+  .answer-actions .btn { flex: 1; min-height: 52px; border-radius: 13px; font-size: 16px; }
+  .answer-actions .btn-ghost { flex: 0 1 auto; }
+  .answer-actions .btn-primary:disabled { background-color: var(--bg-tertiary); color: var(--text-tertiary); opacity: 1; }
+  @media (max-width: 1023px) {
+    .answer-dock { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 10; border-radius: 13px; background-color: var(--bg-primary); box-shadow: 0 0 0 10px var(--bg-primary); }
+    .answer-dock[data-tone] { border-radius: 16px; }
   }
-  .answer-dock:has(.input) { padding-left: 10px; }
   .answer-dock[data-tone="success"] { --tone: var(--color-success); }
   .answer-dock[data-tone="error"] { --tone: var(--color-error); }
   .answer-dock[data-tone="info"] { --tone: var(--color-medium); }
-  .answer-dock[data-tone] { border-color: color-mix(in srgb, var(--tone) 45%, transparent); background-color: color-mix(in srgb, var(--tone) 11%, var(--bg-secondary)); }
   .answer-dock[data-tone] [role="status"] { color: var(--tone); }
 
   /* The moment an answer is checked. Only where a student answers, not in a list of old answers. */

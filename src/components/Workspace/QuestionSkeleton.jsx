@@ -13,5 +13,5 @@ export default function QuestionSkeleton({ sides }) {
   );
   const options = <div className={`grid gap-2.5 ${sides ? "max-lg:mt-10" : "mt-12 sm:grid-cols-2"}`}>{[1, 2, 3, 4].map((n) => <Skeleton key={n} className="h-[58px] !rounded-xl" />)}</div>;
   if (!sides) return <>{words}{options}</>;
-  return <><div><div className="workspace-text">{words}</div></div><div className="workspace-answer"><div className="workspace-text">{options}</div></div></>;
+  return <><div className="workspace-card workspace-question"><div className="question-body">{words}</div></div><div className="workspace-card workspace-answer">{options}</div></>;
 }

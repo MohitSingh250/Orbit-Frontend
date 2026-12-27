@@ -5,7 +5,7 @@ import { FIGURES } from ".";
 export default function QuestionFigure({ code, picture, done, tried }) {
   const Figure = FIGURES[code];
   return (
-    <figure className="figure-stage">
+    <figure className="figure-stage w-full">
       <Suspense fallback={<div className="aspect-[400/260]" />}><Figure key={String(done)} picture={picture} done={done} tried={tried} /></Suspense>
     </figure>
   );

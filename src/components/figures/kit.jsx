@@ -49,11 +49,11 @@ export function Scene({ label, seconds = 0, height = 230, done, later, children 
 
   return (
     <>
-      <svg viewBox={`0 0 400 ${height}`} role="img" aria-label={label} fill="none" strokeLinecap="round" strokeLinejoin="round" className="block w-full max-w-[560px] mx-auto">
+      <svg viewBox={`0 0 400 ${height}`} role="img" aria-label={label} fill="none" strokeLinecap="round" strokeLinejoin="round" className="block w-full max-w-[600px] mx-auto">
         {children(t)}
       </svg>
       {seconds > 0 && (
-        <div className="mt-1 flex items-center gap-2 max-w-[560px] mx-auto">
+        <div className="relative z-10 mt-2 w-full max-w-[600px] mx-auto flex items-center gap-2">
           <button type="button" onClick={toggle} aria-label={playing ? "Stop the drawing" : "Play the drawing"} title={playing ? "Stop" : "Play"} className="icon-btn">{playing ? <Pause size={16} /> : <Play size={16} />}</button>
           <input
             type="range" min="0" max={seconds} step="0.01" value={t} aria-label="Time in the drawing" className="scrub" style={{ "--gone": `${(t / seconds) * 100}%` }}

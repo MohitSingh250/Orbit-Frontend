@@ -9,7 +9,6 @@ import ProblemFilters from "../components/ProblemFilters";
 import Calendar from "../components/OrbitCalendar";
 import ImportantChapters from "../components/ImportantChapters";
 
-import FeaturedPlans from "../components/ProblemList/FeaturedPlans";
 import TodayPanel, { TodaySkeleton } from "../components/ProblemList/TodayPanel";
 import EmptyState from "../components/EmptyState";
 import Spinner from "../components/Spinner";
@@ -158,10 +157,9 @@ export default function ProblemList() {
           {!loading && moreFor !== filterKey && loadedData.length > 0 && <p className="py-6 text-center text-[13px] text-faint">That is every problem in this list.</p>}
         </div>
 
-        <aside className="hidden xl:block w-[272px] shrink-0 space-y-4">
+        <aside className="hidden xl:block w-[272px] shrink-0 space-y-9">
           <Calendar />
           <ImportantChapters chapters={syllabus?.chapters} active={filters.chapter} onSelect={selectChapter} />
-          <FeaturedPlans />
         </aside>
       </div>
 

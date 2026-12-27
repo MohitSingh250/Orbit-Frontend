@@ -8,7 +8,7 @@ import CreateDiscussion from "./CreateDiscussion";
 import DiscussionDetail from "./DiscussionDetail";
 import PostRow from "./PostRow";
 
-/** The discussions about one problem, inside the workspace panel. */
+/** The discussions about one problem. */
 export default function DiscussionList({ problemId }) {
   const requireLogin = useLoginGuard();
   const [discussions, setDiscussions] = useState([]);
@@ -39,7 +39,7 @@ export default function DiscussionList({ problemId }) {
     fetchDiscussions();
   };
 
-  if (openId) return <div className="px-4 sm:px-6 lg:px-8 py-5"><DiscussionDetail discussionId={openId} onBack={backToList} /></div>;
+  if (openId) return <DiscussionDetail inPage discussionId={openId} onBack={backToList} />;
   if (creating) return <CreateDiscussion problemId={problemId} onBack={() => setCreating(false)} onCreated={backToList} />;
 
   const wanted = searchQuery.toLowerCase();
@@ -47,7 +47,7 @@ export default function DiscussionList({ problemId }) {
 
   return (
     <>
-      <div className="flex items-center gap-3 px-4 sm:px-6 lg:px-8 py-4">
+      <div className="flex items-center gap-3 mb-4">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-faint" size={16} />
           <input type="search" aria-label="Search discussions" placeholder="Search discussions" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="input !pl-9" />
@@ -55,12 +55,12 @@ export default function DiscussionList({ problemId }) {
         <button type="button" onClick={() => requireLogin("Sign in to start a discussion") && setCreating(true)} className="btn btn-primary"><Plus size={16} /> New post</button>
       </div>
       {loading ? (
-        <RowsSkeleton rows={4} className="px-4" />
+        <RowsSkeleton rows={4} />
       ) : visible.length > 0 ? (
         <ul className="border-t border-line-soft divide-y divide-line-soft">
           {visible.map((d) => (
             <li key={d._id}>
-              <button type="button" onClick={() => setOpenId(d._id)} className="group w-full flex items-start gap-3.5 px-4 sm:px-6 lg:px-8 py-4 text-left hover:bg-fill/60 transition-colors"><PostRow post={d} /></button>
+              <button type="button" onClick={() => setOpenId(d._id)} className="group w-full flex items-start gap-3.5 px-1 sm:px-3 py-4 text-left hover:bg-fill/60 transition-colors"><PostRow post={d} /></button>
             </li>
           ))}
         </ul>

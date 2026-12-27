@@ -1,15 +1,16 @@
 import { useEffect, useState } from "react";
-import { Link, useParams, useSearchParams, useNavigate } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import api from "../../api/index";
-import ProblemDescription from "../../components/Workspace/ProblemDescription";
 import ProblemEditor from "../../components/Workspace/ProblemEditor";
+import ProblemHelp from "../../components/Workspace/ProblemHelp";
 import ProblemSubmissions from "../../components/Workspace/ProblemSubmissions";
-import WorkspaceLayout from "../../components/Workspace/WorkspaceLayout";
+import ProblemTools from "../../components/Workspace/ProblemTools";
+import QuestionBar from "../../components/Workspace/QuestionBar";
+import Stopwatch from "../../components/Workspace/Stopwatch";
+import Workspace from "../../components/Workspace/Workspace";
 import EmptyState from "../../components/EmptyState";
-import Spinner from "../../components/Spinner";
 import useProblem from "../../hooks/useProblem";
 import { errorMessage } from "../../utils/errors";
-import { ArrowLeft, FileText, History } from "lucide-react";
 import toast from "react-hot-toast";
 import confetti from "canvas-confetti";
 
@@ -18,7 +19,6 @@ export default function QuestProblem() {
   const [searchParams] = useSearchParams();
   const questId = searchParams.get("questId");
   const nodeId = searchParams.get("nodeId");
-  const navigate = useNavigate();
   const { problem, setProblem, error, answer, setAnswer, msg, submissions, submitting, submit, reveal, startedAt } = useProblem(id);
   const [activeTab, setActiveTab] = useState("description"); // 'description' | 'submissions'
   const [questNode, setQuestNode] = useState(null);
@@ -52,36 +52,39 @@ export default function QuestProblem() {
     }
   };
 
-  if (error) {
-    return (
-      <EmptyState title="Problem unavailable" text={error}>
-        <Link to={questId ? `/quest/${questId}` : "/quest"} className="btn btn-primary">Back to the quest</Link>
-      </EmptyState>
-    );
-  }
-  if (!problem) return <Spinner className="min-h-screen" />;
-
+  const back = { to: questId ? `/quest/${questId}` : "/quest", label: "Map" };
+  const next = nextProblemId ? { to: `/quest/problem/${nextProblemId}?questId=${questId}&nodeId=${nodeId}`, label: "Next problem" } : { to: back.to, label: "Back to the map" };
   const position = problemIds.indexOf(id);
+  const patch = (change) => setProblem((p) => ({ ...p, ...change }));
 
   return (
-    <main className="flex flex-col flex-1 lg:h-dvh lg:flex-none">
-      <header className="flex items-center gap-4 h-14 shrink-0 px-4 sm:px-6 bg-surface border-b border-line">
-        <Link to={questId ? `/quest/${questId}` : "/quest"} className="btn btn-ghost btn-sm -ml-3"><ArrowLeft size={16} /> Map</Link>
-        <p className="flex-1 min-w-0 truncate text-center font-semibold">{questNode?.title || "Quest"}</p>
+    <>
+      <QuestionBar
+        back={back}
+        place={questNode?.title}
+        active={activeTab}
+        onChange={(tab) => {
+          setActiveTab(tab);
+          window.scrollTo(0, 0);
+        }}
+        tabs={[["description", "Question"], ["submissions", "Submissions", null, submissions.length]]}
+      >
         {position >= 0 && (
-          <div className="flex items-center gap-1.5" role="img" aria-label={`Problem ${position + 1} of ${problemIds.length}`}>
+          <div className="hidden sm:flex items-center gap-1.5 mr-2" role="img" aria-label={`Problem ${position + 1} of ${problemIds.length}`}>
             {problemIds.map((pid, i) => <span key={pid + i} className={`w-2.5 h-2.5 rounded-full border-[1.5px] ${i === position ? "bg-brand border-brand" : i < position ? "bg-success border-success" : "border-faint"}`} />)}
           </div>
         )}
-      </header>
+        {problem && !problem.locked && !problem.retired && <Stopwatch since={startedAt} running={!problem.justSolved} />}
+        {problem && <ProblemTools key={id} problem={problem} onChange={patch} />}
+      </QuestionBar>
 
-      <WorkspaceLayout
-        active={activeTab}
-        onChange={setActiveTab}
-        tabs={[["description", "Question", FileText], ["submissions", "Submissions", History, submissions.length]]}
-        answer={(
+      {error ? (
+        <EmptyState title="Problem unavailable" text={error}>
+          <Link to={back.to} className="btn btn-primary">Back to the quest</Link>
+        </EmptyState>
+      ) : (
+        <Workspace key={id} problem={problem} similar={!questId} onChange={patch} panel={activeTab === "submissions" && <ProblemSubmissions problem={problem} submissions={submissions} />}>
           <ProblemEditor
-            key={id}
             problem={problem}
             answer={answer}
             setAnswer={setAnswer}
@@ -89,14 +92,12 @@ export default function QuestProblem() {
             submitting={submitting}
             msg={msg}
             startedAt={startedAt}
-            nextProblemId={nextProblemId}
-            onNextProblem={() => navigate(`/quest/problem/${nextProblemId}?questId=${questId}&nodeId=${nodeId}`)}
+            active={activeTab === "description"}
+            next={next}
           />
-        )}
-      >
-        {activeTab === "description" && <ProblemDescription key={id} problem={problem} isQuestMode={!!questId} onReveal={reveal} onChange={(patch) => setProblem((p) => ({ ...p, ...patch }))} />}
-        {activeTab === "submissions" && <ProblemSubmissions key={id} problem={problem} submissions={submissions} />}
-      </WorkspaceLayout>
-    </main>
+          <ProblemHelp problem={problem} onReveal={reveal} onChange={patch} />
+        </Workspace>
+      )}
+    </>
   );
 }

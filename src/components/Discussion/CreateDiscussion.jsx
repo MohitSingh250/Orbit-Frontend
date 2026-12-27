@@ -59,10 +59,10 @@ export default function CreateDiscussion({ problemId, onBack, onCreated }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className={`space-y-6 ${problemId ? "px-4 sm:px-6 lg:px-8 py-5" : ""}`}>
+    <form onSubmit={handleSubmit} className="space-y-6">
       <div className="flex items-center gap-2">
         <button type="button" onClick={onBack} aria-label="Close" className="icon-btn -ml-2"><ArrowLeft size={18} /></button>
-        <h1 className={problemId ? "text-lg" : "text-[26px] leading-tight"}>New post</h1>
+        {problemId ? <h2 className="text-lg">New post</h2> : <h1 className="text-[26px] leading-tight">New post</h1>}
       </div>
 
       <div>

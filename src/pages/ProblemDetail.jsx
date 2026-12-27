@@ -1,16 +1,19 @@
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { ChevronLeft, ChevronRight, FileText, FlaskConical, History, MessageSquare } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import api from "../api";
 import DiscussionList from "../components/Discussion/DiscussionList";
 import EmptyState from "../components/EmptyState";
-import Spinner from "../components/Spinner";
-import ProblemDescription from "../components/Workspace/ProblemDescription";
 import ProblemEditor from "../components/Workspace/ProblemEditor";
+import ProblemHelp from "../components/Workspace/ProblemHelp";
 import ProblemSolutions from "../components/Workspace/ProblemSolutions";
 import ProblemSubmissions from "../components/Workspace/ProblemSubmissions";
-import WorkspaceLayout from "../components/Workspace/WorkspaceLayout";
+import ProblemTools from "../components/Workspace/ProblemTools";
+import QuestionBar from "../components/Workspace/QuestionBar";
+import Stopwatch from "../components/Workspace/Stopwatch";
+import Workspace from "../components/Workspace/Workspace";
 import useProblem from "../hooks/useProblem";
+import { lastPlace } from "../utils/lastPlace";
 
 function Neighbor({ problem, label, Icon }) {
   if (!problem) return <span className="icon-btn opacity-35"><Icon size={18} /></span>;
@@ -39,6 +42,7 @@ export default function ProblemDetail() {
     if (tab === "description") next.delete("tab");
     else next.set("tab", tab);
     setSearchParams(next, { replace: true });
+    window.scrollTo(0, 0);
   };
 
   const handleSubmit = async () => {
@@ -52,41 +56,47 @@ export default function ProblemDetail() {
     }
   };
 
-  if (error) {
-    return (
-      <EmptyState title="Problem unavailable" text={error}>
-        <Link to="/problems" className="btn btn-primary">All problems</Link>
-      </EmptyState>
-    );
-  }
-  if (!problem) return <Spinner />;
-
+  const back = studyPlanId ? { to: `/study-plan/${studyPlanId}`, label: "Plan" } : lastPlace();
+  const next = !studyPlanId && neighbors.next ? { to: `/problems/${neighbors.next._id}`, label: "Next problem" } : { to: back.to, label: "Back to the list" };
   const patch = (change) => setProblem((p) => ({ ...p, ...change }));
-  const unlocked = Boolean(problem.solved || problem.revealed);
-  const canReveal = Boolean(problem.attempted && !unlocked);
+  const unlocked = Boolean(problem?.solved || problem?.revealed);
+  const canReveal = Boolean(problem?.attempted && !unlocked);
+  const panels = {
+    solutions: () => <ProblemSolutions problemId={id} unlocked={unlocked} canReveal={canReveal} onReveal={reveal} onCount={(solutionCount) => patch({ solutionCount })} />,
+    submissions: () => <ProblemSubmissions problem={problem} submissions={submissions} />,
+    discuss: () => <DiscussionList problemId={id} />,
+  };
 
   return (
-    <main className="flex flex-col flex-1 lg:h-[calc(100dvh-var(--header-h))] lg:flex-none [--panel-top:var(--header-h)]">
-      <WorkspaceLayout
+    <>
+      <QuestionBar
+        back={back}
         active={activeTab}
         onChange={openTab}
         tabs={[
-          ["description", "Question", FileText],
-          ["solutions", "Solutions", FlaskConical, problem.solutionCount],
-          ["submissions", "Submissions", History, submissions.length],
-          ["discuss", "Discuss", MessageSquare],
+          ["description", "Question"],
+          ["solutions", "Solutions", null, problem?.solutionCount],
+          ["submissions", "Submissions", null, submissions.length],
+          ["discuss", "Discuss"],
         ]}
-        tools={studyPlanId ? (
-          <Link to={`/study-plan/${studyPlanId}`} className="btn btn-ghost btn-sm"><ChevronLeft size={16} /> Plan</Link>
-        ) : (
+      >
+        {problem && !problem.locked && !problem.retired && <Stopwatch since={startedAt} running={!problem.justSolved} />}
+        {problem && <ProblemTools key={id} problem={problem} onChange={patch} />}
+        {!studyPlanId && (
           <>
             <Neighbor problem={neighbors.previous} label="Previous" Icon={ChevronLeft} />
             <Neighbor problem={neighbors.next} label="Next" Icon={ChevronRight} />
           </>
         )}
-        answer={(
+      </QuestionBar>
+
+      {error ? (
+        <EmptyState title="Problem unavailable" text={error}>
+          <Link to="/problems" className="btn btn-primary">All problems</Link>
+        </EmptyState>
+      ) : (
+        <Workspace key={id} problem={problem} onChange={patch} panel={panels[activeTab]?.()}>
           <ProblemEditor
-            key={id}
             problem={problem}
             answer={answer}
             setAnswer={setAnswer}
@@ -94,18 +104,13 @@ export default function ProblemDetail() {
             submitting={submitting}
             msg={msg}
             startedAt={startedAt}
-            nextProblem={studyPlanId ? null : neighbors.next}
+            active={activeTab === "description"}
+            next={next}
             onOpenSolutions={() => openTab("solutions")}
           />
-        )}
-      >
-        {activeTab === "description" && <ProblemDescription key={id} problem={problem} onChange={patch} onReveal={reveal} />}
-        {activeTab === "solutions" && (
-          <ProblemSolutions key={id} problemId={id} unlocked={unlocked} canReveal={canReveal} onReveal={reveal} onCount={(solutionCount) => patch({ solutionCount })} />
-        )}
-        {activeTab === "submissions" && <ProblemSubmissions key={id} problem={problem} submissions={submissions} />}
-        {activeTab === "discuss" && <DiscussionList key={id} problemId={id} />}
-      </WorkspaceLayout>
-    </main>
+          <ProblemHelp problem={problem} onReveal={reveal} onChange={patch} />
+        </Workspace>
+      )}
+    </>
   );
 }

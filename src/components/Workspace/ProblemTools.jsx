@@ -1,17 +1,18 @@
 import { useContext, useState } from "react";
-import { NotebookPen, Star, ThumbsDown, ThumbsUp } from "lucide-react";
+import { NotebookPen, Star } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "../../api";
 import { CollectionContext } from "../../context/CollectionContext";
 import useLoginGuard from "../../hooks/useLoginGuard";
 import { errorMessage } from "../../utils/errors";
+import Modal from "../ui/Modal";
 
-/** Rating, favorite button and personal note for one problem. */
+/** The favorite button and the personal note of one problem, for the bar above it. */
 export default function ProblemTools({ problem, onChange }) {
   const { fetchBookmarks } = useContext(CollectionContext);
   const requireLogin = useLoginGuard();
   const [noteOpen, setNoteOpen] = useState(false);
-  const [note, setNote] = useState(problem.userNote || "");
+  const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
 
   const toggleBookmark = async () => {
@@ -25,16 +26,11 @@ export default function ProblemTools({ problem, onChange }) {
     }
   };
 
-  const react = async (value) => {
-    if (!requireLogin("Sign in to rate problems")) return;
-    try {
-      const { data } = await api.put(`/problems/${problem._id}/reaction`, { value: problem.myReaction === value ? 0 : value });
-      onChange(data);
-    } catch (err) {
-      toast.error(errorMessage(err, "Could not save your rating"));
-    }
+  const openNote = () => {
+    if (!requireLogin("Sign in to write notes")) return;
+    setNote(problem.userNote || "");
+    setNoteOpen(true);
   };
-
   const saveNote = async () => {
     const text = note.trim();
     setBusy(true);
@@ -51,33 +47,23 @@ export default function ProblemTools({ problem, onChange }) {
     }
   };
 
-  const mark = (on) => (on ? "fill-current text-brand-text" : "");
-
+  const favorite = problem.bookmarked ? "In favorites" : "Add to favorites";
+  const noteLabel = problem.userNote ? "My note" : "Add note";
   return (
-    <div>
-      <div className="flex flex-wrap gap-1 -ml-3">
-        <button type="button" onClick={() => react(1)} aria-pressed={problem.myReaction === 1} aria-label={`Like, ${problem.likes || 0}`} className="btn btn-ghost btn-sm tabular-nums">
-          <ThumbsUp size={15} className={mark(problem.myReaction === 1)} /> {problem.likes || 0}
-        </button>
-        <button type="button" onClick={() => react(-1)} aria-pressed={problem.myReaction === -1} aria-label="Dislike" className="btn btn-ghost btn-sm">
-          <ThumbsDown size={15} className={mark(problem.myReaction === -1)} />
-        </button>
-        <button type="button" onClick={toggleBookmark} aria-pressed={Boolean(problem.bookmarked)} className="btn btn-ghost btn-sm">
-          <Star size={15} className={mark(problem.bookmarked)} /> {problem.bookmarked ? "In favorites" : "Add to favorites"}
-        </button>
-        <button type="button" onClick={() => requireLogin("Sign in to write notes") && setNoteOpen(!noteOpen)} aria-expanded={noteOpen} className="btn btn-ghost btn-sm">
-          <NotebookPen size={15} className={problem.userNote ? "text-brand-text" : ""} /> {problem.userNote ? "My note" : "Add note"}
-        </button>
-      </div>
-      {noteOpen && (
-        <div className="animate-pop mt-3">
-          <textarea autoFocus value={note} onChange={(e) => setNote(e.target.value)} aria-label="Your note" placeholder="Only you can see this note" className="input min-h-[110px] resize-y" />
-          <div className="mt-2 flex justify-end gap-2">
-            <button type="button" onClick={() => setNoteOpen(false)} className="btn btn-ghost btn-sm">Cancel</button>
-            <button type="button" onClick={saveNote} disabled={busy} className="btn btn-primary btn-sm">Save note</button>
-          </div>
-        </div>
-      )}
-    </div>
+    <>
+      <button type="button" onClick={toggleBookmark} aria-pressed={Boolean(problem.bookmarked)} aria-label={favorite} title={favorite} className="icon-btn"><Star size={17} className={problem.bookmarked ? "fill-current text-brand-text" : ""} /></button>
+      <button type="button" onClick={openNote} aria-label={noteLabel} title={noteLabel} className="icon-btn"><NotebookPen size={17} className={problem.userNote ? "text-brand-text" : ""} /></button>
+      <Modal
+        open={noteOpen} onClose={() => setNoteOpen(false)} title="My note" description="Only you can see it. It is in your notebook too."
+        footer={(
+          <>
+            <button type="button" onClick={() => setNoteOpen(false)} className="btn btn-ghost">Cancel</button>
+            <button type="button" onClick={saveNote} disabled={busy} className="btn btn-primary">Save note</button>
+          </>
+        )}
+      >
+        <textarea value={note} onChange={(e) => setNote(e.target.value)} aria-label="Your note" placeholder="The idea you want to remember" className="input min-h-[140px] resize-y" />
+      </Modal>
+    </>
   );
 }

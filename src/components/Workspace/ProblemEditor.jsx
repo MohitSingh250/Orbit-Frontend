@@ -1,18 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Archive, ArrowRight, CheckCircle2, Clock3, Lock, RotateCcw, Strikethrough, XCircle } from "lucide-react";
+import { ArrowRight, CheckCircle2, Clock3, RotateCcw, Strikethrough, XCircle } from "lucide-react";
 import useAnswerKeys from "../../hooks/useAnswerKeys";
 import { shortTime } from "../../utils/day";
+import { optionColumns } from "../../utils/options";
 import EmptyState from "../EmptyState";
 import Markdown from "../Markdown";
 import ReasonPicker from "../ReasonPicker";
-import Stopwatch from "./Stopwatch";
 
-const VERDICTS = {
-  success: [CheckCircle2, "notice-success"],
-  error: [XCircle, "notice-error"],
-  info: [Clock3, "notice-info"],
-};
+const ICONS = { success: CheckCircle2, error: XCircle, info: Clock3 };
 const HEADINGS = {
   mcq_single: "Choose one answer",
   mcq_multi: "Choose every correct answer",
@@ -21,20 +17,25 @@ const HEADINGS = {
   manual: "Write your solution",
 };
 
-/** The answer sheet. Quests move on with `nextProblemId` and `onNextProblem`; the library links to `nextProblem`. */
-export default function ProblemEditor({ problem, answer, setAnswer, submit, submitting, msg, startedAt, nextProblemId, onNextProblem, nextProblem, onOpenSolutions }) {
+/**
+ * Where a question is answered. The dock holds the buttons, the field for a short answer and the verdict, and stays in sight
+ * while the question is longer than the screen.
+ * `active` is false while another tab is open, and `next` is { to, label } for the way on after a right answer.
+ */
+export default function ProblemEditor({ problem, answer, setAnswer, submit, submitting, msg, startedAt, active = true, next, onOpenSolutions }) {
   const [checked, setChecked] = useState(null); // The answer the last verdict is about
   const [spent, setSpent] = useState(0);
   const [ruledOut, setRuledOut] = useState([]);
-  const next = useRef(null);
+  const nextLink = useRef(null);
   const list = useRef(null);
 
-  const { inputType, options = [] } = problem || {};
+  const { inputType, options = [], retired } = problem;
   const mcq = Boolean(inputType?.startsWith("mcq"));
   const multi = inputType === "mcq_multi";
   const chosen = multi ? String(answer || "").split(",").filter(Boolean) : [answer];
   const verdict = msg && checked === answer ? msg : null;
   const solvedNow = verdict?.type === "success";
+  const wrong = Boolean(verdict?.wrong);
 
   const choose = (id) => {
     setRuledOut((ids) => ids.filter((x) => x !== id));
@@ -50,105 +51,90 @@ export default function ProblemEditor({ problem, answer, setAnswer, submit, subm
     setSpent(Date.now() - startedAt);
     submit();
   };
-  useAnswerKeys(list, mcq && !problem?.locked && !problem?.retired ? options : [], choose, answer && !submitting && !solvedNow ? send : null);
+  useAnswerKeys(list, mcq && active && !retired ? options : [], choose, answer && !submitting && !solvedNow ? send : null);
 
   // The submit button is gone now, so the keyboard goes on from the next problem.
   useEffect(() => {
-    if (solvedNow) next.current?.focus({ preventScroll: true });
+    if (solvedNow) nextLink.current?.focus({ preventScroll: true });
   }, [solvedNow]);
 
-  if (!problem) return null;
-  if (problem.locked) {
-    return (
-      <div className="flex-1 flex flex-col items-center justify-center gap-3 p-8 text-sm text-muted text-center">
-        <Lock size={22} className="text-brand-text" /> You can answer this problem with Orbit Premium.
-      </div>
-    );
-  }
-
-  if (problem.retired) {
-    return (
-      <div className="flex-1 flex flex-col items-center justify-center gap-3 p-8 text-sm text-muted text-center">
-        <Archive size={22} className="text-faint" /> This question is retired and takes no new answers.
-      </div>
-    );
-  }
-
-  const wrong = verdict?.type === "error" && problem.attempted;
+  const correct = retired ? String(problem.correctAnswer ?? "").toLowerCase().split(",").map((id) => id.trim()) : [];
   const stateOf = (id) => {
+    if (retired) return correct.includes(String(id).toLowerCase()) ? "right" : undefined;
     if (!chosen.includes(id)) return undefined;
     if (solvedNow) return "right";
     return wrong ? "wrong" : "chosen";
   };
-  const [Icon, tone] = VERDICTS[verdict?.type] || [];
-  const onEnter = (e) => e.key === "Enter" && send();
+  const Icon = ICONS[verdict?.type];
+  const field = { "aria-label": "Your answer", value: answer, onChange: (e) => setAnswer(e.target.value) };
+  const line = {
+    numeric: { type: "number", step: "any", placeholder: "Type a number" },
+    expression: { placeholder: "For example 2x + 3", spellCheck: "false" },
+  }[inputType];
+  if (retired && !mcq) return null;
 
   return (
-    <div className="flex flex-col flex-1 min-h-0">
-      <div className="flex items-center h-12 shrink-0 px-4 sm:px-6 border-b border-line">
-        <h2 className="text-sm">{HEADINGS[inputType] || "Your answer"}</h2>
-        {startedAt && <span className="ml-auto"><Stopwatch since={startedAt} running={!solvedNow} /></span>}
-      </div>
+    <section aria-label="Your answer" className="mt-7 lg:mt-0">
+      <h2 className="mb-3 text-sm font-medium text-muted tracking-normal">{retired ? "Options" : HEADINGS[inputType] || "Your answer"}</h2>
 
-      <div className="answers-live flex-1 min-h-0 p-4 sm:p-6 lg:overflow-y-auto">
+      <div className={retired ? "" : "answers-live"}>
+        {mcq && options.length === 0 && <EmptyState compact title="No options yet" text="The options of this question are missing." />}
         {mcq && (
-          <div ref={list} className="space-y-2.5" role={multi ? "group" : "radiogroup"} aria-label={HEADINGS[inputType]}>
-            {options.length === 0 && <EmptyState compact title="No options yet" text="The options of this question are missing." />}
+          <div ref={list} className={`grid gap-2.5 ${optionColumns(options)} lg:grid-cols-1`} role={multi ? "group" : "radiogroup"} aria-label={HEADINGS[inputType]}>
             {options.map((o) => (
-              <div key={o.id} className="group/option relative">
-                <label className={`option !pr-14 ${ruledOut.includes(o.id) ? "option-ruled-out" : ""}`} data-state={stateOf(o.id)}>
-                  <input type={multi ? "checkbox" : "radio"} name="opt" value={o.id} checked={chosen.includes(o.id)} onChange={() => choose(o.id)} className="sr-only" />
+              <div key={o.id} className="group/option relative flex">
+                <label className={`option !min-h-[58px] !pr-13 ${retired ? "!cursor-default" : ""} ${ruledOut.includes(o.id) ? "option-ruled-out" : ""}`} data-state={stateOf(o.id)}>
+                  <input type={multi ? "checkbox" : "radio"} name="opt" value={o.id} disabled={retired} checked={chosen.includes(o.id)} onChange={() => choose(o.id)} className="sr-only" />
                   <span className="bubble" aria-hidden="true">{o.id}</span>
-                  <span className="min-w-0 break-words transition-opacity"><span className="sr-only">{o.id}. </span><Markdown inline>{o.text}</Markdown></span>
+                  <span className="min-w-0 break-words text-[16px] transition-opacity"><span className="sr-only">{o.id}. </span><Markdown inline>{o.text}</Markdown></span>
                 </label>
-                {!solvedNow && (
+                {!solvedNow && !retired && (
                   <button
                     type="button" onClick={() => ruleOut(o.id)} aria-pressed={ruledOut.includes(o.id)} aria-label={`Rule out option ${o.id}`} title={ruledOut.includes(o.id) ? "Bring it back" : "Rule it out"}
-                    className="icon-btn absolute right-2.5 top-1/2 -translate-y-1/2 !text-faint hover:!text-ink aria-pressed:!text-ink transition-opacity [@media(hover:hover)]:opacity-0 group-hover/option:opacity-100 focus-visible:opacity-100 aria-pressed:opacity-100"
+                    className="icon-btn absolute right-2 top-1/2 -translate-y-1/2 !text-faint hover:!text-ink aria-pressed:!text-ink transition-opacity [@media(hover:hover)]:opacity-0 group-hover/option:opacity-100 focus-visible:opacity-100 aria-pressed:opacity-100"
                   >
                     <Strikethrough size={16} />
                   </button>
                 )}
               </div>
             ))}
-            {options.length > 0 && !solvedNow && (
-              <p className="hidden lg:[@media(hover:hover)]:flex items-center gap-1.5 pt-1.5 text-[13px] text-faint">
-                <kbd className="tag font-sans">{options[0].id}</kbd> to <kbd className="tag font-sans">{options.at(-1).id}</kbd> to choose, <kbd className="tag font-sans">Enter</kbd> to submit
+          </div>
+        )}
+        {inputType === "manual" && <textarea {...field} placeholder="Explain every step. This answer is checked by hand." spellCheck="false" className="input min-h-[220px] resize-y" />}
+      </div>
+
+      {!retired && (
+        <div className="answer-dock answers-live" data-tone={verdict?.type}>
+          {!verdict && mcq && options.length > 0 && (
+            <p className="text-[13px] text-faint">
+              <span className="lg:[@media(hover:hover)]:hidden">{answer ? `Your answer: ${chosen.join(", ")}` : "Choose an option"}</span>
+              <span className="hidden lg:[@media(hover:hover)]:flex items-center gap-1.5"><kbd className="tag font-sans">{options[0].id}</kbd> to <kbd className="tag font-sans">{options.at(-1).id}</kbd> then <kbd className="tag font-sans">Enter</kbd></span>
+            </p>
+          )}
+          <div role="status" className={!verdict ? "sr-only" : line ? "basis-full" : "min-w-0"}>
+            {verdict && (
+              <p key={verdict.text} className="animate-pop flex items-start gap-2.5 text-[15px] font-semibold">
+                <Icon size={20} className="shrink-0 mt-px" />
+                <span>{verdict.text}{solvedNow && <span className="block text-[13px] font-normal text-muted">Your time: {shortTime(spent)}</span>}</span>
               </p>
             )}
           </div>
-        )}
-        {inputType === "numeric" && (
-          <input type="number" step="any" aria-label="Your answer" aria-invalid={wrong || undefined} value={answer} onChange={(e) => setAnswer(e.target.value)} onKeyDown={onEnter} placeholder="For example: 9.8" className="input !min-h-[52px] !text-lg tabular-nums" />
-        )}
-        {inputType === "expression" && (
-          <input aria-label="Your answer" aria-invalid={wrong || undefined} value={answer} onChange={(e) => setAnswer(e.target.value)} onKeyDown={onEnter} placeholder="For example: 2x + 3" spellCheck="false" className="input !min-h-[52px] !text-lg" />
-        )}
-        {inputType === "manual" && (
-          <textarea aria-label="Your answer" value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Explain every step. This answer is checked by hand." spellCheck="false" className="input min-h-[220px] lg:min-h-[320px] resize-y" />
-        )}
-
-        {verdict && (
-          <div role="status" className={`animate-pop notice ${tone} mt-4 flex items-start gap-3 font-medium`}>
-            <Icon size={19} className="shrink-0 mt-px" />
-            <span>{verdict.text}{solvedNow && <span className="block font-normal text-muted">Your time: {shortTime(spent)}</span>}</span>
+          {line && (
+            <input
+              {...line} {...field} aria-invalid={wrong || undefined} onKeyDown={(e) => e.key === "Enter" && !solvedNow && send()} autoComplete="off"
+              className="input flex-1 basis-[150px] !w-0 !min-h-[46px] !text-lg"
+            />
+          )}
+          <div className="flex items-center gap-1.5 ml-auto">
+            {answer && !solvedNow && !line && <button type="button" onClick={() => setAnswer("")} className="btn btn-ghost"><RotateCcw size={15} /> Clear</button>}
+            {solvedNow && onOpenSolutions && <button type="button" onClick={onOpenSolutions} className="btn btn-ghost">See solutions</button>}
+            {solvedNow && next
+              ? <Link ref={nextLink} to={next.to} className="btn btn-primary min-h-[44px]">{next.label} <ArrowRight size={16} /></Link>
+              : <button type="button" onClick={send} disabled={submitting} className="btn btn-primary min-h-[44px] min-w-[116px]">{submitting ? "Checking…" : "Submit"}</button>}
           </div>
-        )}
-        {wrong && inputType !== "manual" && <ReasonPicker problemId={problem._id} className="animate-fade mt-5" />}
-      </div>
-
-      <div className="sticky bottom-0 lg:static flex items-center gap-2 px-4 sm:px-6 py-3 pb-[calc(12px+env(safe-area-inset-bottom))] lg:pb-3 bg-canvas border-t border-line">
-        <button type="button" onClick={() => setAnswer("")} disabled={!answer} className="btn btn-ghost -ml-3"><RotateCcw size={15} /> Clear</button>
-        <span className="ml-auto" />
-        {solvedNow && onOpenSolutions && <button type="button" onClick={onOpenSolutions} className="btn btn-secondary">See solutions</button>}
-        {solvedNow && nextProblemId ? (
-          <button ref={next} type="button" onClick={onNextProblem} className="btn btn-primary">Next problem <ArrowRight size={16} /></button>
-        ) : solvedNow && nextProblem ? (
-          <Link ref={next} to={`/problems/${nextProblem._id}`} className="btn btn-primary">Next problem <ArrowRight size={16} /></Link>
-        ) : (
-          <button type="button" onClick={send} disabled={submitting} className="btn btn-primary min-w-[104px]">{submitting ? "Checking…" : "Submit"}</button>
-        )}
-      </div>
-    </div>
+        </div>
+      )}
+      {wrong && <ReasonPicker problemId={problem._id} className="animate-fade mt-6" />}
+    </section>
   );
 }

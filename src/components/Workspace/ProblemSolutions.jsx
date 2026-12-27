@@ -110,7 +110,7 @@ export default function ProblemSolutions({ problemId, unlocked, canReveal, onRev
   };
 
   return (
-    <div className="px-4 sm:px-6 lg:px-8 py-5">
+    <div>
       <div className="flex items-center justify-between gap-3 mb-4">
         <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Order" className="input !w-auto"><option value="top">Most helpful</option><option value="newest">Newest</option></select>
         {data.canPost && !writing && <button onClick={() => setWriting(true)} className="btn btn-primary"><PenLine size={15} /> Share yours</button>}

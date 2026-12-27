@@ -72,12 +72,13 @@ export default function useProblem(id) {
       setMsg(
         data.manual ? { type: "info", text: "Saved. This answer is checked by hand." }
         : data.correct ? { type: "success", text: successText(data) }
-        : { type: "error", text: "Wrong answer, try again" }
+        : { type: "error", text: "Wrong answer, try again", wrong: true }
       );
       setProblem((p) => ({
         ...p,
         attempted: true,
-        ...(data.correct && { solved: true, solution: data.solution, formulas: data.formulas, mistake: data.mistake, correctAnswer: data.correctAnswer ?? answer }),
+        tried: answer, // For the drawing, which can show where it leads
+        ...(data.correct && { solved: true, justSolved: true, solutionOpen: true, solution: data.solution, formulas: data.formulas, mistake: data.mistake, correctAnswer: data.correctAnswer ?? answer }),
       }));
       if (data.correct) window.dispatchEvent(new Event("orbit:solved"));
       loadSubmissions();
@@ -96,7 +97,7 @@ export default function useProblem(id) {
     if (!sure) return;
     try {
       const { data } = await api.post(`/problems/${id}/reveal`);
-      setProblem((p) => ({ ...p, ...data, revealed: true }));
+      setProblem((p) => ({ ...p, ...data, revealed: true, solutionOpen: true }));
     } catch (err) {
       setMsg({ type: "error", text: errorMessage(err, "Could not show the solution") });
     }

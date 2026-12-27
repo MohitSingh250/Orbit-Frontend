@@ -22,11 +22,11 @@ const verdict = (s) => {
 export default function ProblemSubmissions({ problem, submissions }) {
   if (!submissions?.length) return <EmptyState compact title="No submissions yet" text="Every answer you submit is listed here, with the time you took." />;
   return (
-    <ul className="divide-y divide-line-soft">
+    <ul className="border-t border-line-soft divide-y divide-line-soft">
       {submissions.map((s) => {
         const [Icon, label, color] = verdict(s);
         return (
-          <li key={s._id} className="px-4 sm:px-6 lg:px-8 py-4">
+          <li key={s._id} className="py-4">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span className={`flex items-center gap-2 text-sm font-semibold ${color}`}><Icon size={17} /> {label}</span>
               {s.contestId && <span className="tag">{s.isVirtual ? "Virtual contest" : "Contest"}</span>}

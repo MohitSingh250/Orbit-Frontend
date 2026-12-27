@@ -15,6 +15,7 @@ import CreateListModal from "./components/ProblemList/CreateListModal";
 import SidebarLayout from "./layouts/SidebarLayout";
 import { AuthContext } from "./context/AuthContext";
 import { CollectionContext } from "./context/CollectionContext";
+import { rememberPlace } from "./utils/lastPlace";
 
 const Home = lazy(() => import("./pages/Home"));
 const Login = lazy(() => import("./pages/Login"));
@@ -105,20 +106,22 @@ const TOAST = {
 export default function App() {
   const { user, loading, unreachable } = useContext(AuthContext);
   const { isCreateModalOpen, closeCreateModal, createCollection, editingList } = useContext(CollectionContext);
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname } = location;
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
+  useEffect(() => rememberPlace(location), [location]);
 
-  const fullScreen = pathname.endsWith("/arena") || pathname.startsWith("/quest/problem");
+  // A page with a question brings its own bar.
+  const fullScreen = pathname.endsWith("/arena") || pathname === "/daily" || /^\/(problems|quest\/problem)\/./.test(pathname);
   const isAdmin = pathname.startsWith("/admin");
   const isHome = pathname === "/";
   // The first page brings its own, on top of the video.
   const showHeader = !fullScreen && !isAdmin && !(isHome && !user && !loading);
   const showFooter = !fullScreen && !NO_FOOTER.some((p) => pathname.startsWith(p));
-  // One question fills the screen, so the tab bar would only cover its Submit button.
-  const showMobileNav = !fullScreen && !isAdmin && !/^\/(problems|practice)\/./.test(pathname);
+  const showMobileNav = !fullScreen && !isAdmin && !/^\/practice\/./.test(pathname);
 
   return (
     <div className="min-h-dvh flex flex-col bg-canvas text-ink relative">

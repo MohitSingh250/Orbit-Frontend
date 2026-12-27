@@ -16,7 +16,8 @@ import Comment from "./Comment";
 
 const toggleId = (ids = [], id) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]);
 
-export default function DiscussionDetail({ discussionId, onBack }) {
+/** One post with its comments. `inPage` is true below the title of a question. */
+export default function DiscussionDetail({ discussionId, onBack, inPage = false }) {
   const { user } = useContext(AuthContext);
   const requireLogin = useLoginGuard();
   const [discussion, setDiscussion] = useState(null);
@@ -166,7 +167,7 @@ export default function DiscussionDetail({ discussionId, onBack }) {
       <button onClick={onBack} aria-label="Back to discussions" className="btn btn-ghost btn-sm -ml-3 mb-4"><ArrowLeft size={16} /> Discussions</button>
 
       <article>
-        <h1 className="text-2xl md:text-[30px] leading-tight break-words">{discussion.title}</h1>
+        {inPage ? <h2 className="text-xl leading-tight break-words">{discussion.title}</h2> : <h1 className="text-2xl md:text-[30px] leading-tight break-words">{discussion.title}</h1>}
         <div className="flex items-center gap-3 mt-4 mb-6 text-[13px] text-faint">
           <Avatar src={author?.avatar} className="w-9 h-9 rounded-full object-cover" />
           <div>

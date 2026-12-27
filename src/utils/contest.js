@@ -65,12 +65,12 @@ export const calendarUrl = (contest) => {
   return `https://calendar.google.com/calendar/render?${query}`;
 };
 
-// The five states of the JEE question palette, in the shapes of the real exam.
+// The five states of the JEE question palette, in the shapes of the real exam. A full colour means that there is an answer.
 // Shape and symbol differ too, not only the colour.
 export const PALETTE_STATES = [
-  { id: "answered", label: "Answered", style: "bg-success text-canvas rounded-t-[14px] rounded-b-[4px]" },
-  { id: "skipped", label: "Not answered", style: "bg-danger text-canvas rounded-b-[14px] rounded-t-[4px]" },
-  { id: "new", label: "Not visited", style: "bg-fill text-muted rounded-[6px]" },
-  { id: "marked", label: "Marked for review", style: "bg-violet text-canvas rounded-full" },
-  { id: "markedAnswered", label: "Answered and marked", style: "bg-violet text-canvas rounded-full" },
+  { id: "answered", label: "Answered", style: "bg-success border-success text-canvas rounded-t-[14px] rounded-b-[4px]" },
+  { id: "skipped", label: "Not answered", style: "bg-danger/12 border-danger/60 text-danger rounded-b-[14px] rounded-t-[4px]" },
+  { id: "new", label: "Not visited", style: "border-line text-muted rounded-[7px]" },
+  { id: "marked", label: "Marked for review", style: "bg-violet/12 border-violet/60 text-violet rounded-full" },
+  { id: "markedAnswered", label: "Answered and marked", style: "bg-violet border-violet text-canvas rounded-full" },
 ];

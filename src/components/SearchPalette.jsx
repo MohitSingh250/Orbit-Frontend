@@ -8,6 +8,7 @@ const PAGES = [
   ["Study plans", "/study-plan"], ["Quests", "/quest"], ["Discuss", "/discuss"], ["My profile", "/dashboard"], ["Progress", "/progress"], ["Notebook", "/notebook"],
   ["My lists", "/list"], ["Study groups", "/groups"], ["Weekly report", "/report"], ["Rank estimator", "/rank-estimator"], ["Invite friends", "/invite"],
   ["Store", "/store"], ["Earn coins", "/earn"], ["Settings", "/settings"],
+  ["Help Center", "/help"], ["What's new", "/features"], ["Jobs", "/jobs"], ["Bug Bounty", "/bug-bounty"], ["For students", "/students"],
 ].map(([label, to]) => ({ key: to, label, to }));
 
 /** Search for problems and pages from anywhere. Opens with Ctrl+K or Cmd+K. */

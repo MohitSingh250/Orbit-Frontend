@@ -14,7 +14,7 @@ function Rows({ rows, empty }) {
     <ul className="divide-y divide-line-soft">
       {rows.map(({ key, to, title, note, date, votes }) => (
         <li key={key}>
-          <Link to={to} className="flex items-center justify-between gap-4 px-5 py-3 hover:bg-fill/60 transition-colors">
+          <Link to={to} className="flex items-center justify-between gap-4 px-5 sm:px-6 py-3 hover:bg-fill/60 transition-colors">
             <span className="min-w-0">
               <span className="block text-sm font-medium truncate">{title}</span>
               {note && <span className="block text-[13px] text-faint truncate">{note}</span>}
@@ -49,8 +49,8 @@ export default function RecentActivity({ userId, solved = [] }) {
 
   return (
     <>
-      <Tabs tabs={TABS} active={tab} onChange={setTab} label="Activity" className="px-2 border-b border-line" />
-      {tab === "solved" && <Rows empty="Nothing solved yet" rows={solved.slice(0, 15).map((p) => ({ key: p._id, to: `/problems/${p._id}`, title: p.title, date: p.solvedAt }))} />}
+      <Tabs tabs={TABS} active={tab} onChange={setTab} label="Activity" className="px-2 sm:px-3 pt-1 border-b border-line" />
+      {tab === "solved" && <Rows empty="Nothing solved yet" rows={solved.slice(0, 10).map((p) => ({ key: p._id, to: `/problems/${p._id}`, title: p.title, date: p.solvedAt }))} />}
       {tab === "solutions" && (failed ? (
         <p className="py-12 text-center text-sm text-muted">Could not load the solutions.</p>
       ) : solutions ? (

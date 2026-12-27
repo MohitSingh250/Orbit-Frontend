@@ -7,15 +7,15 @@ export default function RatingDistribution({ rating, topPercent, buckets = [] })
   const isMine = (from) => topPercent !== null && rating >= from && rating < from + 100;
 
   return (
-    <div className="h-full flex flex-col">
-      <h2 className="text-base">{topPercent === null ? "Rating spread" : `Top ${topPercent}% of rated players`}</h2>
+    <div>
+      <h3 className="text-base">{topPercent === null ? "Rating spread" : `Top ${topPercent}% of rated players`}</h3>
       {buckets.length === 0 ? (
-        <p className="flex-1 flex items-center text-sm text-muted">No one has a rating yet.</p>
+        <p className="mt-3 text-sm text-muted">No one has a rating yet.</p>
       ) : (
         <>
-          <div className="h-[110px] mt-4 flex items-end justify-center gap-[2px]" role="img" aria-label={buckets.map((b) => `${b.from} to ${b.from + 99}: ${b.count}`).join(", ")}>
+          <div className="h-[84px] mt-4 flex items-end justify-center gap-[2px]" role="img" aria-label={buckets.map((b) => `${b.from} to ${b.from + 99}: ${b.count}`).join(", ")}>
             {buckets.map(({ from, count }) => (
-              <div key={from} className="h-full flex-1 max-w-6 flex items-end group" {...tipFor(`${from}–${from + 99}: ${count.toLocaleString()} ${count === 1 ? "player" : "players"}`)}>
+              <div key={from} className="h-full flex-1 flex items-end group" {...tipFor(`${from}–${from + 99}: ${count.toLocaleString()} ${count === 1 ? "player" : "players"}`)}>
                 <div
                   className="w-full rounded-t group-hover:opacity-80"
                   style={{ height: `${(count / most) * 100}%`, minHeight: count ? 3 : 1, backgroundColor: isMine(from) ? "var(--brand-orange)" : "var(--text-tertiary)", opacity: isMine(from) ? undefined : 0.45 }}

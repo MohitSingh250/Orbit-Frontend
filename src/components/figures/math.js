@@ -55,3 +55,6 @@ export function along(points, s) {
   }
 }
 export const lengthOf = (points) => points.slice(1).reduce((sum, [x, y], i) => sum + Math.hypot(x - points[i][0], y - points[i][1]), 0);
+
+/** A place in a coordinate system. `unit` is the length of 1 in pixels. */
+export const grid = (x0, y0, unit, unitY = unit) => ([x, y]) => [x0 + x * unit, y0 - y * unitY];

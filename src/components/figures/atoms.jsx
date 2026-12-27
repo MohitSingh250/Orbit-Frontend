@@ -1,4 +1,5 @@
 import { Arrow, Dot, Line, Note, Ring, Scene } from "./kit";
+import { Molecule } from "./kitChem";
 import { GOOD, HOT, INK, LINE, SOFT, TAU, follow, part, rad, range, through, trace } from "./math";
 
 /* Alpha particles that a nucleus pushes away. `b` is how far beside the nucleus one of them aims. */
@@ -129,39 +130,6 @@ export function BrighterLight({ done }) {
       )}
     </Scene>
   );
-}
-
-/* Molecules that turn. Atoms are [name, x, y, z, size], bonds are [from, to, how many]. */
-function Molecule({ atoms, bonds, turn, x = 200, y = 108, scale = 58, tilt = 18 }) {
-  const placed = atoms.map(([name, ax, ay, az, size], i) => {
-    const [c, s] = [Math.cos(turn), Math.sin(turn)];
-    const [rx, rz] = [ax * c + az * s, -ax * s + az * c];
-    const [ct, st] = [Math.cos(rad(tilt)), Math.sin(rad(tilt))];
-    return { name, size, i, x: x + rx * scale, y: y - (ay * ct - rz * st) * scale, z: ay * st + rz * ct };
-  });
-  const parts = [
-    ...bonds.map(([a, b, n = 1], i) => ({ key: `b${i}`, z: (placed[a].z + placed[b].z) / 2 - 0.05, n, a: placed[a], b: placed[b] })),
-    ...placed.map((atom) => ({ key: `a${atom.i}`, ...atom })),
-  ].sort((p, q) => p.z - q.z);
-  return parts.map((part) => {
-    if (part.a) {
-      // A bond begins at the skin of its atoms, so it does not cover their letters
-      const [a, b] = [part.a, part.b];
-      const far = Math.hypot(b.x - a.x, b.y - a.y, (b.z - a.z) * scale);
-      const skin = (from, to) => [from.x + ((to.x - from.x) * from.size) / far, from.y + ((to.y - from.y) * from.size) / far];
-      const [[x1, y1], [x2, y2]] = [skin(a, b), skin(b, a)];
-      const length = Math.hypot(x2 - x1, y2 - y1) || 1;
-      const [nx, ny] = [(y1 - y2) / length, (x2 - x1) / length];
-      return <path key={part.key} d={range(part.n).map((k) => (k - (part.n - 1) / 2) * 7).map((d) => `M${x1 + nx * d} ${y1 + ny * d}L${x2 + nx * d} ${y2 + ny * d}`).join("")} stroke={LINE} strokeWidth="4" />;
-    }
-    const pair = part.name === "··";
-    return (
-      <g key={part.key}>
-        <circle cx={part.x} cy={part.y} r={part.size * (1 + part.z * 0.1)} fill={pair ? HOT : part.size > 15 ? INK : "var(--text-secondary)"} fillOpacity={pair ? 0.3 : 1} stroke={pair ? HOT : "var(--stage)"} strokeWidth="1.5" />
-        <Note x={part.x} y={part.y + 4.5} color={pair ? INK : "var(--bg-primary)"} size={13}>{part.name}</Note>
-      </g>
-    );
-  });
 }
 
 const cos30 = Math.cos(rad(30));

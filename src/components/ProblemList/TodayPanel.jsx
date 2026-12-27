@@ -12,10 +12,11 @@ import Bar from "../ui/Bar";
 import Difficulty from "../ui/Difficulty";
 import OrbitArt from "../ui/OrbitArt";
 
-/** Loads one address. The value is undefined while loading and null when it failed. */
+/** Loads one address. The value is undefined while loading or without an address, and null when it failed. */
 function useLoaded(address) {
   const [data, setData] = useState();
   useEffect(() => {
+    if (!address) return undefined;
     let active = true;
     api.get(address)
       .then((res) => active && setData(res.data))
@@ -108,8 +109,9 @@ function SmallCard({ to, Icon, label, title, text }) {
 }
 const SmallSkeleton = () => <div role="status" aria-label="Loading" className="skeleton flex-1 min-h-[86px] !rounded-card" />;
 
-function RevisionCard() {
-  const reviews = useLoaded("/users/me/reviews");
+function RevisionCard({ visitor }) {
+  const reviews = useLoaded(!visitor && "/users/me/reviews");
+  if (visitor) return <SmallCard to="/revision" Icon={RotateCcw} label="Revision" title="Mistakes come back" text="After 1, 3, 7, 15 and 30 days." />;
   if (reviews === undefined) return <SmallSkeleton />;
   if (!reviews) return <SmallCard to="/revision" Icon={RotateCcw} label="Revision" title="Your revision list" text="Problems that you got wrong before." />;
   const { due, upcoming } = reviews;
@@ -142,7 +144,7 @@ function NextContestCard() {
 }
 
 /** Days to the exam, how much of the syllabus is finished, and the chapter to study next. */
-function ExamStrip({ syllabus }) {
+function ExamStrip({ syllabus, visitor }) {
   const { exam, chapters, focus } = syllabus;
   const next = chapters.find((c) => c.id === focus[0]);
   const percent = Math.round(finishedShare(chapters) * 100);
@@ -151,10 +153,12 @@ function ExamStrip({ syllabus }) {
     <Link to="/syllabus" className="card card-link animate-fade grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-x-8 gap-y-3 px-4 sm:px-6 py-4">
       <span className="min-w-0">
         <span className="block font-semibold leading-snug">{examCountdown(exam)}</span>
-        <span className="mt-2 flex items-center gap-3 text-[13px] text-muted"><Bar value={percent / 100} color="var(--color-success)" label={`${percent}% of the syllabus finished`} className="flex-1 max-w-[170px]" /> {percent}% finished</span>
+        {visitor
+          ? <span className="block mt-0.5 text-[13px] text-muted">See every chapter and how often it is asked.</span>
+          : <span className="mt-2 flex items-center gap-3 text-[13px] text-muted"><Bar value={percent / 100} color="var(--color-success)" label={`${percent}% of the syllabus finished`} className="flex-1 max-w-[170px]" /> {percent}% finished</span>}
       </span>
       <span className="min-w-0">
-        <span className="block text-[13px] text-muted">Next chapter</span>
+        <span className="block text-[13px] text-muted">{visitor ? "A good chapter to start with" : "Next chapter"}</span>
         <span className="block font-semibold leading-snug truncate">{next.name}</span>
         <span className="block text-[13px] text-muted">{weightText(next.perPaper)}</span>
       </span>
@@ -163,24 +167,39 @@ function ExamStrip({ syllabus }) {
   );
 }
 
-/** The top of the first page after signing in: who you are, and what is worth doing today. */
+/** The same shapes while it is not clear yet who is here. */
+export function TodaySkeleton() {
+  return (
+    <div role="status" aria-label="Loading">
+      <div className="skeleton h-8 w-64 max-w-full" />
+      <div className="skeleton mt-3 mb-6 h-4 w-80 max-w-full" />
+      <div className="mb-10 grid grid-cols-1 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-3">
+        <div className="skeleton h-[212px] !rounded-card" />
+        <div className="skeleton h-[212px] !rounded-card" />
+      </div>
+    </div>
+  );
+}
+
+/** The top of the problems page: who you are, and what is worth doing today. Without a user it greets a visitor. */
 export default function TodayPanel({ user, syllabus, children }) {
-  const streak = useLoaded("/users/me/streak");
+  const visitor = !user;
+  const streak = useLoaded(!visitor && "/users/me/streak");
   const solvedToday = streak?.activeDays?.includes(istDay());
   return (
     <>
       <header className="flex items-center justify-between gap-5 mb-6">
         <div className="min-w-0">
-          <h1 className="text-[26px] md:text-[32px] leading-[1.15] break-words">{greeting(new Date().getHours())}, {user.username}</h1>
-          <p className="mt-1.5 min-h-[21px] text-muted text-pretty">{streak !== undefined && streakText(streak, solvedToday)}</p>
+          <h1 className="text-[26px] md:text-[32px] leading-[1.15] break-words">{visitor ? "Today on Orbit" : `${greeting(new Date().getHours())}, ${user.username}`}</h1>
+          <p className="mt-1.5 min-h-[21px] text-muted text-pretty">{visitor ? "A new problem every day, and a full JEE paper every Sunday." : streak !== undefined && streakText(streak, solvedToday)}</p>
         </div>
         {children}
       </header>
       <div className="mb-3 grid grid-cols-1 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-3 md:min-h-[212px]">
         <DailyCard streak={streak} />
-        <div className="flex flex-col gap-3"><RevisionCard /><NextContestCard /></div>
+        <div className="flex flex-col gap-3"><RevisionCard visitor={visitor} /><NextContestCard /></div>
       </div>
-      <div className="mb-10">{syllabus && <ExamStrip syllabus={syllabus} />}</div>
+      <div className="mb-10">{syllabus && <ExamStrip syllabus={syllabus} visitor={visitor} />}</div>
     </>
   );
 }

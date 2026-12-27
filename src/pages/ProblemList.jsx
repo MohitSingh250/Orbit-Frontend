@@ -1,5 +1,5 @@
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { useNavigationType, useSearchParams } from "react-router-dom";
+import { Link, useNavigationType, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { errorMessage } from "../utils/errors";
 import { AuthContext } from "../context/AuthContext";
@@ -10,8 +10,7 @@ import Calendar from "../components/OrbitCalendar";
 import ImportantChapters from "../components/ImportantChapters";
 
 import FeaturedPlans from "../components/ProblemList/FeaturedPlans";
-import PromoCards from "../components/ProblemList/PromoCards";
-import TodayPanel from "../components/ProblemList/TodayPanel";
+import TodayPanel, { TodaySkeleton } from "../components/ProblemList/TodayPanel";
 import EmptyState from "../components/EmptyState";
 import Spinner from "../components/Spinner";
 import BackToTop from "../components/BackToTop";
@@ -25,7 +24,7 @@ const FILTERS = ["q", "subject", "chapter", "topic", "difficulty", "tags", "stat
 
 export default function ProblemList() {
   const { open } = useSidebar();
-  const { user } = useContext(AuthContext);
+  const { user, loading: signingIn, unreachable } = useContext(AuthContext);
   const userId = user?._id;
   // Filters live in the address, so links, the back button and a refresh keep them.
   const [searchParams, setSearchParams] = useSearchParams();
@@ -117,8 +116,16 @@ export default function ProblemList() {
     <main className="animate-page w-full max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pt-5 md:pt-8 pb-16">
       <div className="flex gap-8">
         <div className="flex-1 min-w-0">
-          {user && !listFirst ? (
-            <TodayPanel key={user._id} user={user} syllabus={syllabus}>
+          {listFirst ? (
+            <header className="mb-6">
+              <h1 className="text-[26px] md:text-[32px] leading-[1.15]">Problems</h1>
+              <p className="mt-1.5 text-muted">JEE questions by subject, chapter and past paper.</p>
+            </header>
+          ) : !user && (signingIn || unreachable) ? (
+            <TodaySkeleton />
+          ) : (
+            <TodayPanel key={userId || "visitor"} user={user} syllabus={syllabus}>
+              {!user && <Link to="/signup" className="btn btn-secondary shrink-0 max-sm:hidden">Create free account</Link>}
               {totalProblems > 0 && (
                 <div className="flex items-center gap-3 shrink-0">
                   <OrbitRing value={totalSolved / totalProblems} size={46} stroke={4} color="var(--color-success)" label={`${totalSolved} of ${totalProblems} solved`} />
@@ -126,18 +133,10 @@ export default function ProblemList() {
                 </div>
               )}
             </TodayPanel>
-          ) : (
-            <>
-              <header className="mb-6">
-                <h1 className="text-[26px] md:text-[32px] leading-[1.15]">Problems</h1>
-                <p className="mt-1.5 text-muted">JEE questions by subject, chapter and past paper.</p>
-              </header>
-              {!user && <PromoCards />}
-            </>
           )}
 
           <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-            {user && !listFirst && <h2 className="text-xl">All problems</h2>}
+            {!listFirst && <h2 className="text-xl">All problems</h2>}
             {/* On smaller screens the side columns open from here */}
             <div className="xl:hidden flex gap-2">
               <button onClick={open} className="btn btn-sm btn-secondary lg:hidden"><PanelLeft size={15} /> Menu</button>
@@ -160,9 +159,9 @@ export default function ProblemList() {
         </div>
 
         <aside className="hidden xl:block w-[272px] shrink-0 space-y-4">
-          <Calendar quiet={!!user} />
+          <Calendar quiet />
           <ImportantChapters chapters={syllabus?.chapters} active={filters.chapter} onSelect={selectChapter} />
-          {user && <FeaturedPlans />}
+          <FeaturedPlans />
         </aside>
       </div>
 

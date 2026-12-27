@@ -431,6 +431,14 @@
   .option-ruled-out { border-style: dashed; color: var(--text-tertiary); }
   .option-ruled-out > :last-child { text-decoration: line-through; opacity: 0.7; }
 
+  /* The stage of a drawing in a question, and the line under it to go through its time. */
+  .figure-stage { --stage: var(--bg-secondary); margin-top: 22px; padding: 14px 12px 10px; border: 1px solid var(--border-secondary); border-radius: 16px; background-color: var(--stage); }
+  .scrub { flex: 1; min-width: 0; height: 24px; margin-right: 10px; appearance: none; background: none; cursor: pointer; }
+  .scrub::-webkit-slider-runnable-track { height: 3px; border-radius: 3px; background: linear-gradient(to right, var(--text-tertiary) var(--gone), var(--border-primary) var(--gone)); }
+  .scrub::-moz-range-track { height: 3px; border-radius: 3px; background: linear-gradient(to right, var(--text-tertiary) var(--gone), var(--border-primary) var(--gone)); }
+  .scrub::-webkit-slider-thumb { appearance: none; width: 13px; height: 13px; margin-top: -5px; border-radius: 50%; background-color: var(--text-primary); }
+  .scrub::-moz-range-thumb { width: 13px; height: 13px; border: 0; border-radius: 50%; background-color: var(--text-primary); }
+
   /* The moment an answer is checked. Only where a student answers, not in a list of old answers. */
   .answers-live .option[data-state="right"] .bubble { position: relative; animation: bubble-pop 0.45s var(--ease); }
   .answers-live .option[data-state="right"] .bubble::after {

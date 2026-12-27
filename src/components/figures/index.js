@@ -1,4 +1,10 @@
 import { from } from "./load";
+import chemistryA from "./sets/chemistry-a";
+import chemistryB from "./sets/chemistry-b";
+import mathsA from "./sets/maths-a";
+import mathsB from "./sets/maths-b";
+import physicsA from "./sets/physics-a";
+import physicsB from "./sets/physics-b";
 
 const motion = from(() => import("./motion"));
 const forces = from(() => import("./forces"));
@@ -15,6 +21,12 @@ const curves = from(() => import("./curves"));
 
 /** The questions with a moving drawing, by the code of the question. */
 export const FIGURES = {
+  ...chemistryA,
+  ...chemistryB,
+  ...mathsA,
+  ...mathsB,
+  ...physicsA,
+  ...physicsB,
   "kinematics/average-speed-over-two-halves": motion("TwoHalves"),
   "kinematics/distance-from-a-velocity-graph": motion("SteadyGraph"),
   "kinematics/there-and-partly-back": motion("ThereAndBack"),

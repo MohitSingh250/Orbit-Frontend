@@ -159,7 +159,7 @@ export default function ProblemList() {
         </div>
 
         <aside className="hidden xl:block w-[272px] shrink-0 space-y-4">
-          <Calendar quiet />
+          <Calendar />
           <ImportantChapters chapters={syllabus?.chapters} active={filters.chapter} onSelect={selectChapter} />
           <FeaturedPlans />
         </aside>
@@ -167,7 +167,7 @@ export default function ProblemList() {
 
       <BackToTop />
       <Modal open={activeMobileWidget === "calendar"} onClose={() => setActiveMobileWidget(null)} title="Daily problems" size="sm" bodyClassName="p-3">
-        <Calendar className="!border-0 !p-2" />
+        <Calendar />
       </Modal>
       {activeMobileWidget === "chapters" && (
         <ImportantChapters isMobileModal chapters={syllabus?.chapters} active={filters.chapter} onSelect={selectChapter} onClose={() => setActiveMobileWidget(null)} />

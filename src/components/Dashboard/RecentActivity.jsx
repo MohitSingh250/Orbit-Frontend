@@ -8,13 +8,14 @@ import Tabs from "../ui/Tabs";
 
 const TABS = [["solved", "Recently solved", CheckCircle2], ["solutions", "Solutions", FileText]];
 
-function Rows({ rows, empty }) {
+/** `short` shows only five rows on phones. */
+function Rows({ rows, empty, short = false }) {
   if (rows.length === 0) return <p className="py-12 text-center text-sm text-muted">{empty}</p>;
   return (
     <ul className="divide-y divide-line-soft">
       {rows.map(({ key, to, title, note, date, votes }) => (
-        <li key={key}>
-          <Link to={to} className="flex items-center justify-between gap-4 px-5 sm:px-6 py-3 hover:bg-fill/60 transition-colors">
+        <li key={key} className={short ? "max-sm:[&:nth-child(n+6)]:hidden" : ""}>
+          <Link to={to} className="flex items-center justify-between gap-4 px-5 py-2.5 hover:bg-fill/60 transition-colors">
             <span className="min-w-0">
               <span className="block text-sm font-medium truncate">{title}</span>
               {note && <span className="block text-[13px] text-faint truncate">{note}</span>}
@@ -49,8 +50,8 @@ export default function RecentActivity({ userId, solved = [] }) {
 
   return (
     <>
-      <Tabs tabs={TABS} active={tab} onChange={setTab} label="Activity" className="px-2 sm:px-3 pt-1 border-b border-line" />
-      {tab === "solved" && <Rows empty="Nothing solved yet" rows={solved.slice(0, 10).map((p) => ({ key: p._id, to: `/problems/${p._id}`, title: p.title, date: p.solvedAt }))} />}
+      <Tabs tabs={TABS} active={tab} onChange={setTab} label="Activity" className="px-2 border-b border-line" />
+      {tab === "solved" && <Rows short empty="Nothing solved yet" rows={solved.slice(0, 8).map((p) => ({ key: p._id, to: `/problems/${p._id}`, title: p.title, date: p.solvedAt }))} />}
       {tab === "solutions" && (failed ? (
         <p className="py-12 text-center text-sm text-muted">Could not load the solutions.</p>
       ) : solutions ? (

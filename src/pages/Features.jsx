@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Activity, ArrowRight, BookOpenCheck, CalendarRange, CircleX, FileText, Gauge, Gift, Lightbulb, ListChecks, RotateCcw, Search, Trophy, Users } from "lucide-react";
+import OrbitArt from "../components/ui/OrbitArt";
 import Page from "../components/ui/Page";
 
 const FEATURES = [
@@ -14,27 +15,34 @@ const FEATURES = [
   [RotateCcw, "Revision list", "A problem you get wrong comes back after 1, 3, 7, 15 and 30 days, until you know it.", "/revision", "Open revision"],
   [FileText, "Six levels in every chapter", "From the first idea to JEE Advanced. Filter questions by chapter, level, kind or status.", "/problems", "Browse problems"],
   [Lightbulb, "Student solutions", "After you solve a problem, read how others solved it and share your own method.", "/problems", "Solve a problem"],
-  [Activity, "New profile", "See your rating graph, where you stand among all players, your badges and a full year of activity.", "/dashboard", "See my profile"],
+  [Activity, "New profile", "See your rating graph, where you stand among all players, your medals and a whole year as a wheel.", "/dashboard", "See my profile"],
   [Search, "Quick search", "Press Ctrl+K (or Cmd+K) on any page to jump to a problem or a page.", null, null],
 ];
+
+const CARD = "card h-full flex flex-col p-6";
 
 export default function Features() {
   return (
     <Page
-      title="What's new in Orbit" width="narrow"
+      title="What's new in Orbit"
       description={<>Missing something? <Link to="/contribute" className="link">Send us your idea</Link> or a question of your own.</>}
     >
-      <ul className="divide-y divide-line border-y border-line">
-        {FEATURES.map(([Icon, title, text, to, action]) => (
-          <li key={title} className="flex gap-5 py-7">
-            <Icon size={22} className="mt-0.5 shrink-0 text-brand-text" aria-hidden="true" />
-            <div>
-              <h2 className="text-lg">{title}</h2>
-              <p className="mt-1 text-muted max-w-[60ch]">{text}</p>
-              {to && <Link to={to} className="group mt-3 inline-flex items-center gap-1.5 text-sm font-semibold hover:text-brand-text">{action} <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" /></Link>}
-            </div>
-          </li>
-        ))}
+      <ul className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {FEATURES.map(([Icon, title, text, to, action], i) => {
+          const inside = (
+            <>
+              <span className="w-11 h-11 flex items-center justify-center rounded-full bg-fill text-brand-text"><Icon size={20} aria-hidden="true" /></span>
+              <h2 className="mt-5 text-lg">{title}</h2>
+              <p className="mt-1.5 text-[15px] text-muted text-pretty">{text}</p>
+              {to && <span className="mt-auto pt-5 inline-flex items-center gap-1.5 text-sm font-semibold group-hover:text-brand-text transition-colors">{action} <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" /></span>}
+            </>
+          );
+          return (
+            <li key={title} className={to ? "" : "sm:col-span-full"}>
+              {to ? <Link to={to} className={`${CARD} group card-link relative overflow-hidden`}><OrbitArt seed={i} className="opacity-70" />{inside}</Link> : <div className={CARD}>{inside}</div>}
+            </li>
+          );
+        })}
       </ul>
     </Page>
   );

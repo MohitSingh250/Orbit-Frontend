@@ -69,18 +69,18 @@ export default function Notebook() {
   };
 
   return (
-    <Page title="Notebook" description="The notes you wrote while solving, all in one place." width="narrow">
-      {loading && <CardsSkeleton cards={3} className="grid gap-4" height="h-32" />}
+    <Page title="Notebook" description="The notes you wrote while solving, all in one place.">
+      {loading && <CardsSkeleton cards={3} className="grid gap-4 md:grid-cols-2" height="h-32" />}
       {!loading && notes.length === 0 && (
         <EmptyState compact title="No notes yet" text='Open any problem and choose "Add note". Your notes are private.'>
           <Link to="/problems" className="btn btn-primary">Browse problems</Link>
         </EmptyState>
       )}
-      <div className="grid gap-4">
+      <div className="md:columns-2 gap-4">
         {notes.map((note) => {
           const isEditing = editingNote?.problemId === note.problemId;
           return (
-            <article key={note.problemId} className="card p-5">
+            <article key={note.problemId} className="card mb-4 p-6 break-inside-avoid">
               <header className="flex items-start gap-3">
                 <div className="flex-1 min-w-0">
                   <h2 className="text-lg leading-snug"><Link to={`/problems/${note.problemId}`} className="hover:text-brand-text transition-colors">{note.problemTitle}</Link></h2>

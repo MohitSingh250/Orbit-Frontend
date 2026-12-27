@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, CalendarClock, RotateCcw, Shuffle, XCircle } from "lucide-react";
+import { ArrowRight, CalendarClock, ChevronRight, RotateCcw, Shuffle, WalletCards, XCircle } from "lucide-react";
 import api from "../api";
 import EmptyState from "../components/EmptyState";
 import DayStrip from "../components/Revision/DayStrip";
@@ -9,6 +9,7 @@ import Level from "../components/ui/Level";
 import Page from "../components/ui/Page";
 import { PageSkeleton } from "../components/ui/Skeleton";
 import Tabs from "../components/ui/Tabs";
+import useLoaded from "../hooks/useLoaded";
 import { daysUntil, istDay } from "../utils/day";
 import { errorMessage } from "../utils/errors";
 import { plural } from "../utils/format";
@@ -61,6 +62,7 @@ function Row({ row, tab }) {
 
 export default function Revision() {
   const navigate = useNavigate();
+  const { data: cards } = useLoaded("/cards");
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [tab, setTab] = useState("due");
@@ -93,6 +95,13 @@ export default function Revision() {
       actions={data.due.length > 0 && <Link to={`/problems/${data.due[0].problem._id}`} className="btn btn-primary">Start revision <ArrowRight size={16} /></Link>}
     >
       <RoundPath rows={[...data.due, ...data.upcoming]} />
+      {cards?.due > 0 && (
+        <Link to="/cards/today" className="card card-link animate-fade mb-6 flex items-center gap-4 px-4 sm:px-5 py-3.5">
+          <WalletCards size={19} className="shrink-0 text-brand-text" />
+          <span className="flex-1 font-medium">{plural(cards.due, "formula card")} {cards.due === 1 ? "is" : "are"} due too</span>
+          <ChevronRight size={18} className="text-faint shrink-0" />
+        </Link>
+      )}
 
       <Tabs tabs={TABS.map(([id, label, Icon]) => [id, label, Icon, data[id].length])} active={tab} onChange={(id) => show(() => setTab(id))} label="Revision" className="-mx-3 mb-4" />
 

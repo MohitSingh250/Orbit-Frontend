@@ -1,9 +1,10 @@
 import { Link } from "react-router-dom";
-import { Activity, ArrowRight, BookOpenCheck, CalendarRange, CircleX, FileText, Gauge, Gift, Lightbulb, ListChecks, RotateCcw, Search, Trophy, Users } from "lucide-react";
+import { Activity, ArrowRight, BookOpenCheck, CalendarRange, CircleX, FileText, Gauge, Gift, Lightbulb, ListChecks, RotateCcw, Search, Trophy, Users, WalletCards } from "lucide-react";
 import OrbitArt from "../components/ui/OrbitArt";
 import Page from "../components/ui/Page";
 
 const FEATURES = [
+  [WalletCards, "Formula cards", "A deck for every chapter. Say the formula, turn the card, and each one comes back just before you would forget it.", "/cards", "Open the cards"],
   [BookOpenCheck, "Syllabus tracker", "Every JEE chapter with how often it is asked. Mark what you have finished, see how much of the paper you are ready for, and what to study next.", "/syllabus", "Open the syllabus"],
   [ListChecks, "Practice sets", "5 to 30 questions from the chapters you choose, with the solution right after each answer. It can also pick your weak chapters for you.", "/practice", "Start a set"],
   [CircleX, "Mistake log", "Say why an answer went wrong, and see which kind of mistake costs you the most marks.", "/mistakes", "See my mistakes"],

@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
-import { BookOpenCheck, CircleX, Globe, GraduationCap, ListChecks, Lock, Map, Plus, RotateCcw, SquareLibrary, Star, Trophy, Users, X } from "lucide-react";
+import { BookOpenCheck, CircleX, Globe, GraduationCap, ListChecks, Lock, Map, Plus, RotateCcw, SquareLibrary, Star, Trophy, Users, WalletCards, X } from "lucide-react";
 import api from "../../api";
 import { AuthContext } from "../../context/AuthContext";
 import { CollectionContext } from "../../context/CollectionContext";
@@ -10,6 +10,7 @@ const LINKS = [
   ["/syllabus", "Syllabus", BookOpenCheck],
   ["/practice", "Practice sets", ListChecks],
   ["/revision", "Revision", RotateCcw],
+  ["/cards", "Formula cards", WalletCards],
   ["/mistakes", "Mistake log", CircleX],
   ["/study-plan", "Study plans", GraduationCap],
   ["/quest", "Quests", Map],
@@ -22,13 +23,15 @@ export default function ProblemListSidebar({ isOpen, onClose }) {
   const { listId } = useParams();
   const { user } = useContext(AuthContext);
   const { collections, openCreateModal } = useContext(CollectionContext);
-  const [due, setDue] = useState(0);
+  const [due, setDue] = useState({});
   const userId = user?._id;
   const openList = pathname.startsWith("/list") ? listId || "favorites" : null;
 
   useEffect(() => {
     if (!userId) return;
-    api.get("/users/me/reviews").then((res) => setDue(res.data.due.length)).catch(() => {});
+    const count = (address, to, read) => api.get(address).then((res) => setDue((old) => ({ ...old, [to]: read(res.data) }))).catch(() => {});
+    count("/users/me/reviews", "/revision", (data) => data.due.length);
+    count("/cards", "/cards", (data) => data.due);
   }, [userId]);
 
   const content = (
@@ -38,8 +41,8 @@ export default function ProblemListSidebar({ isOpen, onClose }) {
           <Link key={to} to={to} onClick={onClose} aria-current={pathname === to || pathname.startsWith(`${to}/`) ? "page" : undefined} className="menu-item group">
             <Icon size={18} className="text-faint group-hover:text-ink group-aria-[current=page]:text-brand-text" />
             {label}
-            {to === "/revision" && due > 0 && (
-              <span title={`${due} due now`} className="ml-auto min-w-5 h-5 px-1.5 rounded-full bg-brand text-brand-ink text-[11px] font-bold flex items-center justify-center">{due}</span>
+            {due[to] > 0 && (
+              <span title={`${due[to]} due now`} className="ml-auto min-w-5 h-5 px-1.5 rounded-full bg-brand text-brand-ink text-[11px] font-bold flex items-center justify-center">{due[to]}</span>
             )}
           </Link>
         ))}

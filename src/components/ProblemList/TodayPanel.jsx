@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Check, ChevronRight, RotateCcw, Trophy } from "lucide-react";
+import { ArrowRight, Check, ChevronRight, RotateCcw, Trophy, WalletCards } from "lucide-react";
 import api from "../../api";
 import useDailyProblem from "../../hooks/useDailyProblem";
 import useNow from "../../hooks/useNow";
@@ -112,14 +112,16 @@ const SmallSkeleton = () => <div role="status" aria-label="Loading" className="s
 
 function RevisionCard({ visitor }) {
   const reviews = useLoaded(!visitor && "/users/me/reviews");
+  const cards = useLoaded(!visitor && "/cards")?.due || 0;
   if (visitor) return <SmallCard to="/revision" Icon={RotateCcw} label="Revision" title="Mistakes come back" text="After 1, 3, 7, 15 and 30 days." />;
   if (reviews === undefined) return <SmallSkeleton />;
   if (!reviews) return <SmallCard to="/revision" Icon={RotateCcw} label="Revision" title="Your revision list" text="Problems that you got wrong before." />;
   const { due, upcoming } = reviews;
+  if (!due.length && cards) return <SmallCard to="/cards/today" Icon={WalletCards} label="Revision" title={`${plural(cards, "formula card")} for today`} text="A few minutes are enough." />;
   const first = upcoming.map((r) => istDay(r.dueAt)).sort()[0];
   const next = upcoming.filter((r) => istDay(r.dueAt) === first).length;
   const [title, text] = due.length
-    ? [`${plural(due.length, "problem")} to try again`, "You got them wrong before."]
+    ? [`${plural(due.length, "problem")} to try again`, cards ? `And ${plural(cards, "formula card")}.` : "You got them wrong before."]
     : next
       ? ["Nothing for today", `${plural(next, "problem")} ${next === 1 ? "comes" : "come"} back ${daysUntil(first).toLowerCase()}.`]
       : ["Nothing to repeat yet", "A wrong answer comes back the next day."];

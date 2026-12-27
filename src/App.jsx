@@ -32,6 +32,8 @@ const Notebook = lazy(() => import("./pages/Notebook"));
 const Revision = lazy(() => import("./pages/Revision"));
 const Syllabus = lazy(() => import("./pages/Syllabus"));
 const Chapter = lazy(() => import("./pages/Chapter"));
+const Cards = lazy(() => import("./pages/Cards"));
+const CardRound = lazy(() => import("./pages/CardRound"));
 const Practice = lazy(() => import("./pages/Practice"));
 const PracticeSet = lazy(() => import("./pages/PracticeSet"));
 const Mistakes = lazy(() => import("./pages/Mistakes"));
@@ -116,7 +118,7 @@ export default function App() {
   useEffect(() => rememberPlace(location), [location]);
 
   // A page with a question brings its own bar.
-  const fullScreen = pathname.endsWith("/arena") || pathname === "/daily" || /^\/(problems|practice|quest\/problem)\/./.test(pathname);
+  const fullScreen = pathname.endsWith("/arena") || pathname === "/daily" || /^\/(problems|practice|cards|quest\/problem)\/./.test(pathname);
   const isAdmin = pathname.startsWith("/admin");
   const isHome = pathname === "/";
   // The first page brings its own, on top of the video.
@@ -147,6 +149,7 @@ export default function App() {
             <Route path="/list/:listId" element={<MyLists />} />
             <Route path="/syllabus" element={<Syllabus />} />
             <Route path="/syllabus/:chapter" element={<Chapter />} />
+            <Route path="/cards" element={<Cards />} />
             <Route path="/practice" element={<Practice />} />
             <Route element={<PrivateRoute />}>
               <Route path="/list" element={<Navigate to="/list/favorites" replace />} />
@@ -162,6 +165,7 @@ export default function App() {
 
           <Route path="/problems/:id" element={<ProblemDetail />} />
           <Route path="/daily" element={<DailyProblem />} />
+          <Route path="/cards/:chapter" element={<CardRound />} />
 
           <Route path="/contests" element={<ContestList />} />
           <Route path="/contest/:contestId" element={<ContestDetail />} />

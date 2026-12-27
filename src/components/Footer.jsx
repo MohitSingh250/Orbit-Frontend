@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import Logo from "./Logo";
 
 const COLUMNS = [
-  ["Practise", [["Problems", "/problems"], ["Contests", "/contests"], ["Syllabus", "/syllabus"], ["Practice sets", "/practice"], ["Rank estimator", "/rank-estimator"]]],
+  ["Practise", [["Problems", "/problems"], ["Contests", "/contests"], ["Syllabus", "/syllabus"], ["Practice sets", "/practice"], ["Formula cards", "/cards"], ["Rank estimator", "/rank-estimator"]]],
   ["Community", [["Discuss", "/discuss"], ["Leaderboard", "/leaderboard"], ["Study groups", "/groups"], ["Students", "/students"], ["Store", "/store"]]],
   ["Orbit", [["Help Center", "/help"], ["Jobs", "/jobs"], ["Bug Bounty", "/bug-bounty"], ["What's new", "/features"]]],
 ];

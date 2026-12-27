@@ -14,6 +14,7 @@ const PAGES = {
       ["How do contests work?", "Register on the contest page and enter when it starts. There is a JEE Main contest every Sunday at 9 AM and a JEE Advanced contest every second Saturday at 8 PM, Indian time. Your answers are saved while you work, and the paper is handed in for you when the time is up. Finished contests can be taken again in virtual mode."],
       ["When do I see my score?", "Scores, ranks and solutions come out for everyone right after the contest ends. Ratings and coins follow two hours later, so that admins can check answers and unusual papers first."],
       ["What is the revision list?", "A problem you answer wrongly comes back after 1, 3, 7, 15 and 30 days. It leaves the list when you get it right each time."],
+      ["How do formula cards work?", "Say the formula, then turn the card. A forgotten one comes back tomorrow, one you knew after 3, 7, 15 and 30 days. Every chapter has its own cards."],
       ["What is a practice set?", "A few questions from chapters you choose. You answer each one once and read the solution straight away. You can stop in the middle and go on later."],
       ["Where do the chapter weights come from?", "They are the average of all 19 JEE Main papers of 2025. The rank estimator uses marks that students reported after JEE Main 2026. NTA publishes neither, so treat both as a guide."],
       ["Who can see my weekly report?", "Only you, until you make a link for your parents or a teacher. You can switch the link off at any time on the report page."],

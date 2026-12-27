@@ -25,7 +25,7 @@ const COMPARE = [
   ["All problems without the Premium mark, with solutions", true, true],
   ["Contests with a rank, a rating and all solutions", true, true],
   ["Syllabus, study plans, quests and practice sets", true, true],
-  ["Revision list, mistake log and weekly report", true, true],
+  ["Revision list, formula cards, mistake log and weekly report", true, true],
   ["Problems marked Premium", false, true],
   ["Weekly Premium mission for 35 OrbitCoins", false, true],
 ];

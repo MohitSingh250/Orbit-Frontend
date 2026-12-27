@@ -519,6 +519,14 @@
   .question-sheet { flex: 1; width: 100%; max-width: 808px; margin-inline: auto; padding: 24px 16px 48px; }
   @media (min-width: 640px) { .question-sheet { padding: clamp(28px, 6.5vh, 72px) 24px 64px; } }
 
+  /* A formula card turns around its upright axis. Both sides share one place, so its height stays the same. */
+  .flip { perspective: 1600px; cursor: pointer; }
+  .flip-inner { display: grid; transform-style: preserve-3d; transition: transform 0.5s var(--ease); }
+  .flip[data-turned="true"] .flip-inner { transform: rotateY(180deg); }
+  .flip-side { grid-area: 1 / 1; display: flex; flex-direction: column; min-width: 0; min-height: clamp(280px, 100dvh - 380px, 520px); padding: 18px 20px 24px; backface-visibility: hidden; outline: none; }
+  .flip-back { transform: rotateY(180deg); }
+  .flip-text { margin-block: auto; padding-block: 20px; text-align: center; overflow-x: auto; overflow-y: hidden; }
+
   /* The place of the drawing under a question, or dotted paper for rough work */
   .sheet { --stage: var(--bg-primary); flex: 1; display: flex; flex-direction: column; margin-top: 24px; border: 1px solid var(--border-secondary); border-radius: 16px; background-color: var(--stage); overflow: hidden; }
   .sheet-paper { min-height: 360px; background-image: radial-gradient(circle, var(--border-primary) 1px, transparent 1.4px); background-size: 22px 22px; background-position: 0 -2px; }

@@ -1,6 +1,6 @@
 import { Link, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
-import { ArrowRight, Check, ChevronRight } from "lucide-react";
+import { ArrowRight, Check, ChevronRight, WalletCards } from "lucide-react";
 import api from "../api";
 import EmptyState from "../components/EmptyState";
 import Markdown from "../components/Markdown";
@@ -74,11 +74,12 @@ function LevelCard({ level, step, rows, onPractise, busy }) {
   );
 }
 
-function FormulaSheet({ formulas, left }) {
+function FormulaSheet({ chapter, formulas, left }) {
   return (
     <section className="card p-5">
       <h2 className="text-[17px]">Formula sheet</h2>
       <p className="mt-1 text-[13px] text-muted">{formulas.length ? "What the questions of this chapter are built on." : "Nothing to show here yet."}</p>
+      <Link to={`/cards/${chapter}`} className="btn btn-secondary w-full mt-4"><WalletCards size={16} /> Learn with cards</Link>
       <dl className="mt-4 space-y-4">
         {formulas.map(({ text, concept }) => (
           <div key={text}>
@@ -143,7 +144,7 @@ export default function Chapter() {
             />
           ))}
         </div>
-        <FormulaSheet formulas={data.formulas} left={data.formulasLeft} />
+        <FormulaSheet chapter={id} formulas={data.formulas} left={data.formulasLeft} />
       </div>
     </Page>
   );

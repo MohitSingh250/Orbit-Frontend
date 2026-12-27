@@ -497,10 +497,9 @@
   /* One fact about a question: its level, chapter or paper */
   .question-fact { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 11px; border: 1px solid var(--border-primary); border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--text-secondary); }
 
-  /* The keys under a field for a number */
-  .pad-key { height: 50px; border: 1px solid var(--border-secondary); border-radius: 12px; background-color: var(--bg-tertiary); font-size: 19px; font-weight: 550; transition: background-color 0.12s, transform 0.12s; }
-  .pad-key:hover { background-color: var(--bg-hover); }
-  .pad-key:active { transform: scale(0.96); }
+  /* A number is typed, so its field needs no small arrows. */
+  .workspace-answer input[type="number"] { appearance: textfield; }
+  .workspace-answer input[type="number"]::-webkit-inner-spin-button, .workspace-answer input[type="number"]::-webkit-outer-spin-button { margin: 0; appearance: none; }
 
   /* One question of a set, in the middle of the page */
   .question-sheet { flex: 1; width: 100%; max-width: 808px; margin-inline: auto; padding: 24px 16px 48px; }

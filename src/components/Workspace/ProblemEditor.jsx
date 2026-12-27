@@ -7,7 +7,6 @@ import { optionColumns } from "../../utils/options";
 import EmptyState from "../EmptyState";
 import Markdown from "../Markdown";
 import ReasonPicker from "../ReasonPicker";
-import NumberPad from "./NumberPad";
 
 const ICONS = { success: CheckCircle2, error: XCircle, info: Clock3 };
 const HEADINGS = {
@@ -28,6 +27,7 @@ export default function ProblemEditor({ problem, answer, setAnswer, submit, subm
   const [ruledOut, setRuledOut] = useState([]);
   const nextLink = useRef(null);
   const list = useRef(null);
+  const line = useRef(null); // The field for a short answer
 
   const { inputType, options = [], retired } = problem;
   const mcq = Boolean(inputType?.startsWith("mcq"));
@@ -54,6 +54,15 @@ export default function ProblemEditor({ problem, answer, setAnswer, submit, subm
   useAnswerKeys(list, mcq && active && !retired ? options : [], choose, answer && !submitting && !solvedNow ? send : null);
 
   // The submit button is gone now, so the keyboard goes on from the next problem.
+  useEffect(() => {
+    // A digit typed anywhere on the page goes into the field.
+    const onKey = (e) => {
+      if (!active || inputType !== "numeric" || !/^[-.\d]$/.test(e.key) || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (!e.target.closest?.("input, textarea, select") && !document.querySelector('dialog[open], [role="dialog"]')) line.current?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [active, inputType]);
   useEffect(() => {
     if (solvedNow) nextLink.current?.focus({ preventScroll: true });
   }, [solvedNow]);
@@ -101,8 +110,17 @@ export default function ProblemEditor({ problem, answer, setAnswer, submit, subm
             ))}
           </div>
         )}
-        {inputType === "numeric" && <NumberPad value={answer} onChange={setAnswer} onEnter={enter} invalid={wrong} done={solvedNow} />}
-        {inputType === "expression" && <input {...field} placeholder="For example 2x + 3" aria-invalid={wrong || undefined} autoComplete="off" onKeyDown={(e) => e.key === "Enter" && enter()} className="input !min-h-[60px] !px-5 !text-xl" />}
+        {(inputType === "numeric" || inputType === "expression") && (
+          <input
+            ref={line} {...field} {...(inputType === "numeric" ? { type: "number", step: "any", placeholder: "Type a number" } : { placeholder: "For example 2x + 3" })}
+            readOnly={solvedNow} aria-invalid={wrong || undefined} autoComplete="off" onWheel={(e) => e.currentTarget.blur()}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") enter();
+              if (inputType === "numeric" && /^Arrow(Up|Down)$/.test(e.key)) e.preventDefault(); // It would count the answer up or down
+            }}
+            className="input !min-h-[58px] !px-5 !text-[20px] font-semibold placeholder:!text-[16px] placeholder:font-normal"
+          />
+        )}
         {inputType === "manual" && <textarea {...field} placeholder="Explain every step. This answer is checked by hand." className="input min-h-[260px] resize-y" />}
       </div>
 

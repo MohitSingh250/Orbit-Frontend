@@ -2,9 +2,11 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { CheckCircle2, ChevronDown, CircleSlash, MinusCircle, XCircle } from "lucide-react";
 import Markdown from "../Markdown";
+import ReasonPicker from "../ReasonPicker";
 import OrbitArt from "../ui/OrbitArt";
 import { contestColor, minus, percentile, signed } from "../../utils/contest";
 import { formatDuration } from "../../utils/day";
+import { MAX_MARKS, estimate, percentileText, rankText } from "../../utils/rank";
 import { subjectName, subjectStyle } from "../../utils/subjects";
 
 const KINDS = {
@@ -29,6 +31,18 @@ function answerText(question, value) {
 function ratingText({ contest, virtual, ratingChange }) {
   if (virtual || !contest.rated) return null;
   return contest.finalizedAt ? signed(ratingChange || 0) : "2 h after the end";
+}
+
+/** What this score would have been worth in the real JEE Main. */
+function RealExam({ score, maxScore }) {
+  const marks = Math.max(0, Math.round((score / maxScore) * MAX_MARKS));
+  const result = estimate(marks);
+  return (
+    <p className="mt-6 pt-5 border-t border-line-soft text-sm text-muted text-pretty">
+      In JEE Main 2026, {marks} of {MAX_MARKS} marks brought about <b className="font-semibold text-ink">{percentileText(result)} percentile</b> and rank {rankText(result).replace("Top", "top")}. This is an estimate.{" "}
+      <Link to={`/rank-estimator?marks=${marks}`} className="link">Open the rank estimator</Link>
+    </p>
+  );
 }
 
 /** Score, rank, the subject table and every question with its answer and solution. */
@@ -66,9 +80,10 @@ export default function ResultView({ result }) {
         <dl className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-5">
           {stats.map(([label, value]) => <div key={label}><dt className="text-[13px] text-faint">{label}</dt><dd className="text-lg font-semibold">{value}</dd></div>)}
         </dl>
+        {contest.format === "jee-main" && result.maxScore > 0 && result.attempted > 0 && <RealExam score={result.score} maxScore={result.maxScore} />}
         <div className="mt-8 flex flex-wrap gap-2">
           <Link to={`/contest/${contest._id}/leaderboard`} className="btn btn-primary">See the ranking</Link>
-          {result.wrong > 0 && <Link to="/revision" className="btn btn-secondary">Revise my mistakes</Link>}
+          {result.wrong > 0 && <Link to="/mistakes" className="btn btn-secondary">See why I lost marks</Link>}
         </div>
       </section>
 
@@ -127,6 +142,7 @@ export default function ResultView({ result }) {
                     <div className="p-4 rounded-[10px] bg-success/10"><dt className="text-[13px] text-success mb-1">Correct answer</dt><dd><Markdown>{answerText(q, q.correctAnswer)}</Markdown></dd></div>
                   </dl>
                   {q.solution && <div><h3 className="mb-2">Solution</h3><Markdown>{q.solution}</Markdown></div>}
+                  {q.kind === "wrong" && q.practiceId && <ReasonPicker problemId={q.practiceId} reason={q.reason} />}
                   {q.practiceId && <Link to={`/problems/${q.practiceId}`} className="btn btn-sm btn-secondary">Open this problem</Link>}
                 </div>
               </details>

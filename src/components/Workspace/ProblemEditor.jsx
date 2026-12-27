@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, CheckCircle2, Clock3, Lock, RotateCcw, Strikethrough, XCircle } from "lucide-react";
-import EmptyState from "../EmptyState";
+import useAnswerKeys from "../../hooks/useAnswerKeys";
 import { shortTime } from "../../utils/day";
+import EmptyState from "../EmptyState";
 import Markdown from "../Markdown";
+import ReasonPicker from "../ReasonPicker";
 import Stopwatch from "./Stopwatch";
 
 const VERDICTS = {
@@ -18,33 +20,6 @@ const HEADINGS = {
   expression: "Enter an expression",
   manual: "Write your solution",
 };
-
-const TYPING = 'input:not([type="radio"]):not([type="checkbox"]), textarea, select, [contenteditable="true"]';
-
-/** Letters or numbers choose an option and Enter submits, unless the student is typing or a dialog is open. `list` holds the options. */
-function useAnswerKeys(list, options, choose, send) {
-  const latest = useRef({});
-  useEffect(() => {
-    latest.current = { options, choose, send };
-  });
-  useEffect(() => {
-    const onKey = (e) => {
-      const { options, choose, send } = latest.current;
-      if (!options.length || e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.target.closest?.(TYPING) || document.querySelector('dialog[open], [role="dialog"]')) return;
-      if (e.key === "Enter") {
-        if (send && !e.target.closest?.("a, button, summary")) send();
-        return;
-      }
-      const index = /^[1-9]$/.test(e.key) ? e.key - 1 : options.findIndex((o) => String(o.id).toLowerCase() === e.key.toLowerCase());
-      if (!options[index]) return;
-      choose(options[index].id);
-      list.current?.querySelectorAll("input")[index]?.focus({ preventScroll: true }); // So Enter does not press an old button
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [list]);
-}
 
 /** The answer sheet. Quests move on with `nextProblemId` and `onNextProblem`; the library links to `nextProblem`. */
 export default function ProblemEditor({ problem, answer, setAnswer, submit, submitting, msg, startedAt, nextProblemId, onNextProblem, nextProblem, onOpenSolutions }) {
@@ -151,6 +126,7 @@ export default function ProblemEditor({ problem, answer, setAnswer, submit, subm
             <span>{verdict.text}{solvedNow && <span className="block font-normal text-muted">Your time: {shortTime(spent)}</span>}</span>
           </div>
         )}
+        {wrong && inputType !== "manual" && <ReasonPicker problemId={problem._id} className="animate-fade mt-5" />}
       </div>
 
       <div className="sticky bottom-0 lg:static flex items-center gap-2 px-4 sm:px-6 py-3 pb-[calc(12px+env(safe-area-inset-bottom))] lg:pb-3 bg-canvas border-t border-line">

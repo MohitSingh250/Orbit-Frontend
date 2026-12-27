@@ -26,6 +26,17 @@ const Settings = lazy(() => import("./pages/Settings"));
 const Progress = lazy(() => import("./pages/Progress"));
 const Notebook = lazy(() => import("./pages/Notebook"));
 const Revision = lazy(() => import("./pages/Revision"));
+const Syllabus = lazy(() => import("./pages/Syllabus"));
+const Practice = lazy(() => import("./pages/Practice"));
+const PracticeSet = lazy(() => import("./pages/PracticeSet"));
+const Mistakes = lazy(() => import("./pages/Mistakes"));
+const RankEstimator = lazy(() => import("./pages/RankEstimator"));
+const Groups = lazy(() => import("./pages/Groups"));
+const GroupDetail = lazy(() => import("./pages/GroupDetail"));
+const JoinGroup = lazy(() => import("./pages/JoinGroup"));
+const Report = lazy(() => import("./pages/Report"));
+const SharedReport = lazy(() => import("./pages/SharedReport"));
+const Invite = lazy(() => import("./pages/Invite"));
 
 const ProblemList = lazy(() => import("./pages/ProblemList"));
 const ProblemDetail = lazy(() => import("./pages/ProblemDetail"));
@@ -75,10 +86,13 @@ const DiscussionModeration = lazy(() => import("./pages/admin/DiscussionModerati
 const OrderManagement = lazy(() => import("./pages/admin/OrderManagement"));
 const ContributionReview = lazy(() => import("./pages/admin/ContributionReview"));
 const RedeemCodes = lazy(() => import("./pages/admin/RedeemCodes"));
+const ImportQuestions = lazy(() => import("./pages/admin/ImportQuestions"));
+const QuestionGaps = lazy(() => import("./pages/admin/QuestionGaps"));
+const Growth = lazy(() => import("./pages/admin/Growth"));
 
 const INFO_PAGES = ["terms", "privacy", "help", "jobs", "bug-bounty", "students"];
 
-const NO_FOOTER = ["/problems", "/admin", "/login", "/signup", "/forgot-password", "/reset-password", "/quest/problem"];
+const NO_FOOTER = ["/problems", "/practice/", "/admin", "/login", "/signup", "/forgot-password", "/reset-password", "/quest/problem"];
 const TOAST = {
   duration: 3500,
   style: { background: "var(--bg-secondary)", color: "var(--text-primary)", border: "1px solid var(--border-primary)", borderRadius: 12, boxShadow: "var(--shadow-lg)", fontSize: 14, fontWeight: 500 },
@@ -99,8 +113,8 @@ export default function App() {
   const isAdmin = pathname.startsWith("/admin");
   const isHome = pathname === "/";
   const showFooter = !fullScreen && !NO_FOOTER.some((p) => pathname.startsWith(p));
-  // One problem fills the screen, so the tab bar would only cover its Submit button.
-  const showMobileNav = !fullScreen && !isAdmin && !isHome && !/^\/problems\/./.test(pathname);
+  // One question fills the screen, so the tab bar would only cover its Submit button.
+  const showMobileNav = !fullScreen && !isAdmin && !isHome && !/^\/(problems|practice)\/./.test(pathname);
 
   return (
     <div className="min-h-dvh flex flex-col bg-canvas text-ink relative">
@@ -122,10 +136,15 @@ export default function App() {
             <Route path="/study-plan" element={<StudyPlan />} />
             <Route path="/study-plan/:id" element={<StudyPlanDetail />} />
             <Route path="/list/:listId" element={<MyLists />} />
+            <Route path="/syllabus" element={<Syllabus />} />
+            <Route path="/practice" element={<Practice />} />
             <Route element={<PrivateRoute />}>
               <Route path="/list" element={<Navigate to="/list/favorites" replace />} />
               <Route path="/list/favorites" element={<MyLists />} />
               <Route path="/study-plan/my" element={<MyStudyPlan />} />
+              <Route path="/mistakes" element={<Mistakes />} />
+              <Route path="/groups" element={<Groups />} />
+              <Route path="/groups/:id" element={<GroupDetail />} />
             </Route>
           </Route>
           <Route path="/favorites" element={<Navigate to="/list/favorites" replace />} />
@@ -143,6 +162,9 @@ export default function App() {
           <Route path="/store" element={<Store />} />
           <Route path="/premium" element={<Premium />} />
           <Route path="/features" element={<Features />} />
+          <Route path="/rank-estimator" element={<RankEstimator />} />
+          <Route path="/join/:code" element={<JoinGroup />} />
+          <Route path="/report/:token" element={<SharedReport />} />
           <Route path="/profile/:id" element={<Profile />} />
           {/* Mock tests became contests; old links still work */}
           {["/assessment", "/tests", "/tests/:id"].map((path) => <Route key={path} path={path} element={<Navigate to="/contests" replace />} />)}
@@ -155,6 +177,9 @@ export default function App() {
             <Route path="/notebook" element={<Notebook />} />
             <Route path="/progress" element={<Progress />} />
             <Route path="/revision" element={<Revision />} />
+            <Route path="/practice/:id" element={<PracticeSet />} />
+            <Route path="/report" element={<Report />} />
+            <Route path="/invite" element={<Invite />} />
             <Route path="/points" element={<Points />} />
             <Route path="/orders" element={<Orders />} />
             <Route path="/settings" element={<Settings />} />
@@ -184,6 +209,9 @@ export default function App() {
               <Route path="orders" element={<OrderManagement />} />
               <Route path="contributions" element={<ContributionReview />} />
               <Route path="redeem-codes" element={<RedeemCodes />} />
+              <Route path="problems/import" element={<ImportQuestions />} />
+              <Route path="problems/gaps" element={<QuestionGaps />} />
+              <Route path="growth" element={<Growth />} />
             </Route>
           </Route>
 

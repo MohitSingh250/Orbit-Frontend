@@ -1,11 +1,12 @@
-import { useContext, useState } from "react";
-import { Link, Navigate, useLocation } from "react-router-dom";
+import { useContext, useEffect, useState } from "react";
+import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { ArrowRight, Check } from "lucide-react";
 import AuthCard from "../components/AuthCard";
 import Field from "../components/ui/Field";
 import { AuthContext } from "../context/AuthContext";
 import { errorMessage } from "../utils/errors";
 import { passwordProblem, usernameProblem } from "../utils/account";
+import { readInvite, rememberInvite } from "../utils/invite";
 
 const STATES = [
   "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Delhi", "Goa", "Gujarat", "Haryana", "Himachal Pradesh",
@@ -36,6 +37,9 @@ function Chips({ label, options, isOn, onPick }) {
 export default function Signup() {
   const { user, signup } = useContext(AuthContext);
   const { state } = useLocation();
+  const [params] = useSearchParams();
+  const invite = params.get("ref") || readInvite();
+  useEffect(() => rememberInvite(invite), [invite]);
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState(null);
@@ -53,7 +57,7 @@ export default function Signup() {
 
   // Step 3: Interests & Referrals
   const [interests, setInterests] = useState([]);
-  const [referral, setReferral] = useState("");
+  const [referral, setReferral] = useState(invite);
   const [coupon, setCoupon] = useState("");
 
   const nextStep = () => {
@@ -89,8 +93,8 @@ export default function Signup() {
         skillLevel,
         learningGoals,
         interests,
-        referral,
-        coupon
+        referral: referral.trim(),
+        coupon: coupon.trim()
       };
       await signup(username.trim(), email.trim(), password, onboardingData);
     } catch (error) {
@@ -105,7 +109,7 @@ export default function Signup() {
   const [title, description] = STEPS[step - 1];
 
   return (
-    <AuthCard title={title} description={description} error={err}>
+    <AuthCard title={title} description={description} error={err} notice={invite && step === 1 && !err ? "A friend invited you. Solve 10 problems, and you both get 7 days of Premium." : null}>
       <ol className="flex items-center gap-2 mb-7" aria-label={`Step ${step} of ${STEPS.length}`}>
         {STEPS.map(([name], index) => {
           const number = index + 1;
@@ -153,8 +157,8 @@ export default function Signup() {
           {step === 3 && (
             <>
               <Chips label="Subjects" options={INTERESTS} isOn={(i) => interests.includes(i)} onPick={(i) => setInterests(toggle(i))} />
-              <Field label="Referral code (optional)" value={referral} onChange={(e) => setReferral(e.target.value)} />
-              <Field label="Coupon code (optional)" value={coupon} onChange={(e) => setCoupon(e.target.value)} />
+              <Field label="Invite code (optional)" hint="From a friend who is on Orbit" value={referral} onChange={(e) => setReferral(e.target.value)} />
+              <Field label="Coupon code (optional)" hint="Gives you OrbitCoins" value={coupon} onChange={(e) => setCoupon(e.target.value)} />
             </>
           )}
         </div>

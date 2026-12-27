@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Plus, X } from "lucide-react";
 import Field from "../../components/ui/Field";
 import TagInput from "../../components/ui/TagInput";
+import useLoaded from "../../hooks/useLoaded";
 import AnswerFields from "./AnswerFields";
 import FormActions from "./FormActions";
 import { EMPTY_OPTIONS } from "./problemDefaults";
@@ -11,6 +12,7 @@ export default function ProblemForm({ initialData, onSubmit, onCancel, loading }
     title: "",
     statement: "",
     subject: "Physics",
+    chapter: "",
     difficulty: "medium",
     topics: [],
     tags: [],
@@ -34,6 +36,8 @@ export default function ProblemForm({ initialData, onSubmit, onCancel, loading }
   const patch = (changes) => setFormData((prev) => ({ ...prev, ...changes }));
   const bind = (name) => ({ name, value: formData[name], onChange: (e) => patch({ [name]: e.target.value }) });
   const { hints } = formData;
+  const { data: syllabus } = useLoaded("/syllabus");
+  const chapters = (syllabus?.chapters || []).filter((c) => c.subject === formData.subject);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -52,7 +56,7 @@ export default function ProblemForm({ initialData, onSubmit, onCancel, loading }
     <form onSubmit={handleSubmit} className="card p-5 sm:p-8 space-y-6">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
         <Field label="Title" required {...bind("title")} className="col-span-2" />
-        <Field label="Subject" as="select" {...bind("subject")}>
+        <Field label="Subject" as="select" {...bind("subject")} onChange={(e) => patch({ subject: e.target.value, chapter: "" })}>
           {["Physics", "Chemistry", "Maths"].map((name) => <option key={name}>{name}</option>)}
         </Field>
         <Field label="Difficulty" as="select" {...bind("difficulty")}>
@@ -64,12 +68,17 @@ export default function ProblemForm({ initialData, onSubmit, onCancel, loading }
 
       <Field label="Question" as="textarea" rows={7} required {...bind("statement")} hint="Markdown works. Write maths between dollar signs: $x^2$." />
 
+      <Field label="Chapter" as="select" {...bind("chapter")} className="md:max-w-[calc(50%-10px)]" hint="The syllabus and the practice sets sort questions by this.">
+        <option value="">Find it from the topics and the title</option>
+        {chapters.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+      </Field>
+
       <div className="grid md:grid-cols-2 gap-5">
         <TagInput label="Topics" items={formData.topics} onChange={(topics) => patch({ topics })} text={topicInput} onText={setTopicInput} />
         <TagInput label="Tags" items={formData.tags} onChange={(tags) => patch({ tags })} text={tagInput} onText={setTagInput} />
       </div>
 
-      <div className="grid md:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         <Field label="Asked in" as="select" {...bind("exam")}>
           <option value="">Not from an exam</option>
           <option value="JEE Main">JEE Main</option>

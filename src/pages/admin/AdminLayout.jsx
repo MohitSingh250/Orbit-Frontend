@@ -1,11 +1,14 @@
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { ArrowLeft, FileText, Inbox, LayoutDashboard, MessagesSquare, Package, Plus, Ticket, Trophy, Users } from "lucide-react";
+import { ArrowLeft, FileText, FileUp, Inbox, LayoutDashboard, MessagesSquare, Package, Plus, SearchX, Ticket, TrendingUp, Trophy, Users } from "lucide-react";
 import Logo from "../../components/Logo";
 
 const NAV = [
   ["/admin", "Overview", LayoutDashboard],
+  ["/admin/growth", "Growth", TrendingUp],
   ["/admin/users", "Users", Users],
   ["/admin/problems", "Problems", FileText],
+  ["/admin/problems/import", "Import questions", FileUp],
+  ["/admin/problems/gaps", "Question gaps", SearchX],
   ["/admin/contests", "Contests", Trophy],
   ["/admin/contests/problems/add", "Add contest problem", Plus],
   ["/admin/discussions", "Discussions", MessagesSquare],

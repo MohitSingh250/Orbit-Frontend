@@ -68,7 +68,19 @@ VITE_GOOGLE_CLIENT_ID=your-google-client-id
 | `/discuss` | Discuss | Community discussions and solutions |
 | `/quest` | Quest | Structured learning paths |
 | `/study-plan` | Study Plan | Curated study tracks |
+| `/syllabus` | Syllabus | Every JEE chapter, how often it is asked, and your progress |
+| `/practice`, `/practice/:id` | Practice Sets | Short sets from chosen chapters, weak chapters or mistakes |
+| `/mistakes` | Mistake Log | Every wrong answer and the reason for it (Protected) |
+| `/rank-estimator` | Rank Estimator | Marks to percentile and rank, from JEE Main 2026 estimates |
+| `/groups`, `/groups/:id` | Study Groups | Weekly goal and ranking with friends (Protected) |
+| `/join/:code` | Join Group | The page behind a group link |
+| `/report` | Weekly Report | One week of practice, with a link for parents (Protected) |
+| `/report/:token` | Shared Report | The same report without an account |
+| `/invite` | Invite Friends | Your code and the friends who joined with it (Protected) |
 | `/admin` | Admin Dashboard | Admin controls & content management |
+| `/admin/problems/import` | Import Questions | Add many questions from a CSV or JSON file |
+| `/admin/problems/gaps` | Question Gaps | Chapters that need more questions |
+| `/admin/growth` | Growth | Sign-ups, active students and how many come back |
 
 ⭐ Features
 

@@ -17,7 +17,8 @@ const Choice = ({ label, children, ...props }) => (
   <label className="block"><span className="label">{label}</span><select {...props} className="input">{children}</select></label>
 );
 
-export default function ProblemFilters({ filters, setFilters }) {
+/** `chapterName` is the name of the chapter in `filters.chapter`, once it is known. */
+export default function ProblemFilters({ filters, setFilters, chapterName }) {
   const { user } = useContext(AuthContext);
   const navigate = useNavigate();
   const panel = useRef(null);
@@ -78,6 +79,7 @@ export default function ProblemFilters({ filters, setFilters }) {
   const chosen = [
     filters.status && [STATUS[filters.status], { status: "" }],
     filters.exam && [[filters.exam, filters.year].filter(Boolean).join(" "), { exam: "", year: "" }],
+    filters.chapter && [chapterName || "One chapter", { chapter: "" }],
     filters.topic && [filters.topic, { topic: "" }],
     filters.sort && [ORDER[filters.sort], { sort: "" }],
     ...tags.map((tag) => [`#${tag}`, { tags: without(tag) }]),
@@ -100,7 +102,7 @@ export default function ProblemFilters({ filters, setFilters }) {
       <div className="flex items-end border-b border-line">
         {options ? (
           <Tabs
-            label="Subject" className="-ml-3" active={filters.subject} onChange={(subject) => set({ subject, topic: "" })}
+            label="Subject" className="-ml-3" active={filters.subject} onChange={(subject) => set({ subject, topic: "", chapter: "" })}
             tabs={[["", "All subjects", Layers], ...options.subjects.map((s) => [s, s, subjectStyle(s).Icon])]}
           />
         ) : (
@@ -113,7 +115,7 @@ export default function ProblemFilters({ filters, setFilters }) {
           {!options && [1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-8 w-28 !rounded-full" />)}
           {options && topics.length === 0 && <span className="py-1.5 text-sm text-faint">No topics found</span>}
           {topics.map((topic) => (
-            <button key={topic.id} onClick={() => set({ topic: filters.topic === topic.id ? "" : topic.id })} aria-pressed={filters.topic === topic.id} className="chip shrink-0">
+            <button key={topic.id} onClick={() => set({ topic: filters.topic === topic.id ? "" : topic.id, chapter: "" })} aria-pressed={filters.topic === topic.id} className="chip shrink-0">
               {topic.label} <span className="text-xs opacity-65 tabular-nums">{topic.count}</span>
             </button>
           ))}

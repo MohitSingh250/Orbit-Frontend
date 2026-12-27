@@ -18,9 +18,10 @@ import BackToTop from "../components/BackToTop";
 import Modal from "../components/ui/Modal";
 import OrbitRing from "../components/ui/OrbitRing";
 import { BookOpen, CalendarDays, PanelLeft } from "lucide-react";
+import useLoaded from "../hooks/useLoaded";
 import { useSidebar } from "../context/SidebarContext";
 
-const FILTERS = ["q", "subject", "topic", "difficulty", "tags", "status", "exam", "year", "sort"];
+const FILTERS = ["q", "subject", "chapter", "topic", "difficulty", "tags", "status", "exam", "year", "sort"];
 
 export default function ProblemList() {
   const { open } = useSidebar();
@@ -50,6 +51,7 @@ export default function ProblemList() {
   const [activeMobileWidget, setActiveMobileWidget] = useState(null); // 'calendar' | 'chapters' | null
   const pageSize = 20;
 
+  const { data: syllabus } = useLoaded("/syllabus");
   const [userStats, setUserStats] = useState({ totalSolved: 0, totalProblems: 0 });
 
   // Fetch User Stats for Filter Header
@@ -105,7 +107,9 @@ export default function ProblemList() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [loading, moreData, filterKey, page]);
 
-  const selectTopic = (topic) => setFilters((prev) => ({ ...prev, topic }));
+  // A chapter belongs to one subject, so an open subject or topic could only hide its problems.
+  const selectChapter = (chapter) => setFilters((prev) => ({ ...prev, chapter, topic: "", subject: "" }));
+  const chapterName = syllabus?.chapters.find((c) => c.id === filters.chapter)?.name;
 
   const { totalSolved, totalProblems } = userStats;
 
@@ -114,7 +118,7 @@ export default function ProblemList() {
       <div className="flex gap-8">
         <div className="flex-1 min-w-0">
           {user && !listFirst ? (
-            <TodayPanel key={user._id} user={user}>
+            <TodayPanel key={user._id} user={user} syllabus={syllabus}>
               {totalProblems > 0 && (
                 <div className="flex items-center gap-3 shrink-0">
                   <OrbitRing value={totalSolved / totalProblems} size={46} stroke={4} color="var(--color-success)" label={`${totalSolved} of ${totalProblems} solved`} />
@@ -141,7 +145,7 @@ export default function ProblemList() {
               <button onClick={() => setActiveMobileWidget("chapters")} className="btn btn-sm btn-secondary"><BookOpen size={15} /> Chapters</button>
             </div>
           </div>
-          <ProblemFilters filters={filters} setFilters={setFilters} />
+          <ProblemFilters filters={filters} setFilters={setFilters} chapterName={chapterName} />
           <ProblemTable problems={loadedData} loading={loading && page === 1} searchQuery={filters.q} />
 
           {!loading && loadedData.length === 0 && (
@@ -157,7 +161,7 @@ export default function ProblemList() {
 
         <aside className="hidden xl:block w-[272px] shrink-0 space-y-4">
           <Calendar quiet={!!user} />
-          <ImportantChapters activeTopic={filters.topic} onSelect={selectTopic} />
+          <ImportantChapters chapters={syllabus?.chapters} active={filters.chapter} onSelect={selectChapter} />
           {user && <FeaturedPlans />}
         </aside>
       </div>
@@ -167,7 +171,7 @@ export default function ProblemList() {
         <Calendar className="!border-0 !p-2" />
       </Modal>
       {activeMobileWidget === "chapters" && (
-        <ImportantChapters isMobileModal activeTopic={filters.topic} onSelect={selectTopic} onClose={() => setActiveMobileWidget(null)} />
+        <ImportantChapters isMobileModal chapters={syllabus?.chapters} active={filters.chapter} onSelect={selectChapter} onClose={() => setActiveMobileWidget(null)} />
       )}
     </main>
   );

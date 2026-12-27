@@ -102,7 +102,8 @@ export default function Revision() {
               {name ? subjectName(name) : "All"} <span className="opacity-60 tabular-nums">{name ? all.filter((row) => subjectOf(row) === name).length : all.length}</span>
             </button>
           ))}
-          <button type="button" onClick={openAny} className="btn btn-sm btn-secondary sm:ml-auto"><Shuffle size={14} /> Pick one for me</button>
+          <Link to="/mistakes" className="btn btn-sm btn-ghost sm:ml-auto">Why they went wrong</Link>
+          <button type="button" onClick={openAny} className="btn btn-sm btn-secondary"><Shuffle size={14} /> Pick one for me</button>
         </div>
       )}
 

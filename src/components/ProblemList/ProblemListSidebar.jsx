@@ -1,16 +1,20 @@
 import { useContext, useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
-import { Globe, GraduationCap, Lock, Map, Plus, RotateCcw, SquareLibrary, Star, Trophy, X } from "lucide-react";
+import { BookOpenCheck, CircleX, Globe, GraduationCap, ListChecks, Lock, Map, Plus, RotateCcw, SquareLibrary, Star, Trophy, Users, X } from "lucide-react";
 import api from "../../api";
 import { AuthContext } from "../../context/AuthContext";
 import { CollectionContext } from "../../context/CollectionContext";
 
 const LINKS = [
   ["/problems", "Library", SquareLibrary],
-  ["/quest", "Quests", Map],
-  ["/study-plan", "Study plans", GraduationCap],
-  ["/contests", "Contests", Trophy],
+  ["/syllabus", "Syllabus", BookOpenCheck],
+  ["/practice", "Practice sets", ListChecks],
   ["/revision", "Revision", RotateCcw],
+  ["/mistakes", "Mistake log", CircleX],
+  ["/study-plan", "Study plans", GraduationCap],
+  ["/quest", "Quests", Map],
+  ["/contests", "Contests", Trophy],
+  ["/groups", "Study groups", Users],
 ];
 
 export default function ProblemListSidebar({ isOpen, onClose }) {

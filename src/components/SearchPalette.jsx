@@ -4,9 +4,10 @@ import { ArrowRight, Search } from "lucide-react";
 import api from "../api";
 
 const PAGES = [
-  ["Problems", "/problems"], ["Today's problem", "/daily"], ["Revision", "/revision"], ["Contests", "/contests"], ["Leaderboard", "/leaderboard"],
+  ["Problems", "/problems"], ["Today's problem", "/daily"], ["Syllabus", "/syllabus"], ["Practice sets", "/practice"], ["Revision", "/revision"], ["Mistake log", "/mistakes"], ["Contests", "/contests"], ["Leaderboard", "/leaderboard"],
   ["Study plans", "/study-plan"], ["Quests", "/quest"], ["Discuss", "/discuss"], ["My profile", "/dashboard"], ["Progress", "/progress"], ["Notebook", "/notebook"],
-  ["My lists", "/list"], ["Store", "/store"], ["Earn coins", "/earn"], ["Settings", "/settings"],
+  ["My lists", "/list"], ["Study groups", "/groups"], ["Weekly report", "/report"], ["Rank estimator", "/rank-estimator"], ["Invite friends", "/invite"],
+  ["Store", "/store"], ["Earn coins", "/earn"], ["Settings", "/settings"],
 ].map(([label, to]) => ({ key: to, label, to }));
 
 /** Search for problems and pages from anywhere. Opens with Ctrl+K or Cmd+K. */

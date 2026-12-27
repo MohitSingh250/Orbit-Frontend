@@ -1,6 +1,6 @@
 import { useContext } from "react";
 import { Link } from "react-router-dom";
-import { ChartPie, ClipboardList, Coins, List, LogOut, Moon, NotebookText, PenLine, RotateCcw, Settings, Shield, Sparkles, Sun, X } from "lucide-react";
+import { CalendarRange, ChartPie, ClipboardList, Coins, Gift, List, LogOut, Moon, NotebookText, PenLine, RotateCcw, Settings, Shield, Sparkles, Sun, X } from "lucide-react";
 import { ThemeContext } from "../context/ThemeContext";
 import Avatar from "./Avatar";
 
@@ -11,6 +11,8 @@ const SHORTCUTS = [
   ["Revision", "/revision", RotateCcw],
 ];
 const LINKS = [
+  ["Weekly report", "/report", CalendarRange],
+  ["Invite friends", "/invite", Gift],
   ["Points", "/points", Coins],
   ["Orders", "/orders", ClipboardList],
   ["Contribute", "/contribute", PenLine],

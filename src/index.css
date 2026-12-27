@@ -300,6 +300,17 @@
   }
   @media (max-width: 767px) { .input { font-size: 16px; } } /* Smaller text makes iOS zoom in */
 
+  /* A slider. `--filled` is the share on the left of the knob. */
+  .range {
+    appearance: none;
+    height: 32px;
+    background: linear-gradient(to right, var(--brand-orange) var(--filled, 0%), var(--bg-hover) var(--filled, 0%)) center / 100% 6px no-repeat;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .range::-webkit-slider-thumb { appearance: none; width: 22px; height: 22px; border: 3px solid var(--bg-secondary); border-radius: 50%; background-color: var(--brand-orange); }
+  .range::-moz-range-thumb { box-sizing: border-box; width: 22px; height: 22px; border: 3px solid var(--bg-secondary); border-radius: 50%; background-color: var(--brand-orange); }
+
   /* Small labels and filters */
   .tag {
     display: inline-flex;

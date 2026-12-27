@@ -1,5 +1,5 @@
 import toast from "react-hot-toast";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { FileUp, Pencil, Plus, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import api from "../../api";
 import Difficulty from "../../components/ui/Difficulty";
@@ -31,6 +31,7 @@ export default function ProblemManagement() {
       actions={(
         <>
           <SearchBox value={search} onChange={setSearch} label="Search problems" />
+          <Link to="/admin/problems/import" className="btn btn-secondary"><FileUp size={16} /> Import</Link>
           <Link to="/admin/problems/create" className="btn btn-primary"><Plus size={17} /> New problem</Link>
         </>
       )}

@@ -1,6 +1,9 @@
 import React, { createContext, useState, useEffect, useCallback } from 'react';
 import api, { saveTokens, clearTokens } from '../api';
 import { useLocation, useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
+import { errorMessage } from '../utils/errors';
+import { forgetInvite, readInvite } from '../utils/invite';
 
 export const AuthContext = createContext();
 
@@ -51,6 +54,7 @@ export function AuthProvider({ children }) {
 
   const startSession = async (tokens) => {
     saveTokens(tokens);
+    forgetInvite();
     await refreshUser();
     navigate(location.state?.from || '/problems', { replace: true });
   };
@@ -62,11 +66,18 @@ export function AuthProvider({ children }) {
 
   const signup = async (username, email, password, onboardingData) => {
     const res = await api.post('/auth/signup', { username, email, password, ...onboardingData });
+    saveTokens(res.data);
+    // The account exists by now, so a wrong coupon is only worth a message.
+    if (onboardingData.coupon) {
+      await api.post('/store/redeem-code', { code: onboardingData.coupon })
+        .then(({ data }) => toast.success(data.message))
+        .catch((err) => toast.error(`Your coupon was not used. ${errorMessage(err, 'You can try it again in the store.')}`));
+    }
     await startSession(res.data);
   };
 
   const googleLogin = async (googleToken) => {
-    const res = await api.post('/auth/google', { token: googleToken });
+    const res = await api.post('/auth/google', { token: googleToken, referral: readInvite() || undefined });
     await startSession(res.data);
   };
 

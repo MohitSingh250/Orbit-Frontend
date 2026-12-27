@@ -1,5 +1,5 @@
 export const NAV_LINKS = [
-  { name: "Problems", path: "/problems", also: ["/quest", "/study-plan", "/list", "/daily", "/revision"] },
+  { name: "Problems", path: "/problems", also: ["/syllabus", "/practice", "/quest", "/study-plan", "/list", "/daily", "/revision", "/mistakes", "/groups"] },
   { name: "Contests", path: "/contests", also: ["/contest", "/leaderboard"] },
   { name: "Discuss", path: "/discuss" },
   { name: "Store", path: "/store", also: ["/earn", "/orders", "/points"] },

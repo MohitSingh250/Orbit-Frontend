@@ -7,6 +7,8 @@ import { contestPhase, withLocalClock } from "../../utils/contest";
 import { daysUntil, istDay, timeLeft } from "../../utils/day";
 import { plural } from "../../utils/format";
 import { subjectStyle } from "../../utils/subjects";
+import { examCountdown, finishedShare, weightText } from "../../utils/syllabus";
+import Bar from "../ui/Bar";
 import Difficulty from "../ui/Difficulty";
 import OrbitArt from "../ui/OrbitArt";
 
@@ -139,8 +141,30 @@ function NextContestCard() {
   );
 }
 
+/** Days to the exam, how much of the syllabus is finished, and the chapter to study next. */
+function ExamStrip({ syllabus }) {
+  const { exam, chapters, focus } = syllabus;
+  const next = chapters.find((c) => c.id === focus[0]);
+  const percent = Math.round(finishedShare(chapters) * 100);
+  if (!exam || !next) return null;
+  return (
+    <Link to="/syllabus" className="card card-link animate-fade grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-x-8 gap-y-3 px-4 sm:px-6 py-4">
+      <span className="min-w-0">
+        <span className="block font-semibold leading-snug">{examCountdown(exam)}</span>
+        <span className="mt-2 flex items-center gap-3 text-[13px] text-muted"><Bar value={percent / 100} color="var(--color-success)" label={`${percent}% of the syllabus finished`} className="flex-1 max-w-[170px]" /> {percent}% finished</span>
+      </span>
+      <span className="min-w-0">
+        <span className="block text-[13px] text-muted">Next chapter</span>
+        <span className="block font-semibold leading-snug truncate">{next.name}</span>
+        <span className="block text-[13px] text-muted">{weightText(next.perPaper)}</span>
+      </span>
+      <ChevronRight size={18} className="max-sm:hidden text-faint" />
+    </Link>
+  );
+}
+
 /** The top of the first page after signing in: who you are, and what is worth doing today. */
-export default function TodayPanel({ user, children }) {
+export default function TodayPanel({ user, syllabus, children }) {
   const streak = useLoaded("/users/me/streak");
   const solvedToday = streak?.activeDays?.includes(istDay());
   return (
@@ -152,10 +176,11 @@ export default function TodayPanel({ user, children }) {
         </div>
         {children}
       </header>
-      <div className="mb-10 grid md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-3 md:min-h-[212px]">
+      <div className="mb-3 grid grid-cols-1 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-3 md:min-h-[212px]">
         <DailyCard streak={streak} />
         <div className="flex flex-col gap-3"><RevisionCard /><NextContestCard /></div>
       </div>
+      <div className="mb-10">{syllabus && <ExamStrip syllabus={syllabus} />}</div>
     </>
   );
 }

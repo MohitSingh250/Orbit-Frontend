@@ -4,6 +4,7 @@ import { ArrowRight, CalendarClock, RotateCcw, Shuffle, XCircle } from "lucide-r
 import api from "../api";
 import EmptyState from "../components/EmptyState";
 import DayStrip from "../components/Revision/DayStrip";
+import RoundPath from "../components/Revision/RoundPath";
 import Level from "../components/ui/Level";
 import Page from "../components/ui/Page";
 import { PageSkeleton } from "../components/ui/Skeleton";
@@ -87,10 +88,12 @@ export default function Revision() {
 
   return (
     <Page
-      title="Revision" width="narrow"
+      title="Revision" width="medium"
       description="A problem you get wrong comes back after 1, 3, 7, 15 and 30 days. Answer it correctly each time and it leaves the list."
       actions={data.due.length > 0 && <Link to={`/problems/${data.due[0].problem._id}`} className="btn btn-primary">Start revision <ArrowRight size={16} /></Link>}
     >
+      <RoundPath rows={[...data.due, ...data.upcoming]} />
+
       <Tabs tabs={TABS.map(([id, label, Icon]) => [id, label, Icon, data[id].length])} active={tab} onChange={(id) => show(() => setTab(id))} label="Revision" className="-mx-3 mb-4" />
 
       {tab === "upcoming" && all.length > 0 && <DayStrip rows={all} day={day} onChange={(key) => show(() => setDay(key))} />}
@@ -99,7 +102,7 @@ export default function Revision() {
           {subjects.length > 1 && ["", ...subjects].map((name) => (
             <button key={name} type="button" aria-pressed={subject === name} onClick={() => show(() => setSubject(name))} className="chip">
               {name && <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: subjectStyle(name).color }} />}
-              {name ? subjectName(name) : "All"} <span className="opacity-60 tabular-nums">{name ? all.filter((row) => subjectOf(row) === name).length : all.length}</span>
+              {name ? subjectName(name) : "All"} <span className="opacity-80 tabular-nums">{name ? all.filter((row) => subjectOf(row) === name).length : all.length}</span>
             </button>
           ))}
           <Link to="/mistakes" className="btn btn-sm btn-ghost sm:ml-auto">Why they went wrong</Link>

@@ -154,7 +154,7 @@ export default function ContestList() {
       {others.length > 0 && (
         <section className="mb-12">
           <h2 className="mb-4 text-xl">{others.some((c) => contestPhase(c, now) === "live") ? "Also open" : "Coming up"}</h2>
-          <div className="stagger grid md:grid-cols-2 gap-4">{others.map((contest) => <ContestCard key={contest._id} contest={contest} now={now} />)}</div>
+          <div className={`stagger grid gap-4 ${others.length > 1 ? "md:grid-cols-2" : ""}`}>{others.map((contest) => <ContestCard key={contest._id} contest={contest} now={now} wide={others.length === 1} />)}</div>
         </section>
       )}
       <div className="mb-12 grid md:grid-cols-2 gap-4">

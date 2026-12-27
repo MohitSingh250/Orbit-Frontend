@@ -69,7 +69,7 @@ export default function ProfileView({ data, streak, action }) {
       <ProfileHead data={data} action={action} />
 
       <div className="card p-5 min-w-0 overflow-hidden"><YearCard userId={data._id} currentStreak={streak?.currentStreak} /></div>
-      <div className="card p-6 sm:p-8"><BadgeCard badges={data.badges} upcoming={data.upcomingBadges} /></div>
+      <div className="card p-5 min-w-0 overflow-hidden"><BadgeCard badges={data.badges} upcoming={data.upcomingBadges} /></div>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="card p-6 sm:p-7 min-w-0">

@@ -1,14 +1,18 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronRight, Eye, Lightbulb, Lock } from "lucide-react";
+import { Archive, ChevronRight, Eye, Lightbulb, Lock } from "lucide-react";
 import Markdown from "../Markdown";
-import Difficulty from "../ui/Difficulty";
+import Explanation from "../Explanation";
+import Level from "../ui/Level";
 import StatusRing from "../ui/StatusRing";
 import ProblemTools from "./ProblemTools";
 
-const optionText = (problem) => {
-  const option = problem.options?.find((o) => String(o.id).toLowerCase() === String(problem.correctAnswer).toLowerCase());
-  return option ? `${option.id}. ${option.text}` : String(problem.correctAnswer);
+// "B. 24 km/h", or every right option of a question with several.
+const answerText = ({ options = [], correctAnswer }) => {
+  const right = String(correctAnswer).toLowerCase().split(",").map((id) => id.trim());
+  const chosen = options.filter((o) => right.includes(String(o.id).toLowerCase()));
+  if (chosen.length > 1) return chosen.map((o) => o.id).join(", ");
+  return chosen.length ? `${chosen[0].id}. ${chosen[0].text}` : String(correctAnswer);
 };
 
 /** Hints open one at a time, so a student never sees more than they asked for. */
@@ -42,7 +46,7 @@ export default function ProblemDescription({ problem, isQuestMode, onChange, onR
     <article className="max-w-[760px] mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
       <h1 className="text-[22px] md:text-[26px] leading-tight break-words">{problem.title}</h1>
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <Difficulty level={problem.difficulty} />
+        <Level problem={problem} />
         {problem.solved && <span className="flex items-center gap-1.5 text-[13px] font-medium text-success"><StatusRing status="solved" size={15} /> Solved</span>}
         {problem.exam && (
           <Link
@@ -52,7 +56,10 @@ export default function ProblemDescription({ problem, isQuestMode, onChange, onR
             {[problem.exam, problem.examYear].filter(Boolean).join(" ")}{problem.examSession && ` · ${problem.examSession}`}
           </Link>
         )}
-        {problem.topics?.length > 0 && <span className="flex flex-wrap gap-1.5">{problem.topics.map((t) => <span key={t} className="tag">{t}</span>)}</span>}
+        <span className="flex flex-wrap gap-1.5">
+          {problem.chapter && <Link to={`/syllabus/${problem.chapter.id}`} title="Open this chapter" className="tag hover:text-ink">{problem.chapter.name}</Link>}
+          {(problem.topics || []).filter((t) => t !== problem.chapter?.name).map((t) => <span key={t} className="tag">{t}</span>)}
+        </span>
       </div>
       <div className="mt-3 pb-3 mb-6 border-b border-line-soft"><ProblemTools problem={problem} onChange={onChange} /></div>
 
@@ -65,16 +72,23 @@ export default function ProblemDescription({ problem, isQuestMode, onChange, onR
         </div>
       )}
 
+      {problem.retired && (
+        <p className="notice mb-6 flex items-start gap-3">
+          <Archive size={18} className="mt-0.5 shrink-0 text-faint" />
+          <span>This question has been retired. You can read it and its solution, but it takes no new answers. {problem.chapter && <Link to={`/syllabus/${problem.chapter.id}`} className="link">Practise {problem.chapter.name}</Link>}</span>
+        </p>
+      )}
+
       <Markdown className="text-[16px] leading-[1.75]">{problem.statement}</Markdown>
 
       {(problem.solution || hasAnswer) && (
-        <details open={problem.revealed && !problem.solved} className="group mt-8 rounded-xl border border-line">
+        <details open={(problem.revealed || problem.retired) && !problem.solved} className="group mt-8 rounded-xl border border-line">
           <summary className="flex items-center gap-2 px-4 py-3.5 text-sm font-semibold list-none [&::-webkit-details-marker]:hidden">
             Answer and solution <ChevronRight size={16} className="ml-auto text-faint transition-transform group-open:rotate-90" />
           </summary>
-          <div className="px-4 pb-5 space-y-3 text-[15px]">
-            {hasAnswer && <p>Answer: <b className="font-semibold"><Markdown inline>{optionText(problem)}</Markdown></b></p>}
-            {problem.solution ? <Markdown className="text-[15px] leading-relaxed">{problem.solution}</Markdown> : <p className="text-muted">There is no written solution yet. See the Solutions tab for methods from other students.</p>}
+          <div className="px-4 pb-4 space-y-3 text-[15px]">
+            {hasAnswer && <p>Answer: <b className="font-semibold"><Markdown inline>{answerText(problem)}</Markdown></b></p>}
+            <Explanation {...problem}><p className="text-muted">There is no written solution yet. See the Solutions tab for methods from other students.</p></Explanation>
           </div>
         </details>
       )}
@@ -91,7 +105,7 @@ export default function ProblemDescription({ problem, isQuestMode, onChange, onR
             {similar.map((p) => (
               <li key={p._id}>
                 <Link to={`/problems/${p._id}`} className="flex items-center justify-between gap-4 px-4 py-3 text-sm font-medium hover:bg-fill transition-colors">
-                  <span className="min-w-0 truncate">{p.title}</span> <Difficulty level={p.difficulty} />
+                  <span className="min-w-0 truncate">{p.title}</span> <Level problem={p} />
                 </Link>
               </li>
             ))}

@@ -37,7 +37,7 @@ export function parseCsv(text) {
 
 const FIELDS = [
   "title", "statement", "question", "subject", "chapter", "difficulty", "type", "optionA", "optionB", "optionC", "optionD", "optionE", "optionF",
-  "answer", "tolerance", "solution", "hint", "topics", "tags", "exam", "year", "session",
+  "answer", "tolerance", "solution", "hint", "level", "concept", "formulas", "mistake", "topics", "tags", "exam", "year", "session",
 ];
 const plain = (name) => name.toLowerCase().replace(/[^a-z]/g, "");
 

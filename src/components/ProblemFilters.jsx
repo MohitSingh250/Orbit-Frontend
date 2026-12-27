@@ -4,12 +4,14 @@ import toast from "react-hot-toast";
 import { ChevronDown, Layers, Search, Shuffle, SlidersHorizontal, X } from "lucide-react";
 import api from "../api/index.js";
 import { AuthContext } from "../context/AuthContext";
+import { TYPE_LABEL } from "../utils/contest";
+import { LEVELS, levelName } from "../utils/levels";
 import { subjectStyle } from "../utils/subjects";
 import Skeleton from "./ui/Skeleton";
 import Tabs from "./ui/Tabs";
 
 const STATUS = { todo: "Not started", attempted: "Attempted", solved: "Solved" };
-const ORDER = { "": "Newest first", oldest: "Oldest first", easiest: "Easiest first", hardest: "Hardest first" };
+const ORDER = { "": "In learning order", newest: "Newest first", oldest: "Oldest first", easiest: "Easiest first", hardest: "Hardest first" };
 const SUBJECT_ORDER = ["Physics", "Chemistry", "Maths"];
 const rank = (subject) => (SUBJECT_ORDER.includes(subject) ? SUBJECT_ORDER.indexOf(subject) : SUBJECT_ORDER.length);
 
@@ -81,10 +83,13 @@ export default function ProblemFilters({ filters, setFilters, chapterName }) {
     filters.exam && [[filters.exam, filters.year].filter(Boolean).join(" "), { exam: "", year: "" }],
     filters.chapter && [chapterName || "One chapter", { chapter: "" }],
     filters.topic && [filters.topic, { topic: "" }],
+    filters.level && [levelName(filters.level), { level: "" }],
+    filters.difficulty && [filters.difficulty[0].toUpperCase() + filters.difficulty.slice(1), { difficulty: "" }],
+    filters.type && [TYPE_LABEL[filters.type], { type: "" }],
     filters.sort && [ORDER[filters.sort], { sort: "" }],
     ...tags.map((tag) => [`#${tag}`, { tags: without(tag) }]),
   ].filter(Boolean);
-  const inPanel = [filters.status, filters.exam, filters.sort, ...tags].filter(Boolean).length;
+  const inPanel = [filters.status, filters.type, filters.exam, filters.sort, ...tags].filter(Boolean).length;
 
   const openRandom = async () => {
     try {
@@ -134,11 +139,9 @@ export default function ProblemFilters({ filters, setFilters, chapterName }) {
           {search && <button onClick={() => setSearch("")} aria-label="Clear search" className="absolute right-1.5 top-1/2 -translate-y-1/2 icon-btn !w-7 !h-7"><X size={15} /></button>}
         </div>
 
-        <select value={filters.difficulty} onChange={(e) => set({ difficulty: e.target.value })} aria-label="Difficulty" className="input !w-[124px] shrink-0">
-          <option value="">Difficulty</option>
-          <option value="Easy">Easy</option>
-          <option value="Medium">Medium</option>
-          <option value="Hard">Hard</option>
+        <select value={filters.level} onChange={(e) => set({ level: e.target.value, difficulty: "" })} aria-label="Level" className="input !w-[148px] shrink-0">
+          <option value="">Any level</option>
+          {LEVELS.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
         </select>
 
         <div ref={panel} className="sm:relative">
@@ -154,6 +157,10 @@ export default function ProblemFilters({ filters, setFilters, chapterName }) {
                   {Object.entries(STATUS).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
                 </Choice>
               )}
+              <Choice label="Kind of question" value={filters.type} onChange={(e) => set({ type: e.target.value })}>
+                <option value="">Any</option>
+                {["mcq_single", "mcq_multi", "numeric"].map((id) => <option key={id} value={id}>{TYPE_LABEL[id]}</option>)}
+              </Choice>
               {exams.length > 0 && (
                 <div className="grid grid-cols-2 gap-3">
                   <Choice label="Past paper" value={filters.exam} onChange={(e) => set({ exam: e.target.value, year: "" })}>

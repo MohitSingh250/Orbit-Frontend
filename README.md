@@ -68,7 +68,8 @@ VITE_GOOGLE_CLIENT_ID=your-google-client-id
 | `/discuss` | Discuss | Community discussions and solutions |
 | `/quest` | Quest | Structured learning paths |
 | `/study-plan` | Study Plan | Curated study tracks |
-| `/syllabus` | Syllabus | Every JEE chapter, how often it is asked, and your progress |
+| `/syllabus` | Syllabus | The learning path, every JEE chapter, how often it is asked, and your progress |
+| `/syllabus/:chapter` | Chapter | Its six levels, what to study first, and a formula sheet |
 | `/practice`, `/practice/:id` | Practice Sets | Short sets from chosen chapters, weak chapters or mistakes |
 | `/mistakes` | Mistake Log | Every wrong answer and the reason for it (Protected) |
 | `/rank-estimator` | Rank Estimator | Marks to percentile and rank, from JEE Main 2026 estimates |

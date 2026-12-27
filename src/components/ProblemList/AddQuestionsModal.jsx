@@ -3,7 +3,7 @@ import { Check, Search } from "lucide-react";
 import api from "../../api";
 import EmptyState from "../EmptyState";
 import Spinner from "../Spinner";
-import Difficulty from "../ui/Difficulty";
+import Level from "../ui/Level";
 import Modal from "../ui/Modal";
 import { plural } from "../../utils/format";
 
@@ -89,7 +89,7 @@ export default function AddQuestionsModal({ onClose, onAdd, existingProblemIds =
             <button key={problem._id} type="button" disabled={isAdded} aria-pressed={isSelected} onClick={() => toggleSelect(problem._id)} className="menu-item disabled:opacity-50 aria-pressed:bg-fill aria-pressed:text-ink">
               <span className={`bubble !w-5 !h-5 ${isSelected ? "!bg-brand !border-brand !text-brand-ink" : isAdded ? "!bg-success !border-success !text-canvas" : ""}`}>{(isAdded || isSelected) && <Check size={12} strokeWidth={3.5} />}</span>
               <span className="flex-1 min-w-0 truncate">{problem.title}</span>
-              {isAdded ? <span className="text-[13px] text-faint">In the list</span> : <Difficulty level={problem.difficulty} />}
+              {isAdded ? <span className="text-[13px] text-faint">In the list</span> : <Level problem={problem} />}
             </button>
           );
         })}

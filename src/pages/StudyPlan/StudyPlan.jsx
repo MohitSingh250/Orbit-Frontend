@@ -12,7 +12,7 @@ import { plural } from "../../utils/format";
 import { planProgress } from "../../utils/plans";
 import { topicStyle, topicSubject } from "../../utils/subjects";
 
-const GROUPS = [["Intro", "Start from zero"], ["Challenge", "30-day challenges"], ["Deep Dive", "One topic in depth"]];
+const GROUPS = [["Intro", "Start from zero"], ["Challenge", "Challenges"], ["Deep Dive", "One topic in depth"], ["Skills", "Exam skills"]];
 const KNOWN = GROUPS.map(([category]) => category);
 const SUBJECTS = [["physics", "Physics"], ["chemistry", "Chemistry"], ["maths", "Maths"], ["mixed", "All three subjects"]];
 const subjectOf = (plan) => topicSubject(plan.title) || "mixed";

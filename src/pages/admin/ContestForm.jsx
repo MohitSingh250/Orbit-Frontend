@@ -49,7 +49,7 @@ export default function ContestForm({ initialData, onSubmit, onCancel, loading }
       >
         <option value="">My own questions</option>
         <option value="jee-main">JEE Main (75 questions, can be filled from the question bank)</option>
-        <option value="jee-advanced">JEE Advanced (48 questions, can be filled from the question bank)</option>
+        <option value="jee-advanced">JEE Advanced (54 questions, can be filled from the question bank)</option>
       </Field>
       <div className="grid sm:grid-cols-2 gap-5">
         <Field label="Type" as="select" {...bind("type")}>

@@ -2,14 +2,14 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import api from "../../api";
-import Difficulty from "../ui/Difficulty";
+import Level from "../ui/Level";
 import { RowsSkeleton } from "../ui/Skeleton";
 import { subjectStyle } from "../../utils/subjects";
 
 const SUBJECTS = ["Physics", "Chemistry", "Maths"];
 const ROWS = 5;
 
-/** The newest problems of one subject. They are real, so a visitor can open them right away. */
+/** The first problems of one subject. They are real, so a visitor can open them right away. */
 export default function ProblemPeek() {
   const [subject, setSubject] = useState(SUBJECTS[0]);
   const [lists, setLists] = useState({}); // subject -> problems, or "failed"
@@ -19,7 +19,7 @@ export default function ProblemPeek() {
     if (list) return;
     let active = true;
     const save = (value) => active && setLists((all) => ({ ...all, [subject]: value }));
-    api.get("/problems", { params: { subject, limit: ROWS } })
+    api.get("/problems", { params: { subject, limit: ROWS, sort: "easiest" } })
       .then(({ data }) => save(data.problems))
       .catch((err) => {
         console.error("Could not load problems:", err);
@@ -35,14 +35,14 @@ export default function ProblemPeek() {
     if (list === "failed" || list.length === 0) return <p className="px-5 py-16 text-center text-muted">The problems did not load. <Link to="/problems" className="link">Open the full list</Link></p>;
     return (
       <ul className="animate-fade">
-        {list.map(({ _id, title, topics, difficulty }) => (
+        {list.map(({ _id, title, topics, level, difficulty }) => (
           <li key={_id} className="border-b border-line-soft last:border-0">
             <Link to={`/problems/${_id}`} className="flex items-center gap-4 px-5 h-[62px] hover:bg-fill transition-colors group">
               <span className="flex-1 min-w-0">
                 <span className="block truncate font-semibold">{title}</span>
                 {topics?.[0] && <span className="block truncate text-[13px] text-faint">{topics[0]}</span>}
               </span>
-              <Difficulty level={difficulty} className="w-[72px]" />
+              <Level problem={{ level, difficulty }} className="w-[104px]" />
               <ChevronRight size={17} className="text-faint transition-transform group-hover:translate-x-0.5" />
             </Link>
           </li>

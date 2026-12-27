@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import api from "../api";
 import EmptyState from "../components/EmptyState";
 import ChapterRow from "../components/Syllabus/ChapterRow";
+import NextSteps from "../components/Syllabus/NextSteps";
 import Bar from "../components/ui/Bar";
 import Count from "../components/ui/Count";
 import OrbitRing from "../components/ui/OrbitRing";
@@ -90,7 +91,7 @@ export default function Syllabus() {
   const requireLogin = useLoginGuard();
   const { start, starting } = useStartPractice();
   const [subject, setSubject] = useState("Physics");
-  const [byWeight, setByWeight] = useState(true);
+  const [byWeight, setByWeight] = useState(false);
   const chapters = data?.chapters;
   const heaviest = useMemo(() => Math.max(1, ...(chapters || []).map((c) => c.perPaper || 0)), [chapters]);
 
@@ -122,30 +123,37 @@ export default function Syllabus() {
     }
   };
 
-  const shown = chapters.filter((c) => c.subject === subject);
-  if (byWeight) shown.sort((a, b) => (b.perPaper || 0) - (a.perPaper || 0));
+  const path = chapters.filter((c) => c.subject === subject).sort((a, b) => a.place - b.place);
+  const shown = byWeight ? [...path].sort((a, b) => (b.perPaper || 0) - (a.perPaper || 0)) : path;
   const focus = data.focus.map((id) => chapters.find((c) => c.id === id)).filter(Boolean);
 
   return (
-    <Page title="Syllabus" description="Every chapter of JEE, how often it is asked, and how far you are with it.">
+    <Page title="Syllabus" description="Every chapter of JEE in the order to learn it, from the first idea to JEE Advanced.">
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
         {data.exam && <ExamCard exam={data.exam} exams={data.exams} onChange={setExam} />}
         <ProgressCard chapters={chapters} />
       </div>
 
+      <section className="mt-10">
+        <h2 className="text-lg">Your learning path</h2>
+        <p className="mt-1 mb-4 max-w-[70ch] text-sm text-muted">Clear the first three levels of a chapter, and go on to the next one. When the basics of all chapters stand, the path comes back for JEE Main and then for JEE Advanced. Chapters that you mark as finished are taken as known.</p>
+        <NextSteps next={data.next} chapters={chapters} onStart={start} busy={starting} />
+      </section>
+
       {focus.length > 0 && (
         <section className="mt-10">
-          <h2 className="text-lg">Work on these next</h2>
+          <h2 className="text-lg">Where most marks are waiting</h2>
+          <p className="mt-1 text-sm text-muted">For the weeks before the exam: chapters that are asked often and that you have not finished.</p>
           <ol className="mt-3 card divide-y divide-line-soft overflow-hidden">
             {focus.map((chapter, index) => (
               <li key={chapter.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 sm:px-5 py-4">
                 <span className="bubble" aria-hidden="true">{index + 1}</span>
                 <span className="flex-1 min-w-[200px]">
-                  <span className="block font-semibold">{chapter.name}</span>
+                  <Link to={`/syllabus/${chapter.id}`} className="block font-semibold hover:text-brand-text transition-colors">{chapter.name}</Link>
                   <span className="block text-sm text-muted">{reasonFor(chapter)}</span>
                 </span>
                 {chapter.questions > 0 ? (
-                  <button type="button" disabled={starting} onClick={() => start({ chapters: [chapter.id] })} className={`btn ${index === 0 ? "btn-primary" : "btn-secondary"}`}>Practise <ArrowRight size={16} /></button>
+                  <button type="button" disabled={starting} onClick={() => start({ chapters: [chapter.id] })} className="btn btn-secondary">Practise <ArrowRight size={16} /></button>
                 ) : <span className="text-[13px] text-faint">No questions on Orbit yet</span>}
               </li>
             ))}
@@ -157,11 +165,11 @@ export default function Syllabus() {
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-line">
           <Tabs className="-ml-3" label="Subject" active={subject} onChange={setSubject} tabs={SUBJECTS.map((name) => [name, name, subjectStyle(name).Icon])} />
           <div role="group" aria-label="Order" className="flex gap-2 pb-2.5">
-            {[[true, "Most asked first"], [false, "Syllabus order"]].map(([value, label]) => <button key={label} type="button" aria-pressed={byWeight === value} onClick={() => setByWeight(value)} className="chip">{label}</button>)}
+            {[[false, "Learning order"], [true, "Most asked first"]].map(([value, label]) => <button key={label} type="button" aria-pressed={byWeight === value} onClick={() => setByWeight(value)} className="chip">{label}</button>)}
           </div>
         </div>
         <ul className="mt-4 card divide-y divide-line-soft overflow-hidden">
-          {shown.map((chapter) => <ChapterRow key={chapter.id} chapter={chapter} heaviest={heaviest} color={subjectStyle(subject).color} onStage={setStage} onPractise={start} busy={starting} />)}
+          {shown.map((chapter) => <ChapterRow key={chapter.id} chapter={chapter} place={path.indexOf(chapter) + 1} heaviest={heaviest} color={subjectStyle(subject).color} onStage={setStage} onPractise={start} busy={starting} />)}
         </ul>
         <p className="mt-4 max-w-[70ch] text-[13px] text-faint">
           Chapter weights are the average of all 19 JEE Main papers of 2025, <a href={WEIGHTS_FROM} target="_blank" rel="noopener noreferrer" className="underline underline-offset-3 hover:text-ink">counted by SelfStudys</a>. The next paper can differ, so use them to plan and not to leave chapters out.

@@ -7,7 +7,7 @@ import { AuthContext } from "../../context/AuthContext";
 import EmptyState from "../../components/EmptyState";
 import StudyPlanModal from "../../components/StudyPlan/StudyPlanModal";
 import Count from "../../components/ui/Count";
-import Difficulty from "../../components/ui/Difficulty";
+import Level from "../../components/ui/Level";
 import OrbitRing from "../../components/ui/OrbitRing";
 import Page from "../../components/ui/Page";
 import { PageSkeleton } from "../../components/ui/Skeleton";
@@ -121,7 +121,7 @@ export default function StudyPlanDetail() {
                       <StatusRing status={isSolved(problem) ? "solved" : undefined} />
                       <span className={`flex-1 min-w-0 truncate font-medium ${isSolved(problem) ? "text-muted" : ""}`}>{problem.title}</span>
                       {problem === next && progress.started && <span className="text-[13px] font-semibold text-brand-text">Next</span>}
-                      <Difficulty level={problem.difficulty} />
+                      <Level problem={problem} />
                     </Link>
                   </li>
                 ))}

@@ -12,11 +12,11 @@ import useStartPractice from "../hooks/useStartPractice";
 import confirmAction from "../utils/confirm";
 import { errorMessage } from "../utils/errors";
 import { plural, timeAgo } from "../utils/format";
+import { LEVELS } from "../utils/levels";
 import { subjectStyle } from "../utils/subjects";
 
 const SUBJECTS = ["Physics", "Chemistry", "Maths"];
 const SOURCES = [["new", "New questions"], ["mistakes", "My unsolved mistakes"], ["favorites", "My favorites"], ["all", "Everything"]];
-const LEVELS = [["", "Any"], ["easy", "Easy"], ["medium", "Medium"], ["hard", "Hard"]];
 const SIZES = [5, 10, 15, 20, 30];
 
 function Choice({ label, options, value, onChange }) {
@@ -84,14 +84,14 @@ export default function Practice() {
   const [subject, setSubject] = useState("");
   const [chapters, setChapters] = useState([]);
   const [source, setSource] = useState("new");
-  const [difficulty, setDifficulty] = useState("");
+  const [level, setLevel] = useState(0);
   const [size, setSize] = useState(10);
 
   const available = (syllabus?.chapters || []).filter((c) => c.subject === subject && c.questions > 0);
   const toggle = (id) => setChapters(chapters.includes(id) ? chapters.filter((c) => c !== id) : [...chapters, id]);
   const submit = (e) => {
     e.preventDefault();
-    start({ subject, chapters, source, difficulty, size });
+    start({ subject, chapters, source, levels: level ? [level] : [], size });
   };
 
   return (
@@ -126,10 +126,8 @@ export default function Practice() {
           </fieldset>
         )}
         <Choice label="Questions" value={source} options={SOURCES} onChange={setSource} />
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-          <Choice label="Difficulty" value={difficulty} options={LEVELS} onChange={setDifficulty} />
-          <Choice label="How many" value={size} options={SIZES.map((n) => [n, n])} onChange={setSize} />
-        </div>
+        <Choice label="Level" value={level} options={[[0, "Any"], ...LEVELS.map(({ id, name }) => [id, name])]} onChange={setLevel} />
+        <Choice label="How many" value={size} options={SIZES.map((n) => [n, n])} onChange={setSize} />
         <button disabled={starting} className="btn btn-primary btn-lg max-sm:w-full">{starting ? "Choosing questions…" : <>Start {plural(size, "question")} <ArrowRight size={18} /></>}</button>
       </form>
 

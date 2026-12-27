@@ -38,13 +38,13 @@ export default function QuestionGaps() {
       <div role="group" aria-label="Subject" className="mb-3 flex flex-wrap gap-2">
         {SUBJECTS.map((name) => <button key={name} type="button" aria-pressed={subject === name} onClick={() => setSubject(name)} className="chip">{name || "All subjects"}</button>)}
       </div>
-      <AdminTable columns={["Chapter", "Asked per paper", "On Orbit", "Easy, medium, hard", "Past papers", "No solution"]} minWidth="min-w-[860px]">
+      <AdminTable columns={["Chapter", "Asked per paper", "On Orbit", "Level 1 to 6", "Past papers", "No solution"]} minWidth="min-w-[860px]">
         {chapters.filter((c) => !subject || c.subject === subject).map((c) => (
           <tr key={c.id}>
             <td><span className="flex items-center gap-2.5 font-medium"><span title={c.subject} className="w-2 h-2 shrink-0 rounded-full" style={{ backgroundColor: subjectStyle(c.subject).color }} /> {c.name}</span></td>
             <td className="text-muted">{c.perPaper ? c.perPaper.toFixed(1) : "–"}</td>
             <td className="w-[210px]"><span className="block mb-1.5 text-[13px]"><b className={`font-semibold ${count(c) ? "" : "text-danger"}`}>{count(c)}</b> <span className="text-faint">of {enough}{c.contest > 0 && `, ${c.contest} only in contests`}</span></span><Bar value={count(c) / enough} color={count(c) >= enough ? "var(--color-success)" : undefined} label={`${count(c)} of ${enough}`} /></td>
-            <td className="text-muted">{c.easy}, {c.medium}, {c.hard}</td>
+            <td className="text-muted tabular-nums whitespace-nowrap">{c.levels.join(", ")}</td>
             <td className="text-muted tabular-nums">{c.past}</td>
             <td className="text-right text-muted max-lg:sticky max-lg:right-0 max-lg:bg-surface">{c.noSolution}</td>
           </tr>

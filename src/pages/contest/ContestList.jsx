@@ -60,7 +60,7 @@ function PastContest({ contest }) {
 const STEPS = [
   ["Register", "Free, and possible until the contest ends."],
   ["Sit the paper", "The JEE pattern and marking, with one clock for everyone."],
-  ["See your rank", "With every solution. You can also take past papers whenever you like."],
+  ["See your rank", "With every solution. You can also take earlier contests whenever you like."],
 ];
 
 /** For students without a contest rating yet. */

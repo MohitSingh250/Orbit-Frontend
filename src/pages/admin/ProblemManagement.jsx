@@ -1,8 +1,9 @@
+import { useState } from "react";
 import toast from "react-hot-toast";
 import { FileUp, Pencil, Plus, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import api from "../../api";
-import Difficulty from "../../components/ui/Difficulty";
+import Level from "../../components/ui/Level";
 import Page from "../../components/ui/Page";
 import SearchBox from "../../components/ui/SearchBox";
 import useAdminSearch from "../../hooks/useAdminSearch";
@@ -12,8 +13,9 @@ import AdminPager from "./AdminPager";
 import AdminTable, { RowActions } from "./AdminTable";
 
 export default function ProblemManagement() {
+  const [retired, setRetired] = useState(false);
   const { search, setSearch, items: problems, setItems: setProblems, total, loading, error, page, pages, setPage } =
-    useAdminSearch("/admin/problems", "problems");
+    useAdminSearch(retired ? "/admin/problems?retired=1" : "/admin/problems", "problems");
 
   const handleDelete = async (problem) => {
     if (!(await confirmAction({ title: `Delete "${problem.title}"?`, text: "This cannot be undone.", action: "Delete", danger: true }))) return;
@@ -36,14 +38,19 @@ export default function ProblemManagement() {
         </>
       )}
     >
-      <AdminTable columns={["Title", "Difficulty", "Acceptance", "Actions"]} loading={loading} error={error} empty={problems.length === 0 && "No problems found"}>
+      <div role="group" aria-label="Which problems" className="mb-3 flex flex-wrap gap-2">
+        {[[false, "In use"], [true, "Retired"]].map(([value, label]) => (
+          <button key={label} type="button" aria-pressed={retired === value} onClick={() => { setRetired(value); setPage(1); }} className="chip">{label}</button>
+        ))}
+      </div>
+      <AdminTable columns={["Title", "Level", "Acceptance", "Actions"]} loading={loading} error={error} empty={problems.length === 0 && "No problems found"}>
         {problems.map((problem) => (
           <tr key={problem._id}>
             <td>
               <Link to={`/problems/${problem._id}`} className="font-semibold hover:text-brand-text transition-colors">{problem.title}</Link>
               {problem.isPremium && <span className="tag ml-2 text-medium">Premium</span>}
             </td>
-            <td><Difficulty level={problem.difficulty} /></td>
+            <td><Level problem={problem} /></td>
             <td className="text-muted">{problem.acceptance === null ? "No attempts" : `${problem.acceptance}% of ${problem.attempts}`}</td>
             <RowActions>
               <Link to={`/admin/problems/edit/${problem._id}`} title="Edit problem" aria-label="Edit problem" className="icon-btn"><Pencil size={16} /></Link>

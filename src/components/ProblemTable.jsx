@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Lock, Trash2 } from "lucide-react";
 import api from "../api";
 import { AuthContext } from "../context/AuthContext";
-import Difficulty from "./ui/Difficulty";
+import Level from "./ui/Level";
 import { RowsSkeleton } from "./ui/Skeleton";
 import StatusRing from "./ui/StatusRing";
 import { subjectName, subjectStyle } from "../utils/subjects";
@@ -41,7 +41,7 @@ export default function ProblemTable({ problems, loading, searchQuery, onRemove 
             <th className="w-12 !pr-0"><span className="sr-only">Status</span></th>
             <th>Title</th>
             <th className="hidden sm:table-cell w-28 text-right">Acceptance</th>
-            <th className="w-32">Difficulty</th>
+            <th className="w-36 max-sm:w-32">Level</th>
             {onRemove && <th className="w-12"><span className="sr-only">Remove</span></th>}
           </tr>
         </thead>
@@ -65,7 +65,7 @@ export default function ProblemTable({ problems, loading, searchQuery, onRemove 
                 </Link>
               </td>
               <td className="hidden sm:table-cell text-right !normal-nums text-muted">{problem.acceptance == null ? "–" : `${problem.acceptance}%`}</td>
-              <td><Difficulty level={problem.difficulty} /></td>
+              <td><Level problem={problem} /></td>
               {onRemove && (
                 <td className="!p-0 text-center">
                   <button onClick={() => onRemove(problem)} aria-label={`Remove ${problem.title} from this list`} className="icon-btn hover:!text-danger"><Trash2 size={16} /></button>

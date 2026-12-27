@@ -122,7 +122,7 @@ export default function ImportQuestions() {
             <input ref={file} type="file" accept=".csv,.tsv,.txt,.json" aria-label="Choose a file" onChange={choose} className="hidden" />
           </div>
           <textarea id="rows" rows={9} value={text} onChange={(e) => change(e.target.value)} spellCheck="false" placeholder={TEMPLATE} className="input font-mono !text-[13px] whitespace-pre overflow-x-auto" />
-          <p className="mt-1.5 text-[13px] text-faint max-w-[84ch]">Only question, subject and answer are needed. Give the letter of the right option as the answer, or several letters with commas between them. A question without options takes a number. Write maths between dollar signs.</p>
+          <p className="mt-1.5 text-[13px] text-faint max-w-[84ch]">Only question, subject and answer are needed. Give the letter of the right option as the answer, or several letters with commas between them. A question without options takes a number. Write maths between dollar signs. The columns level (1 to 6), concept, formulas and mistake are welcome too.</p>
         </div>
         <fieldset>
           <legend className="label">Where do they go?</legend>

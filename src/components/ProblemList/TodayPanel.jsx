@@ -10,7 +10,7 @@ import { plural } from "../../utils/format";
 import { subjectStyle } from "../../utils/subjects";
 import { examCountdown, finishedShare, weightText } from "../../utils/syllabus";
 import Bar from "../ui/Bar";
-import Difficulty from "../ui/Difficulty";
+import Level from "../ui/Level";
 import OrbitArt from "../ui/OrbitArt";
 
 /** Loads one address. The value is undefined while loading or without an address, and null when it failed. */
@@ -79,7 +79,7 @@ function DailyCard({ streak }) {
             {problem ? (
               <>
                 <span className="flex items-center gap-2"><span className="w-2 h-2 rounded-full" style={{ backgroundColor: subjectStyle(problem.subject).color }} /> {[problem.subject, problem.topics?.[0]].filter(Boolean).join(", ")}</span>
-                <Difficulty level={problem.difficulty} />
+                <Level problem={problem} />
               </>
             ) : "The same one for every student, from midnight to midnight."}
           </p>

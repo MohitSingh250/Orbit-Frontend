@@ -28,6 +28,7 @@ const Progress = lazy(() => import("./pages/Progress"));
 const Notebook = lazy(() => import("./pages/Notebook"));
 const Revision = lazy(() => import("./pages/Revision"));
 const Syllabus = lazy(() => import("./pages/Syllabus"));
+const Chapter = lazy(() => import("./pages/Chapter"));
 const Practice = lazy(() => import("./pages/Practice"));
 const PracticeSet = lazy(() => import("./pages/PracticeSet"));
 const Mistakes = lazy(() => import("./pages/Mistakes"));
@@ -140,6 +141,7 @@ export default function App() {
             <Route path="/study-plan/:id" element={<StudyPlanDetail />} />
             <Route path="/list/:listId" element={<MyLists />} />
             <Route path="/syllabus" element={<Syllabus />} />
+            <Route path="/syllabus/:chapter" element={<Chapter />} />
             <Route path="/practice" element={<Practice />} />
             <Route element={<PrivateRoute />}>
               <Route path="/list" element={<Navigate to="/list/favorites" replace />} />

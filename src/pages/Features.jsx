@@ -12,7 +12,7 @@ const FEATURES = [
   [Gift, "Invite friends", "A friend joins with your link and solves 10 problems, and you both get 7 days of Premium.", "/invite", "Get my link"],
   [Trophy, "JEE contests", "A full JEE Main paper every Sunday at 9 AM and a JEE Advanced paper every second Saturday at 8 PM, with a rank, a rating and every solution. Past contests can be taken in virtual mode.", "/contests", "See contests"],
   [RotateCcw, "Revision list", "A problem you get wrong comes back after 1, 3, 7, 15 and 30 days, until you know it.", "/revision", "Open revision"],
-  [FileText, "Past-paper questions", "Filter problems by exam and year, by status, or from easiest to hardest.", "/problems", "Browse problems"],
+  [FileText, "Six levels in every chapter", "From the first idea to JEE Advanced. Filter questions by chapter, level, kind or status.", "/problems", "Browse problems"],
   [Lightbulb, "Student solutions", "After you solve a problem, read how others solved it and share your own method.", "/problems", "Solve a problem"],
   [Activity, "New profile", "See your rating graph, where you stand among all players, your badges and a full year of activity.", "/dashboard", "See my profile"],
   [Search, "Quick search", "Press Ctrl+K (or Cmd+K) on any page to jump to a problem or a page.", null, null],

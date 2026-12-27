@@ -77,7 +77,7 @@ export default function useProblem(id) {
       setProblem((p) => ({
         ...p,
         attempted: true,
-        ...(data.correct && { solved: true, solution: data.solution || p.solution, correctAnswer: p.correctAnswer ?? answer }),
+        ...(data.correct && { solved: true, solution: data.solution, formulas: data.formulas, mistake: data.mistake, correctAnswer: data.correctAnswer ?? answer }),
       }));
       if (data.correct) window.dispatchEvent(new Event("orbit:solved"));
       loadSubmissions();

@@ -4,7 +4,7 @@ import { ArrowRight, CalendarClock, RotateCcw, Shuffle, XCircle } from "lucide-r
 import api from "../api";
 import EmptyState from "../components/EmptyState";
 import DayStrip from "../components/Revision/DayStrip";
-import Difficulty from "../components/ui/Difficulty";
+import Level from "../components/ui/Level";
 import Page from "../components/ui/Page";
 import { PageSkeleton } from "../components/ui/Skeleton";
 import Tabs from "../components/ui/Tabs";
@@ -44,7 +44,7 @@ function Row({ row, tab }) {
             <span className="truncate">{[subjectName(subjectOf(row)), problem.topics?.[0]].filter(Boolean).join(", ")}</span>
           </span>
         </span>
-        <Difficulty level={problem.difficulty} className="sm:w-20" />
+        <Level problem={problem} className="sm:w-20" />
         {tab === "mistakes" ? (
           <span className="ml-auto text-right text-[13px] text-faint tabular-nums">{plural(row.attempts, "try", "tries")}</span>
         ) : (

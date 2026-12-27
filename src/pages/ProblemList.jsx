@@ -20,7 +20,7 @@ import { BookOpen, CalendarDays, PanelLeft } from "lucide-react";
 import useLoaded from "../hooks/useLoaded";
 import { useSidebar } from "../context/SidebarContext";
 
-const FILTERS = ["q", "subject", "chapter", "topic", "difficulty", "tags", "status", "exam", "year", "sort"];
+const FILTERS = ["q", "subject", "chapter", "topic", "level", "difficulty", "type", "tags", "status", "exam", "year", "sort"];
 
 export default function ProblemList() {
   const { open } = useSidebar();
@@ -119,7 +119,7 @@ export default function ProblemList() {
           {listFirst ? (
             <header className="mb-6">
               <h1 className="text-[26px] md:text-[32px] leading-[1.15]">Problems</h1>
-              <p className="mt-1.5 text-muted">JEE questions by subject, chapter and past paper.</p>
+              <p className="mt-1.5 text-muted">JEE questions in the order to learn them, by subject, chapter and level.</p>
             </header>
           ) : !user && (signingIn || unreachable) ? (
             <TodaySkeleton />

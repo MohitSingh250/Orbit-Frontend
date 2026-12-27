@@ -5,12 +5,13 @@ import { ArrowRight, CheckCircle2, MinusCircle, XCircle } from "lucide-react";
 import api from "../api";
 import EmptyState from "../components/EmptyState";
 import Markdown from "../components/Markdown";
+import Explanation from "../components/Explanation";
 import AnswerInput from "../components/Practice/AnswerInput";
 import SetSummary from "../components/Practice/SetSummary";
 import ReasonPicker from "../components/ReasonPicker";
 import Stopwatch from "../components/Workspace/Stopwatch";
 import BackLink from "../components/ui/BackLink";
-import Difficulty from "../components/ui/Difficulty";
+import Level from "../components/ui/Level";
 import { PageSkeleton } from "../components/ui/Skeleton";
 import useLoaded from "../hooks/useLoaded";
 import { TYPE_LABEL } from "../utils/contest";
@@ -43,15 +44,15 @@ function Bubbles({ questions, index, onOpen }) {
 }
 
 function Solution({ question }) {
-  const { correctAnswer, solution, inputType } = question;
+  const { correctAnswer, inputType } = question;
   if (correctAnswer === undefined) return <p className="mt-5 text-sm text-muted">This question is in a contest right now. Its answer opens here when the contest is over.</p>;
   return (
     <section className="mt-7">
       <h2 className="mb-2 text-lg">Solution</h2>
       {!inputType.startsWith("mcq") && <p className="mb-3">Answer: <b className="font-semibold">{String(correctAnswer)}</b></p>}
-      {solution ? <Markdown className="text-[15px] leading-relaxed">{solution}</Markdown> : (
+      <Explanation {...question}>
         <p className="text-muted">There is no written solution yet. <Link to={`/problems/${question._id}`} className="link">See how other students solved it</Link></p>
-      )}
+      </Explanation>
     </section>
   );
 }
@@ -133,7 +134,7 @@ export default function PracticeSet() {
             <article key={questionId} className="animate-fade mt-6">
               <p className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-muted">
                 <span className="font-semibold text-ink">Question {current + 1} of {questions.length}</span>
-                <Difficulty level={question.difficulty} />
+                <Level problem={question} />
                 <span>{[question.chapter, TYPE_LABEL[question.inputType], question.exam && [question.exam, question.examYear].filter(Boolean).join(" ")].filter(Boolean).join(", ")}</span>
               </p>
               <Markdown className="mb-7 text-[16px] sm:text-[17px] leading-[1.7]">{question.statement}</Markdown>

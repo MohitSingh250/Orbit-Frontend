@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, CheckCircle2, Clock3, Lock, RotateCcw, Strikethrough, XCircle } from "lucide-react";
+import { Archive, ArrowRight, CheckCircle2, Clock3, Lock, RotateCcw, Strikethrough, XCircle } from "lucide-react";
 import useAnswerKeys from "../../hooks/useAnswerKeys";
 import { shortTime } from "../../utils/day";
 import EmptyState from "../EmptyState";
@@ -50,7 +50,7 @@ export default function ProblemEditor({ problem, answer, setAnswer, submit, subm
     setSpent(Date.now() - startedAt);
     submit();
   };
-  useAnswerKeys(list, mcq && !problem?.locked ? options : [], choose, answer && !submitting && !solvedNow ? send : null);
+  useAnswerKeys(list, mcq && !problem?.locked && !problem?.retired ? options : [], choose, answer && !submitting && !solvedNow ? send : null);
 
   // The submit button is gone now, so the keyboard goes on from the next problem.
   useEffect(() => {
@@ -62,6 +62,14 @@ export default function ProblemEditor({ problem, answer, setAnswer, submit, subm
     return (
       <div className="flex-1 flex flex-col items-center justify-center gap-3 p-8 text-sm text-muted text-center">
         <Lock size={22} className="text-brand-text" /> You can answer this problem with Orbit Premium.
+      </div>
+    );
+  }
+
+  if (problem.retired) {
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center gap-3 p-8 text-sm text-muted text-center">
+        <Archive size={22} className="text-faint" /> This question is retired and takes no new answers.
       </div>
     );
   }

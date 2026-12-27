@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { CheckCircle2, ChevronDown, CircleSlash, MinusCircle, XCircle } from "lucide-react";
+import Explanation from "../Explanation";
 import Markdown from "../Markdown";
 import ReasonPicker from "../ReasonPicker";
 import OrbitArt from "../ui/OrbitArt";
@@ -141,7 +142,7 @@ export default function ResultView({ result }) {
                     <div className="p-4 rounded-[10px] bg-fill"><dt className="text-[13px] text-faint mb-1">Your answer</dt><dd><Markdown>{answerText(q, q.answer)}</Markdown></dd></div>
                     <div className="p-4 rounded-[10px] bg-success/10"><dt className="text-[13px] text-success mb-1">Correct answer</dt><dd><Markdown>{answerText(q, q.correctAnswer)}</Markdown></dd></div>
                   </dl>
-                  {q.solution && <div><h3 className="mb-2">Solution</h3><Markdown>{q.solution}</Markdown></div>}
+                  {q.solution && <div><h3 className="mb-2">Solution</h3><Explanation {...q} /></div>}
                   {q.kind === "wrong" && q.practiceId && <ReasonPicker problemId={q.practiceId} reason={q.reason} />}
                   {q.practiceId && <Link to={`/problems/${q.practiceId}`} className="btn btn-sm btn-secondary">Open this problem</Link>}
                 </div>

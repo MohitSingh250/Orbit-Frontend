@@ -151,31 +151,29 @@ export default function ContestList() {
 
   return (
     <Page hero={hero}>
-      <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] gap-x-6 gap-y-10 items-start">
-        <div className="min-w-0 space-y-10">
-          {others.length > 0 && (
-            <section>
-              <h2 className="mb-4 text-xl">{others.some((c) => contestPhase(c, now) === "live") ? "Also open" : "Also coming up"}</h2>
-              <div className="grid gap-3">{others.map((contest) => <ContestCard key={contest._id} contest={contest} now={now} />)}</div>
-            </section>
-          )}
-          <section aria-label="Finished contests" className="card">
-            <div className="flex flex-wrap items-center justify-between gap-x-3 px-2 sm:px-3 py-1.5 border-b border-line">
-              <Tabs tabs={VIEWS} active={view} onChange={openView} label="Finished contests" />
-              <select value={format} onChange={(e) => show(setFormat, e.target.value)} aria-label="Exam" className="input !w-auto !min-h-[34px] !py-1 max-sm:mb-2 max-sm:ml-2">
-                <option value="">All exams</option>
-                {Object.entries(FORMATS).map(([id, { label }]) => <option key={id} value={id}>{label}</option>)}
-              </select>
-            </div>
-            {list()}
-            <Pager page={page} hasMore={hasMore} onChange={setPage} className="p-4 border-t border-line" />
-          </section>
-        </div>
-        <div className="space-y-6">
-          {user?.contestHistory?.length > 0 ? <MyRating userId={user._id} /> : <FirstContest />}
-          <GlobalRankingWidget />
-        </div>
+      {others.length > 0 && (
+        <section className="mb-12">
+          <h2 className="mb-4 text-xl">{others.some((c) => contestPhase(c, now) === "live") ? "Also open" : "Coming up"}</h2>
+          <div className="stagger grid md:grid-cols-2 gap-4">{others.map((contest) => <ContestCard key={contest._id} contest={contest} now={now} />)}</div>
+        </section>
+      )}
+      <div className="mb-12 grid md:grid-cols-2 gap-4">
+        {user?.contestHistory?.length > 0 ? <MyRating userId={user._id} /> : <FirstContest />}
+        <GlobalRankingWidget />
       </div>
+      <section aria-label="Finished contests">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <Tabs tabs={VIEWS} active={view} onChange={openView} label="Finished contests" className="tab-pills" />
+          <select value={format} onChange={(e) => show(setFormat, e.target.value)} aria-label="Exam" className="input !w-auto">
+            <option value="">All exams</option>
+            {Object.entries(FORMATS).map(([id, { label }]) => <option key={id} value={id}>{label}</option>)}
+          </select>
+        </div>
+        <div className="card">
+          {list()}
+          <Pager page={page} hasMore={hasMore} onChange={setPage} className="p-4 border-t border-line" />
+        </div>
+      </section>
     </Page>
   );
 }

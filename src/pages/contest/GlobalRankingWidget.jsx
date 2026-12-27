@@ -26,7 +26,7 @@ function Row({ user, mine }) {
   );
 }
 
-/** The best ratings, next to the contests: a podium, the next seven, and the reader's own place. */
+/** The best three ratings and the reader's own place. */
 export default function GlobalRankingWidget() {
   const { user } = useContext(AuthContext);
   const [users, setUsers] = useState(null);
@@ -45,21 +45,21 @@ export default function GlobalRankingWidget() {
   }, []);
 
   const podium = users?.length >= 3;
-  const list = (users || []).slice(podium ? 3 : 0, 10);
+  const own = users?.find((item) => item.userId === user?._id) || me;
+  const list = podium ? [own && own.rank > 3 ? own : users[3]].filter(Boolean) : users || [];
 
   return (
-    <section className="card overflow-hidden">
-      <h2 className="px-5 pt-5 pb-3 text-lg">Global ranking</h2>
-      {users === null ? <RowsSkeleton rows={6} /> : users.length === 0 ? (
+    <section className="card overflow-hidden flex flex-col">
+      <div className="flex items-baseline justify-between gap-3 px-5 pt-5 pb-3">
+        <h2 className="text-lg">Global ranking</h2>
+        <Link to="/leaderboard" className="flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink transition-colors">Full ranking <ArrowRight size={14} /></Link>
+      </div>
+      {users === null ? <RowsSkeleton rows={4} /> : users.length === 0 ? (
         <EmptyState compact title="Nobody is ranked yet" text="Ratings start with the first rated contest." />
       ) : (
         <>
-          {podium && <Podium users={users} className="px-4 pt-2 border-b border-line" />}
-          <ol className="pt-1">{list.map((item) => <Row key={item.userId} user={item} mine={item.userId === user?._id} />)}</ol>
-          {me && !users.slice(0, 10).some((item) => item.userId === user?._id) && <ul className="border-t border-line"><Row user={me} mine /></ul>}
-          <Link to="/leaderboard" className="flex items-center justify-center gap-1.5 mt-1 py-3.5 border-t border-line text-sm font-semibold text-muted hover:text-ink transition-colors">
-            Full ranking <ArrowRight size={15} />
-          </Link>
+          {podium && <Podium users={users} className="mt-auto px-4 pt-3 border-b border-line" />}
+          <ol className="py-1.5">{list.map((item) => <Row key={item.userId} user={item} mine={item.userId === user?._id} />)}</ol>
         </>
       )}
     </section>

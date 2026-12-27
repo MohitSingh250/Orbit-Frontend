@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Check, ChevronRight, RotateCcw, Trophy } from "lucide-react";
 import api from "../../api";
+import useDailyProblem from "../../hooks/useDailyProblem";
 import useNow from "../../hooks/useNow";
 import { contestPhase, withLocalClock } from "../../utils/contest";
 import { daysUntil, istDay, timeLeft } from "../../utils/day";
@@ -63,7 +64,7 @@ function Week({ activeDays = [] }) {
 }
 
 function DailyCard({ streak }) {
-  const problem = useLoaded("/problems/daily-problem");
+  const problem = useDailyProblem(istDay());
   const done = Boolean(streak?.dailyHistory?.includes(istDay()));
   return (
     <section aria-label="Problem of the day" className="card relative overflow-hidden flex flex-col p-5 sm:p-6">

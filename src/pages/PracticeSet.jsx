@@ -11,7 +11,7 @@ import SetSummary from "../components/Practice/SetSummary";
 import ReasonPicker from "../components/ReasonPicker";
 import QuestionBar from "../components/Workspace/QuestionBar";
 import QuestionSkeleton from "../components/Workspace/QuestionSkeleton";
-import Stopwatch from "../components/Workspace/Stopwatch";
+import QuestionClock from "../components/Workspace/QuestionClock";
 import Level from "../components/ui/Level";
 import useLoaded from "../hooks/useLoaded";
 import { TYPE_LABEL } from "../utils/contest";
@@ -90,7 +90,7 @@ export default function PracticeSet() {
     if (result) next.current?.focus({ preventScroll: true });
   }, [result, questionId]);
 
-  const bar = <QuestionBar back={{ to: "/practice", label: "Practice sets" }}>{question && !result && <Stopwatch key={questionId} since={since} />}</QuestionBar>;
+  const bar = <QuestionBar back={{ to: "/practice", label: "Practice sets" }}>{question && !result && <QuestionClock key={questionId} since={since} />}</QuestionBar>;
   if (error) return <>{bar}<EmptyState title="This practice set did not open" text={error}><Link to="/practice" className="btn btn-primary">Practice sets</Link></EmptyState></>;
   if (!set) return <>{bar}<main className="question-sheet"><QuestionSkeleton /></main></>;
   if (!questions.length) return <>{bar}<EmptyState title="These questions are gone" text="They were removed from Orbit since you made this set."><Link to="/practice" className="btn btn-primary">Make another set</Link></EmptyState></>;

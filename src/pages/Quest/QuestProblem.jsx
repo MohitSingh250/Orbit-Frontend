@@ -7,7 +7,7 @@ import ProblemHelp from "../../components/Workspace/ProblemHelp";
 import ProblemSubmissions from "../../components/Workspace/ProblemSubmissions";
 import ProblemTools from "../../components/Workspace/ProblemTools";
 import QuestionBar from "../../components/Workspace/QuestionBar";
-import Stopwatch from "../../components/Workspace/Stopwatch";
+import QuestionClock from "../../components/Workspace/QuestionClock";
 import Workspace from "../../components/Workspace/Workspace";
 import EmptyState from "../../components/EmptyState";
 import useProblem from "../../hooks/useProblem";
@@ -75,7 +75,7 @@ export default function QuestProblem() {
             {problemIds.map((pid, i) => <span key={pid + i} className={`w-2.5 h-2.5 rounded-full border-[1.5px] ${i === position ? "bg-brand border-brand" : i < position ? "bg-success border-success" : "border-faint"}`} />)}
           </div>
         )}
-        {problem && !problem.locked && !problem.retired && <Stopwatch since={startedAt} running={!problem.justSolved} />}
+        {problem && !problem.locked && !problem.retired && <QuestionClock since={startedAt} running={!problem.justSolved} />}
         {problem && <ProblemTools key={id} problem={problem} onChange={patch} />}
       </QuestionBar>
 

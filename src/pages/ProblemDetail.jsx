@@ -10,7 +10,7 @@ import ProblemSolutions from "../components/Workspace/ProblemSolutions";
 import ProblemSubmissions from "../components/Workspace/ProblemSubmissions";
 import ProblemTools from "../components/Workspace/ProblemTools";
 import QuestionBar from "../components/Workspace/QuestionBar";
-import Stopwatch from "../components/Workspace/Stopwatch";
+import QuestionClock from "../components/Workspace/QuestionClock";
 import Workspace from "../components/Workspace/Workspace";
 import useProblem from "../hooks/useProblem";
 import { lastPlace } from "../utils/lastPlace";
@@ -86,7 +86,7 @@ export default function ProblemDetail() {
           ["discuss", "Discuss", MessagesSquare],
         ]}
       >
-        {problem && !problem.locked && !problem.retired && <Stopwatch since={startedAt} running={!problem.justSolved} />}
+        {problem && !problem.locked && !problem.retired && <QuestionClock since={startedAt} running={!problem.justSolved} />}
         {problem && <ProblemTools key={id} problem={problem} onChange={patch} />}
       </QuestionBar>
 

@@ -448,11 +448,11 @@
   .tab-pills { gap: 2px; padding: 4px; border: 1px solid var(--border-secondary); border-radius: 12px; background-color: var(--bg-primary); }
   .tab-pills .tab { height: 32px; padding: 0 14px; border-radius: 8px; font-size: 13.5px; transition: color 0.15s, background-color 0.2s; }
   .tab-pills .tab:hover { background-color: color-mix(in srgb, var(--bg-tertiary) 60%, transparent); }
-  .tab-pills .tab[aria-selected="true"] { background-color: var(--bg-tertiary); box-shadow: var(--shadow-sm); }
-  .tab-pills .tab[aria-selected="true"] svg { color: var(--brand-text); }
-  [data-theme="light"] .tab-pills .tab[aria-selected="true"] { background-color: var(--bg-secondary); box-shadow: 0 1px 3px rgb(26 24 22 / 0.14); }
+  .tab-pills .tab:is([aria-selected="true"], [aria-pressed="true"]) { color: var(--text-primary); background-color: var(--bg-tertiary); box-shadow: var(--shadow-sm); }
+  .tab-pills .tab:is([aria-selected="true"], [aria-pressed="true"]) svg { color: var(--brand-text); }
+  [data-theme="light"] .tab-pills .tab:is([aria-selected="true"], [aria-pressed="true"]) { background-color: var(--bg-secondary); box-shadow: 0 1px 3px rgb(26 24 22 / 0.14); }
   .tab-pills .tab-planet { display: none; }
-  @media (max-width: 1199px) { .tab-pills .tab svg { display: none; } }
+  @media (max-width: 1199px) { .tab-pills[role="tablist"] .tab svg { display: none; } }
   @media (max-width: 639px) { .tab-pills .tab { flex: 1; justify-content: center; padding: 0 8px; } }
 
   /* A question and its answer area. On wide screens they are two cards of the same height, and the answer stays in sight. */

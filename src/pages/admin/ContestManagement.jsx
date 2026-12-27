@@ -10,6 +10,7 @@ import { FORMATS } from "../../utils/contest";
 import { errorMessage } from "../../utils/errors";
 import { dateTime } from "../../utils/format";
 import AdminTable, { RowActions } from "./AdminTable";
+import ContestStock from "./ContestStock";
 
 const canFinalize = (contest) => !contest.finalizedAt && new Date(contest.endTime).getTime() + 60000 < Date.now();
 
@@ -66,6 +67,7 @@ export default function ContestManagement() {
         </>
       )}
     >
+      <ContestStock />
       <AdminTable columns={["Contest", "Paper", "Start", "Registered", "Progress", "Actions"]} loading={loading} empty={shown.length === 0 && "No contests found"} minWidth="min-w-[860px]">
         {shown.map((contest) => {
           const [text, color] = progress(contest);

@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { errorMessage } from '../utils/errors';
 import { forgetInvite, readInvite } from '../utils/invite';
+import { refreshPush, turnPushOff } from '../utils/push';
 
 export const AuthContext = createContext();
 
@@ -49,6 +50,11 @@ export function AuthProvider({ children }) {
     };
   }, [refreshUser]);
 
+  const userId = user?._id;
+  useEffect(() => {
+    if (userId) refreshPush(userId).catch(() => {});
+  }, [userId]);
+
   const startSession = async (tokens) => {
     saveTokens(tokens);
     forgetInvite();
@@ -78,7 +84,8 @@ export function AuthProvider({ children }) {
     await startSession(res.data);
   };
 
-  const logout = () => {
+  const logout = async () => {
+    await turnPushOff(); // needs the sign-in
     clearTokens();
     setUser(null);
     navigate('/');

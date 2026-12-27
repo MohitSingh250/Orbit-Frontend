@@ -1,7 +1,7 @@
 import { useCallback, useContext, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
-import { CalendarPlus, ChevronDown, Flag, ListOrdered } from "lucide-react";
+import { BellRing, CalendarPlus, ChevronDown, Flag, ListOrdered } from "lucide-react";
 import api from "../../api";
 import EmptyState from "../../components/EmptyState";
 import BigCountdown from "../../components/Contest/BigCountdown";
@@ -19,6 +19,7 @@ import { PageSkeleton } from "../../components/ui/Skeleton";
 import { AuthContext } from "../../context/AuthContext";
 import useLoginGuard from "../../hooks/useLoginGuard";
 import useNow from "../../hooks/useNow";
+import usePush from "../../hooks/usePush";
 import { FORMATS, calendarUrl, contestPhase, contestTime, minus, percentile, signed, withLocalClock } from "../../utils/contest";
 import confirmAction from "../../utils/confirm";
 import { formatDuration } from "../../utils/day";
@@ -83,6 +84,7 @@ export default function ContestDetail() {
   const { user } = useContext(AuthContext);
   const requireLogin = useLoginGuard();
   const now = useNow();
+  const push = usePush();
   const [contest, setContest] = useState(null);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -154,7 +156,7 @@ export default function ContestDetail() {
     return (
       <>
         <Link to={arena} className={MAIN}>Read the instructions</Link>
-        <button onClick={cancel} disabled={busy} className="btn btn-lg btn-ghost">Cancel</button>
+        <button onClick={cancel} disabled={busy} className="btn btn-lg btn-ghost max-sm:w-full">Cancel</button>
       </>
     );
   };
@@ -166,6 +168,7 @@ export default function ContestDetail() {
     ["Registered", contest.participantCount],
   ].filter(Boolean);
   const finished = attempts.filter((a) => a.submittedAt);
+  const canRemind = Boolean(me) && !me.disqualified && push.state === "off";
 
   const hero = (
     <LampHero
@@ -191,7 +194,12 @@ export default function ContestDetail() {
       <div className="mt-7 flex flex-wrap items-center gap-3">
         {renderActions()}
         {phase === "upcoming"
-          ? <a href={calendarUrl(contest)} target="_blank" rel="noreferrer" className="btn btn-lg btn-ghost max-sm:w-full"><CalendarPlus size={17} /> Add to calendar</a>
+          ? (
+            <div className={canRemind ? "basis-full sm:-ml-6 flex flex-wrap" : "max-sm:w-full"}>
+              {canRemind && <button onClick={push.turnOn} disabled={push.busy} className="btn btn-lg btn-ghost max-sm:w-full"><BellRing size={17} /> Remind me</button>}
+              <a href={calendarUrl(contest)} target="_blank" rel="noreferrer" className="btn btn-lg btn-ghost max-sm:w-full"><CalendarPlus size={17} /> Add to calendar</a>
+            </div>
+          )
           : <Link to={`/contest/${contestId}/leaderboard`} className="btn btn-lg btn-ghost max-sm:w-full"><ListOrdered size={17} /> Ranking</Link>}
       </div>
     </LampHero>

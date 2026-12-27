@@ -1,12 +1,14 @@
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { formatDistanceToNow } from "date-fns";
-import { CheckCheck, Coins, Info, MessageSquare, Package, Trophy } from "lucide-react";
+import { BellRing, CheckCheck, Coins, Info, MessageSquare, Package, Trophy } from "lucide-react";
 import EmptyState from "./EmptyState";
+import usePush from "../hooks/usePush";
 
 const ICONS = { contest: Trophy, coins: Coins, comment: MessageSquare, order: Package, info: Info };
 
 export default function NotificationDropdown({ notifications, unread, onRead, onClose }) {
   const navigate = useNavigate();
+  const push = usePush();
 
   const open = (n) => {
     if (!n.read) onRead([n._id]);
@@ -38,6 +40,11 @@ export default function NotificationDropdown({ notifications, unread, onRead, on
             </button>
           );
         })}
+      </div>
+      <div className="flex items-center justify-between gap-3 min-h-12 pl-4 pr-2 py-2 border-t border-line text-[13px] text-muted">
+        {push.state === "off"
+          ? <><span>Get reminders when Orbit is closed</span><button onClick={push.turnOn} disabled={push.busy} className="btn btn-sm btn-secondary"><BellRing size={14} /> Turn on</button></>
+          : <Link to="/settings#reminders" onClick={onClose} className="link">Reminder settings</Link>}
       </div>
     </div>
   );

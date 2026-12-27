@@ -1,18 +1,20 @@
-import { useContext } from "react";
+import { useContext, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import Avatar from "../components/Avatar";
 import Field from "../components/ui/Field";
 import Page from "../components/ui/Page";
+import ReminderSettings from "../components/ReminderSettings";
 import { AuthContext } from "../context/AuthContext";
 import useProfileForm from "../hooks/useProfileForm";
 
-function Section({ title, text, children }) {
+function Section({ id, title, text, fields = true, children }) {
   return (
-    <section className="grid gap-x-10 gap-y-5 py-8 first:pt-0 border-b border-line md:grid-cols-[240px_minmax(0,1fr)]">
+    <section id={id} className="grid gap-x-10 gap-y-5 py-8 first:pt-0 border-b border-line last:border-0 md:grid-cols-[240px_minmax(0,1fr)]">
       <div>
         <h2 className="text-lg">{title}</h2>
         <p className="mt-1 text-sm text-muted">{text}</p>
       </div>
-      <div className="grid gap-5 sm:grid-cols-2">{children}</div>
+      {fields ? <div className="grid gap-5 sm:grid-cols-2">{children}</div> : children}
     </section>
   );
 }
@@ -20,6 +22,13 @@ function Section({ title, text, children }) {
 export default function Settings() {
   const { user } = useContext(AuthContext);
   const { form, onChange, onPhoto, save, saving, uploading } = useProfileForm(user);
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash) return undefined;
+    // After the app has moved the new page to its top
+    const frame = requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView());
+    return () => cancelAnimationFrame(frame);
+  }, [hash]);
   const field = (name) => ({ name, value: form[name], onChange });
 
   const handleSave = (e) => {
@@ -28,7 +37,7 @@ export default function Settings() {
   };
 
   return (
-    <Page title="Settings" description="Your public profile and your password.">
+    <Page title="Settings" description="Your public profile, your password and your reminders.">
       <form onSubmit={handleSave}>
         <Section title="Profile" text="Other students see this on your profile page.">
           <label className="sm:col-span-2 flex items-center gap-4 w-fit cursor-pointer">
@@ -54,6 +63,9 @@ export default function Settings() {
           <button type="submit" disabled={saving || uploading} className="btn btn-primary">{saving ? "Saving…" : "Save changes"}</button>
         </div>
       </form>
+      <Section id="reminders" title="Reminders" text="What Orbit tells you outside the site. Changes here are saved at once." fields={false}>
+        <ReminderSettings />
+      </Section>
     </Page>
   );
 }

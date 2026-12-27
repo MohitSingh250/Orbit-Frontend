@@ -4,6 +4,7 @@ import api, { saveTokens, uploadAvatar } from "../api";
 import { AuthContext } from "../context/AuthContext";
 import { passwordProblem, toProfileUrl, usernameProblem } from "../utils/account";
 import { errorMessage } from "../utils/errors";
+import { refreshPush } from "../utils/push";
 
 const FIELDS = ["username", "location", "avatar", "about", "website", "github", "linkedin"];
 const fromUser = (user) => ({
@@ -65,6 +66,7 @@ export default function useProfileForm(initialUser) {
     try {
       const { data } = await api.put("/auth/me", body);
       saveTokens(data);
+      if (newPassword) refreshPush(initialUser._id).catch(() => {}); // a new password signs every other device out of reminders
       share(data.user);
       setForm(fromUser(data.user));
       toast.success("Profile updated");

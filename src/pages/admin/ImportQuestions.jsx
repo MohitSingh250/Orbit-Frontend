@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { Download, FileUp } from "lucide-react";
 import api from "../../api";
@@ -52,7 +53,8 @@ function Results({ results, filter, onFilter }) {
 export default function ImportQuestions() {
   const file = useRef(null);
   const [text, setText] = useState("");
-  const [usage, setUsage] = useState("practice");
+  const [params] = useSearchParams();
+  const [usage, setUsage] = useState(params.get("for") === "contest" ? "contest" : "practice");
   const [checked, setChecked] = useState(null); // { rows, results }
   const [filter, setFilter] = useState("");
   const [error, setError] = useState(null);

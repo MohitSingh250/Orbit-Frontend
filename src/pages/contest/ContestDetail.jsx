@@ -163,7 +163,8 @@ export default function ContestDetail() {
 
   const hero = (
     <LampHero
-      phase={phase}
+      contest={contest}
+      now={now}
       heading={
         <>
           <BackLink to="/contests" className="mb-5">All contests</BackLink>

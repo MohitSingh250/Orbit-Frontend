@@ -134,10 +134,11 @@ export default function ContestList() {
 
   const hero = (
     <LampHero
-      phase={featured ? contestPhase(featured, now) : "upcoming"}
+      contest={featured}
+      now={now}
       heading={
         <>
-          <h1 className="text-[32px] sm:text-[40px] md:text-[48px] leading-[1.06] tracking-[-0.03em]">One paper, one clock, one rank</h1>
+          <h1 className="text-[28px] sm:text-[38px] md:text-[44px] leading-[1.08] tracking-[-0.03em] text-balance">One paper, one clock, one rank</h1>
           <p className="mt-3 max-w-[46ch] text-muted text-pretty md:text-base">{RHYTHM}</p>
         </>
       }

@@ -575,8 +575,8 @@
   .lamp-light {
     position: absolute;
     z-index: -1;
-    left: 58%;
-    top: 61%;
+    left: 50%;
+    top: 55%;
     width: 980px;
     height: 980px;
     margin: -490px 0 0 -490px;
@@ -588,6 +588,9 @@
   /* The smoke leaves the picture at the top, so it fades instead of being cut. */
   .lamp-picture { mask-image: linear-gradient(to bottom, transparent, #000 13%); }
   .lamp-light-live { width: 1240px; height: 1240px; margin: -620px 0 0 -620px; opacity: 1; }
+  .lamp-clock { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .lamp-arc { stroke: var(--brand-orange); stroke-width: 3; stroke-linecap: round; transition: stroke-dashoffset 1s linear; animation: lamp-arc 1.4s var(--ease) backwards; }
+  .lamp-planet { transform-origin: 220px 220px; transition: transform 1s linear; animation: lamp-planet 1.4s var(--ease) backwards; }
 
   /* Tables */
   .table { width: 100%; font-size: 14px; text-align: left; }
@@ -633,6 +636,8 @@
 @keyframes flame-jump { 35% { transform: translateY(-4px) scale(1.25); } 65% { transform: scale(0.94); } }
 @keyframes row-flash { from, 55% { background-color: color-mix(in srgb, var(--brand-orange) 34%, transparent); } }
 @keyframes aim-sweep { from { transform: rotate(-38deg); } to { transform: rotate(-84deg); } }
+@keyframes lamp-arc { from { stroke-dashoffset: 1; } }
+@keyframes lamp-planet { from { transform: rotate(0deg); } }
 @keyframes lamp-breathe { to { opacity: 0.55; } }
 @keyframes shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
 

@@ -7,7 +7,7 @@ export function planProgress({ planId: plan, solvedProblems }) {
   const solvedIds = new Set(solvedProblems.map(String));
   const next = problems.find((id) => !solvedIds.has(id));
   return {
-    solved: solvedProblems.length,
+    solved: problems.filter((id) => solvedIds.has(id)).length,
     total: problems.length || plan.totalProblems || 0,
     nextLink: next ? `/problems/${next}?studyPlanId=${plan._id}` : `/study-plan/${plan._id}`,
   };

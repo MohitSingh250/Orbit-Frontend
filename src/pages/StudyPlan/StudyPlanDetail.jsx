@@ -82,7 +82,7 @@ export default function StudyPlanDetail() {
   const problems = plan.modules.flatMap((m) => m.problemIds);
   const total = problems.length;
   const isSolved = (problem) => progress.solvedProblems.includes(problem._id);
-  const solved = progress.solvedProblems.length;
+  const solved = problems.filter(isSolved).length;
   const next = problems.find((problem) => !isSolved(problem));
   const problemLink = (problem) => `/problems/${problem._id}?studyPlanId=${id}`;
 

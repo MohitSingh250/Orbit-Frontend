@@ -11,7 +11,7 @@ const RETRY_MS = 5000;
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => Boolean(localStorage.getItem('token'))); // A visitor has nothing to wait for
   const [unreachable, setUnreachable] = useState(false); // signed in, but the server did not answer
   const navigate = useNavigate();
   const location = useLocation();
@@ -23,10 +23,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    if (!localStorage.getItem('token')) {
-      setLoading(false);
-      return;
-    }
+    if (!localStorage.getItem('token')) return;
     let timer;
     let stopped = false;
     const load = () =>

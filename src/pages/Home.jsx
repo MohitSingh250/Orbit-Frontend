@@ -2,15 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, MessagesSquare, Route, ShoppingBag, Swords } from "lucide-react";
 import api from "../api";
-import Logo from "../components/Logo";
 import ContestBand from "../components/Home/ContestBand";
 import ProblemPeek from "../components/Home/ProblemPeek";
 import RevisionPath from "../components/Home/RevisionPath";
 import SampleQuestion from "../components/Home/SampleQuestion";
 import SubjectCards from "../components/Home/SubjectCards";
+import VisitorHeader from "../components/VisitorHeader";
 import OrbitScene from "../components/ui/OrbitScene";
 import Reveal from "../components/ui/Reveal";
-import { NAV_LINKS } from "../utils/nav";
 
 const VIDEO = "https://res.cloudinary.com/dx6pimg9n/video/upload";
 const WIDE = "mx-auto w-full max-w-[1160px] px-4 sm:px-6 lg:px-8";
@@ -39,23 +38,6 @@ function HeroVideo() {
   );
 }
 
-function HomeHeader() {
-  return (
-    <header className="relative z-10">
-      <div className={`${WIDE} h-[72px] flex items-center gap-8`}>
-        <Logo />
-        <nav aria-label="Main" className="hidden md:flex items-center">
-          {NAV_LINKS.map(({ name, path }) => <Link key={path} to={path} className="tab">{name}</Link>)}
-        </nav>
-        <div className="ml-auto flex items-center gap-1.5">
-          <Link to="/login" className="btn btn-ghost px-3 sm:px-4">Sign in</Link>
-          <Link to="/signup" className="btn btn-secondary">Register</Link>
-        </div>
-      </div>
-    </header>
-  );
-}
-
 export default function Home() {
   const [stats, setStats] = useState(null);
 
@@ -76,7 +58,7 @@ export default function Home() {
     <main>
       <section data-theme="dark" className="relative isolate overflow-hidden bg-canvas text-ink lg:min-h-[min(100svh,900px)] flex flex-col">
         <HeroVideo />
-        <HomeHeader />
+        <VisitorHeader overVideo />
         <div className={`${WIDE} relative flex-1 grid lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] xl:grid-cols-[minmax(0,1fr)_500px] items-center gap-x-12 gap-y-12 pt-10 pb-16 sm:pt-16 sm:pb-20 lg:pt-6 lg:pb-14`}>
           <div className="animate-page">
             <h1 className="text-[42px] sm:text-[60px] xl:text-[72px] leading-[1.02] font-bold tracking-[-0.04em]">Practise until the paper feels familiar.</h1>

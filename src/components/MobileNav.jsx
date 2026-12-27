@@ -8,9 +8,9 @@ const ICONS = { "/problems": SquareLibrary, "/contests": Trophy, "/discuss": Mes
 
 /** The main pages within thumb reach on phones. */
 export default function MobileNav() {
-  const { user } = useContext(AuthContext);
+  const { user, loading, unreachable } = useContext(AuthContext);
   const { pathname } = useLocation();
-  const links = [...NAV_LINKS, user ? { name: "Me", path: "/dashboard", also: ["/settings", "/progress", "/notebook", "/report", "/invite"] } : { name: "Sign in", path: "/login" }];
+  const links = [...NAV_LINKS, user || loading || unreachable ? { name: "Me", path: "/dashboard", also: ["/settings", "/progress", "/notebook", "/report", "/invite"] } : { name: "Sign in", path: "/login" }];
 
   return (
     <nav aria-label="Main" className="mobile-nav md:hidden fixed inset-x-0 bottom-0 z-40 h-[var(--mobile-nav-h)] pb-[env(safe-area-inset-bottom)] flex bg-surface border-t border-line">

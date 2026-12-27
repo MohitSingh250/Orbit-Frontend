@@ -3,6 +3,7 @@ import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 
 import Header from "./components/Header";
+import VisitorHeader from "./components/VisitorHeader";
 import Footer from "./components/Footer";
 import MobileNav from "./components/MobileNav";
 import Spinner from "./components/Spinner";
@@ -101,7 +102,7 @@ const TOAST = {
 };
 
 export default function App() {
-  const { user, loading } = useContext(AuthContext);
+  const { user, loading, unreachable } = useContext(AuthContext);
   const { isCreateModalOpen, closeCreateModal, createCollection, editingList } = useContext(CollectionContext);
   const { pathname } = useLocation();
 
@@ -112,15 +113,17 @@ export default function App() {
   const fullScreen = pathname.endsWith("/arena") || pathname.startsWith("/quest/problem");
   const isAdmin = pathname.startsWith("/admin");
   const isHome = pathname === "/";
+  // The first page brings its own, on top of the video.
+  const showHeader = !fullScreen && !isAdmin && !(isHome && !user && !loading);
   const showFooter = !fullScreen && !NO_FOOTER.some((p) => pathname.startsWith(p));
   // One question fills the screen, so the tab bar would only cover its Submit button.
-  const showMobileNav = !fullScreen && !isAdmin && !isHome && !/^\/(problems|practice)\/./.test(pathname);
+  const showMobileNav = !fullScreen && !isAdmin && !/^\/(problems|practice)\/./.test(pathname);
 
   return (
     <div className="min-h-dvh flex flex-col bg-canvas text-ink relative">
-      <Toaster position="top-center" toastOptions={TOAST} containerStyle={{ top: 72 }} />
+      <Toaster position="top-center" toastOptions={TOAST} containerStyle={{ top: "calc(var(--header-h) + 12px)" }} />
       <ConfirmHost />
-      {!fullScreen && !isAdmin && !isHome && <Header />}
+      {showHeader && (user || loading || unreachable ? <Header /> : <VisitorHeader />)}
 
       <Suspense fallback={isHome || isAdmin || fullScreen ? <Spinner /> : <PageSkeleton />}>
         <Routes>

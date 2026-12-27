@@ -12,6 +12,7 @@ import SearchPalette from "./SearchPalette";
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
 
+/** The bar for students with an account. Visitors get VisitorHeader. */
 export default function Header() {
   const { user, logout } = useContext(AuthContext);
   const { pathname } = useLocation();
@@ -139,11 +140,8 @@ export default function Header() {
               </div>
             </div>
           ) : (
-            <>
-              <Link to="/premium" className="btn btn-sm btn-ghost hidden lg:inline-flex">Premium</Link>
-              <Link to="/login" className="btn btn-sm btn-ghost">Sign in</Link>
-              <Link to="/signup" className="btn btn-sm btn-primary">Register</Link>
-            </>
+            // Someone is signed in, but it is not clear yet who
+            <span role="status" aria-label="Loading your account" className="skeleton w-8 h-8 ml-1 !rounded-full" />
           )}
         </div>
       </div>

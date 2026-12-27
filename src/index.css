@@ -695,6 +695,7 @@
 @keyframes lamp-arc { from { stroke-dashoffset: 1; } }
 @keyframes lamp-planet { from { transform: rotate(0deg); } }
 @keyframes bubble-in { from { opacity: 0; transform: scale(0.4); } }
+@keyframes grow-right { from { scale: 0 1; } }
 @keyframes lamp-breathe { to { opacity: 0.55; } }
 @keyframes shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
 

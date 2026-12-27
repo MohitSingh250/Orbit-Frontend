@@ -121,7 +121,7 @@ export default function ProblemFilters({ filters, setFilters, chapterName }) {
           {options && topics.length === 0 && <span className="py-1.5 text-sm text-faint">No topics found</span>}
           {topics.map((topic) => (
             <button key={topic.id} onClick={() => set({ topic: filters.topic === topic.id ? "" : topic.id, chapter: "" })} aria-pressed={filters.topic === topic.id} className="chip shrink-0">
-              {topic.label} <span className="text-xs opacity-65 tabular-nums">{topic.count}</span>
+              {topic.label} <span className="text-xs opacity-80 tabular-nums">{topic.count}</span>
             </button>
           ))}
         </div>
@@ -132,8 +132,8 @@ export default function ProblemFilters({ filters, setFilters, chapterName }) {
         )}
       </div>
 
-      <div className="flex items-center gap-2">
-        <div className="relative flex-1 max-w-[360px]">
+      <div className="flex max-[359px]:flex-wrap items-center gap-2">
+        <div className="relative flex-1 max-[359px]:basis-full max-w-[360px]">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-faint pointer-events-none" />
           <input value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search questions" placeholder="Search questions" className="input !pl-9 !pr-9" />
           {search && <button onClick={() => setSearch("")} aria-label="Clear search" className="absolute right-1.5 top-1/2 -translate-y-1/2 icon-btn !w-7 !h-7"><X size={15} /></button>}

@@ -99,7 +99,7 @@ export default function ProblemList() {
   useEffect(() => {
     const handleScroll = () => {
       const { scrollTop, offsetHeight } = document.documentElement;
-      if (!loading && moreFor === filterKey && window.innerHeight + scrollTop + 200 >= offsetHeight) setPosition({ key: filterKey, page: page + 1 });
+      if (!loading && moreFor === filterKey && window.innerHeight + scrollTop + 900 >= offsetHeight) setPosition({ key: filterKey, page: page + 1 });
     };
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
@@ -137,7 +137,7 @@ export default function ProblemList() {
           <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
             {!listFirst && <h2 className="text-xl">All problems</h2>}
             {/* On smaller screens the side columns open from here */}
-            <div className="xl:hidden flex gap-2">
+            <div className="xl:hidden flex flex-wrap gap-2">
               <button onClick={open} className="btn btn-sm btn-secondary lg:hidden"><PanelLeft size={15} /> Menu</button>
               <button onClick={() => setActiveMobileWidget("calendar")} className="btn btn-sm btn-secondary"><CalendarDays size={15} /> Calendar</button>
               <button onClick={() => setActiveMobileWidget("chapters")} className="btn btn-sm btn-secondary"><BookOpen size={15} /> Chapters</button>

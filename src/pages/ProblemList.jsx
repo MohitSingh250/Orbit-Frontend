@@ -45,8 +45,8 @@ export default function ProblemList() {
   // The page number belongs to one set of filters; other filters start again from the first page.
   const [position, setPosition] = useState({ key: filterKey, page: 1 });
   const page = position.key === filterKey ? position.page : 1;
-  const [loading, setLoading] = useState(false);
-  const [moreData, setMoreData] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [moreFor, setMoreFor] = useState(null); // The filters that have another page. Not known before their first page is here.
   const [activeMobileWidget, setActiveMobileWidget] = useState(null); // 'calendar' | 'chapters' | null
   const pageSize = 20;
 
@@ -83,28 +83,28 @@ export default function ProblemList() {
         if (!current) return;
         const data = Array.isArray(res.data) ? res.data : res.data.problems || [];
         setLoadedData((prev) => (page === 1 ? data : [...prev, ...data]));
-        setMoreData(data.length === pageSize);
+        setMoreFor(data.length === pageSize ? filterKey : null);
       })
       .catch((err) => {
         if (!current) return;
-        setMoreData(false);
+        setMoreFor(null);
         toast.error(errorMessage(err, "Could not load problems"));
       })
       .finally(() => current && setLoading(false));
     return () => {
       current = false;
     };
-  }, [filters, page, userId]);
+  }, [filters, filterKey, page, userId]);
 
   // Load the next page near the bottom of the page.
   useEffect(() => {
     const handleScroll = () => {
       const { scrollTop, offsetHeight } = document.documentElement;
-      if (!loading && moreData && window.innerHeight + scrollTop + 200 >= offsetHeight) setPosition({ key: filterKey, page: page + 1 });
+      if (!loading && moreFor === filterKey && window.innerHeight + scrollTop + 200 >= offsetHeight) setPosition({ key: filterKey, page: page + 1 });
     };
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
-  }, [loading, moreData, filterKey, page]);
+  }, [loading, moreFor, filterKey, page]);
 
   // A chapter belongs to one subject, so an open subject or topic could only hide its problems.
   const selectChapter = (chapter) => setFilters((prev) => ({ ...prev, chapter, topic: "", subject: "" }));
@@ -155,7 +155,7 @@ export default function ProblemList() {
             </div>
           )}
           {loading && page > 1 && <Spinner className="py-6" size={26} />}
-          {!loading && !moreData && loadedData.length > 0 && <p className="py-6 text-center text-[13px] text-faint">That is every problem in this list.</p>}
+          {!loading && moreFor !== filterKey && loadedData.length > 0 && <p className="py-6 text-center text-[13px] text-faint">That is every problem in this list.</p>}
         </div>
 
         <aside className="hidden xl:block w-[272px] shrink-0 space-y-4">

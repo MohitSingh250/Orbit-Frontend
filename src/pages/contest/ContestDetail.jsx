@@ -1,9 +1,10 @@
 import { useCallback, useContext, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
-import { CalendarPlus, Check, Flag, ListOrdered } from "lucide-react";
+import { CalendarPlus, ChevronDown, Flag, ListOrdered } from "lucide-react";
 import api from "../../api";
 import EmptyState from "../../components/EmptyState";
+import AdmitCard from "../../components/Contest/AdmitCard";
 import BigCountdown from "../../components/Contest/BigCountdown";
 import LampHero from "../../components/Contest/LampHero";
 import PaperSheet from "../../components/Contest/PaperSheet";
@@ -12,7 +13,7 @@ import RankMark from "../../components/Contest/RankMark";
 import Timeline from "../../components/Contest/Timeline";
 import BackLink from "../../components/ui/BackLink";
 import Coins from "../../components/ui/Coins";
-import Difficulty from "../../components/ui/Difficulty";
+import Level from "../../components/ui/Level";
 import Page from "../../components/ui/Page";
 import { PageSkeleton } from "../../components/ui/Skeleton";
 import { AuthContext } from "../../context/AuthContext";
@@ -48,6 +49,12 @@ function Section({ title, children }) {
     </section>
   );
 }
+const Fold = ({ title, open, children }) => (
+  <details open={open} className="fold group last:border-0">
+    <summary>{title} <ChevronDown size={17} className="ml-auto shrink-0 text-faint transition-transform group-open:rotate-180" /></summary>
+    <div className="animate-fade pb-5">{children}</div>
+  </details>
+);
 const Lines = ({ items }) => <ul className="list-disc pl-5 space-y-2 text-muted marker:text-faint">{items.map((line) => <li key={line}>{line}</li>)}</ul>;
 
 /** The reader's result, once it is out. */
@@ -147,7 +154,6 @@ export default function ContestDetail() {
     return (
       <>
         <Link to={arena} className={MAIN}>Read the instructions</Link>
-        <span className="flex items-center gap-1.5 text-sm font-semibold text-success"><Check size={16} strokeWidth={3} /> Registered</span>
         <button onClick={cancel} disabled={busy} className="btn btn-lg btn-ghost">Cancel</button>
       </>
     );
@@ -195,7 +201,7 @@ export default function ContestDetail() {
     <Page hero={hero}>
       <div className="mb-5 space-y-5">
         {contest.resultsAt && me?.rank && <MyResult contest={contest} />}
-        {!contest.finalizedAt && <section className="card p-5 sm:p-6"><Timeline contest={contest} now={now} /></section>}
+        {!contest.finalizedAt && <section className="pt-1 pb-6"><Timeline contest={contest} now={now} /></section>}
       </div>
       <div className="grid lg:grid-cols-[minmax(0,1fr)_320px] gap-5 items-start">
         <div className="space-y-5 min-w-0">
@@ -207,8 +213,11 @@ export default function ContestDetail() {
                     <span className="w-6 text-faint">{i + 1}</span>
                     {q.practiceId ? <Link to={`/problems/${q.practiceId}`} className="flex-1 min-w-0 truncate font-medium hover:text-brand-text transition-colors">{q.title}</Link> : <span className="flex-1 min-w-0 truncate font-medium">{q.title}</span>}
                     <span className="hidden sm:block w-20 text-muted">{q.subject}</span>
-                    <Difficulty level={q.difficulty} className="w-[82px]" />
-                    <span title="Got it right" className="w-10 text-right text-muted">{q.accuracy === null ? "–" : `${q.accuracy}%`}</span>
+                    <Level problem={q} className="w-[112px]" />
+                    <span title="Got it right" className="flex items-center justify-end gap-2.5 w-10 sm:w-[104px] text-muted tabular-nums">
+                      <span aria-hidden="true" className="max-sm:hidden flex-1 h-1 rounded-full bg-fill overflow-hidden"><span className="block h-full rounded-full bg-success" style={{ width: `${q.accuracy || 0}%` }} /></span>
+                      {q.accuracy === null ? "–" : `${q.accuracy}%`}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -217,15 +226,26 @@ export default function ContestDetail() {
           <Section title="Paper">
             {paper.sections.length > 0 ? <PaperSheet paper={paper} /> : <p className="text-muted">The questions are still being prepared.</p>}
           </Section>
-          <Section title="How it works"><Lines items={RULES} /></Section>
-          <Section title="Fair play">
-            <Lines items={FAIR_PLAY} />
-            <p className="mt-4 text-muted">Admins review unusual papers. Whoever cheats is disqualified and loses the rating and coins of the contest.</p>
-            <Link to={`/contribute?type=violation&link=${encodeURIComponent(window.location.href)}`} className="btn btn-sm btn-secondary mt-4"><Flag size={14} /> Report cheating</Link>
-          </Section>
+          <section aria-label="Rules" className="card px-5 sm:px-6">
+            <Fold title="How it works" open={phase !== "ended"}>
+              <Lines items={contest.autoGenerated && FORMATS[contest.format] ? [...RULES, `The next one: ${FORMATS[contest.format].label}, ${FORMATS[contest.format].rhythm.replace(/^E/, "e")}.`] : RULES} />
+            </Fold>
+            <Fold title="Fair play">
+              <Lines items={FAIR_PLAY} />
+              <p className="mt-4 text-muted">Admins review unusual papers. Whoever cheats is disqualified and loses the rating and coins of the contest.</p>
+              <Link to={`/contribute?type=violation&link=${encodeURIComponent(window.location.href)}`} className="btn btn-sm btn-secondary mt-4"><Flag size={14} /> Report cheating</Link>
+            </Fold>
+          </section>
         </div>
 
         <div className="space-y-5">
+          {me && !me.disqualified && phase !== "ended" && (
+            <AdmitCard contest={contest} stamp={me.submittedAt ? "Submitted" : "Registered"}>
+              <span className="mt-3 block text-[13px] text-faint">Admit card of</span>
+              <span className="block pr-2 text-lg font-semibold leading-snug break-words">{user?.username}</span>
+              <span className="mt-auto pt-4 block text-[13px] text-muted">{[formatDuration(contest.closesAt - contest.startsAt), contest.questionCount > 0 && `${contest.questionCount} questions`].filter(Boolean).join(", ")}</span>
+            </AdmitCard>
+          )}
           {finished.length > 0 && (
             <Section title="My virtual attempts">
               <ul className="-my-1">
@@ -254,9 +274,6 @@ export default function ContestDetail() {
             </ul>
             <p className="mt-4 hint">The top three also get a badge. Your score has to be above zero for a place reward.</p>
           </Section>
-          {contest.autoGenerated && FORMATS[contest.format] && (
-            <Section title="Next one"><p className="text-muted">{FORMATS[contest.format].label}: {FORMATS[contest.format].rhythm.replace(/^E/, "e")}.</p></Section>
-          )}
         </div>
       </div>
     </Page>

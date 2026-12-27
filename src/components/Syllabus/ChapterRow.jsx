@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import Bar from "../ui/Bar";
 import { plural } from "../../utils/format";
 import { weightText } from "../../utils/syllabus";
-import Ladder from "./Ladder";
+import LevelPath from "./LevelPath";
 import StageSelect from "./StageSelect";
 
 /** One chapter: its weight in the exam, the levels, how far the student is, and a way to practise it. `place` numbers it in the learning path. */
@@ -15,7 +15,7 @@ export default function ChapterRow({ chapter, place, heaviest, color, onStage, o
           {place && <span className="mr-2 text-[13px] font-medium text-faint tabular-nums">{place}</span>}<Link to={`/syllabus/${id}`} className="hover:text-brand-text transition-colors">{name}</Link>
         </h3>
         <div className="mt-1 flex items-center gap-3">
-          {questions > 0 && <Ladder levels={levels} className="shrink-0" />}
+          {questions > 0 && <LevelPath levels={levels} />}
           <p className="text-[13px] text-faint">
             {questions === 0 ? "No questions on Orbit yet" : tries === 0 ? plural(questions, "question") : `${solved} of ${questions} solved, ${accuracy}% of your answers right`}
           </p>

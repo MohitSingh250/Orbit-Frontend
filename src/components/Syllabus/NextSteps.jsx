@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Trophy } from "lucide-react";
 import { levelName } from "../../utils/levels";
 import { subjectStyle } from "../../utils/subjects";
-import Ladder from "./Ladder";
+import LevelPath from "./LevelPath";
 
 // A session trains all the basics of a chapter together, or one of the exam levels.
 const session = (level) => (level <= 3 ? [1, 2, 3] : level === 4 ? [4] : [5, 6]);
@@ -21,7 +21,7 @@ export default function NextSteps({ next, chapters, onStart, busy }) {
             {chapter ? (
               <>
                 <h3 className="mt-2.5 text-[17px] leading-snug"><Link to={`/syllabus/${chapter.id}`} className="hover:text-brand-text transition-colors">{chapter.name}</Link></h3>
-                <p className="mt-2 mb-5 flex items-center gap-3 text-[13px] text-muted"><Ladder levels={chapter.levels} /> {levelName(step.level)}</p>
+                <p className="mt-2 mb-5 flex items-center gap-3 text-[13px] text-muted"><LevelPath levels={chapter.levels} /> {levelName(step.level)}</p>
                 <button type="button" disabled={busy} onClick={() => onStart({ chapters: [chapter.id], levels: session(step.level) })} className="btn btn-secondary mt-auto self-start">
                   {started ? "Continue" : "Start"} <ArrowRight size={16} />
                 </button>

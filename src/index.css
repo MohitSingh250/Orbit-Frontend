@@ -664,6 +664,22 @@
   details[open]::details-content { block-size: auto; }
 }
 
+/* The most asked chapters as lines around one centre */
+.chapter-ways { position: relative; max-width: 100%; margin: 14px auto 6px; }
+.chapter-ways ol { position: absolute; inset: 0; pointer-events: none; }
+.chapter-ways li { position: absolute; left: 0; display: flex; justify-content: flex-end; }
+.chapter-ways button { max-width: 100%; height: 23px; padding: 0 2px; overflow: hidden; border-radius: 6px; font-size: 12.5px; font-weight: 550; text-overflow: ellipsis; white-space: nowrap; color: var(--text-tertiary); pointer-events: auto; transition: color 0.15s; }
+.chapter-ways button[data-on="true"] { color: var(--text-primary); }
+.chapter-ways button[aria-pressed="true"] { font-weight: 700; color: var(--text-primary); }
+.chapter-way { cursor: pointer; }
+.chapter-line { stroke: color-mix(in srgb, var(--way) 38%, var(--bg-primary)); stroke-width: 7; stroke-linecap: round; transition: stroke 0.2s, stroke-width 0.2s; animation: chapter-draw 0.9s var(--ease) backwards; }
+.chapter-solved { stroke: var(--way); }
+.chapter-way[data-on="true"] .chapter-line { stroke-width: 10; }
+.chapter-way[data-on="true"] .chapter-line:not(.chapter-solved) { stroke: color-mix(in srgb, var(--way) 62%, var(--bg-primary)); }
+.chapter-planet { fill: var(--way); stroke: var(--bg-primary); stroke-width: 2.5; transform: rotate(var(--turn)); animation: chapter-fly 0.9s var(--ease) backwards; }
+@keyframes chapter-draw { from { stroke-dasharray: 0 2; } }
+@keyframes chapter-fly { from { transform: rotate(0deg); } }
+
 /* The gold of the daily problem dial and its medals */
 [data-theme="dark"] { --gold: #DDB565; --gold-light: #F8E6B6; --gold-dark: #97702E; --gold-ink: #1E1604; }
 [data-theme="light"] { --gold: #B5862E; --gold-light: #F0D696; --gold-dark: #85601F; --gold-ink: #1E1604; }

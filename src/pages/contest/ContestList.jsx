@@ -1,5 +1,6 @@
 import { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { ChevronDown } from "lucide-react";
 import api from "../../api";
 import ContestCard from "./ContestCard";
 import FeaturedContest from "./FeaturedContest";
@@ -18,6 +19,7 @@ import useLoginGuard from "../../hooks/useLoginGuard";
 import useNow from "../../hooks/useNow";
 import { FORMATS, contestColor, contestFacts, contestPhase, minus, signed, withLocalClock } from "../../utils/contest";
 import { errorMessage } from "../../utils/errors";
+import { plural } from "../../utils/format";
 
 const VIEWS = [["past", "Past contests"], ["mine", "My contests"]];
 
@@ -129,7 +131,21 @@ export default function ContestList() {
         ? <EmptyState compact title="You have not finished a contest yet" text="Register for one above, or take a past contest in virtual mode." />
         : <EmptyState compact title="No finished contests yet" text="Contests appear here after they end." />;
     }
-    return <ul>{past.map((contest) => <PastContest key={contest._id} contest={contest} />)}</ul>;
+    const rows = (contests) => <ul>{contests.map((contest) => <PastContest key={contest._id} contest={contest} />)}</ul>;
+    const withPaper = past.filter((contest) => contest.questionCount);
+    const without = past.filter((contest) => !contest.questionCount);
+    if (withPaper.length === 0 || without.length === 0) return rows(past);
+    return (
+      <>
+        {rows(withPaper)}
+        <details className="group border-t border-line-soft">
+          <summary className="flex items-center gap-2 min-h-[52px] px-4 sm:px-5 text-sm text-muted hover:text-ink cursor-pointer list-none [&::-webkit-details-marker]:hidden transition-colors">
+            {plural(without.length, "contest")} without questions <ChevronDown size={16} className="ml-auto text-faint transition-transform group-open:rotate-180" />
+          </summary>
+          <div className="animate-fade border-t border-line-soft">{rows(without)}</div>
+        </details>
+      </>
+    );
   };
 
   const hero = (

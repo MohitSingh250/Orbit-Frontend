@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { CalendarDays, Crown, Github, Globe, Linkedin, MapPin } from "lucide-react";
 import Avatar from "../Avatar";
 import Bar from "../ui/Bar";
@@ -7,9 +8,10 @@ import OrbitRing from "../ui/OrbitRing";
 import Page from "../ui/Page";
 import { subjectName, subjectStyle } from "../../utils/subjects";
 import BadgeCard from "./BadgeCard";
+import CardHead from "./CardHead";
 import ContestCard from "./ContestCard";
 import RecentActivity from "./RecentActivity";
-import SolvedProblemsChart from "./SolvedProblemsChart";
+import SolarSystem from "./SolarSystem";
 import YearCard from "./YearCard";
 
 const LEVELS = ["easy", "medium", "hard"];
@@ -55,12 +57,57 @@ function ProfileHead({ data, action }) {
   );
 }
 
+/** How many answers were right in each subject. */
+function Subjects({ stats, accuracy }) {
+  const subjects = Object.entries(stats || {}).sort(byCorrect);
+  return (
+    <section>
+      <h2 className="mb-3 text-[15px] flex justify-between">Right answers {subjects.length > 0 && <span className="text-sm text-muted">{Math.round(accuracy)}%</span>}</h2>
+      <ul className="space-y-3">
+        {subjects.map(([subject, { correct, attempts }]) => {
+          const { color, Icon } = subjectStyle(subject);
+          return (
+            <li key={subject} className="text-sm">
+              <p className="mb-1.5 flex items-center gap-2.5"><Icon size={15} style={{ color }} aria-hidden="true" /><span className="flex-1 text-muted">{subjectName(subject)}</span><span className="text-faint"><b className="font-semibold text-ink">{correct}</b> of {attempts}</span></p>
+              <Bar value={correct / (attempts || 1)} color={color} className="!h-1" />
+            </li>
+          );
+        })}
+        {subjects.length === 0 && <li className="text-sm text-muted">Nothing attempted yet</li>}
+      </ul>
+    </section>
+  );
+}
+
+/** The solar system of solved problems. The levels below it open the matching problems. */
+function Solved({ data }) {
+  const [focus, setFocus] = useState(null);
+  const levels = LEVELS.map((id) => ({ id, solved: data[`${id}Solved`] || 0, all: data[`total${capital(id)}`] || 0 }));
+  return (
+    <>
+      <CardHead title="Solved" />
+      <SolarSystem levels={levels} total={data.totalSolved || 0} focus={focus} onFocus={setFocus} />
+      <ul className="mt-4 grid grid-cols-3 gap-2">
+        {levels.map(({ id, solved, all }) => (
+          <li key={id}>
+            <Link
+              to={`/problems?difficulty=${id}`} onPointerEnter={() => setFocus(id)} onPointerLeave={() => setFocus(null)} onFocus={() => setFocus(id)} onBlur={() => setFocus(null)}
+              className="block py-2.5 rounded-xl bg-fill text-center transition-colors hover:bg-fill-hover"
+            >
+              <Difficulty level={id} className="max-[359px]:[&>span]:hidden" />
+              <span className="mt-0.5 block text-sm font-semibold">{solved}<span className="font-normal text-faint">/{all}</span></span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 /** The page body shared by the dashboard (own data) and public profiles. `action` is the button beside the name. */
 export default function ProfileView({ data, streak, action }) {
-  const [level, setLevel] = useState(null);
   const [allTopics, setAllTopics] = useState(false);
 
-  const subjects = Object.entries(data.subjectStats || {}).sort(byCorrect);
   const topics = Object.entries(data.topicStats || {}).filter(([topic, s]) => topic !== "Unknown" && s.correct > 0).sort(byCorrect);
 
   return (
@@ -71,36 +118,9 @@ export default function ProfileView({ data, streak, action }) {
       <div className="card p-5 min-w-0 overflow-hidden"><YearCard userId={data._id} currentStreak={streak?.currentStreak} /></div>
       <div className="card p-5 min-w-0 overflow-hidden"><BadgeCard badges={data.badges} upcoming={data.upcomingBadges} /></div>
 
-      <div>
-        <section className="card p-6 sm:p-7 min-w-0">
-          <h2 className="mb-5 text-lg">Solved</h2>
-          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-9 gap-y-5">
-            <SolvedProblemsChart
-              easy={data.easySolved} medium={data.mediumSolved} hard={data.hardSolved} total={data.totalSolved || 0}
-              totalEasy={data.totalEasy} totalMedium={data.totalMedium} totalHard={data.totalHard} active={level}
-            />
-            <ul className="flex sm:flex-col gap-x-6 gap-y-4">
-              {LEVELS.map((id) => (
-                <li key={id} onPointerEnter={() => setLevel(id)} onPointerLeave={() => setLevel(null)}>
-                  <Difficulty level={id} />
-                  <div className="font-semibold tabular-nums">{data[`${id}Solved`] || 0} <span className="text-sm font-normal text-faint">of {data[`total${capital(id)}`] || 0}</span></div>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <ul className="mt-7 pt-6 border-t border-line-soft space-y-[18px]">
-            {subjects.map(([subject, stats]) => {
-              const { color, Icon } = subjectStyle(subject);
-              return (
-                <li key={subject}>
-                  <div className="flex items-center justify-between gap-3 mb-2 text-sm"><span className="flex items-center gap-2 font-medium"><Icon size={15} style={{ color }} aria-hidden="true" /> {subjectName(subject)}</span><span className="text-[13px] text-faint tabular-nums">{stats.correct} right of {stats.attempts}</span></div>
-                  <Bar value={stats.correct / (stats.attempts || 1)} color={color} />
-                </li>
-              );
-            })}
-            {subjects.length === 0 && <li className="text-sm text-muted">Nothing attempted yet</li>}
-          </ul>
-        </section>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <section className="card p-5 min-w-0 overflow-hidden"><Solved data={data} /></section>
+        <div className="card p-5 min-w-0 overflow-hidden"><Subjects stats={data.subjectStats} accuracy={data.accuracy} /></div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px] items-start">

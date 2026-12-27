@@ -8,6 +8,8 @@ import Missions from "../components/Missions";
 import Bar from "../components/ui/Bar";
 import Coins from "../components/ui/Coins";
 import Modal from "../components/ui/Modal";
+import OrbitArt from "../components/ui/OrbitArt";
+import OrbitRing from "../components/ui/OrbitRing";
 import Page from "../components/ui/Page";
 import { CardsSkeleton } from "../components/ui/Skeleton";
 import Tabs from "../components/ui/Tabs";
@@ -29,6 +31,37 @@ function Reach({ price, balance }) {
       <Bar value={balance / price} color="var(--color-medium)" label={`${balance} of ${price} coins`} />
       <span className="mt-1.5 block text-[13px] text-faint">{(price - balance).toLocaleString("en-IN")} more to go</span>
     </span>
+  );
+}
+
+/** The coins of the student and the next item they will reach. */
+function Wallet({ user, balance, goal, onEarn, onOpen }) {
+  return (
+    <section aria-label="Your coins" className="card relative overflow-hidden mb-6 p-6 sm:p-8 flex flex-wrap items-center gap-x-12 gap-y-7">
+      <OrbitArt color="var(--color-medium)" className="scale-150 origin-top-right" />
+      <div className="relative">
+        <p className="text-sm text-muted">{user ? "Your coins" : "OrbitCoins"}</p>
+        {user ? (
+          <Link to="/points" title="Your coins" className="mt-1 inline-block"><Coins amount={balance} size={32} className="gap-3 text-[38px] leading-tight !font-bold tracking-tight" /></Link>
+        ) : <p className="mt-1 text-xl font-semibold max-w-[26ch]">You earn them with problems, missions and contests.</p>}
+        <div className="mt-5 flex flex-wrap gap-2">
+          {user ? <button type="button" onClick={onEarn} className="btn btn-primary">Earn more</button> : <Link to="/signup" className="btn btn-primary">Create free account</Link>}
+          <Link to="/premium" className="btn btn-secondary">Orbit Premium</Link>
+        </div>
+      </div>
+      {goal && (
+        <button type="button" onClick={onOpen} className="group relative flex items-center gap-5 rounded-xl sm:rounded-l-none text-left sm:pl-12 sm:border-l sm:border-line-soft">
+          <OrbitRing value={balance / goal.price} size={104} stroke={5} color="var(--color-medium)" label={`${balance} of ${goal.price} coins`}>
+            <img src={goal.image} alt="" className="w-[76px] h-[76px] rounded-full object-cover bg-fill transition-transform duration-300 group-hover:scale-105" />
+          </OrbitRing>
+          <span>
+            <span className="block text-sm text-muted">Next in reach</span>
+            <span className="block text-lg font-semibold leading-snug">{goal.name}</span>
+            <span className="mt-0.5 block text-sm text-muted">{(goal.price - balance).toLocaleString("en-IN")} coins to go</span>
+          </span>
+        </button>
+      )}
+    </section>
   );
 }
 
@@ -57,6 +90,7 @@ export default function Store() {
   const categories = ["All", ...new Set((items || []).map((item) => item.category))];
   const balance = user?.orbitCoins || 0;
   const filteredItems = (items || []).filter((item) => (activeCategory === "All" || item.category === activeCategory) && (!inReach || item.price <= balance));
+  const goal = user && (items || []).filter((item) => item.price > balance).sort((a, b) => a.price - b.price)[0];
   const missing = selectedItem ? selectedItem.price - balance : 0;
 
   const handleRedeem = async (e) => {
@@ -98,15 +132,8 @@ export default function Store() {
   const shippingField = (name) => ({ value: shipping[name], onChange: (e) => setShipping({ ...shipping, [name]: e.target.value }), className: "input", required: true });
 
   return (
-    <Page
-      title="Store" description="Spend the OrbitCoins you earn on study material and Orbit items."
-      actions={(
-        <>
-          {user && <Link to="/points" title="Your coins" className="btn btn-secondary"><Coins amount={balance} /></Link>}
-          <Link to="/premium" className="btn btn-secondary">Orbit Premium</Link>
-        </>
-      )}
-    >
+    <Page title="Store" description="Spend the OrbitCoins you earn on study material and Orbit items.">
+      <Wallet user={user} balance={balance} goal={goal} onEarn={() => setActiveTab("earn")} onOpen={() => setSelectedItem(goal)} />
       <Tabs tabs={TABS} active={activeTab} onChange={setActiveTab} label="Store" className="-mx-3 mb-6" />
 
       {activeTab === "earn" ? <Missions /> : (
@@ -125,7 +152,7 @@ export default function Store() {
           <div key={`${activeCategory} ${inReach}`} className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {filteredItems.map((item) => (
               <button key={item.id} type="button" onClick={() => setSelectedItem(item)} className="group card card-link overflow-hidden flex flex-col text-left">
-                <span className="block w-full aspect-[16/10] bg-fill p-4 overflow-hidden"><img src={item.image} alt="" loading="lazy" className="w-full h-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.06]" /></span>
+                <span className="block w-full aspect-[9/8] bg-fill overflow-hidden"><img src={item.image} alt="" loading="lazy" className="w-full h-full object-cover object-[50%_80%] transition-transform duration-500 ease-out group-hover:scale-[1.04]" /></span>
                 <span className="flex-1 flex flex-col w-full p-5">
                   <span className="font-semibold leading-snug">{item.name}</span>
                   <span className="mt-1 mb-4 text-sm text-muted line-clamp-2">{item.description}</span>

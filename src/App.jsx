@@ -6,6 +6,7 @@ import Header from "./components/Header";
 import VisitorHeader from "./components/VisitorHeader";
 import Footer from "./components/Footer";
 import MobileNav from "./components/MobileNav";
+import SmallFooter from "./components/SmallFooter";
 import Spinner from "./components/Spinner";
 import ConfirmHost from "./components/ui/ConfirmHost";
 import { PageSkeleton } from "./components/ui/Skeleton";
@@ -95,7 +96,6 @@ const Growth = lazy(() => import("./pages/admin/Growth"));
 
 const INFO_PAGES = ["terms", "privacy", "help", "jobs", "bug-bounty", "students"];
 
-const NO_FOOTER = ["/problems", "/practice/", "/admin", "/login", "/signup", "/forgot-password", "/reset-password", "/quest/problem"];
 const TOAST = {
   duration: 3500,
   style: { background: "var(--bg-secondary)", color: "var(--text-primary)", border: "1px solid var(--border-primary)", borderRadius: 12, boxShadow: "var(--shadow-lg)", fontSize: 14, fontWeight: 500 },
@@ -120,7 +120,8 @@ export default function App() {
   const isHome = pathname === "/";
   // The first page brings its own, on top of the video.
   const showHeader = !fullScreen && !isAdmin && !(isHome && !user && !loading);
-  const showFooter = !fullScreen && !NO_FOOTER.some((p) => pathname.startsWith(p));
+  // Signed-in students only pass through the first page, so nothing flashes there.
+  const showFooter = !fullScreen && !isAdmin && !(isHome && (user || loading));
   const showMobileNav = !fullScreen && !isAdmin;
 
   return (
@@ -231,7 +232,7 @@ export default function App() {
         </Routes>
       </Suspense>
 
-      {showFooter && <Footer />}
+      {showFooter && (isHome ? <Footer /> : <SmallFooter />)}
       {showMobileNav && (
         <>
           {!showFooter && <div className="h-[var(--mobile-nav-h)] shrink-0" />}

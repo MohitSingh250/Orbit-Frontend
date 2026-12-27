@@ -66,6 +66,7 @@ export default function OrbitCalendar({ className = "", quiet }) {
   const solved = history.includes(day);
   const open = day >= oldestOpen;
   const problem = useDailyProblem(open ? day : null, isToday ? 0 : 220);
+  const area = problem?.subject || problem?.topics?.[0]; // Some problems have no subject
 
   const choose = (next) => setDay(next < first ? first : next > today ? today : next);
   const changeMonth = (step) => choose(lastOfMonth(year, month + step));
@@ -123,7 +124,7 @@ export default function OrbitCalendar({ className = "", quiet }) {
           <div key={day} className="animate-fade">
             <p className="text-sm font-semibold leading-snug line-clamp-2">{problem.title}</p>
             <p className="mt-1.5 flex flex-wrap items-center gap-x-3 text-[13px] text-muted">
-              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full" style={{ backgroundColor: subjectStyle(problem.subject).color }} /> {problem.subject}</span>
+              {area && <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full" style={{ backgroundColor: subjectStyle(problem.subject).color }} /> {area}</span>}
               <Difficulty level={problem.difficulty} />
             </p>
           </div>

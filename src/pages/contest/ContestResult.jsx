@@ -1,15 +1,48 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import api from "../../api";
-import CountdownTimer from "../../components/CountdownTimer";
 import EmptyState from "../../components/EmptyState";
+import BigCountdown from "../../components/Contest/BigCountdown";
+import LampHero from "../../components/Contest/LampHero";
 import ResultView from "../../components/Contest/ResultView";
-import OrbitScene from "../../components/ui/OrbitScene";
+import Timeline from "../../components/Contest/Timeline";
+import BackLink from "../../components/ui/BackLink";
 import Page from "../../components/ui/Page";
 import { PageSkeleton } from "../../components/ui/Skeleton";
+import useNow from "../../hooks/useNow";
+import { withLocalClock } from "../../utils/contest";
 import { errorMessage } from "../../utils/errors";
 
 const CHECK_EVERY = 15000;
+
+/** After the paper is in: the lamp burns until the results are out. */
+function Waiting({ result }) {
+  const now = useNow();
+  const { contest, readyAt, answered, questionCount, submittedAt, virtual } = result;
+  const counting = now < readyAt;
+  return (
+    <Page
+      hero={(
+        <LampHero
+          contest={{ ...contest, closesAt: readyAt }} now={now}
+          heading={(
+            <>
+              <BackLink to={`/contest/${contest._id}`} className="mb-5">Contest page</BackLink>
+              <h1 className="text-[28px] sm:text-[38px] md:text-[44px] leading-[1.08] tracking-[-0.03em] text-balance">{submittedAt ? "Your paper is in" : "Your answers are saved"}</h1>
+              <p className="mt-3 text-muted md:text-base">{contest.title}. You answered {answered} of {questionCount} questions.</p>
+            </>
+          )}
+        >
+          <p className="md:mt-9 mb-2.5 text-sm text-muted">{counting ? "Scores, ranks and solutions come out in" : "Working out the results. This page updates by itself."}</p>
+          {counting && <BigCountdown target={readyAt} now={now} open />}
+          <Link to="/problems" className="btn btn-lg btn-secondary mt-8 max-sm:w-full">Practise in the meantime</Link>
+        </LampHero>
+      )}
+    >
+      {!virtual && <section className="pt-1"><Timeline contest={contest} now={now} /></section>}
+    </Page>
+  );
+}
 
 /** A student's own result. Until it is out, this page waits for it. */
 export default function ContestResult() {
@@ -22,7 +55,7 @@ export default function ContestResult() {
   const load = useCallback(
     () => api.get(`/contests/${contestId}/result`, { params: attempt ? { attempt } : {} }).then(({ data }) => {
       const ahead = Date.now() - new Date(data.serverNow).getTime();
-      setResult({ ...data, readyAt: data.resultsFrom && new Date(data.resultsFrom).getTime() + ahead });
+      setResult({ ...data, contest: withLocalClock(data.contest, data.serverNow), readyAt: data.resultsFrom && new Date(data.resultsFrom).getTime() + ahead });
       setError(null);
     }),
     [contestId, attempt]
@@ -46,19 +79,6 @@ export default function ContestResult() {
   }
   if (!result) return <PageSkeleton />;
 
-  const back = [pending ? "Contest page" : result.contest.title, `/contest/${contestId}`];
-  if (!pending) return <Page back={back} width="medium"><ResultView result={result} /></Page>;
-
-  const counting = Date.now() < readyAt;
-  return (
-    <Page back={back} width="narrow">
-      <div className="card px-6 py-12 text-center">
-        <OrbitScene className="mx-auto w-[190px] mb-7" />
-        <h1 className="text-[26px]">{result.submittedAt ? "Your paper is in" : "Your answers are saved"}</h1>
-        <p className="mt-2 text-muted">You answered {result.answered} of {result.questionCount} questions.</p>
-        <p className="mt-8 text-sm text-faint">{counting ? "Scores, ranks and solutions come out in" : "Working out the results. This page updates by itself."}</p>
-        {counting && <CountdownTimer target={readyAt} className="block mt-1 text-[34px] font-semibold tracking-[-0.02em]" />}
-      </div>
-    </Page>
-  );
+  if (pending) return <Waiting result={result} />;
+  return <Page back={[result.contest.title, `/contest/${contestId}`]} width="medium"><ResultView result={result} /></Page>;
 }

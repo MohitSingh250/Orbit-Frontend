@@ -1,53 +1,48 @@
 import { useState } from "react";
-import Bar from "../ui/Bar";
+import { plural, shortDate } from "../../utils/format";
 import Modal from "../ui/Modal";
-import { shortDate } from "../../utils/format";
 import BadgeIcon from "./BadgeIcon";
 
-function Progress({ badge }) {
+const SHOWN = 6;
+
+/** One medal with its name. A click opens all of them. */
+function Badge({ badge, onClick }) {
+  const note = badge.target ? `${badge.progress} of ${badge.target}` : badge.earnedAt ? shortDate(badge.earnedAt) : "Earned";
+  const Frame = onClick ? "button" : "div";
   return (
-    <div>
-      <div className="flex justify-between gap-3 text-[13px] mb-1.5">
-        <span className="text-muted truncate">{badge.name}</span>
-        <span className="text-faint shrink-0 tabular-nums">{badge.progress} of {badge.target}</span>
-      </div>
-      <Bar value={badge.progress / badge.target} />
-    </div>
+    <Frame {...(onClick && { type: "button", onClick, "aria-label": `${badge.name}, ${note}` })} className="group w-full flex flex-col items-center gap-2.5 rounded-xl text-center">
+      <BadgeIcon badge={badge} className="w-full max-w-[92px] group-hover:scale-105 transition-transform duration-300" />
+      <span className="leading-tight">
+        <span className="block text-[13px] font-semibold text-balance">{badge.name}</span>
+        <span className="mt-0.5 block text-xs text-faint tabular-nums">{note}</span>
+      </span>
+    </Frame>
   );
 }
 
-/** `badges` newest first; `upcoming` nearest first. */
+/** The shelf of medals: the newest ones, and the one that is closest. `badges` newest first; `upcoming` nearest first. */
 export default function BadgeCard({ badges = [], upcoming = [] }) {
   const [open, setOpen] = useState(false);
+  const next = upcoming.slice(0, Math.max(1, SHOWN - badges.length));
+  const newest = badges.slice(0, SHOWN - next.length);
+  const show = () => setOpen(true);
 
   return (
     <section>
-      <div className="flex items-center justify-between mb-3">
-        <h2 className="text-base">Badges <span className="ml-0.5 font-medium text-faint tabular-nums">{badges.length}</span></h2>
-        <button onClick={() => setOpen(true)} className="btn btn-ghost btn-sm -mr-3">View all</button>
+      <div className="flex items-center justify-between gap-4 mb-5">
+        <h2 className="text-lg">Medals <span className="ml-0.5 text-base font-medium text-faint tabular-nums">{badges.length}</span></h2>
+        <button type="button" onClick={show} className="btn btn-ghost btn-sm -mr-3">View all</button>
       </div>
-      {badges.length > 0 ? (
-        <div className="flex items-center gap-3 mb-4">{badges.slice(0, 4).map((badge) => <BadgeIcon key={badge.id} badge={badge} />)}</div>
-      ) : (
-        <p className="mb-4 text-sm text-muted">No badges yet. The first one is close.</p>
-      )}
-      {upcoming[0] && <Progress badge={upcoming[0]} />}
+      <ul className="grid grid-cols-3 md:grid-cols-6 gap-x-4 gap-y-6">
+        {[...newest, ...next].map((badge) => <li key={badge.id}><Badge badge={badge} onClick={show} /></li>)}
+      </ul>
 
-      <Modal open={open} onClose={() => setOpen(false)} title="Badges">
-        {badges.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-5">
-            {badges.map((badge) => (
-              <div key={badge.id} className="flex flex-col items-center text-center gap-2">
-                <BadgeIcon badge={badge} size="lg" />
-                <div><div className="text-sm font-semibold">{badge.name}</div><div className="text-[13px] text-faint">{badge.earnedAt ? shortDate(badge.earnedAt) : "Earned"}</div></div>
-              </div>
-            ))}
-          </div>
-        ) : <p className="text-sm text-muted">No badges yet.</p>}
+      <Modal open={open} onClose={() => setOpen(false)} title="Medals" size="lg" description={badges.length ? `${plural(badges.length, "medal")} won so far.` : "The first one is close."}>
+        {badges.length > 0 && <ul className="grid grid-cols-3 sm:grid-cols-5 gap-x-4 gap-y-6">{badges.map((badge) => <li key={badge.id}><Badge badge={badge} /></li>)}</ul>}
         {upcoming.length > 0 && (
           <>
-            <h3 className="text-base mt-8 mb-4">Next badges</h3>
-            <div className="space-y-4">{upcoming.map((badge) => <Progress key={badge.id} badge={badge} />)}</div>
+            <h3 className={`text-base mb-5 ${badges.length ? "mt-9" : ""}`}>Next medals</h3>
+            <ul className="grid grid-cols-3 sm:grid-cols-5 gap-x-4 gap-y-6">{upcoming.map((badge) => <li key={badge.id}><Badge badge={badge} /></li>)}</ul>
           </>
         )}
       </Modal>

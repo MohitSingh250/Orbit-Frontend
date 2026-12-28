@@ -6,8 +6,13 @@ import { subjectStyle } from "../../utils/subjects";
 
 const LABEL = Object.fromEntries(PALETTE_STATES.map((state) => [state.id, state.label]));
 
-/** Every question of the paper with its state, the key to the shapes, and the way out. On small screens it is a drawer. */
+/** Every question of the paper with its state, the key to the shapes, and the way out. A click on the key goes to the next question of that kind. On small screens it is a drawer. */
 export default function ExamPalette({ groups, stateOf, counts, answered, total, index, onGo, open, onClose, submitting, submitError, onSubmit, onQuit }) {
+  const all = groups.flatMap(([, list]) => list);
+  const goToNext = (state) => {
+    const same = all.filter((q) => stateOf(q) === state);
+    onGo((same.find((q) => q.index > index) || same[0]).index);
+  };
   return (
     <>
       {open && <div className="lg:hidden fixed inset-0 z-10 bg-overlay animate-fade" onClick={onClose} />}
@@ -36,9 +41,16 @@ export default function ExamPalette({ groups, stateOf, counts, answered, total, 
           })}
         </div>
 
-        <ul aria-label="What the shapes mean" className="px-4 py-3.5 space-y-2 border-t border-line-soft text-[13px] text-muted">
+        <ul aria-label="What the shapes mean" className="px-2 py-2 border-t border-line-soft text-[13px] text-muted">
           {PALETTE_STATES.map(({ id, label }) => (
-            <li key={id} className={`flex items-center gap-2.5 ${counts[id] ? "" : "opacity-55"}`}><PaletteBubble small state={id} /> {label} <span className="ml-auto font-semibold text-ink tabular-nums">{counts[id]}</span></li>
+            <li key={id}>
+              <button
+                type="button" disabled={!counts[id]} onClick={() => goToNext(id)} title={counts[id] ? "Go to the next one" : undefined}
+                className="w-full flex items-center gap-2.5 min-h-[30px] px-2 rounded-lg text-left disabled:opacity-55 enabled:hover:bg-fill enabled:hover:text-ink transition-colors"
+              >
+                <PaletteBubble small state={id} /> {label} <span className="ml-auto font-semibold text-ink tabular-nums">{counts[id]}</span>
+              </button>
+            </li>
           ))}
         </ul>
         <div className="p-4 pt-0 space-y-2">

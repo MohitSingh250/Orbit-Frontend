@@ -3,11 +3,11 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import toast from "react-hot-toast";
 import { Clock, Eye, MonitorSmartphone, Save, Send, Trophy } from "lucide-react";
 import api from "../../api";
-import CountdownTimer from "../../components/CountdownTimer";
 import EmptyState from "../../components/EmptyState";
 import ExamRoom from "../../components/Contest/ExamRoom";
 import MyAdmitCard from "../../components/Contest/MyAdmitCard";
 import PaperSheet from "../../components/Contest/PaperSheet";
+import StartCard from "../../components/Contest/StartCard";
 import Spinner from "../../components/Spinner";
 import Page from "../../components/ui/Page";
 import useNow from "../../hooks/useNow";
@@ -123,7 +123,7 @@ export default function ContestArena() {
     <Page back={["Contest page", `/contest/${contestId}`]} title={contest.title} description={facts.filter(Boolean).join(", ")}>
       <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] gap-5 items-start">
         <div className="min-w-0 space-y-5">
-          {contest.paper.sections.length > 0 && <section className="card p-5 sm:p-6"><h2 className="mb-3 text-lg">Your paper</h2><PaperSheet paper={contest.paper} /></section>}
+          {contest.paper.sections.length > 0 && <section className="card p-5 sm:p-6"><h2 className="mb-3 text-lg">Your paper</h2><PaperSheet paper={contest.paper} length={length} /></section>}
           <section className="card p-5 sm:p-6">
             <h2 className="mb-5 text-lg">Before you start</h2>
             <ul className="stagger grid sm:grid-cols-2 gap-x-8 gap-y-6">
@@ -139,21 +139,7 @@ export default function ContestArena() {
 
         <div className="space-y-5 lg:sticky lg:top-[calc(var(--header-h)+20px)]">
           {!virtual && <MyAdmitCard contest={contest} />}
-          <section aria-label="Start" className="card p-5">
-            <p className="text-sm text-muted">{virtual ? "Your time" : waiting ? "Opens in" : "Ends in"}</p>
-            {virtual
-              ? <p className="mt-1 text-[34px] leading-tight font-semibold tracking-[-0.02em]">{formatDuration(length)}</p>
-              : <CountdownTimer target={waiting ? contest.startsAt : contest.closesAt} className="block mt-1 text-[34px] leading-tight font-semibold tracking-[-0.02em]" />}
-            {needsPromise && (
-              <label className="flex items-start gap-3 mt-4 pt-4 border-t border-line-soft text-sm cursor-pointer">
-                <input type="checkbox" checked={fair} onChange={(e) => setFair(e.target.checked)} className="mt-0.5 w-[18px] h-[18px] shrink-0 accent-brand" />
-                <span>I will work alone, without AI tools, other people or solutions from the internet. I know that I can be disqualified if I do not.</span>
-              </label>
-            )}
-            <button onClick={open} disabled={waiting || opening || (needsPromise && !fair)} className="btn btn-lg btn-primary w-full mt-5">
-              {opening ? "Opening…" : contest.running ? "Continue" : virtual ? "Start virtual contest" : "Start"}
-            </button>
-          </section>
+          <StartCard contest={contest} virtual={virtual} waiting={waiting} needsPromise={needsPromise} fair={fair} onFair={setFair} opening={opening} onOpen={open} />
         </div>
       </div>
     </Page>

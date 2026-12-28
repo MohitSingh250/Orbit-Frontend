@@ -12,3 +12,9 @@ export function planProgress({ planId: plan, solvedProblems }) {
     nextLink: next ? `/problems/${next}?studyPlanId=${plan._id}` : `/study-plan/${plan._id}`,
   };
 }
+
+/** "Day 2: Kinematics" as its label and its name. A title without a label is only a name. */
+export const splitTitle = (title = "") => {
+  const [, label, name] = title.match(/^((?:Day|Week|Part|Step) \d+): (.+)$/) || [];
+  return label ? [label, name] : ["", title];
+};

@@ -1011,6 +1011,22 @@ button:not(:disabled):is(:hover, :focus-visible) .medal-shine { transform: trans
 .set-grip { cursor: grab; pointer-events: stroke; touch-action: none; }
 .set-grip:active { cursor: grabbing; }
 
+/* A study plan: its parts on one line, and the open part beside it. On small screens the line runs over the problems. */
+.plan-parts { position: relative; display: flex; overflow-x: auto; padding: 12px 10px; border-bottom: 1px solid var(--border-secondary); scrollbar-width: none; }
+.plan-part { position: relative; flex: none; display: flex; align-items: center; gap: 12px; padding: 4px; border-radius: 12px; text-align: left; color: var(--text-secondary); transition: background-color 0.15s, color 0.15s; }
+.plan-part:hover, .plan-part[aria-selected="true"] { background-color: var(--bg-tertiary); color: var(--text-primary); }
+.plan-part-words { display: none; }
+@media (min-width: 1024px) {
+  .plan-player { display: grid; grid-template-columns: 316px minmax(0, 1fr); height: clamp(400px, 100dvh - 400px, 500px); }
+  .plan-player > section { overflow-y: auto; scrollbar-width: thin; }
+  .plan-player > section > header { position: sticky; top: 0; z-index: 1; background-color: var(--bg-secondary); }
+  .plan-parts { flex-direction: column; overflow: hidden auto; padding: 10px; border: 0; border-right: 1px solid var(--border-secondary); scrollbar-width: thin; }
+  .plan-part { padding: 7px 12px 7px 8px; }
+  .plan-part + .plan-part::before { content: ""; position: absolute; left: 25.5px; top: -11px; height: 22px; border-left: 1.5px solid var(--border-primary); }
+  .plan-part[data-done] + .plan-part::before { border-color: var(--color-success); }
+  .plan-part-words { display: block; flex: 1; min-width: 0; }
+}
+
 /* Light and dark fade into each other. */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.3s; }
 

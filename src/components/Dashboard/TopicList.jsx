@@ -4,14 +4,14 @@ import { ArrowRight } from "lucide-react";
 import Bar from "../ui/Bar";
 import Tabs from "../ui/Tabs";
 
-const FIRST = 6;
+const FIRST = 8;
 const TABS = [["strong", "Strongest"], ["weak", "Needs work"]];
 
 /**
  * The topics a student has tried, split by their own usual accuracy, so both sides always say something.
- * `topics` holds [name, { attempts, correct, accuracy }]. Every row opens the problems of that topic.
+ * `topics` holds [name, { attempts, correct, accuracy }]. Every row opens the problems of that topic, and `near` is the one that is pointed at on the page.
  */
-export default function TopicList({ topics, usual, subject }) {
+export default function TopicList({ topics, usual, subject, near, onNear }) {
   const [view, setView] = useState("strong");
   const [all, setAll] = useState(false);
   const weak = view === "weak";
@@ -34,7 +34,11 @@ export default function TopicList({ topics, usual, subject }) {
           <ul key={`${view} ${subject}`} className="stagger border-t border-line-soft divide-y divide-line-soft">
             {rows.slice(0, all ? undefined : FIRST).map(([topic, stats]) => (
               <li key={topic}>
-                <Link to={`/problems?topic=${encodeURIComponent(topic)}`} title={`Practise ${topic}`} className="group flex items-center gap-4 px-5 sm:px-6 py-3 hover:bg-fill/60 transition-colors">
+                <Link
+                  to={`/problems?topic=${encodeURIComponent(topic)}`} title={`Practise ${topic}`} data-near={near === topic || undefined}
+                  onPointerEnter={() => onNear(topic)} onPointerLeave={() => onNear(null)} onFocus={() => onNear(topic)} onBlur={() => onNear(null)}
+                  className="group flex items-center gap-4 px-5 sm:px-6 py-3 hover:bg-fill/60 data-near:bg-fill/60 transition-colors"
+                >
                   <span className="flex-1 min-w-0">
                     <span className="flex items-baseline justify-between gap-3 mb-2">
                       <span className="font-medium truncate">{topic}</span>

@@ -996,6 +996,15 @@ button:not(:disabled):is(:hover, :focus-visible) .medal-shine { transform: trans
 @media (min-width: 640px) { .sky-map { padding-inline: 22px; } .sky-panel { padding: 16px 22px; } }
 @media (max-width: 639px) { .sky-name { font-size: 11.5px; } }
 
+/* The topics of a student as shots on a target. They fly from the middle to their place, and move when a subject is chosen. */
+.target { display: block; width: 100%; max-width: 424px; margin: 12px auto; overflow: visible; }
+.target-words { font-size: 11px; font-weight: 500; fill: var(--text-tertiary); }
+.target-usual { animation: spin 90s linear infinite; }
+.target-dot { cursor: pointer; transition: transform 0.7s var(--ease), opacity 0.2s; }
+.target-dot[data-quiet] { opacity: 0.4; }
+.target-dot circle + circle { transform-box: fill-box; transform-origin: center; transition: scale 0.2s var(--ease); animation: appear 0.5s var(--ease) backwards; }
+.target-dot[data-on] circle + circle { scale: 1.25; }
+
 /* Light and dark fade into each other. */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.3s; }
 

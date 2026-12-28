@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { ArrowRight, ChevronLeft, ChevronRight, LogOut, Trophy } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "../../api";
@@ -41,6 +41,7 @@ function PartHead({ part: { title, solved, total }, place, count, onOpen, childr
 
 export default function StudyPlanDetail() {
   const { id } = useParams();
+  const { state } = useLocation(); // { pace }, chosen on the list of plans
   const requireLogin = useLoginGuard();
   const [error, setError] = useState(null);
   const { user } = useContext(AuthContext);
@@ -175,7 +176,7 @@ export default function StudyPlanDetail() {
         </div>
       )}
 
-      <StudyPlanModal isOpen={showModal} onClose={() => setShowModal(false)} onConfirm={handleJoinPlan} planTitle={plan.title} />
+      <StudyPlanModal isOpen={showModal} onClose={() => setShowModal(false)} onConfirm={handleJoinPlan} planTitle={plan.title} pace={state?.pace} total={total - solved} />
     </Page>
   );
 }

@@ -1239,6 +1239,10 @@ button:not(:disabled):is(:hover, :focus-visible) .medal-shine { transform: trans
 .week-day[aria-pressed="true"] { background-color: color-mix(in srgb, var(--bg-tertiary) 70%, transparent); color: var(--text-primary); }
 .week-right { animation: pop-in 0.5s var(--ease) backwards; }
 
+/* How many weeks a study plan takes: one short piece for each */
+.weeks { --week: calc(100% / 24); display: block; height: 5px; background-color: var(--bg-tertiary); mask-image: repeating-linear-gradient(to right, #000 0 calc(var(--week) - 3px), transparent 0 var(--week)); }
+.weeks > span { display: block; height: 100%; background-color: var(--brand-orange); transition: width 0.45s var(--ease); }
+
 /* Light and dark fade into each other. */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.3s; }
 

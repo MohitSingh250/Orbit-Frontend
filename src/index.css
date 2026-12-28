@@ -608,23 +608,24 @@
   /* The aim of the ball in the first sample question, until an angle is chosen. The origin is its launch point. */
   .aim-sweep { transform-origin: 65px 144px; transform: rotate(-52deg); animation: aim-sweep 3.4s ease-in-out infinite alternate; }
 
-  /* The light of the contest lamp. It sits on the flame of the picture. */
+  /* The contest lamp: its light sits on the flame of the picture, and the smoke rises from the chimney, behind the rope. */
+  .lamp { position: relative; display: block; aspect-ratio: 417 / 800; }
   .lamp-light {
+    --light: var(--lamp-light, 980px);
     position: absolute;
     z-index: -1;
-    left: 50%;
-    top: 55%;
-    width: 980px;
-    height: 980px;
-    margin: -490px 0 0 -490px;
+    left: 58%;
+    top: 62%;
+    width: var(--light);
+    height: var(--light);
+    margin: calc(var(--light) / -2) 0 0 calc(var(--light) / -2);
     border-radius: 50%;
     background: radial-gradient(closest-side, rgba(255, 178, 92, 0.3), rgba(255, 160, 72, 0.13) 32%, rgba(255, 143, 63, 0.045) 62%, transparent);
     opacity: 0.75;
     animation: lamp-breathe 5s ease-in-out infinite alternate;
   }
-  /* The smoke leaves the picture at the top, so it fades instead of being cut. */
-  .lamp-picture { mask-image: linear-gradient(to bottom, transparent, #000 13%); }
-  .lamp-light-live { width: 1240px; height: 1240px; margin: -620px 0 0 -620px; opacity: 1; }
+  .lamp-light-live { --light: var(--lamp-light, 1240px); opacity: 1; }
+  .lamp-smoke { position: absolute; left: 59%; bottom: 80.4%; width: 190%; height: 47%; transform: translateX(-50%); pointer-events: none; }
   .lamp-clock { position: absolute; inset: 0; width: 100%; height: 100%; }
   .lamp-arc { stroke: var(--brand-orange); stroke-width: 3; stroke-linecap: round; transition: stroke-dashoffset 1s linear; animation: lamp-arc 1.4s var(--ease) backwards; }
   .lamp-planet { transform-origin: 220px 220px; transition: transform 1s linear; animation: lamp-planet 1.4s var(--ease) backwards; }

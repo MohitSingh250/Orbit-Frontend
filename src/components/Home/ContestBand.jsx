@@ -5,6 +5,7 @@ import api from "../../api";
 import useNow from "../../hooks/useNow";
 import { FORMATS, PALETTE_STATES, contestPhase, withLocalClock } from "../../utils/contest";
 import BigCountdown from "../Contest/BigCountdown";
+import Lamp from "../Contest/Lamp";
 import PaletteBubble from "../Contest/PaletteBubble";
 import PhaseLabel from "../Contest/PhaseLabel";
 
@@ -49,10 +50,7 @@ export default function ContestBand({ headingClass }) {
     <section data-theme="dark" className="relative isolate overflow-hidden mt-24 sm:mt-32 bg-canvas text-ink border-y border-line">
       <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8 py-14 sm:py-20 grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1fr)_340px] lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,370px)] lg:grid-rows-[1fr_auto_1fr] items-center gap-x-4 lg:gap-x-6 xl:gap-x-10">
         <h2 className={`${headingClass} lg:self-end`}>Sit the full paper, against the clock</h2>
-        <div aria-hidden="true" className="relative justify-self-center lg:row-span-3 max-sm:-mr-1">
-          <span className={`lamp-light ${live ? "lamp-light-live" : ""}`} />
-          <img src="/contest-lamp.webp" alt="" loading="lazy" width="417" height="800" className="lamp-picture relative w-auto h-[180px] sm:h-[220px] lg:h-[400px] max-w-none" />
-        </div>
+        <div className="justify-self-center lg:row-span-3 max-sm:-mr-1"><Lamp phase={live ? "live" : "upcoming"} loading="lazy" className="h-[180px] sm:h-[220px] lg:h-[400px]" /></div>
         <div className="min-w-0 max-md:col-span-2 mt-6 lg:mt-4 lg:row-start-2">
           <p className="max-w-[48ch] text-base text-muted text-pretty">
             The JEE paper pattern, one clock for everyone and the same question palette as the exam. Afterwards you get a rank, a rating and every solution.

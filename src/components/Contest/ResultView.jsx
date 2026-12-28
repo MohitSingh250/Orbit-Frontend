@@ -23,7 +23,7 @@ function RealExam({ score, maxScore }) {
   const marks = Math.max(0, Math.round((score / maxScore) * MAX_MARKS));
   const result = estimate(marks);
   return (
-    <p className="px-6 sm:px-8 py-4 border-t border-line-soft text-sm text-muted text-pretty">
+    <p className="px-5 sm:px-7 py-4 border-t border-line-soft text-sm text-muted text-pretty">
       In JEE Main 2026, {marks} of {MAX_MARKS} marks brought about <b className="font-semibold text-ink">{percentileText(result)} percentile</b> and rank {rankText(result).replace("Top", "top")}. This is an estimate.{" "}
       <Link to={`/rank-estimator?marks=${marks}`} className="link">Open the rank estimator</Link>
     </p>
@@ -70,18 +70,18 @@ export default function ResultView({ result }) {
       )}
 
       <section className="card">
-        <div className="grid md:grid-cols-[auto_minmax(0,1fr)] items-center gap-x-12 gap-y-7 p-6 sm:p-8">
-          <OrbitRing value={score / (maxScore || 1)} size={212} stroke={7} color={contestColor(contest)} label={`${score} of ${maxScore} marks`} className="mx-auto">
-            <span className="block text-[56px] leading-none font-bold tracking-[-0.03em]">{minus(score)}</span>
+        <div className="grid md:grid-cols-[auto_minmax(0,1fr)] items-center gap-x-10 gap-y-6 p-5 sm:p-7">
+          <OrbitRing value={score / (maxScore || 1)} size={176} stroke={6} color={contestColor(contest)} label={`${score} of ${maxScore} marks`} className="mx-auto">
+            <span className="block text-[46px] leading-none font-bold tracking-[-0.03em]">{minus(score)}</span>
             <span className="mt-1.5 block text-sm text-muted">of {maxScore} marks</span>
           </OrbitRing>
           <div className="min-w-0">
-            <h1 className="text-[26px] sm:text-[30px] leading-tight">{virtual ? "Your virtual result" : "Your result"}</h1>
-            <dl className="mt-5 grid grid-cols-2 sm:flex sm:flex-wrap gap-x-9 gap-y-4">
+            <h1 className="text-[24px] sm:text-[28px] leading-tight">{virtual ? "Your virtual result" : "Your result"}</h1>
+            <dl className="mt-4 grid grid-cols-2 sm:flex sm:flex-wrap gap-x-9 gap-y-4">
               {facts.map(([label, value]) => <div key={label}><dt className="text-[13px] text-muted">{label}</dt><dd className="mt-0.5 text-[21px] leading-tight font-semibold">{value}</dd></div>)}
             </dl>
-            {participants > 0 && maxScore > 0 && <div className="mt-6"><ScoreLine score={score} average={result.average} best={result.best} max={maxScore} /></div>}
-            <div className="mt-7 flex flex-wrap gap-2">
+            {participants > 0 && maxScore > 0 && <div className="mt-5"><ScoreLine score={score} average={result.average} best={result.best} max={maxScore} /></div>}
+            <div className="mt-6 flex flex-wrap gap-2">
               <Link to={`/contest/${contest._id}/leaderboard`} className="btn btn-primary max-sm:w-full"><ListOrdered size={16} /> See the ranking</Link>
               {result.wrong > 0 && <Link to="/mistakes" className="btn btn-secondary max-sm:w-full">See why I lost marks</Link>}
             </div>
@@ -97,12 +97,12 @@ export default function ResultView({ result }) {
 
       <Strategy result={result} onOpen={openQuestion} />
 
-      <section className="pt-5">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl">Questions</h2>
+      <section className="pt-3">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg">Questions</h2>
           <div className="flex flex-wrap gap-2">
             {[["all", "All", questions.length], ...Object.entries(KINDS).map(([id, k]) => [id, k.label, count(id)]).filter(([, , n]) => n)].map(([id, label, n]) => (
-              <button key={id} onClick={() => setFilter(id)} aria-pressed={filter === id} className="chip">{label} <span className="tabular-nums opacity-70">{n}</span></button>
+              <button key={id} onClick={() => setFilter(id)} aria-pressed={filter === id} className="chip">{label} <span className="tabular-nums opacity-85">{n}</span></button>
             ))}
           </div>
         </div>

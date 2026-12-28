@@ -1,25 +1,31 @@
+import OrbitRing from "../ui/OrbitRing";
 import { minus } from "../../utils/contest";
 import { shortTime } from "../../utils/day";
 import { KINDS, accuracyText } from "../../utils/result";
 import { subjectName, subjectStyle } from "../../utils/subjects";
 
-/** The answer sheet after it was marked: every question as a bubble, by subject. A click opens the question. */
+/** The answer sheet after it was marked: a column for each subject, every question as a bubble. A click opens the question. */
 export default function MarkedSheet({ subjects, questions, onOpen }) {
+  const wide = subjects.length > 1;
   return (
-    <ul>
+    <ul className={`grid grid-cols-1 gap-y-6 ${wide ? "md:grid-cols-3 md:gap-x-7" : ""}`}>
       {subjects.map((row) => {
         const { Icon, color } = subjectStyle(row.subject);
         const own = questions.filter((q) => (q.subject || "Questions") === row.subject);
         const seconds = own.reduce((sum, q) => sum + (q.seconds || 0), 0);
         const partly = own.filter((q) => q.kind === "partial").length;
         const facts = [`${row.correct} right`, partly > 0 && `${partly} partly right`, row.wrong > 0 && `${row.wrong} wrong`, own.length > row.attempted && `${own.length - row.attempted} skipped`].filter(Boolean).join(", ");
+        const pace = [row.attempted > 0 && `${accuracyText(row)} right`, seconds > 0 && shortTime(seconds * 1000)].filter(Boolean).join(", ");
         return (
-          <li key={row.subject} className="grid grid-cols-[1fr_auto] sm:grid-cols-[168px_minmax(0,1fr)_auto] items-start gap-x-6 gap-y-3 py-4 border-t border-line-soft first:border-0 first:pt-0 last:pb-0">
-            <div>
-              <h3 className="flex items-center gap-2 text-[15px]"><Icon size={17} style={{ color }} className="shrink-0" /> {subjectName(row.subject)}</h3>
-              <p className="mt-1 text-[13px] text-faint">{facts}</p>
+          <li key={row.subject} className={wide ? "max-md:pt-6 max-md:border-t border-line-soft max-md:first:border-0 max-md:first:pt-0" : ""}>
+            <div className="flex items-center gap-3.5">
+              <OrbitRing value={row.score / (row.maxScore || 1)} size={52} stroke={3.5} color={color} label={`${row.score} of ${row.maxScore} marks`}><Icon size={18} style={{ color }} /></OrbitRing>
+              <div className="min-w-0">
+                <h3 className="flex flex-wrap items-baseline gap-x-2 text-[15px]">{subjectName(row.subject)} <span className="tabular-nums">{minus(row.score)} <span className="font-normal text-muted">of {row.maxScore}</span></span></h3>
+                <p className="mt-0.5 text-[13px] text-faint">{pace || "Not tried"}</p>
+              </div>
             </div>
-            <div className="max-sm:col-span-2 max-sm:order-1 flex flex-wrap gap-1.5">
+            <div className="mt-3.5 flex flex-wrap gap-1.5">
               {own.map((q, i) => (
                 <button
                   key={q._id} type="button" onClick={() => onOpen(q._id)} aria-label={`Question ${q.number}, ${KINDS[q.kind].label}`} title={`${KINDS[q.kind].label}, open question ${q.number}`}
@@ -30,10 +36,7 @@ export default function MarkedSheet({ subjects, questions, onOpen }) {
                 </button>
               ))}
             </div>
-            <div className="text-right">
-              <p className="font-semibold tabular-nums">{minus(row.score)} <span className="font-normal text-muted">of {row.maxScore}</span></p>
-              <p className="mt-1 text-[13px] text-faint">{[row.attempted > 0 && `${accuracyText(row)} right`, seconds > 0 && shortTime(seconds * 1000)].filter(Boolean).join(", ") || "Not tried"}</p>
-            </div>
+            <p className="mt-3 text-[13px] text-muted">{facts}</p>
           </li>
         );
       })}

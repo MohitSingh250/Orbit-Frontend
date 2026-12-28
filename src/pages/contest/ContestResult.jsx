@@ -27,19 +27,19 @@ function Waiting({ result }) {
           contest={{ ...contest, closesAt: readyAt }} now={now}
           heading={(
             <>
-              <BackLink to={`/contest/${contest._id}`} className="mb-5">Contest page</BackLink>
-              <h1 className="text-[28px] sm:text-[38px] md:text-[44px] leading-[1.08] tracking-[-0.03em] text-balance">{submittedAt ? "Your paper is in" : "Your answers are saved"}</h1>
+              <BackLink to={`/contest/${contest._id}`} className="mb-4">Contest page</BackLink>
+              <h1 className="text-[28px] sm:text-[36px] md:text-[42px] leading-[1.08] tracking-[-0.03em] text-balance">{submittedAt ? "Your paper is in" : "Your answers are saved"}</h1>
               <p className="mt-3 text-muted md:text-base">{contest.title}. You answered {answered} of {questionCount} questions.</p>
             </>
           )}
         >
-          <p className="md:mt-9 mb-2.5 text-sm text-muted">{counting ? "Scores, ranks and solutions come out in" : "Working out the results. This page updates by itself."}</p>
+          <p className="md:mt-7 mb-2.5 text-sm text-muted">{counting ? "Scores, ranks and solutions come out in" : "Working out the results. This page updates by itself."}</p>
           {counting && <BigCountdown target={readyAt} now={now} open />}
-          <Link to="/problems" className="btn btn-lg btn-secondary mt-8 max-sm:w-full">Practise in the meantime</Link>
+          <Link to="/problems" className="btn btn-lg btn-secondary mt-6 max-sm:w-full">Practise in the meantime</Link>
         </LampHero>
       )}
     >
-      {!virtual && <section className="pt-1"><Timeline contest={contest} now={now} /></section>}
+      {!virtual && <section className="card p-5 sm:px-6"><Timeline contest={contest} now={now} /></section>}
     </Page>
   );
 }

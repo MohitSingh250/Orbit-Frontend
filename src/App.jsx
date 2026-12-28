@@ -34,6 +34,8 @@ const Syllabus = lazy(() => import("./pages/Syllabus"));
 const Chapter = lazy(() => import("./pages/Chapter"));
 const Cards = lazy(() => import("./pages/Cards"));
 const CardRound = lazy(() => import("./pages/CardRound"));
+const Lab = lazy(() => import("./pages/Lab"));
+const Experiment = lazy(() => import("./pages/Experiment"));
 const Practice = lazy(() => import("./pages/Practice"));
 const PracticeSet = lazy(() => import("./pages/PracticeSet"));
 const Mistakes = lazy(() => import("./pages/Mistakes"));
@@ -150,6 +152,7 @@ export default function App() {
             <Route path="/syllabus" element={<Syllabus />} />
             <Route path="/syllabus/:chapter" element={<Chapter />} />
             <Route path="/cards" element={<Cards />} />
+            <Route path="/lab" element={<Lab />} />
             <Route path="/practice" element={<Practice />} />
             <Route element={<PrivateRoute />}>
               <Route path="/list" element={<Navigate to="/list/favorites" replace />} />
@@ -166,6 +169,7 @@ export default function App() {
           <Route path="/problems/:id" element={<ProblemDetail />} />
           <Route path="/daily" element={<DailyProblem />} />
           <Route path="/cards/:chapter" element={<CardRound />} />
+          <Route path="/lab/:id" element={<Experiment />} />
 
           <Route path="/contests" element={<ContestList />} />
           <Route path="/contest/:contestId" element={<ContestDetail />} />

@@ -4,6 +4,7 @@ import { BookOpen, ChevronLeft, ChevronRight, FileText, History, MessagesSquare 
 import api from "../api";
 import DiscussionList from "../components/Discussion/DiscussionList";
 import EmptyState from "../components/EmptyState";
+import NewNumbers from "../components/Workspace/NewNumbers";
 import ProblemEditor from "../components/Workspace/ProblemEditor";
 import ProblemHelp from "../components/Workspace/ProblemHelp";
 import ProblemSolutions from "../components/Workspace/ProblemSolutions";
@@ -25,7 +26,7 @@ export default function ProblemDetail() {
   const [searchParams, setSearchParams] = useSearchParams();
   const studyPlanId = searchParams.get("studyPlanId");
   const activeTab = searchParams.get("tab") || "description";
-  const { problem, setProblem, error, answer, setAnswer, msg, submissions, submitting, submit, reveal, startedAt } = useProblem(id);
+  const { problem, setProblem, error, answer, setAnswer, msg, submissions, submitting, submit, reveal, startedAt } = useProblem(id, searchParams.get("numbers"));
   const [neighbors, setNeighbors] = useState({});
 
   useEffect(() => {
@@ -59,7 +60,7 @@ export default function ProblemDetail() {
   const back = studyPlanId ? { to: `/study-plan/${studyPlanId}`, label: "Plan" } : lastPlace();
   const next = !studyPlanId && neighbors.next ? { to: `/problems/${neighbors.next._id}`, label: "Next problem" } : { to: back.to, label: "Back to the list" };
   const patch = (change) => setProblem((p) => ({ ...p, ...change }));
-  const unlocked = Boolean(problem?.solved || problem?.revealed);
+  const unlocked = Boolean(problem?.solutionsOpen || problem?.solved || problem?.revealed);
   const canReveal = Boolean(problem?.attempted && !unlocked);
   const panels = {
     solutions: () => <ProblemSolutions problemId={id} unlocked={unlocked} canReveal={canReveal} onReveal={reveal} onCount={(solutionCount) => patch({ solutionCount })} />,
@@ -95,7 +96,7 @@ export default function ProblemDetail() {
           <Link to="/problems" className="btn btn-primary">All problems</Link>
         </EmptyState>
       ) : (
-        <Workspace key={id} problem={problem} onChange={patch} panel={panels[activeTab]?.()}>
+        <Workspace key={`${id} ${problem?.variant || ""}`} problem={problem} onChange={patch} panel={panels[activeTab]?.()}>
           <ProblemEditor
             problem={problem}
             answer={answer}
@@ -109,6 +110,7 @@ export default function ProblemDetail() {
             onOpenSolutions={() => openTab("solutions")}
           />
           <ProblemHelp problem={problem} onReveal={reveal} onChange={patch} />
+          <NewNumbers problem={problem} plan={studyPlanId} />
         </Workspace>
       )}
     </>

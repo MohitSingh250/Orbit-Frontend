@@ -133,7 +133,7 @@ export default function PracticeSet() {
               <p className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-muted">
                 <span className="font-semibold text-ink">Question {current + 1} of {questions.length}</span>
                 <Level problem={question} />
-                <span>{[question.chapter, TYPE_LABEL[question.inputType], question.exam && [question.exam, question.examYear].filter(Boolean).join(" ")].filter(Boolean).join(", ")}</span>
+                <span>{[question.chapter, TYPE_LABEL[question.inputType], question.variant && "new numbers", question.exam && [question.exam, question.examYear].filter(Boolean).join(" ")].filter(Boolean).join(", ")}</span>
               </p>
               <Markdown className="mb-7 text-[17px] leading-[1.7]">{question.statement}</Markdown>
               <div className={result ? "answers-live" : ""}>

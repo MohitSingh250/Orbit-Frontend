@@ -25,6 +25,8 @@ const ROUND_DAYS = [1, 3, 7, 15, 30];
 const PAGE = 15;
 
 const subjectOf = ({ problem }) => problem.subject || "Unknown";
+/** A problem that is due comes with other numbers if it can, so its old answer does not help. */
+const pathOf = ({ problem, variant }) => `/problems/${problem._id}${variant ? `?numbers=${variant}` : ""}`;
 
 /** Filled bubbles are the rounds already passed. */
 function Rounds({ stage, stages }) {
@@ -39,12 +41,12 @@ function Row({ row, tab }) {
   const { problem } = row;
   return (
     <li>
-      <Link to={`/problems/${problem._id}`} className="group flex flex-wrap sm:flex-nowrap items-center gap-x-5 gap-y-2 px-4 sm:px-5 py-3.5 hover:bg-fill/60 transition-colors">
+      <Link to={pathOf(row)} className="group flex flex-wrap sm:flex-nowrap items-center gap-x-5 gap-y-2 px-4 sm:px-5 py-3.5 hover:bg-fill/60 transition-colors">
         <span className="w-full sm:w-auto sm:flex-1 min-w-0">
           <span className="block font-medium truncate group-hover:text-brand-text transition-colors">{problem.title}</span>
           <span className="mt-0.5 flex items-center gap-2 text-[13px] text-faint">
             <span aria-hidden="true" className="w-1.5 h-1.5 shrink-0 rounded-full" style={{ backgroundColor: subjectStyle(problem.subject).color }} />
-            <span className="truncate">{[subjectName(subjectOf(row)), problem.topics?.[0]].filter(Boolean).join(", ")}</span>
+            <span className="truncate">{[subjectName(subjectOf(row)), problem.topics?.[0], row.variant && "new numbers"].filter(Boolean).join(", ")}</span>
           </span>
         </span>
         <Level problem={problem} className="sm:w-20" />
@@ -123,8 +125,8 @@ export default function Revision() {
   return (
     <Page
       title="Revision" width="medium"
-      description="A problem you get wrong comes back after 1, 3, 7, 15 and 30 days. Answer it correctly each time and it leaves the list."
-      actions={data.due.length > 0 && <Link to={`/problems/${data.due[0].problem._id}`} className="btn btn-primary">Start revision <ArrowRight size={16} /></Link>}
+      description="A problem you get wrong comes back after 1, 3, 7, 15 and 30 days, often with new numbers. Answer it correctly each time and it leaves the list."
+      actions={data.due.length > 0 && <Link to={pathOf(data.due[0])} className="btn btn-primary">Start revision <ArrowRight size={16} /></Link>}
     >
       <RoundPath days={ROUND_DAYS} rows={[...data.due, ...data.upcoming]} round={round} onPick={pickRound} />
       {cards?.due > 0 && (

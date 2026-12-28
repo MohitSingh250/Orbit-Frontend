@@ -12,10 +12,11 @@ const PICTURE = /!\[([^\]]*)\]\((\/figures\/[^)]+)\)/;
 /**
  * The words of a question and its drawing. A drawing that moves takes the place of the still picture in the words, and
  * it shows the answer only while the solution is open, so an old question can be tried again. `writing`
- * opens the rough work, on the drawing or on a sheet of its own.
+ * opens the rough work, on the drawing or on a sheet of its own. The drawings show the original numbers, so a version with
+ * other numbers has none.
  */
 export default function ProblemDescription({ problem, writing, onClose }) {
-  const { code, statement = "", locked, retired, chapter } = problem;
+  const { code, statement = "", locked, retired, chapter, variant } = problem;
 
   if (locked) {
     return (
@@ -28,7 +29,7 @@ export default function ProblemDescription({ problem, writing, onClose }) {
     );
   }
 
-  const moving = Boolean(FIGURES[code]);
+  const moving = Boolean(FIGURES[code] && !variant);
   const [still, alt, src] = (moving && statement.match(PICTURE)) || [];
   return (
     <>
@@ -39,7 +40,7 @@ export default function ProblemDescription({ problem, writing, onClose }) {
         </p>
       )}
       <Markdown className={`mt-5 leading-[1.65] prose-img:my-0 ${moving ? "text-[17px] lg:text-[18px]" : "text-[17px] lg:text-[20px]"}`}>{still ? statement.replace(still, "") : statement}</Markdown>
-      <QuestionSheet id={problem._id} writing={writing} onClose={onClose}>{moving && <QuestionFigure code={code} picture={still && { src, alt }} done={solutionOpen(problem)} tried={problem.tried} />}</QuestionSheet>
+      <QuestionSheet id={variant ? `${problem._id}-${variant}` : problem._id} writing={writing} onClose={onClose}>{moving && <QuestionFigure code={code} picture={still && { src, alt }} done={solutionOpen(problem)} tried={problem.tried} />}</QuestionSheet>
       {!moving && !writing && !PICTURE.test(statement) && <SubjectArt subject={problem.subject} />}
     </>
   );

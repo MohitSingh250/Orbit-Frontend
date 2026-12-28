@@ -5,6 +5,7 @@ import OrbitRing from "../ui/OrbitRing";
 import MarkedSheet from "./MarkedSheet";
 import ResultQuestion from "./ResultQuestion";
 import ScoreLine from "./ScoreLine";
+import Strategy from "./Strategy";
 import { contestColor, minus, percentile, signed } from "../../utils/contest";
 import { shortTime } from "../../utils/day";
 import { lessMotion } from "../../utils/motion";
@@ -93,6 +94,8 @@ export default function ResultView({ result }) {
         <h2 className="mb-5 text-lg">Your answer sheet</h2>
         <MarkedSheet subjects={result.subjects} questions={numbered} onOpen={openQuestion} />
       </section>
+
+      <Strategy result={result} onOpen={openQuestion} />
 
       <section className="pt-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">

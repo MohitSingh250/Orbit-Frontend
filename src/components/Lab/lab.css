@@ -1,0 +1,35 @@
+/* The experiments. On a phone the drawing comes first, then what can be changed, then the graph. */
+.lab-bench { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.lab-side { display: grid; gap: 16px; min-width: 0; }
+@media (min-width: 1024px) {
+  .lab-bench { grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto 1fr; }
+  .lab-side { grid-area: 1 / 2 / span 2 / auto; }
+  .lab-more { grid-area: 2 / 1; }
+}
+
+.lab-stage { --stage: var(--bg-secondary); }
+.lab-values { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 12px 16px; padding: 14px 20px 16px; border-top: 1px solid var(--border-secondary); }
+.lab-values dt { font-size: 13px; line-height: 1.35; color: var(--text-tertiary); }
+.lab-values dd { margin-top: 1px; font-size: 17px; font-weight: 600; }
+.lab-formula { padding: 14px 20px; overflow-x: auto; overflow-y: hidden; }
+.lab-formula .katex-display { margin: 0; text-align: left; }
+.lab-formula .katex-display > .katex { text-align: left; }
+
+.lab-handle { cursor: grab; touch-action: none; }
+.lab-handle:active { cursor: grabbing; }
+.lab-halo { opacity: 0.22; transition: opacity 0.15s, scale 0.15s; animation: lab-call 1.6s ease-out 3; }
+.lab-handle:hover .lab-halo, .lab-handle:active .lab-halo { opacity: 0.38; scale: 1.15; }
+@keyframes lab-call { 50% { opacity: 0.5; scale: 1.35; } }
+
+.lab-tick { flex-shrink: 0; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--border-primary); font-size: 12px; font-weight: 600; color: var(--text-tertiary); }
+.lab-tick[data-done] { border-color: var(--color-success); background-color: var(--color-success); color: var(--bg-secondary); animation: bubble-pop 0.45s var(--ease); }
+.lab-meaning { display: block; margin-top: 3px; text-wrap: pretty; animation: fade-in 0.4s ease backwards; }
+
+/* On a phone the drawing stays in sight while a slider below it is moved. */
+@media (max-width: 1023px) {
+  .lab-values { display: flex; gap: 22px; padding: 10px 16px 12px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+  .lab-values dd { font-size: 16px; }
+}
+@media (max-width: 1023px) and (min-height: 700px) {
+  .lab-bench > .lab-stage:first-child { position: sticky; top: calc(var(--header-h) + 8px); z-index: 5; box-shadow: 0 0 0 10px var(--bg-primary); }
+}

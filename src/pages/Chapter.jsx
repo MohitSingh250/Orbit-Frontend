@@ -3,6 +3,7 @@ import toast from "react-hot-toast";
 import { ArrowRight, Check, ChevronRight, WalletCards } from "lucide-react";
 import api from "../api";
 import EmptyState from "../components/EmptyState";
+import ChapterLab from "../components/Lab/ChapterLab";
 import Markdown from "../components/Markdown";
 import StageSelect from "../components/Syllabus/StageSelect";
 import Bar from "../components/ui/Bar";
@@ -144,7 +145,10 @@ export default function Chapter() {
             />
           ))}
         </div>
-        <FormulaSheet chapter={id} formulas={data.formulas} left={data.formulasLeft} />
+        <div className="min-w-0 space-y-4">
+          <ChapterLab chapter={id} />
+          <FormulaSheet chapter={id} formulas={data.formulas} left={data.formulasLeft} />
+        </div>
       </div>
     </Page>
   );

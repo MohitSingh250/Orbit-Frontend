@@ -2,13 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Search } from "lucide-react";
 import api from "../api";
+import { EXPERIMENTS } from "./Lab/experiments";
 
 const PAGES = [
-  ["Problems", "/problems"], ["Today's problem", "/daily"], ["Syllabus", "/syllabus"], ["Practice sets", "/practice"], ["Revision", "/revision"], ["Formula cards", "/cards"], ["Mistake log", "/mistakes"], ["Contests", "/contests"], ["Leaderboard", "/leaderboard"],
+  ["Problems", "/problems"], ["Today's problem", "/daily"], ["Syllabus", "/syllabus"], ["Practice sets", "/practice"], ["Revision", "/revision"], ["Formula cards", "/cards"], ["Experiments", "/lab"], ["Mistake log", "/mistakes"], ["Contests", "/contests"], ["Leaderboard", "/leaderboard"],
   ["Study plans", "/study-plan"], ["Quests", "/quest"], ["Discuss", "/discuss"], ["My profile", "/dashboard"], ["Progress", "/progress"], ["Notebook", "/notebook"],
   ["My lists", "/list"], ["Study groups", "/groups"], ["Weekly report", "/report"], ["Rank estimator", "/rank-estimator"], ["Invite friends", "/invite"],
   ["Store", "/store"], ["Earn coins", "/earn"], ["Settings", "/settings"],
   ["Help Center", "/help"], ["What's new", "/features"], ["Jobs", "/jobs"], ["Bug Bounty", "/bug-bounty"], ["For students", "/students"],
+  ...EXPERIMENTS.map(({ id, name }) => [`${name}, experiment`, `/lab/${id}`]),
 ].map(([label, to]) => ({ key: to, label, to }));
 
 /** Search for problems and pages from anywhere. Opens with Ctrl+K or Cmd+K. */

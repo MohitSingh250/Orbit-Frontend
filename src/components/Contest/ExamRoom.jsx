@@ -48,20 +48,31 @@ export default function ExamRoom({ contestId, paper, length, onReopen, onFinishe
   const awayTotal = useRef({ ...paper.away });
   const seconds = useRef(pick(questions, "seconds"));
   const watching = useRef({ id: null, since: null }); // the question on the screen, and since when
+  const [startedAt] = useState(() => Date.now() - (new Date(paper.serverNow) - new Date(paper.startedAt)));
+  const visits = useRef([]); // for the replay: what the server does not have yet. The last one is still going on.
 
   const countTime = useCallback(() => {
     const { id, since } = watching.current;
-    if (id && since) seconds.current[id] += (Date.now() - since) / 1000;
-    if (since) watching.current.since = Date.now();
+    if (!since) return;
+    const passed = (Date.now() - since) / 1000;
+    if (id) {
+      seconds.current[id] += passed;
+      visits.current.at(-1).seconds += passed;
+    }
+    watching.current.since = Date.now();
   }, []);
   const timeOf = (id) => Math.round(seconds.current[id]);
+  const watch = useCallback((id) => {
+    watching.current = { id, since: Date.now() };
+    if (id) visits.current.push({ problemId: id, at: (Date.now() - startedAt) / 1000, seconds: 0 });
+  }, [startedAt]);
 
   const onQuestion = useCallback((id) => {
     countTime();
     const before = watching.current.id;
     if (before) unsaved.current[before] = { ...unsaved.current[before] }; // sends its time with the next save
-    watching.current = { id, since: Date.now() };
-  }, [countTime]);
+    watch(id);
+  }, [countTime, watch]);
 
   const save = useCallback(async (heartbeat = false) => {
     const changes = unsaved.current;
@@ -69,12 +80,14 @@ export default function ExamRoom({ contestId, paper, length, onReopen, onFinishe
     countTime();
     const { id } = watching.current;
     const batch = id ? { ...changes, [id]: { ...changes[id] } } : changes;
+    const sent = visits.current.slice(0, -1);
     unsaved.current = {};
     saving.current = true;
     try {
       const { data } = await api.put(`/contests/entries/${entryId}`, {
-        sessionId, away: awayTotal.current, answers: Object.entries(batch).map(([problemId, change]) => ({ problemId, ...change, seconds: timeOf(problemId) })),
+        sessionId, away: awayTotal.current, visits: visits.current, answers: Object.entries(batch).map(([problemId, change]) => ({ problemId, ...change, seconds: timeOf(problemId) })),
       });
+      visits.current = visits.current.filter((visit) => !sent.includes(visit));
       const end = toLocalClock(data);
       if (Math.abs(end - latest.current.endsAt) > 2000) {
         if (end - latest.current.endsAt > 30000) toast("The organisers gave everyone more time.");
@@ -113,7 +126,7 @@ export default function ExamRoom({ contestId, paper, length, onReopen, onFinishe
     try {
       const now = latest.current;
       await api.post(`/contests/entries/${entryId}/submit`, {
-        sessionId, away: awayTotal.current,
+        sessionId, away: awayTotal.current, visits: visits.current,
         answers: Object.keys(now.answers).map((problemId) => ({ problemId, answer: now.answers[problemId], marked: Boolean(now.marked[problemId]), seconds: timeOf(problemId) })),
       });
       sessionStorage.removeItem(backupKey);
@@ -146,7 +159,7 @@ export default function ExamRoom({ contestId, paper, length, onReopen, onFinishe
         left = Date.now();
         save();
       } else {
-        watching.current.since = Date.now();
+        if (left) watch(watching.current.id);
         if (left && !virtual) {
           const total = awayTotal.current;
           awayTotal.current = { count: total.count + 1, seconds: Math.round(total.seconds + (Date.now() - left) / 1000) };
@@ -162,7 +175,7 @@ export default function ExamRoom({ contestId, paper, length, onReopen, onFinishe
       clearTimeout(saveTimer.current);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [closed, countTime, save, virtual]);
+  }, [closed, countTime, save, virtual, watch]);
 
   // Hands the paper in when the time is up. Without a connection the answers saved so far count.
   useEffect(() => {

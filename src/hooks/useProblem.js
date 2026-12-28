@@ -10,8 +10,11 @@ const successText = (data) => {
   return percent > 0 ? `Correct! Faster than ${percent}% of students.` : "Correct!";
 };
 
-/** Loads one problem with the user's submissions, submits answers to it and can reveal its answer. */
-export default function useProblem(id) {
+/**
+ * Loads one problem with the user's submissions, submits answers to it and can reveal its answer. With `numbers` it is that
+ * version of the question, which has other numbers.
+ */
+export default function useProblem(id, numbers) {
   const { user } = useContext(AuthContext);
   const userId = user?._id;
   const requireLogin = useLoginGuard();
@@ -41,7 +44,7 @@ export default function useProblem(id) {
     setMsg(null);
     setSubmissions([]);
     api
-      .get(`/problems/${id}`)
+      .get(`/problems/${id}`, { params: { numbers: numbers || undefined } })
       .then((res) => {
         if (!current) return;
         setProblem(res.data);
@@ -52,7 +55,7 @@ export default function useProblem(id) {
     return () => {
       current = false;
     };
-  }, [id, loadSubmissions]);
+  }, [id, numbers, loadSubmissions]);
 
   /** Resolves to the server's answer, or null when nothing was submitted. */
   const submit = async () => {
@@ -66,6 +69,7 @@ export default function useProblem(id) {
     try {
       const { data } = await api.post("/submissions", {
         problemId: id,
+        variant: problem.variant,
         answer,
         timeTakenMs: Date.now() - startedAt,
       });
@@ -96,7 +100,7 @@ export default function useProblem(id) {
     const sure = await confirmAction({ title: "Show the answer and solution?", text: "If this is today's problem, it will not earn coins afterwards.", action: "Show the answer" });
     if (!sure) return;
     try {
-      const { data } = await api.post(`/problems/${id}/reveal`);
+      const { data } = await api.post(`/problems/${id}/reveal`, { variant: problem.variant });
       setProblem((p) => ({ ...p, ...data, revealed: true, solutionOpen: true }));
     } catch (err) {
       setMsg({ type: "error", text: errorMessage(err, "Could not show the solution") });

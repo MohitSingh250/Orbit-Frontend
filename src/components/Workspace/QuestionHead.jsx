@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { PenLine } from "lucide-react";
+import { PenLine, Shuffle } from "lucide-react";
 import Level from "../ui/Level";
 import StatusRing from "../ui/StatusRing";
 
@@ -19,6 +19,7 @@ export default function QuestionHead({ problem, writing, onWrite }) {
               {[exam, examYear].filter(Boolean).join(" ")}{examSession && `, ${examSession}`}
             </Link>
           )}
+          {problem.variant && <span className="question-fact !text-brand-text"><Shuffle size={14} /> New numbers</span>}
           {problem.solved && <span className="question-fact !text-success"><StatusRing status="solved" size={15} /> Solved</span>}
         </div>
         {onWrite && <button type="button" onClick={onWrite} aria-pressed={writing} aria-label="Rough work" title={writing ? "Close the rough work" : "Rough work"} className="icon-btn icon-btn-outline aria-pressed:!bg-brand aria-pressed:!border-brand aria-pressed:!text-brand-ink"><PenLine size={17} /></button>}

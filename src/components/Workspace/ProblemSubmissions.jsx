@@ -29,6 +29,7 @@ export default function ProblemSubmissions({ problem, submissions }) {
           <li key={s._id} className="py-4">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span className={`flex items-center gap-2 text-sm font-semibold ${color}`}><Icon size={17} /> {label}</span>
+              {s.variant && <span className="tag">New numbers</span>}
               {s.contestId && <span className="tag">{s.isVirtual ? "Virtual contest" : "Contest"}</span>}
               <span className="ml-auto text-[13px] text-faint">{dateTime(s.createdAt)}</span>
             </div>

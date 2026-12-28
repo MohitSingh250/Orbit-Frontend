@@ -57,6 +57,7 @@ VITE_GOOGLE_CLIENT_ID=your-google-client-id
 | `/contests` | Contest List | Upcoming and past contests |
 | `/contest/:contestId` | Contest Detail | Contest info & registration |
 | `/contest/:contestId/arena` | Contest Arena | Live contest environment (Protected) |
+| `/contest/:contestId/result` | Contest Result | Score, solutions, and a replay of how the paper was sat (Protected) |
 | `/list/:listId?` | My Lists | Custom problem collections & favorites |
 | `/notebook` | Notebook | Personal notes on problems |
 | `/progress` | Progress | Detailed analytics and solve statistics |
@@ -70,6 +71,7 @@ VITE_GOOGLE_CLIENT_ID=your-google-client-id
 | `/study-plan` | Study Plan | Curated study tracks |
 | `/syllabus` | Syllabus | The learning path, every JEE chapter, how often it is asked, and your progress |
 | `/syllabus/:chapter` | Chapter | Its six levels, what to study first, and a formula sheet |
+| `/lab`, `/lab/:id` | Experiments | Sixteen movable experiments with three goals each |
 | `/practice`, `/practice/:id` | Practice Sets | Short sets from chosen chapters, weak chapters or mistakes |
 | `/mistakes` | Mistake Log | Every wrong answer and the reason for it (Protected) |
 | `/rank-estimator` | Rank Estimator | Marks to percentile and rank, from JEE Main 2026 estimates |
@@ -88,6 +90,9 @@ VITE_GOOGLE_CLIENT_ID=your-google-client-id
 - **Daily Problem Feed**: Fresh physics challenges every day.
 - **Interactive Problem Solving**: LaTeX support for equations, markdown descriptions.
 - **Contest System**: Real-time contests with live leaderboards and auto-scheduling.
+- **Exam Replay**: After a contest, the paper minute by minute, where time and marks went, and a better order for the next one.
+- **New Numbers**: The same question with other values (`/problems/:id?numbers=3`), also used by revision and practice sets.
+- **Experiments**: Drawings to drag in `src/components/Lab`. `science.js` holds the laws, `parts.jsx` the shared bench, `experiments.js` the list. A new one needs its own file, a row in `experiments.js` and `scenes.js`, and a picture in `Sketch.jsx`.
 - **Custom Lists**: Create, manage, and fork problem collections (LeetCode-style).
 - **Notebook**: Save and manage personal notes for any problem.
 - **Progress Analytics**: Deep dive into your solve stats, difficulty breakdown, and ranking.

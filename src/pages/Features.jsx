@@ -1,9 +1,12 @@
 import { Link } from "react-router-dom";
-import { Activity, ArrowRight, BookOpenCheck, CalendarRange, CircleX, FileText, Gauge, Gift, Lightbulb, ListChecks, RotateCcw, Search, Trophy, Users, WalletCards } from "lucide-react";
+import { Activity, ArrowRight, Beaker, BookOpenCheck, CalendarRange, CircleX, FileText, Gauge, Gift, Lightbulb, ListChecks, Rewind, RotateCcw, Search, Shuffle, Trophy, Users, WalletCards } from "lucide-react";
 import OrbitArt from "../components/ui/OrbitArt";
 import Page from "../components/ui/Page";
 
 const FEATURES = [
+  [Beaker, "Experiments", "Sixteen drawings that you can move, from a thrown ball to a pH curve, with the numbers, the graph and the formula beside them.", "/lab", "Try one"],
+  [Shuffle, "Same question, new numbers", "Try a number question again with other values. The method stays, the answer changes. Revision uses it too.", "/problems", "Open a question"],
+  [Rewind, "Exam strategy replay", "After a contest, watch your paper minute by minute, see where time and marks went, and get a better order for the next one.", "/contests", "See contests"],
   [WalletCards, "Formula cards", "A deck for every chapter. Say the formula, turn the card, and each one comes back just before you would forget it.", "/cards", "Open the cards"],
   [BookOpenCheck, "Syllabus tracker", "Every JEE chapter with how often it is asked. Mark what you have finished, see how much of the paper you are ready for, and what to study next.", "/syllabus", "Open the syllabus"],
   [ListChecks, "Practice sets", "5 to 30 questions from the chapters you choose, with the solution right after each answer. It can also pick your weak chapters for you.", "/practice", "Start a set"],

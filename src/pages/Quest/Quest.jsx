@@ -1,79 +1,75 @@
 import { useContext, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { ArrowRight, Check } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
+import { Star } from "lucide-react";
 import api from "../../api";
 import EmptyState from "../../components/EmptyState";
-import Bar from "../../components/ui/Bar";
-import OrbitArt from "../../components/ui/OrbitArt";
+import WorldPicker from "../../components/Quest/WorldPicker";
+import WorldStage from "../../components/Quest/WorldStage";
+import Count from "../../components/ui/Count";
 import Page from "../../components/ui/Page";
-import { CardsSkeleton } from "../../components/ui/Skeleton";
+import Skeleton from "../../components/ui/Skeleton";
 import { AuthContext } from "../../context/AuthContext";
-import { plural } from "../../utils/format";
-import { subjectStyle } from "../../utils/subjects";
+import { NO_PROGRESS, standing } from "../../utils/quests";
+import { byWorld } from "../../utils/worlds";
 
-const GRID = "grid gap-4 sm:grid-cols-2";
-const levelCount = (quest) => quest.sections?.reduce((sum, section) => sum + section.nodes.length, 0) || quest.totalLevels;
+const PANEL = "quest-world";
+const lastPlayed = (rows) => rows.filter((row) => row.done && row.next).sort((a, b) => new Date(b.playedAt || 0) - new Date(a.playedAt || 0))[0];
 
 export default function Quest() {
   const { user } = useContext(AuthContext);
   const userId = user?._id;
+  const [params, setParams] = useSearchParams();
   const [quests, setQuests] = useState([]);
-  const [doneIn, setDoneIn] = useState({}); // Quest id -> finished levels
+  const [progress, setProgress] = useState({}); // Quest id -> progress
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    api.get("/quests")
-      .then((res) => setQuests(res.data))
-      .catch((err) => {
-        console.error(err);
-        setFailed(true);
-      })
-      .finally(() => setLoading(false));
-  }, []);
-
-  useEffect(() => {
-    if (!userId) return undefined;
     let current = true;
-    for (const { _id } of quests) {
-      api.get(`/quests/progress/${_id}`)
-        .then(({ data }) => current && setDoneIn((all) => ({ ...all, [_id]: data.completedNodes.length })))
-        .catch((err) => console.error("Could not load the quest progress:", err));
-    }
+    (async () => {
+      try {
+        const { data } = await api.get("/quests");
+        // All progress first, so the page opens at the quest that was played last. A failed one counts as not started.
+        const all = userId ? await Promise.all(data.map(({ _id }) => api.get(`/quests/progress/${_id}`).catch((err) => console.error("Could not load the quest progress:", err)))) : [];
+        if (!current) return;
+        setProgress(Object.fromEntries(data.map(({ _id }, i) => [_id, all[i]?.data || NO_PROGRESS])));
+        setQuests(data);
+      } catch (err) {
+        console.error(err);
+        if (current) setFailed(true);
+      } finally {
+        if (current) setLoading(false);
+      }
+    })();
     return () => {
       current = false;
     };
-  }, [quests, userId]);
+  }, [userId]);
+
+  const rows = quests.filter((quest) => quest.sections?.length).sort(byWorld).map((quest) => {
+    const own = progress[quest._id];
+    return { quest, ...standing(quest, own), stars: own?.stars || 0, playedAt: own?.updatedAt };
+  });
+  const row = rows.find(({ quest }) => quest._id === params.get("world")) || lastPlayed(rows) || rows[0];
+  const choose = (id) => setParams({ world: id }, { replace: true, preventScrollReset: true });
+  const step = (by) => choose(rows[(rows.indexOf(row) + by + rows.length) % rows.length].quest._id);
+  const stars = rows.reduce((sum, r) => sum + r.stars, 0);
 
   return (
-    <Page title="Quests" description="Short levels of a few problems each. Finish one to open the next, and collect stars from the chests on the way.">
-      {loading && <CardsSkeleton cards={4} className={GRID} height="h-[168px]" />}
-      {!loading && quests.length === 0 && (
+    <Page
+      title="Quests" description="Choose a world and light it up, one level at a time."
+      actions={stars > 0 && <span className="inline-flex items-center gap-1.5 font-semibold"><Star size={17} className="fill-current text-(--gold)" /> <Count value={stars} /> {stars === 1 ? "star" : "stars"}</span>}
+    >
+      {loading && <div role="status"><span className="sr-only">Loading</span><Skeleton className="h-[640px] lg:h-[540px] !rounded-card" /></div>}
+      {!loading && !row && (
         <EmptyState compact title={failed ? "Could not load quests" : "No quests yet"} text={failed ? "Refresh the page to try again." : "New quests appear here."} />
       )}
-      {!loading && quests.length > 0 && (
-        <div className={`stagger ${GRID}`}>
-          {quests.map((quest, i) => {
-            const { color, Icon } = subjectStyle(quest.category);
-            const levels = levelCount(quest);
-            const done = doneIn[quest._id] || 0;
-            const finished = done > 0 && done >= levels;
-            return (
-              <Link key={quest._id} to={`/quest/${quest._id}`} className="group card card-link relative overflow-hidden min-h-[168px] p-5 flex flex-col">
-                <OrbitArt color={color} seed={i} />
-                <Icon size={22} style={{ color }} aria-hidden="true" />
-                <h2 className="relative mt-4 pr-16 text-lg leading-snug">{quest.title}</h2>
-                {quest.description && <p className="relative mt-1 pr-10 text-sm text-muted line-clamp-2">{quest.description}</p>}
-                <span className="relative mt-auto pt-4 flex items-center justify-between text-sm">
-                  {finished
-                    ? <span className="inline-flex items-center gap-1.5 font-medium text-success"><Check size={15} strokeWidth={3} /> Finished</span>
-                    : <span className="text-faint">{done > 0 ? `${done} of ${plural(levels, "level")}` : plural(levels, "level")}</span>}
-                  <span className="inline-flex items-center gap-1.5 font-semibold">{done > 0 && !finished ? "Continue" : "Open"} <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" /></span>
-                </span>
-                {done > 0 && <Bar value={done / levels} color="var(--color-success)" label={`${done} of ${levels} levels done`} className="mt-3" />}
-              </Link>
-            );
-          })}
+      {!loading && row && (
+        <div className="worlds card">
+          <div className="worlds-inner">
+            <WorldPicker rows={rows} chosen={row.quest._id} onChoose={choose} panel={PANEL} />
+            <WorldStage id={PANEL} row={row} onStep={step} />
+          </div>
         </div>
       )}
     </Page>

@@ -814,6 +814,50 @@ button:not(:disabled):is(:hover, :focus-visible) .medal-shine { transform: trans
 .rating-light { animation: appear 0.3s var(--ease) backwards; }
 .planet-call { animation: ring-out 2.4s ease-out infinite; }
 
+/* The quests: the chosen world with its words beside it, and all worlds in a row. The row is above on narrow screens and below on wide ones. */
+.worlds { container-type: inline-size; overflow: hidden; }
+.worlds-inner { display: flex; flex-direction: column; }
+.world-stage { position: relative; }
+.world-canvas { position: relative; width: 100%; height: 224px; }
+.world-words { position: relative; display: flex; flex-direction: column; padding: 0 18px 20px; }
+.world-facts, .world-regions { order: 1; } /* On phones the button comes first */
+.world-facts { margin-top: 18px; }
+.world-regions { margin-top: 12px; }
+.world-picker { position: relative; display: flex; overflow-x: auto; border-bottom: 1px solid var(--border-secondary); }
+.world-tab {
+  position: relative;
+  flex: 1 0 104px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 8px;
+  text-align: center;
+  color: var(--text-secondary);
+  transition: background-color 0.18s, color 0.18s;
+}
+.world-tab:hover, .world-tab[aria-selected="true"] { color: var(--text-primary); }
+.world-tab[aria-selected="true"] { background-color: var(--bg-tertiary); }
+.world-tab:focus-visible { outline-offset: -3px; }
+.world-note { justify-content: center; }
+.world-tab canvas { transition: scale 0.3s var(--ease); }
+.world-tab:hover canvas { scale: 1.1; }
+@container (min-width: 700px) {
+  .world-stage { min-height: clamp(412px, 100dvh - 400px, 500px); display: grid; align-items: center; }
+  .world-canvas { position: absolute; inset: 0 0 0 auto; width: 53%; height: 100%; }
+  .world-words { width: 47%; padding: 30px 0 30px 32px; }
+  .world-facts, .world-regions { order: 0; }
+  .world-facts { margin-top: 12px; }
+  .world-regions { margin-top: 20px; }
+}
+@container (min-width: 960px) {
+  .world-canvas { width: 58%; }
+  .world-picker { order: 1; border-top: 1px solid var(--border-secondary); border-bottom: 0; }
+  .world-tab { flex: 1 1 0; min-width: 0; flex-direction: row; padding: 14px 12px; text-align: left; }
+  .world-note { justify-content: flex-start; }
+  .world-tab + .world-tab { border-left: 1px solid var(--border-secondary); }
+}
+
 /* Light and dark fade into each other. */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.3s; }
 

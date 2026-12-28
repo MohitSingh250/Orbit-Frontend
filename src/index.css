@@ -1295,6 +1295,10 @@ button.set-stop:hover { border-color: var(--text-tertiary); }
 .order-way > li[aria-current] { font-weight: 600; color: var(--text-primary); }
 .order-way > li[aria-current] > span { border-color: var(--brand-orange); box-shadow: inset 0 0 0 3px var(--bg-secondary); background-color: var(--brand-orange); }
 
+/* The planet that left the page that does not exist */
+.lost-planet { offset-path: path("M251 51C284 18 330 6 392 14"); offset-distance: 100%; animation: lost 2.6s var(--ease); }
+@keyframes lost { from { offset-distance: 0%; } }
+
 /* Light and dark fade into each other. */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.3s; }
 

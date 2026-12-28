@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import EmptyState from "../EmptyState";
 import Count from "../ui/Count";
-import { plural, shortDate } from "../../utils/format";
+import { plural } from "../../utils/format";
+import FlightNote from "./FlightNote";
 import FlightPath from "./FlightPath";
 import RatingDistribution from "./RatingDistribution";
 
@@ -25,7 +26,6 @@ export default function ContestCard({ data }) {
   }
 
   const at = chosen === null ? null : history[chosen];
-  const change = at && chosen > 0 ? at.rating - history[chosen - 1].rating : null;
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_212px] gap-x-6 gap-y-5">
@@ -37,16 +37,7 @@ export default function ContestCard({ data }) {
           <Fact label="Attended">{attended}</Fact>
         </dl>
         <div className="mt-1"><FlightPath history={history} chosen={chosen} onChoose={setChosen} /></div>
-        <p className="mt-2 flex items-baseline justify-between gap-3 text-xs text-faint">
-          {at ? (
-            <>
-              <span className="truncate"><b className="font-semibold text-ink">{at.title}</b>, {shortDate(at.date)}</span>
-              <span className="shrink-0">{at.rank ? `Rank ${at.rank.toLocaleString("en-IN")}` : ""}{change !== null && <b className={`ml-2 font-semibold ${change < 0 ? "text-danger" : "text-success"}`}>{change < 0 ? "−" : "+"}{Math.abs(change)}</b>}</span>
-            </>
-          ) : (
-            <><span>{shortDate(history[0].date)}</span>{history.length > 1 && <span>{shortDate(history.at(-1).date)}</span>}</>
-          )}
-        </p>
+        <FlightNote history={history} chosen={chosen} />
       </div>
       <div className="max-sm:pt-5 max-sm:border-t sm:pl-6 sm:border-l border-line-soft" aria-label={topPercent === null ? undefined : `Top ${topPercent}% of ${plural(ratedUsers, "rated player")}`}>
         <RatingDistribution rating={rating} topPercent={topPercent} players={ratedUsers} buckets={ratingDistribution} />

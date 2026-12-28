@@ -858,6 +858,76 @@ button:not(:disabled):is(:hover, :focus-visible) .medal-shine { transform: trans
   .world-tab + .world-tab { border-left: 1px solid var(--border-secondary); }
 }
 
+/* The map of one quest. `--quest` is the colour of its subject. Planets are levels, turned squares are chests. */
+.quest-map { position: relative; overflow: hidden; padding: 26px 18px 10px; }
+.quest-sky { position: absolute; inset: -16px; width: calc(100% + 32px); height: calc(100% + 32px); fill: var(--text-tertiary); opacity: 0.38; pointer-events: none; }
+.quest-sky g { transform: translate(calc(var(--sky-x, 0px) * 0.4), calc(var(--sky-y, 0px) * 0.4)); transition: transform 0.5s ease-out; }
+.quest-sky g + g { transform: translate(var(--sky-x, 0px), var(--sky-y, 0px)); }
+.stop { position: absolute; z-index: 1; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; animation: appear 0.45s var(--ease) backwards; }
+.stop-body { position: relative; display: grid; place-items: center; width: 60px; height: 60px; transition: scale 0.25s var(--ease); }
+.stop:hover .stop-body, .stop:focus-visible .stop-body { scale: 1.1; }
+.stop:active .stop-body { scale: 0.96; }
+.stop-planet {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background-color: var(--bg-tertiary);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-tertiary);
+}
+[data-state="open"] > .stop-body .stop-planet, .stop-problem[data-state="open"] { background-color: var(--brand-orange); color: var(--brand-ink); }
+[data-state="open"] > .stop-body::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  border: 2px solid var(--brand-orange);
+  animation: ring-out 2.4s ease-out infinite;
+}
+[data-state="done"] > .stop-body .stop-planet, .stop-problem[data-state="done"] {
+  background: radial-gradient(circle at 32% 26%, color-mix(in srgb, var(--quest) 72%, #fff), var(--quest) 48%, color-mix(in srgb, var(--quest) 78%, #000));
+  color: var(--text-inverse);
+}
+.stop-problem { width: 46px; height: 46px; font-size: 16px; transition: scale 0.2s var(--ease), box-shadow 0.2s; }
+.stop-problem[data-state="ready"] { color: var(--text-primary); }
+.stop-problem:hover { scale: 1.12; }
+.stop-gift {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  rotate: 45deg;
+  border: 1.5px solid color-mix(in srgb, var(--gold) 55%, var(--bg-secondary));
+  border-radius: 11px;
+  background-color: var(--bg-secondary);
+  color: var(--gold);
+}
+[data-state="open"] > .stop-body .stop-gift { background-color: var(--gold); border-color: var(--gold); color: var(--gold-ink); animation: gift-call 2.6s ease-in-out infinite; }
+[data-state="done"] > .stop-body .stop-gift { background-color: color-mix(in srgb, var(--gold) 20%, var(--bg-secondary)); border-color: var(--gold); }
+@keyframes gift-call { 0%, 62%, 100% { rotate: 45deg; } 68%, 80% { rotate: 36deg; } 74%, 86% { rotate: 54deg; } }
+.stop-words {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  width: var(--wide);
+  margin-left: calc(var(--wide) / -2);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+}
+.stop-words > span { width: fit-content; margin-inline: auto; background-color: var(--bg-secondary); } /* The way ends beside the words, not under them */
+[data-state="locked"] > .stop-words { font-weight: 500; color: var(--text-tertiary); }
+@media (max-width: 639px) { .quest-map { padding-inline: 8px; } .stop-words { font-size: 12px; } }
+.ship-fire { transform-origin: -11px 0; scale: var(--fire, 0.4) 1; animation: ship-fire 0.16s ease-in-out infinite alternate; }
+@keyframes ship-fire { to { opacity: 0.55; } }
+
 /* Light and dark fade into each other. */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.3s; }
 

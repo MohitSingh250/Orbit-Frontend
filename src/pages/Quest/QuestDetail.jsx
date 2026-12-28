@@ -5,16 +5,19 @@ import toast from "react-hot-toast";
 import api from "../../api";
 import { AuthContext } from "../../context/AuthContext";
 import EmptyState from "../../components/EmptyState";
+import QuestMap from "../../components/Quest/QuestMap";
 import QuestModal from "../../components/Quest/QuestModal";
-import QuestPath from "../../components/Quest/QuestPath";
+import World from "../../components/Quest/World";
+import BackLink from "../../components/ui/BackLink";
 import Count from "../../components/ui/Count";
-import OrbitRing from "../../components/ui/OrbitRing";
+import Bar from "../../components/ui/Bar";
 import Page from "../../components/ui/Page";
 import { PageSkeleton } from "../../components/ui/Skeleton";
 import useLoginGuard from "../../hooks/useLoginGuard";
 import { errorMessage } from "../../utils/errors";
-
-const NO_PROGRESS = { completedNodes: [], solvedProblems: [], activeNode: null, stars: 0, chestsOpened: [] };
+import { isGift, levelTitle, NO_PROGRESS, standing } from "../../utils/quests";
+import { subjectStyle } from "../../utils/subjects";
+import { worldOf } from "../../utils/worlds";
 
 export default function QuestDetail() {
   const { id } = useParams();
@@ -53,13 +56,9 @@ export default function QuestDetail() {
   }
   if (!quest) return <PageSkeleton />;
 
-  const allNodes = quest.sections.flatMap((section) => section.nodes);
-  const nextNode = allNodes.find((node) => !progress.completedNodes.includes(node.id));
-
-  const getNodeStatus = (nodeId) => {
-    if (progress.completedNodes.includes(nodeId)) return "completed";
-    return nextNode?.id === nodeId ? "active" : "locked";
-  };
+  const row = standing(quest, progress);
+  const { levels, done, next } = row;
+  const { color, Icon } = subjectStyle(quest.category);
 
   const openReward = async (node) => {
     if (opening) return;
@@ -75,13 +74,13 @@ export default function QuestDetail() {
     }
   };
 
-  const handleNodeClick = (node) => {
-    const status = getNodeStatus(node.id);
-    if (status === "locked") return toast("Finish the earlier levels first");
+  const openLevel = (level) => {
+    const finished = row.isDone(level);
+    if (!finished && level !== next) return toast("Finish the earlier levels first");
     if (!requireLogin("Sign in to start this quest")) return;
-    if (node.type === "node") return setSelectedNode(node);
-    if (status === "completed") return toast("You have already opened this");
-    openReward(node);
+    if (!isGift(level)) return setSelectedNode(level);
+    if (finished) return toast("You have already opened this");
+    openReward(level);
   };
 
   const openProblem = (index) => {
@@ -90,42 +89,39 @@ export default function QuestDetail() {
     navigate(`/quest/problem/${target}?questId=${id}&nodeId=${selectedNode.id}`);
   };
 
-  const done = progress.completedNodes.length;
   const levelProblems = selectedNode?.problemIds || [];
 
   return (
-    <Page
-      title={quest.title} description={quest.description} back={["All quests", "/quest"]}
-      actions={(
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-          <span title="Stars" className="flex items-center gap-1.5 font-semibold tabular-nums"><Star size={17} className="text-medium fill-current" /> <span><Count value={progress.stars} /> {progress.stars === 1 ? "star" : "stars"}</span></span>
-          <span className="flex items-center gap-3">
-            <OrbitRing value={done / allNodes.length} size={44} color="var(--color-success)" label={`${done} of ${allNodes.length} levels done`} />
-            <span className="text-sm leading-tight text-muted"><b className="block text-base leading-tight text-ink tabular-nums">{done} of {allNodes.length}</b> levels</span>
-          </span>
-          {nextNode && (
-            <button type="button" onClick={() => handleNodeClick(nextNode)} disabled={opening} className="btn btn-primary">
-              {nextNode.type === "node" ? <>{done ? "Continue" : "Start"} <ArrowRight size={16} /></> : <><Gift size={16} /> Open the {nextNode.type === "chest" ? "chest" : "mystery"}</>}
+    <Page>
+      <BackLink to={`/quest?world=${id}`}>All quests</BackLink>
+      <header className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-4">
+        <World kind={worldOf(quest)} color={color} share={row.share} count={520} className="w-[84px] h-[84px] sm:w-[124px] sm:h-[124px] shrink-0 -my-1.5 -ml-1.5" />
+        <div className="flex-1 min-w-[190px]">
+          <h1 className="flex items-center gap-2.5 text-[24px] sm:text-[32px] leading-[1.12]">{quest.title} <Icon size={20} aria-hidden="true" className="shrink-0" style={{ color }} /></h1>
+          {quest.description && <p className="mt-1.5 max-w-[56ch] text-sm sm:text-[15px] text-muted text-pretty">{quest.description}</p>}
+        </div>
+        <div className="max-sm:w-full flex items-center gap-x-6">
+          <div className="max-sm:flex-1 sm:w-[168px] text-sm">
+            <p className="mb-2 flex items-center justify-between gap-3">
+              <span className="text-muted"><b className="font-semibold text-ink">{done} of {levels.length}</b> levels</span>
+              <span title={progress.stars === 1 ? "1 star" : `${progress.stars} stars`} className="flex items-center gap-1.5 font-semibold"><Star size={15} aria-label="Stars" className="fill-current text-(--gold)" /> <Count value={progress.stars} /></span>
+            </p>
+            <Bar value={row.share} color={color} label={`${done} of ${levels.length} levels done`} />
+          </div>
+          {next && (
+            <button type="button" onClick={() => openLevel(next)} disabled={opening} className="btn btn-primary min-h-[44px]">
+              {isGift(next) ? <><Gift size={16} /> Open the {next.type === "chest" ? "chest" : "mystery"}</> : <>{done ? "Continue" : "Start"} <ArrowRight size={16} /></>}
             </button>
           )}
         </div>
-      )}
-    >
-      <div className="card py-8 sm:py-12 px-2 overflow-hidden">
-        {quest.sections.map((section) => (
-          <section key={section.id} className="mb-8 last:mb-0">
-            <h2 className="mb-6 text-center text-base text-muted">
-              {section.title} <span className="ml-1.5 text-sm font-medium text-faint">{section.nodes.filter((node) => progress.completedNodes.includes(node.id)).length} of {section.nodes.length}</span>
-            </h2>
-            <QuestPath nodes={section.nodes} statusOf={getNodeStatus} onOpen={handleNodeClick} />
-          </section>
-        ))}
-        {!nextNode && <p className="mt-6 text-center font-semibold text-success">Quest complete. Well done!</p>}
-      </div>
+      </header>
+
+      <QuestMap key={id} quest={quest} row={row} solvedProblems={progress.solvedProblems} color={color} onOpen={openLevel} />
+      {!next && <p className="mt-6 text-center font-semibold text-success">Quest complete. Well done!</p>}
 
       <QuestModal
         isOpen={selectedNode !== null}
-        title={selectedNode?.title}
+        title={selectedNode && levelTitle(selectedNode)}
         problems={levelProblems.map((pid) => progress.solvedProblems.includes(pid))}
         onClose={() => setSelectedNode(null)}
         onOpen={openProblem}

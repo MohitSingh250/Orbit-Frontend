@@ -5,24 +5,31 @@ import api from "../api";
 import Avatar from "../components/Avatar";
 import EmptyState from "../components/EmptyState";
 import GroupForm from "../components/Groups/GroupForm";
-import Bar from "../components/ui/Bar";
+import GroupRace from "../components/Groups/GroupRace";
+import OrbitRing from "../components/ui/OrbitRing";
 import Page from "../components/ui/Page";
 import { CardsSkeleton } from "../components/ui/Skeleton";
 import useLoaded from "../hooks/useLoaded";
 import { plural } from "../utils/format";
 
-function GroupCard({ group }) {
+// The picture for someone without a group: five runners without names
+const RUNNERS = [26, 30, 11, 19, 7].map((solved, i) => ({ _id: i, solved, me: i === 0 }));
+
+function GroupCard({ group: { _id, name, members, top, solved, weeklyGoal, rank } }) {
   return (
-    <Link to={`/groups/${group._id}`} className="card card-link p-5 sm:p-6">
-      <span className="flex items-start justify-between gap-4">
-        <span className="min-w-0"><span className="block text-lg font-semibold leading-snug break-words">{group.name}</span><span className="block text-sm text-muted">{plural(group.members, "member")}</span></span>
-        <span className="flex -space-x-2 shrink-0">{group.top.map((m) => <Avatar key={m.username} src={m.avatar} alt="" title={m.username} className="w-8 h-8 rounded-full object-cover border-2 border-surface" />)}</span>
+    <Link to={`/groups/${_id}`} className="card card-link group flex items-center gap-5 p-5">
+      <OrbitRing value={solved / weeklyGoal} size={76} stroke={4.5} color={solved >= weeklyGoal ? "var(--color-success)" : undefined} label={`${solved} of ${weeklyGoal} this week`}>
+        <b className="block text-xl leading-none font-bold tabular-nums">{solved}</b><span className="text-xs text-faint tabular-nums">of {weeklyGoal}</span>
+      </OrbitRing>
+      <span className="flex-1 min-w-0">
+        <span className="block text-lg font-semibold leading-snug break-words line-clamp-2">{name}</span>
+        <span className="block text-sm text-muted">{solved > 0 ? `You are number ${rank} this week` : "Solve one to join the race"}</span>
+        <span className="mt-2 flex items-center gap-2 text-[13px] text-faint">
+          <span className="flex -space-x-1.5">{top.map((m) => <Avatar key={m.username} src={m.avatar} alt="" title={m.username} className="w-6 h-6 rounded-full object-cover border-2 border-surface" />)}</span>
+          {plural(members, "member")}
+        </span>
       </span>
-      <span className="mt-6 mb-2 flex items-baseline justify-between gap-3 text-sm">
-        <span className="text-muted"><b className="font-semibold text-ink tabular-nums">{group.solved}</b> of {group.weeklyGoal} this week</span>
-        <span className="flex items-center gap-1 font-medium">{group.solved > 0 ? `You are number ${group.rank}` : "Open"} <ChevronRight size={16} className="text-faint" /></span>
-      </span>
-      <Bar value={group.solved / group.weeklyGoal} color={group.solved >= group.weeklyGoal ? "var(--color-success)" : undefined} />
+      <ChevronRight size={18} className="shrink-0 text-faint transition-transform group-hover:translate-x-0.5" />
     </Link>
   );
 }
@@ -43,19 +50,35 @@ export default function Groups() {
     const typed = code.trim().split("/").filter(Boolean).pop();
     if (typed) navigate(`/join/${encodeURIComponent(typed)}`);
   };
+  const joinForm = (
+    <form onSubmit={join} className="flex flex-wrap items-end gap-2">
+      <label className="flex-1 min-w-[180px] max-w-[320px]"><span className="label">Got a link or a code from a friend?</span><input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Paste it here" autoComplete="off" className="input" /></label>
+      <button disabled={!code.trim()} className="btn btn-secondary min-h-[40px]">Join</button>
+    </form>
+  );
   const newButton = <button type="button" onClick={() => setCreating(true)} className="btn btn-primary"><Plus size={17} /> New group</button>;
 
   if (error) return <EmptyState title="Your groups did not load" text={error} />;
   return (
     <Page title="Study groups" description="Practise with friends. Everyone sees who solved how many new problems this week, and it starts again on Monday." actions={groups?.length > 0 && newButton}>
       {!groups && <CardsSkeleton cards={2} className="grid grid-cols-1 gap-4 sm:grid-cols-2" />}
-      {groups?.length === 0 && <div className="card"><EmptyState compact title="You are not in a group yet" text="Make one, then send the link to your friends from school, coaching or the hostel.">{newButton}</EmptyState></div>}
-      {groups?.length > 0 && <div className="stagger grid grid-cols-1 gap-4 sm:grid-cols-2">{groups.map((group) => <GroupCard key={group._id} group={group} />)}</div>}
-
-      <form onSubmit={join} className="mt-8 flex flex-wrap items-end gap-2">
-        <label className="w-full sm:w-72"><span className="label">Got a link or a code from a friend?</span><input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Paste it here" autoComplete="off" className="input" /></label>
-        <button disabled={!code.trim()} className="btn btn-secondary min-h-[40px]">Join</button>
-      </form>
+      {groups?.length === 0 && (
+        <section className="card grid grid-cols-1 gap-x-10 gap-y-6 p-6 sm:grid-cols-[minmax(0,280px)_minmax(0,1fr)] items-center">
+          <GroupRace members={RUNNERS} goal={30} className="max-w-[260px]" />
+          <div>
+            <h2 className="text-xl">You are not in a group yet</h2>
+            <p className="mt-1.5 mb-5 max-w-[46ch] text-muted">Make one, then send the link to your friends from school, coaching or the hostel. Everyone gets an orbit, and once around is the goal of the week.</p>
+            {newButton}
+            <div className="mt-6 pt-5 border-t border-line-soft">{joinForm}</div>
+          </div>
+        </section>
+      )}
+      {groups?.length > 0 && (
+        <>
+          <div className="stagger grid grid-cols-1 gap-4 lg:grid-cols-2">{groups.map((group) => <GroupCard key={group._id} group={group} />)}</div>
+          <div className="mt-6">{joinForm}</div>
+        </>
+      )}
       {creating && <GroupForm onSave={create} onClose={() => setCreating(false)} />}
     </Page>
   );

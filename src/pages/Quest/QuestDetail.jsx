@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import api from "../../api";
 import { AuthContext } from "../../context/AuthContext";
 import EmptyState from "../../components/EmptyState";
+import ChestOpen from "../../components/Quest/ChestOpen";
 import QuestMap from "../../components/Quest/QuestMap";
 import QuestModal from "../../components/Quest/QuestModal";
 import World from "../../components/Quest/World";
@@ -30,6 +31,7 @@ export default function QuestDetail() {
   const [progress, setProgress] = useState(NO_PROGRESS);
   const [selectedNode, setSelectedNode] = useState(null);
   const [opening, setOpening] = useState(false);
+  const [reward, setReward] = useState(null);
 
   useEffect(() => {
     let current = true;
@@ -65,13 +67,18 @@ export default function QuestDetail() {
     setOpening(true);
     try {
       const { data } = await api.post("/quests/progress", { questId: id, nodeId: node.id, type: node.type });
-      toast.success(`You found ${data.stars - progress.stars} stars!`);
-      setProgress(data);
+      setReward({ stars: data.stars - progress.stars, total: data.stars, last: !standing(quest, data).next, progress: data });
     } catch (err) {
       toast.error(errorMessage(err, "Could not open this"));
     } finally {
       setOpening(false);
     }
+  };
+
+  // The ship flies on when the chest is closed, after the focus is back on the map.
+  const closeReward = () => {
+    setReward(null);
+    requestAnimationFrame(() => setProgress(reward.progress));
   };
 
   const openLevel = (level) => {
@@ -129,6 +136,7 @@ export default function QuestDetail() {
         onClose={() => setSelectedNode(null)}
         onOpen={openProblem}
       />
+      <ChestOpen reward={reward} onClose={closeReward} />
     </Page>
   );
 }

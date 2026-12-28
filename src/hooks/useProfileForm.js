@@ -79,5 +79,9 @@ export default function useProfileForm(initialUser) {
     }
   };
 
-  return { form, onChange, onPhoto, save, saving, uploading };
+  const saved = fromUser(initialUser);
+  const changed = Object.keys(saved).some((field) => field !== "avatar" && form[field] !== saved[field]); // A photo is saved at once
+  const undo = () => setForm((prev) => ({ ...saved, avatar: prev.avatar }));
+
+  return { form, onChange, onPhoto, save, saving, uploading, changed, undo };
 }

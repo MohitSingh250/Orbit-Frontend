@@ -12,7 +12,7 @@ const codeOf = (data) =>
     .map((line) => line.toUpperCase().replace(/[^A-Z0-9<]/g, "<").slice(0, LINE).padEnd(LINE, "<"));
 
 /** The student pass: the picture in the middle of an engraving that belongs to this name. It leans towards the mouse. */
-export default function Pass({ data, action }) {
+export default function Pass({ data, action, as: Heading = "h1" }) {
   const all = (data.totalEasy || 0) + (data.totalMedium || 0) + (data.totalHard || 0);
   const lean = (e) => {
     if (e.pointerType !== "mouse" || lessMotion()) return;
@@ -37,7 +37,7 @@ export default function Pass({ data, action }) {
         <Avatar src={data.avatar} className="w-[90px] h-[90px] rounded-full object-cover" />
       </OrbitRing>
       <div className="relative">
-        <h1 className="mt-9 text-[23px] leading-tight break-all">{data.username}{data.isPremium && <Crown size={16} className="inline ml-2 -mt-1 text-brand-text" aria-label="Premium member" />}</h1>
+        <Heading className="mt-9 text-[23px] leading-tight break-all">{data.username}{data.isPremium && <Crown size={16} className="inline ml-2 -mt-1 text-brand-text" aria-label="Premium member" />}</Heading>
         <p className="mt-1 text-sm text-muted">{data.globalRank ? <>Rank <b className="font-semibold text-ink">{data.globalRank.toLocaleString("en-IN")}</b></> : "Not ranked yet"}{data.tier && <> · <b className="font-semibold text-brand-text">{data.tier}</b></>}</p>
         {data.about && <p className="mt-3 text-sm text-muted text-pretty whitespace-pre-line break-words">{data.about}</p>}
         <div className="mt-5 mx-auto max-w-[300px] flex justify-center gap-2 [&>:first-child:not(:last-child)]:flex-1">

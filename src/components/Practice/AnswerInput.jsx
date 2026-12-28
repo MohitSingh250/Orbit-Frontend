@@ -25,11 +25,11 @@ export default function AnswerInput({ question, value, onChange, onSend, closed,
 
   if (!mcq) {
     return (
-      <label className="block max-w-sm">
+      <label className="block">
         <span className="label">{inputType === "numeric" ? "Type a number" : "Type your answer"}</span>
         <input
           value={value} disabled={closed} onChange={(e) => onChange(e.target.value)} onKeyDown={(e) => e.key === "Enter" && value && onSend()}
-          inputMode={inputType === "numeric" ? "decimal" : "text"} autoComplete="off" spellCheck="false" className="input !min-h-[52px] !text-lg font-semibold"
+          inputMode={inputType === "numeric" ? "decimal" : "text"} autoComplete="off" spellCheck="false" className="input !min-h-[58px] !px-5 !text-[20px] font-semibold"
         />
       </label>
     );

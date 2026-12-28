@@ -7,8 +7,10 @@ import EmptyState from "../components/EmptyState";
 import Markdown from "../components/Markdown";
 import Explanation from "../components/Explanation";
 import AnswerInput from "../components/Practice/AnswerInput";
+import SetPath from "../components/Practice/SetPath";
 import SetSummary from "../components/Practice/SetSummary";
 import ReasonPicker from "../components/ReasonPicker";
+import SubjectArt from "../components/Workspace/SubjectArt";
 import QuestionBar from "../components/Workspace/QuestionBar";
 import QuestionSkeleton from "../components/Workspace/QuestionSkeleton";
 import QuestionClock from "../components/Workspace/QuestionClock";
@@ -19,35 +21,16 @@ import { shortTime } from "../utils/day";
 import { errorMessage } from "../utils/errors";
 
 const VERDICTS = {
-  correct: [CheckCircle2, "notice-success", "Correct!"],
-  wrong: [XCircle, "notice-error", "Not this time."],
-  skipped: [MinusCircle, "", "Skipped. Read the solution, and try it again another day."],
+  correct: [CheckCircle2, "success", "Correct!"],
+  wrong: [XCircle, "error", "Not this time."],
+  skipped: [MinusCircle, "info", "Skipped. Read the solution, and try it again another day."],
 };
-const LOOKS = { correct: "!bg-success !border-success !text-canvas", wrong: "!bg-danger !border-danger !text-canvas", skipped: "!bg-fill-hover !border-transparent" };
-
-/** The questions of the set as bubbles of an answer sheet. */
-function Bubbles({ questions, index, onOpen }) {
-  return (
-    <ol aria-label="Questions" className="flex flex-wrap gap-2">
-      {questions.map((q, i) => (
-        <li key={q._id}>
-          <button
-            type="button" onClick={() => onOpen(i)} aria-current={i === index ? "step" : undefined} aria-label={`Question ${i + 1}${q.result ? `, ${q.result}` : ""}`}
-            className={`bubble ${LOOKS[q.result] || ""} ${i === index ? "outline-2 outline-offset-2 outline-brand" : ""}`}
-          >
-            {i + 1}
-          </button>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
+const HEADINGS = { mcq_single: "Choose one answer", mcq_multi: "Choose every correct answer" };
 function Solution({ question }) {
   const { correctAnswer, inputType } = question;
-  if (correctAnswer === undefined) return <p className="mt-5 text-sm text-muted">This question is in a contest right now. Its answer opens here when the contest is over.</p>;
+  if (correctAnswer === undefined) return <p className="round-solution text-sm text-muted">This question is in a contest right now. Its answer opens here when the contest is over.</p>;
   return (
-    <section className="mt-7">
+    <section className="round-solution animate-fade">
       <h2 className="mb-2 text-lg">Solution</h2>
       {!inputType.startsWith("mcq") && <p className="mb-3">Answer: <b className="font-semibold">{String(correctAnswer)}</b></p>}
       <Explanation {...question}>
@@ -92,7 +75,7 @@ export default function PracticeSet() {
 
   const bar = <QuestionBar back={{ to: "/practice", label: "Practice sets" }}>{question && !result && <QuestionClock key={questionId} since={since} />}</QuestionBar>;
   if (error) return <>{bar}<EmptyState title="This practice set did not open" text={error}><Link to="/practice" className="btn btn-primary">Practice sets</Link></EmptyState></>;
-  if (!set) return <>{bar}<main className="question-sheet"><QuestionSkeleton /></main></>;
+  if (!set) return <>{bar}<main className="workspace"><QuestionSkeleton sides /></main></>;
   if (!questions.length) return <>{bar}<EmptyState title="These questions are gone" text="They were removed from Orbit since you made this set."><Link to="/practice" className="btn btn-primary">Make another set</Link></EmptyState></>;
 
   const patch = (questionId, change) => setData((old) => ({ ...old, questions: old.questions.map((q) => (q._id === questionId ? { ...q, ...change } : q)) }));
@@ -120,56 +103,69 @@ export default function PracticeSet() {
   };
 
   const [Icon, tone, text] = VERDICTS[result] || [];
+  if (!question) {
+    return (
+      <>
+        {bar}
+        <main className="animate-page mx-auto w-full max-w-[960px] flex-1 px-4 sm:px-6 pt-6 sm:pt-9 pb-14">
+          <h1 className="mb-5 text-[24px] sm:text-[30px] leading-[1.18]">{set.title}</h1>
+          <SetSummary set={set} onOpen={setIndex} />
+        </main>
+      </>
+    );
+  }
+
+  const facts = [question.chapter, TYPE_LABEL[question.inputType], question.variant && "New numbers", question.exam && [question.exam, question.examYear].filter(Boolean).join(" ")].filter(Boolean);
   return (
-    <div className="flex-1 flex flex-col">
+    <>
       {bar}
-      <main className="animate-page question-sheet">
-        <h1 className="text-[24px] sm:text-[30px] leading-[1.18]">{set.title}</h1>
-
-        {current === "summary" ? <div className="mt-6"><SetSummary set={set} onOpen={setIndex} /></div> : (
-          <>
-            <div className="mt-5 pb-5 border-b border-line-soft"><Bubbles questions={questions} index={current} onOpen={setIndex} /></div>
-            <article key={questionId} className="animate-fade mt-6">
-              <p className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-muted">
-                <span className="font-semibold text-ink">Question {current + 1} of {questions.length}</span>
-                <Level problem={question} />
-                <span>{[question.chapter, TYPE_LABEL[question.inputType], question.variant && "new numbers", question.exam && [question.exam, question.examYear].filter(Boolean).join(" ")].filter(Boolean).join(", ")}</span>
-              </p>
-              <Markdown className="mb-7 text-[17px] leading-[1.7]">{question.statement}</Markdown>
-              <div className={result ? "answers-live" : ""}>
-                <AnswerInput question={question} value={value} onChange={(answer) => setDrafts({ ...drafts, [questionId]: answer })} onSend={() => send(false)} closed={Boolean(result)} correctAnswer={question.correctAnswer} />
+      <main className="animate-page workspace round">
+        <div className="workspace-card workspace-question">
+          <div className="question-body">
+            <h1 className="sr-only">{set.title}</h1>
+            <SetPath questions={questions} index={current} onOpen={setIndex} />
+            <article key={questionId} className="animate-fade">
+              <div className="mt-6 flex flex-wrap items-center gap-2">
+                <span className="question-fact !border-transparent !bg-fill !text-ink font-semibold">Question {current + 1} of {questions.length}</span>
+                <span className="question-fact"><Level problem={question} /></span>
+                {facts.map((fact) => <span key={fact} className="question-fact">{fact}</span>)}
               </div>
-
-              {result && (
-                <div role="status" className={`animate-pop notice ${tone} mt-5 flex items-start gap-3 font-medium`}>
-                  <Icon size={19} className="shrink-0 mt-px" />
-                  <span>{text}{result !== "skipped" && <span className="block font-normal text-muted">Your time: {shortTime(question.seconds * 1000)}</span>}</span>
-                </div>
-              )}
-              {result === "wrong" && <ReasonPicker key={questionId} problemId={questionId} reason={question.reason} onChange={(reason) => patch(questionId, { reason })} className="mt-6" />}
-              {result && <Solution question={question} />}
+              <Markdown className="mt-5 text-[17px] lg:text-[19px] leading-[1.65]">{question.statement}</Markdown>
             </article>
-          </>
-        )}
-      </main>
-
-      {question && (
-        <footer className="sticky bottom-0 z-10 bg-canvas border-t border-line">
-          <div className="max-w-[808px] mx-auto flex items-center gap-2 px-4 sm:px-6 py-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
-            {result ? (
-              <>
-                {last && <button type="button" onClick={() => setIndex("summary")} className="btn btn-ghost -ml-3">Summary</button>}
-                <button ref={next} type="button" onClick={goOn} className="btn btn-primary min-h-[44px] ml-auto">{last ? (current < questions.length - 1 ? "Back to the summary" : "See how it went") : "Next question"} <ArrowRight size={16} /></button>
-              </>
-            ) : (
-              <>
-                <button type="button" onClick={() => send(true)} disabled={sending} className="btn btn-ghost -ml-3">Skip and see the solution</button>
-                <button type="button" onClick={() => send(false)} disabled={sending || !value} className="btn btn-primary min-h-[44px] min-w-[128px] ml-auto">{sending ? "Checking…" : "Check answer"}</button>
-              </>
-            )}
+            {!result && !question.statement.includes("](") && <SubjectArt subject={question.subject} />}
           </div>
-        </footer>
-      )}
-    </div>
+          {result && <Solution key={questionId} question={question} />}
+        </div>
+
+        <section key={questionId} aria-label="Your answer" className="workspace-card workspace-answer">
+          <h2 className="mb-4 text-[17px]">{HEADINGS[question.inputType] || "Your answer"}</h2>
+          <div className={result ? "answers-live" : ""}>
+            <AnswerInput question={question} value={value} onChange={(answer) => setDrafts({ ...drafts, [questionId]: answer })} onSend={() => send(false)} closed={Boolean(result)} correctAnswer={question.correctAnswer} />
+          </div>
+
+          <div className="answer-dock" data-tone={tone}>
+            <div role="status" className={result ? "" : "sr-only"}>
+              {result && (
+                <p className="animate-pop flex items-start gap-3 text-[16px] font-semibold">
+                  <Icon size={21} className="shrink-0 mt-0.5" />
+                  <span>{text}{result !== "skipped" && <span className="block text-[13px] font-normal text-muted">Your time: {shortTime(question.seconds * 1000)}</span>}</span>
+                </p>
+              )}
+            </div>
+            <div className="answer-actions">
+              {result ? (
+                <button ref={next} type="button" onClick={goOn} className="btn btn-primary">{last ? (current < questions.length - 1 ? "Back to the summary" : "See how it went") : "Next question"} <ArrowRight size={17} /></button>
+              ) : (
+                <>
+                  <button type="button" onClick={() => send(true)} disabled={sending} title="Skip and see the solution" className="btn btn-ghost">Skip</button>
+                  <button type="button" onClick={() => send(false)} disabled={sending || !value} className="btn btn-primary">{sending ? "Checking…" : "Check answer"}</button>
+                </>
+              )}
+            </div>
+          </div>
+          {result === "wrong" && <ReasonPicker key={questionId} problemId={questionId} reason={question.reason} onChange={(reason) => patch(questionId, { reason })} className="animate-fade mt-6" />}
+        </section>
+      </main>
+    </>
   );
 }

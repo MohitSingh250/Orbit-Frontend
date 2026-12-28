@@ -1,5 +1,5 @@
 import { useContext, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { ArrowRight, Target, Trash2, XCircle } from "lucide-react";
 import api from "../api";
@@ -93,7 +93,8 @@ export default function Practice() {
   const [chapters, setChapters] = useState([]);
   const [source, setSource] = useState("new");
   const [level, setLevel] = useState(0);
-  const [size, setSize] = useState(10);
+  const [params] = useSearchParams();
+  const [size, setSize] = useState(() => Math.min(30, Math.max(5, Math.round(Number(params.get("size"))) || 10)));
 
   const all = syllabus?.chapters || [];
   const available = all.filter((c) => c.subject === subject && c.questions > 0);

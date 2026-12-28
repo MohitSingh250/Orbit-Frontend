@@ -1243,6 +1243,40 @@ button:not(:disabled):is(:hover, :focus-visible) .medal-shine { transform: trans
 .weeks { --week: calc(100% / 24); display: block; height: 5px; background-color: var(--bg-tertiary); mask-image: repeating-linear-gradient(to right, #000 0 calc(var(--week) - 3px), transparent 0 var(--week)); }
 .weeks > span { display: block; height: 100%; background-color: var(--brand-orange); transition: width 0.45s var(--ease); }
 
+/* A practice round: its questions as stops on one line, and on a phone the solution between the answer and the buttons */
+.set-path { display: flex; margin: -4px; padding: 4px; overflow-x: auto; }
+.set-path > li { flex: 1 1 0; display: flex; align-items: center; min-width: 40px; }
+.set-path > li:last-child { flex: none; min-width: 0; }
+.set-path > li:not(:last-child)::after { content: ""; flex: 1; height: 2px; margin: 0 5px; border-radius: 2px; background-color: var(--border-primary); transition: background-color 0.3s; }
+.set-path > li[data-done]:not(:last-child)::after { background-color: var(--text-tertiary); }
+.set-stop { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border: 1.5px solid var(--border-primary); border-radius: 50%; background-color: var(--bg-secondary); font-size: 12px; font-weight: 650; color: var(--text-secondary); font-variant-numeric: tabular-nums; transition: transform 0.2s var(--ease), border-color 0.2s; }
+button.set-stop:hover { border-color: var(--text-tertiary); }
+.set-stop[data-result="correct"] { border-color: var(--color-success); background-color: var(--color-success); color: var(--bg-primary); }
+.set-stop[data-result="wrong"] { border-color: var(--color-error); background-color: var(--color-error); color: var(--bg-primary); }
+.set-stop[data-result="skipped"] { border-color: transparent; background-color: var(--bg-hover); }
+.set-stop[aria-current] { outline: 2px solid var(--brand-orange); outline-offset: 2px; color: var(--text-primary); }
+.set-stop[aria-current][data-result]:not([data-result="skipped"]) { color: var(--bg-primary); }
+.workspace-question:has(.round-solution) .question-body { flex: none; }
+@media (max-width: 1023px) {
+  .round .workspace-answer { display: contents; }
+  .round .workspace-answer > * { order: 1; }
+  .round .workspace-answer > h2 { margin-top: 28px; }
+  .round .round-solution { order: 2; margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--border-secondary); }
+  .round .answer-dock { order: 3; margin-top: 24px; }
+}
+@media (min-width: 1024px) {
+  .round .round-solution { padding: 22px clamp(22px, 2.2vw, 34px) 28px; border-top: 1px solid var(--border-secondary); }
+}
+
+/* The time of every question of a round as a planet on its stem */
+.set-times { position: relative; display: flex; height: 148px; margin-top: 14px; border-bottom: 1px solid var(--border-primary); }
+.set-time { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; outline: none; animation: page-in 0.4s var(--ease) backwards; }
+.set-time::after { content: ""; flex: none; width: 2px; height: max(0px, var(--height) - 24px); background-color: var(--border-primary); transition: background-color 0.2s; }
+.set-time .set-stop { width: 24px; height: 24px; }
+.set-time:hover .set-stop, .set-time:focus-visible .set-stop { transform: scale(1.18); }
+.set-time:is(:hover, :focus-visible)::after { background-color: var(--text-tertiary); }
+.set-pace { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--text-tertiary); pointer-events: none; }
+
 /* Light and dark fade into each other. */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.3s; }
 

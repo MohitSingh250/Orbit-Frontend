@@ -655,21 +655,21 @@
   .podium-orbit path { stroke: var(--text-tertiary); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
   .podium-orbit path + path { stroke: var(--border-primary); }
 
-  /* A contest as an admit card. Its two parts are cut out where they meet. */
-  .admit-card { display: flex; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.07)); }
+  /* A contest as an admit card. Its two parts are cut out where they meet, and the four shadows draw a border around that shape. */
+  .admit-card { display: flex; filter: drop-shadow(1px 0 0 var(--border-primary)) drop-shadow(-1px 0 0 var(--border-primary)) drop-shadow(0 1px 0 var(--border-primary)) drop-shadow(0 -1px 0 var(--border-primary)); }
   .admit-stub, .admit-body { display: flex; flex-direction: column; background-color: var(--bg-secondary); }
   .admit-stub {
-    align-items: center; justify-content: center; flex: 0 0 118px; padding: 18px 8px; border-radius: 18px 0 0 18px; color: var(--text-primary);
+    align-items: center; justify-content: center; flex: 0 0 118px; padding: 18px 8px; border-radius: 14px 0 0 14px; color: var(--text-primary);
     background-image: linear-gradient(color-mix(in srgb, var(--exam) 13%, transparent), color-mix(in srgb, var(--exam) 13%, transparent));
     mask: radial-gradient(circle 9px at 100% 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 9px at 100% 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
     transform-origin: 100% 100%; transition: transform 0.35s var(--ease);
   }
   .admit-body {
-    position: relative; flex: 1; min-width: 0; padding: 20px 20px 18px 22px; border-radius: 0 18px 18px 0;
+    position: relative; flex: 1; min-width: 0; padding: 20px 20px 18px 22px; border-radius: 0 14px 14px 0;
     mask: radial-gradient(circle 9px at 0 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 9px at 0 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
   }
   .admit-body::before { content: ""; position: absolute; left: 0; top: 15px; bottom: 15px; border-left: 2px dashed var(--bg-primary); }
-  a:hover > .admit-card .admit-stub { transform: translateX(-3px) rotate(-1.6deg); }
+  .admit-card:hover .admit-stub { transform: translateX(-3px) rotate(-1.6deg); }
   .admit-stamp { margin-block: -4px; padding: 3px 9px; border: 1.5px solid currentColor; border-radius: 6px; font-size: 12px; font-weight: 700; color: var(--color-success); transform: rotate(4deg); }
 
   /* The paper of a contest as an answer sheet */
@@ -680,6 +680,13 @@
   .paper-bubbles > span { width: 14px; height: 14px; border: 1.5px solid color-mix(in srgb, var(--subject) 75%, transparent); background-color: color-mix(in srgb, var(--subject) 14%, transparent); animation: bubble-in 0.35s var(--ease) backwards; }
   .paper-bubbles > .h-\[7px\] { height: 7px; margin-block: 3.5px; }
   @media (max-width: 639px) { .paper-row { grid-template-columns: repeat(var(--subjects), minmax(0, 1fr)); } .paper-row > :last-child { grid-column: 3; grid-row: 1; } }
+
+  /* The questions of a contest by how many got them right */
+  .spread-dot { cursor: pointer; transition: opacity 0.2s, transform 0.2s var(--ease); animation: bubble-in 0.35s var(--ease) backwards; }
+  .spread-dot circle + circle { fill: color-mix(in srgb, var(--subject) 26%, var(--bg-secondary)); stroke: var(--subject); stroke-width: 1.5; transition: fill 0.2s; }
+  .spread-dot[data-dim="true"] { opacity: 0.18; }
+  .spread-dot[data-near="true"] { transform: scale(1.25); }
+  .spread-dot[data-near="true"] circle + circle { fill: var(--subject); }
 
   /* The paper of a contest while it is written. On wide screens: the question, its answer and the palette as cards side by side. */
   .exam { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background-color: var(--bg-primary); color: var(--text-primary); }

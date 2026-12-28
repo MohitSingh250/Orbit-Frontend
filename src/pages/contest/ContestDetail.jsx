@@ -5,6 +5,7 @@ import { BellRing, CalendarPlus, ChevronDown, Flag, ListOrdered } from "lucide-r
 import api from "../../api";
 import EmptyState from "../../components/EmptyState";
 import BigCountdown from "../../components/Contest/BigCountdown";
+import ContestQuestions from "../../components/Contest/ContestQuestions";
 import LampHero from "../../components/Contest/LampHero";
 import MyAdmitCard from "../../components/Contest/MyAdmitCard";
 import PaperSheet from "../../components/Contest/PaperSheet";
@@ -13,7 +14,7 @@ import RankMark from "../../components/Contest/RankMark";
 import Timeline from "../../components/Contest/Timeline";
 import BackLink from "../../components/ui/BackLink";
 import Coins from "../../components/ui/Coins";
-import Level from "../../components/ui/Level";
+import OrbitRing from "../../components/ui/OrbitRing";
 import Page from "../../components/ui/Page";
 import { PageSkeleton } from "../../components/ui/Skeleton";
 import { AuthContext } from "../../context/AuthContext";
@@ -25,9 +26,7 @@ import confirmAction from "../../utils/confirm";
 import { formatDuration } from "../../utils/day";
 import { errorMessage } from "../../utils/errors";
 
-// In the order of a podium: second, first, third
-const PODIUM = [[2, 2500, "h-10"], [1, 5000, "h-16"], [3, 1000, "h-7"]];
-const REWARDS = [["4th to 50th place", 300], ["Taking part", 5]];
+const REWARDS = [[1, "1st place", 5000], [2, "2nd place", 2500], [3, "3rd place", 1000], [null, "4th to 50th place", 300], [null, "Taking part", 5]];
 const RULES = [
   "Register any time before the end. Whoever starts late gets less time.",
   "Everyone gets the same questions, in a different order.",
@@ -42,9 +41,9 @@ const FAIR_PLAY = [
 const MAIN = "btn btn-lg btn-primary max-sm:w-full";
 const QUIET = "btn btn-lg btn-secondary max-sm:w-full";
 
-function Section({ title, children }) {
+function Section({ title, className = "", children }) {
   return (
-    <section className="card p-5 sm:p-6">
+    <section className={`card p-5 sm:p-6 ${className}`}>
       <h2 className="mb-3 text-lg">{title}</h2>
       {children}
     </section>
@@ -64,17 +63,22 @@ function MyResult({ contest }) {
   const share = percentile(me.rank, participantCount);
   const facts = [
     ["Rank", <>{me.rank} <span className="text-base font-normal text-muted">of {participantCount}</span></>],
-    ["Score", <>{minus(me.score)} <span className="text-base font-normal text-muted">of {paper.maxScore}</span></>],
     ["Correct", <>{me.correct} <span className="text-base font-normal text-muted">of {me.attempted} tried</span></>],
     share && ["Percentile", share],
     Number.isFinite(me.ratingChange) && ["Rating", <span key="rating" className={me.ratingChange > 0 ? "text-success" : me.ratingChange < 0 ? "text-danger" : ""}>{signed(me.ratingChange)}</span>],
   ].filter(Boolean);
   return (
-    <section className="card p-5 sm:p-6">
-      <h2 className="mb-4 text-lg">Your result</h2>
-      <dl className="grid grid-cols-2 sm:grid-cols-3 lg:flex lg:justify-between gap-x-6 gap-y-5">
-        {facts.map(([label, value]) => <div key={label}><dt className="text-[13px] text-muted">{label}</dt><dd className="mt-0.5 text-[22px] leading-tight font-semibold whitespace-nowrap">{value}</dd></div>)}
-      </dl>
+    <section aria-label="Your result" className="card p-5 sm:px-6 flex items-center gap-5 sm:gap-8">
+      <OrbitRing value={me.score / (paper.maxScore || 1)} size={96} stroke={5} label={`${me.score} of ${paper.maxScore} marks`}>
+        <span className="block text-[26px] leading-none font-bold tracking-[-0.02em]">{minus(me.score)}</span>
+        <span className="mt-0.5 block text-[12px] text-muted">of {paper.maxScore}</span>
+      </OrbitRing>
+      <div className="flex-1 min-w-0 md:flex md:items-center md:gap-10">
+        <h2 className="mb-3 md:mb-0 md:w-24 text-lg leading-tight">Your result</h2>
+        <dl className="flex-1 grid grid-cols-2 gap-x-6 gap-y-3 sm:flex sm:flex-wrap sm:justify-between sm:gap-y-4">
+          {facts.map(([label, value]) => <div key={label}><dt className="text-[13px] text-muted">{label}</dt><dd className="mt-0.5 text-lg sm:text-[22px] leading-tight font-semibold whitespace-nowrap">{value}</dd></div>)}
+        </dl>
+      </div>
     </section>
   );
 }
@@ -168,6 +172,7 @@ export default function ContestDetail() {
     ["Registered", contest.participantCount],
   ].filter(Boolean);
   const finished = attempts.filter((a) => a.submittedAt);
+  const card = me && !me.disqualified && phase !== "ended";
   const canRemind = Boolean(me) && !me.disqualified && push.state === "off";
 
   const hero = (
@@ -176,9 +181,9 @@ export default function ContestDetail() {
       now={now}
       heading={
         <>
-          <BackLink to="/contests" className="mb-5">All contests</BackLink>
+          <BackLink to="/contests" className="mb-4">All contests</BackLink>
           <PhaseLabel contest={contest} now={now} />
-          <h1 className="mt-2.5 text-[28px] sm:text-[36px] md:text-[44px] leading-[1.08] tracking-[-0.03em] break-words">{contest.title}</h1>
+          <h1 className="mt-2 text-[28px] sm:text-[36px] md:text-[42px] leading-[1.08] tracking-[-0.03em] break-words">{contest.title}</h1>
         </>
       }
     >
@@ -207,32 +212,33 @@ export default function ContestDetail() {
 
   return (
     <Page hero={hero}>
-      <div className="mb-5 space-y-5">
+      <div className="space-y-5 empty:hidden mb-5">
         {contest.resultsAt && me?.rank && <MyResult contest={contest} />}
-        {!contest.finalizedAt && <section className="pt-1 pb-6"><Timeline contest={contest} now={now} /></section>}
+        {!contest.finalizedAt && <section className="card p-5 sm:px-6"><Timeline contest={contest} now={now} /></section>}
       </div>
-      <div className="grid lg:grid-cols-[minmax(0,1fr)_320px] gap-5 items-start">
-        <div className="space-y-5 min-w-0">
-          {problems.length > 0 && (
-            <Section title="Questions">
-              <ul className="max-h-[480px] overflow-y-auto -mx-2 px-2">
-                {problems.map((q, i) => (
-                  <li key={q._id} className="flex items-center gap-3 py-3 border-b border-line-soft last:border-0 text-sm">
-                    <span className="w-6 text-faint">{i + 1}</span>
-                    {q.practiceId ? <Link to={`/problems/${q.practiceId}`} className="flex-1 min-w-0 truncate font-medium hover:text-brand-text transition-colors">{q.title}</Link> : <span className="flex-1 min-w-0 truncate font-medium">{q.title}</span>}
-                    <span className="hidden sm:block w-20 text-muted">{q.subject}</span>
-                    <Level problem={q} className="w-[112px]" />
-                    <span title="Got it right" className="flex items-center justify-end gap-2.5 w-10 sm:w-[104px] text-muted tabular-nums">
-                      <span aria-hidden="true" className="max-sm:hidden flex-1 h-1 rounded-full bg-fill overflow-hidden"><span className="block h-full rounded-full bg-success" style={{ width: `${q.accuracy || 0}%` }} /></span>
-                      {q.accuracy === null ? "–" : `${q.accuracy}%`}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          )}
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] lg:grid-rows-[auto_1fr] gap-5 items-start">
+        {(card || finished.length > 0) && (
+          <div className="space-y-5 lg:col-start-2">
+            {card && <MyAdmitCard contest={contest} />}
+            {finished.length > 0 && (
+              <Section title="My virtual attempts">
+                <ul className="-my-1">
+                  {finished.map((a) => (
+                    <li key={a._id} className="border-b border-line-soft last:border-0">
+                      <Link to={`/contest/${contestId}/result?attempt=${a._id}`} className="flex justify-between gap-3 py-2.5 text-sm hover:text-brand-text transition-colors">
+                        <span>{contestTime(a.startedAt)}</span><b className="font-semibold">{minus(a.score)} / {paper.maxScore}</b>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            )}
+          </div>
+        )}
+        <div className="space-y-5 min-w-0 lg:col-start-1 lg:row-start-1 lg:row-span-2">
+          {problems.length > 0 && <ContestQuestions problems={problems} />}
           <Section title="Paper">
-            {paper.sections.length > 0 ? <PaperSheet paper={paper} /> : <p className="text-muted">The questions are still being prepared.</p>}
+            {paper.sections.length > 0 ? <PaperSheet paper={paper} length={contest.closesAt - contest.startsAt} /> : <p className="text-muted">The questions are still being prepared.</p>}
           </Section>
           <section aria-label="Rules" className="card px-5 sm:px-6">
             <Fold title="How it works" open={phase !== "ended"}>
@@ -245,38 +251,17 @@ export default function ContestDetail() {
             </Fold>
           </section>
         </div>
-
-        <div className="space-y-5">
-          {me && !me.disqualified && phase !== "ended" && <MyAdmitCard contest={contest} />}
-          {finished.length > 0 && (
-            <Section title="My virtual attempts">
-              <ul className="-my-1">
-                {finished.map((a) => (
-                  <li key={a._id} className="border-b border-line-soft last:border-0">
-                    <Link to={`/contest/${contestId}/result?attempt=${a._id}`} className="flex justify-between gap-3 py-2.5 text-sm hover:text-brand-text transition-colors">
-                      <span>{contestTime(a.startedAt)}</span><b className="font-semibold">{minus(a.score)} / {paper.maxScore}</b>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          )}
-          <Section title="Rewards">
-            <ol className="mb-2 grid grid-cols-3 items-end gap-2 border-b border-line">
-              {PODIUM.map(([place, coins, step]) => (
-                <li key={place} className="flex flex-col items-center">
-                  <RankMark rank={place} />
-                  <Coins amount={coins} size={16} className="mt-2 text-sm" />
-                  <span aria-hidden="true" className={`mt-2.5 w-full rounded-t-lg bg-fill ${step}`} />
-                </li>
-              ))}
-            </ol>
-            <ul>
-              {REWARDS.map(([rank, coins]) => <li key={rank} className="flex items-center justify-between py-2.5 text-sm border-b border-line-soft last:border-0">{rank} <Coins amount={coins} /></li>)}
-            </ul>
-            <p className="mt-4 hint">The top three also get a badge. Your score has to be above zero for a place reward.</p>
-          </Section>
-        </div>
+        <Section title="Rewards" className="lg:col-start-2">
+          <ul>
+            {REWARDS.map(([place, label, coins]) => (
+              <li key={label} className="flex items-center gap-3 min-h-[44px] text-sm border-b border-line-soft last:border-0">
+                {place ? <RankMark rank={place} /> : <span aria-hidden="true" className="w-7 grid place-items-center"><span className="w-1.5 h-1.5 rounded-full bg-line" /></span>}
+                <span className={place ? "font-semibold" : ""}>{label}</span> <Coins amount={coins} className="ml-auto" />
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 hint">The top three also get a badge. Your score has to be above zero for a place reward.</p>
+        </Section>
       </div>
     </Page>
   );

@@ -1005,6 +1005,12 @@ button:not(:disabled):is(:hover, :focus-visible) .medal-shine { transform: trans
 .target-dot circle + circle { transform-box: fill-box; transform-origin: center; transition: scale 0.2s var(--ease); animation: appear 0.5s var(--ease) backwards; }
 .target-dot[data-on] circle + circle { scale: 1.25; }
 
+/* The dial for the size of a practice set. Only its ring takes the finger, so the page still scrolls beside it. */
+.set-dial { width: 100%; height: 100%; border-radius: 50%; overflow: visible; }
+.set-dot { transition: r 0.25s var(--ease), fill 0.3s; }
+.set-grip { cursor: grab; pointer-events: stroke; touch-action: none; }
+.set-grip:active { cursor: grabbing; }
+
 /* Light and dark fade into each other. */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.3s; }
 

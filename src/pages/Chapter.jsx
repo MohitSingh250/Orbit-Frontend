@@ -1,12 +1,13 @@
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
-import { ArrowRight, Check, ChevronRight, WalletCards } from "lucide-react";
+import { ArrowRight, Check, ChevronRight, Lightbulb } from "lucide-react";
 import api from "../api";
 import EmptyState from "../components/EmptyState";
 import ChapterLab from "../components/Lab/ChapterLab";
-import Markdown from "../components/Markdown";
+import FormulaSheet from "../components/Syllabus/FormulaSheet";
+import LevelClimb from "../components/Syllabus/LevelClimb";
 import StageSelect from "../components/Syllabus/StageSelect";
-import Bar from "../components/ui/Bar";
 import Page from "../components/ui/Page";
 import { PageSkeleton } from "../components/ui/Skeleton";
 import StatusRing from "../components/ui/StatusRing";
@@ -20,77 +21,40 @@ import { ADVANCED, LEVELS } from "../utils/levels";
 import { subjectStyle } from "../utils/subjects";
 import { weightText } from "../utils/syllabus";
 
-function Fact({ label, children }) {
-  return <div className="p-5 bg-surface"><dt className="text-[13px] text-faint">{label}</dt><dd className="mt-1 text-pretty">{children}</dd></div>;
+/** Other chapters as chips. A tick marks the ones whose basics are cleared. */
+function Ties({ label, chapters, empty }) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+      <dt className="text-[13px] text-faint">{label}</dt>
+      <dd className="flex flex-wrap gap-1.5">
+        {chapters.length === 0 && <span className="text-sm text-muted">{empty}</span>}
+        {chapters.map(({ id, name, subject, ready }) => (
+          <Link key={id} to={`/syllabus/${id}`} className="chip">
+            {ready ? <Check size={13} strokeWidth={3} aria-label="Cleared" className="text-success" /> : <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: subjectStyle(subject).color }} />}{name}
+          </Link>
+        ))}
+      </dd>
+    </div>
+  );
 }
 
-/** Links to other chapters. A tick marks the ones whose basics are cleared. */
-function Chapters({ chapters, empty }) {
-  if (!chapters.length) return <span className="text-muted">{empty}</span>;
+function Questions({ rows }) {
+  if (!rows.length) return <p className="px-5 sm:px-6 py-6 text-sm text-muted">No questions here yet.</p>;
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1.5">
-      {chapters.map(({ id, name, ready }) => (
-        <li key={id}>
-          <Link to={`/syllabus/${id}`} className="inline-flex items-center gap-1.5 font-medium hover:text-brand-text transition-colors">
-            {name} {ready && <Check size={15} strokeWidth={3} aria-label="Cleared" className="text-success" />}
+    <ul className="stagger divide-y divide-line-soft">
+      {rows.map((q) => (
+        <li key={q._id}>
+          <Link to={`/problems/${q._id}`} className="group flex items-center gap-4 px-5 sm:px-6 py-3 hover:bg-fill/60 transition-colors">
+            <StatusRing status={q.status} />
+            <span className="flex-1 min-w-0">
+              <span className="block font-medium">{q.title}</span>
+              <span className="block text-[13px] text-faint">{[q.concept, TYPE_LABEL[q.inputType]].filter(Boolean).join(", ")}</span>
+            </span>
+            <ChevronRight size={16} className="shrink-0 text-faint transition-transform group-hover:translate-x-0.5" />
           </Link>
         </li>
       ))}
     </ul>
-  );
-}
-
-function LevelCard({ level, step, rows, onPractise, busy }) {
-  const cleared = step.total > 0 && step.cleared;
-  return (
-    <section aria-labelledby={`level-${level.id}`} className="card overflow-hidden">
-      <header className="flex flex-wrap items-center gap-x-5 gap-y-3 px-4 sm:px-5 py-4">
-        <span aria-hidden="true" className={`bubble ${cleared ? "!bg-success !border-success !text-canvas" : ""}`}>{cleared ? <Check size={15} strokeWidth={3.5} /> : level.id}</span>
-        <div className="flex-1 min-w-[180px]">
-          <h2 id={`level-${level.id}`} className="text-[17px] leading-snug">{level.name}</h2>
-          <p className="text-[13px] text-muted">{level.about}</p>
-        </div>
-        <div className="w-28 max-sm:ml-[50px]">
-          <p className="mb-1.5 text-[13px] text-muted tabular-nums">{step.solved} of {step.total} solved</p>
-          <Bar value={step.total ? step.solved / step.total : 0} color="var(--color-success)" label={`${step.solved} of ${step.total} solved`} />
-        </div>
-        <button type="button" disabled={busy || !rows.length} onClick={() => onPractise(level.id)} className="btn btn-sm btn-secondary min-h-[40px] max-sm:ml-auto">Practise</button>
-      </header>
-      <ul className="border-t border-line-soft divide-y divide-line-soft">
-        {rows.map((q) => (
-          <li key={q._id}>
-            <Link to={`/problems/${q._id}`} className="group flex items-center gap-5 px-4 sm:px-5 py-3 hover:bg-fill/60 transition-colors">
-              <span className="w-[30px] shrink-0 flex justify-center"><StatusRing status={q.status} /></span>
-              <span className="flex-1 min-w-0">
-                <span className="block font-medium">{q.title}</span>
-                <span className="block text-[13px] text-faint">{[q.concept, TYPE_LABEL[q.inputType]].filter(Boolean).join(", ")}</span>
-              </span>
-              <ChevronRight size={16} className="shrink-0 text-faint transition-transform group-hover:translate-x-0.5" />
-            </Link>
-          </li>
-        ))}
-        {rows.length === 0 && <li className="px-5 py-4 text-sm text-muted">No questions here yet.</li>}
-      </ul>
-    </section>
-  );
-}
-
-function FormulaSheet({ chapter, formulas, left }) {
-  return (
-    <section className="card p-5">
-      <h2 className="text-[17px]">Formula sheet</h2>
-      <p className="mt-1 text-[13px] text-muted">{formulas.length ? "What the questions of this chapter are built on." : "Nothing to show here yet."}</p>
-      <Link to={`/cards/${chapter}`} className="btn btn-secondary w-full mt-4"><WalletCards size={16} /> Learn with cards</Link>
-      <dl className="mt-4 space-y-4">
-        {formulas.map(({ text, concept }) => (
-          <div key={text}>
-            <dt className="text-[13px] text-faint">{concept}</dt>
-            <dd className="mt-0.5 overflow-x-auto overflow-y-hidden text-[15px]"><Markdown>{text}</Markdown></dd>
-          </div>
-        ))}
-      </dl>
-      {left > 0 && <p className="mt-5 pt-4 border-t border-line-soft text-[13px] text-muted">The idea behind {left === 1 ? "one harder question" : `${left} harder questions`} shows up here once you have solved {left === 1 ? "it" : "them"}.</p>}
-    </section>
   );
 }
 
@@ -100,6 +64,7 @@ export default function Chapter() {
   const { data, error, setData } = useLoaded(`/syllabus/chapters/${id}`);
   const requireLogin = useLoginGuard();
   const { start, starting } = useStartPractice();
+  const [chosen, setChosen] = useState({}); // { chapter, level }: the level someone opened, forgotten in another chapter
   if (error) return <EmptyState title="This chapter did not open" text={error}><Link to="/syllabus" className="btn btn-primary">All chapters</Link></EmptyState>;
   if (!data) return <PageSkeleton />;
 
@@ -116,6 +81,10 @@ export default function Chapter() {
     }
   };
   const solved = rows.filter((q) => q.status === "solved").length;
+  const open = chosen.chapter === id ? chosen.level : next?.level || 1;
+  const level = LEVELS.find((l) => l.id === open);
+  const own = rows.filter((q) => q.level === open);
+  const steps = LEVELS.map((l) => levels.find((step) => step.level === l.id) || { total: 0, solved: 0 });
 
   return (
     <Page
@@ -127,27 +96,39 @@ export default function Chapter() {
         </>
       )}
     >
-      <dl className="card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-line overflow-hidden">
-        <Fact label="Subject"><span className="inline-flex items-center gap-2"><Icon size={16} style={{ color }} /> {subject}, {plural(rows.length, "question")}</span></Fact>
-        <Fact label="JEE Main">{weightText(perPaper)}</Fact>
-        <Fact label="JEE Advanced">{ADVANCED[advanced]}</Fact>
-        <Fact label="Study first"><Chapters chapters={needs} empty="Nothing. You can start here." /></Fact>
-        <Fact label="Opens the way to"><Chapters chapters={leadsTo} empty="No other chapter builds on it." /></Fact>
-        <Fact label="Often left out">{gap}</Fact>
-      </dl>
+      <section aria-label="About this chapter" className="mb-5 space-y-3">
+        <p className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-muted">
+          <span className="inline-flex items-center gap-2 font-medium text-ink"><Icon size={16} style={{ color }} /> {subject}</span>
+          <span>{solved ? `${solved} of ${plural(rows.length, "question")} solved` : plural(rows.length, "question")}</span>
+          <span>JEE Main: {weightText(perPaper).toLowerCase()}</span>
+          <span>JEE Advanced: {ADVANCED[advanced].toLowerCase()}</span>
+        </p>
+        <dl className="flex flex-wrap gap-x-8 gap-y-2.5">
+          <Ties label="Study first" chapters={needs} empty="Nothing. You can start here." />
+          <Ties label="Opens the way to" chapters={leadsTo} empty="No other chapter builds on it." />
+        </dl>
+      </section>
 
-      <div className="mt-8 grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="space-y-4">
-          {LEVELS.map((level) => (
-            <LevelCard
-              key={level.id} level={level} step={levels.find((l) => l.level === level.id)} rows={rows.filter((q) => q.level === level.id)} busy={starting}
-              onPractise={(step) => start({ chapters: [id], levels: [step], size: 30 })}
-            />
-          ))}
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0 space-y-4">
+          <section aria-label="Levels and questions" className="card overflow-hidden">
+            <LevelClimb steps={steps} next={next?.level} open={open} onOpen={(value) => setChosen({ chapter: id, level: value })} />
+            <div id="level-questions" role="tabpanel" aria-labelledby={`level-${open}`} className="border-t border-line-soft">
+              <header className="flex flex-wrap items-center gap-x-5 gap-y-3 px-5 sm:px-6 py-4 border-b border-line-soft">
+                <div className="flex-1 min-w-[190px]">
+                  <h2 className="text-lg leading-snug">{level.name}</h2>
+                  <p className="text-[13px] text-muted">{level.about}. {steps[open - 1].solved} of {steps[open - 1].total} solved.</p>
+                </div>
+                <button type="button" disabled={starting || !own.length} onClick={() => start({ chapters: [id], levels: [open], size: 30 })} className="btn btn-secondary">Practise this level</button>
+              </header>
+              <Questions key={open} rows={own} />
+            </div>
+          </section>
+          {gap && <p className="card flex gap-3.5 p-5"><Lightbulb size={19} aria-hidden="true" className="shrink-0 mt-0.5 text-brand-text" /><span><b className="block font-semibold">Often left out</b><span className="text-muted text-pretty">{gap}</span></span></p>}
         </div>
         <div className="min-w-0 space-y-4">
           <ChapterLab chapter={id} />
-          <FormulaSheet chapter={id} formulas={data.formulas} left={data.formulasLeft} />
+          <FormulaSheet key={id} chapter={id} formulas={data.formulas} left={data.formulasLeft} />
         </div>
       </div>
     </Page>

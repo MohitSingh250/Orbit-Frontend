@@ -1131,6 +1131,90 @@ button:not(:disabled):is(:hover, :focus-visible) .medal-shine { transform: trans
   }
 }
 
+/* The six levels of a chapter as a climb */
+.climb {
+  position: relative;
+  height: 184px;
+}
+.climb-way {
+  stroke: var(--border-primary);
+  stroke-width: 1.75;
+  stroke-dasharray: 3 6;
+  stroke-linecap: round;
+}
+.climb-way[data-done] {
+  stroke: var(--color-success);
+  stroke-dasharray: none;
+}
+.climb-stop {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 44px;
+  margin-left: -22px;
+  outline: none;
+  animation: pop-in 0.35s var(--ease) backwards;
+}
+.climb-planet {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  border-radius: 50%;
+  background-color: var(--bg-secondary);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  transition: transform 0.25s var(--ease), box-shadow 0.2s, color 0.2s;
+}
+.climb-planet[data-done] {
+  background-color: var(--color-success);
+  color: var(--bg-primary);
+  background-clip: content-box;
+  padding: 3px;
+}
+.climb-stop:hover .climb-planet { transform: scale(1.07); }
+.climb-stop[aria-selected="true"] .climb-planet { color: var(--text-primary); box-shadow: 0 0 0 3px var(--bg-secondary), 0 0 0 5px var(--text-primary); }
+.climb-stop[aria-selected="true"] .climb-planet[data-done] { color: var(--bg-primary); }
+.climb-stop:focus-visible .climb-planet { box-shadow: 0 0 0 3px var(--bg-secondary), 0 0 0 5.5px var(--brand-orange); }
+.climb-moon {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 13px;
+  height: 13px;
+  border: 2.5px solid var(--bg-secondary);
+  border-radius: 50%;
+  background-color: var(--brand-orange);
+}
+.climb-name {
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--text-secondary);
+}
+.climb-stop[aria-selected="true"] .climb-name { font-weight: 650; color: var(--text-primary); }
+@media (max-width: 639px) {
+  .climb { height: 136px; margin-inline: 4px; }
+  .climb-name { display: none; }
+}
+.formula-cover {
+  width: 100%;
+  min-height: 38px;
+  border: 1px dashed var(--border-primary);
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: border-color 0.15s, color 0.15s;
+}
+.formula-cover:hover { border-color: var(--text-tertiary); color: var(--text-primary); }
+
 /* Light and dark fade into each other. */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.3s; }
 

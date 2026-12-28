@@ -2,20 +2,14 @@ import { Link, Outlet, useLocation } from "react-router-dom";
 import { ArrowLeft, FileText, FileUp, Inbox, LayoutDashboard, MessagesSquare, Package, Plus, SearchX, Ticket, TrendingUp, Trophy, Users } from "lucide-react";
 import Logo from "../../components/Logo";
 
-const NAV = [
-  ["/admin", "Overview", LayoutDashboard],
-  ["/admin/growth", "Growth", TrendingUp],
-  ["/admin/users", "Users", Users],
-  ["/admin/problems", "Problems", FileText],
-  ["/admin/problems/import", "Import questions", FileUp],
-  ["/admin/problems/gaps", "Question gaps", SearchX],
-  ["/admin/contests", "Contests", Trophy],
-  ["/admin/contests/problems/add", "Add contest problem", Plus],
-  ["/admin/discussions", "Discussions", MessagesSquare],
-  ["/admin/orders", "Orders", Package],
-  ["/admin/contributions", "Contributions", Inbox],
-  ["/admin/redeem-codes", "Redeem codes", Ticket],
+const GROUPS = [
+  ["", [["/admin", "Overview", LayoutDashboard], ["/admin/growth", "Growth", TrendingUp], ["/admin/users", "Users", Users]]],
+  ["Questions", [["/admin/problems", "Problems", FileText], ["/admin/problems/import", "Import questions", FileUp], ["/admin/problems/gaps", "Question gaps", SearchX]]],
+  ["Contests", [["/admin/contests", "Contests", Trophy], ["/admin/contests/problems/add", "Add contest problem", Plus]]],
+  ["Community", [["/admin/discussions", "Discussions", MessagesSquare], ["/admin/contributions", "Contributions", Inbox]]],
+  ["Store", [["/admin/orders", "Orders", Package], ["/admin/redeem-codes", "Redeem codes", Ticket]]],
 ];
+const NAV = GROUPS.flatMap(([, pages]) => pages);
 
 /** The longest address that fits, so an edit page keeps its section marked. */
 const activePath = (pathname) =>
@@ -36,10 +30,15 @@ export default function AdminLayout() {
           {NAV.map(([path, label]) => <Link key={path} to={path} aria-current={path === active ? "page" : undefined} className="tab">{label}</Link>)}
         </nav>
         <nav aria-label="Admin" className="hidden lg:block flex-1 overflow-y-auto px-3 space-y-0.5">
-          {NAV.map(([path, label, Icon]) => (
-            <Link key={path} to={path} aria-current={path === active ? "page" : undefined} className="menu-item">
-              <Icon size={18} className={path === active ? "text-brand-text" : "text-faint"} /> {label}
-            </Link>
+          {GROUPS.map(([title, pages]) => (
+            <div key={title} role="group" aria-label={title || "Orbit"}>
+              {title && <p aria-hidden="true" className="px-3 pt-4 pb-1.5 text-xs font-semibold text-faint">{title}</p>}
+              {pages.map(([path, label, Icon]) => (
+                <Link key={path} to={path} aria-current={path === active ? "page" : undefined} className="menu-item">
+                  <Icon size={18} className={path === active ? "text-brand-text" : "text-faint"} /> {label}
+                </Link>
+              ))}
+            </div>
           ))}
         </nav>
         <div className="hidden lg:block p-3 border-t border-line-soft">

@@ -11,16 +11,21 @@ import { subjectStyle } from "../../utils/subjects";
 import AdminTable, { RowActions } from "./AdminTable";
 
 const SUBJECTS = ["", "Physics", "Chemistry", "Maths"];
+const FIRST = 15; // Rows before "Show all"
 
 /** Which chapters need more questions, the most urgent first. */
 export default function QuestionGaps() {
   const { data, error } = useLoaded("/admin/coverage");
   const [subject, setSubject] = useState("");
+  const [all, setAll] = useState(false);
+  const [allUnsorted, setAllUnsorted] = useState(false);
   if (error) return <EmptyState title="The question gaps did not load" text={error} />;
   if (!data) return <PageSkeleton />;
 
   const { chapters, enough, total, unsorted, unsortedCount } = data;
   const count = (c) => c.practice + c.contest;
+  const shown = chapters.filter((c) => !subject || c.subject === subject);
+  const ready = (name) => chapters.filter((c) => (!name || c.subject === name) && count(c) >= enough).length;
   const empty = chapters.filter((c) => count(c) === 0).length;
   const past = chapters.reduce((sum, c) => sum + c.past, 0);
 
@@ -31,15 +36,16 @@ export default function QuestionGaps() {
     >
       <dl className="mb-5 card grid grid-cols-2 lg:grid-cols-4 gap-px bg-line overflow-hidden">
         {[["Questions", total], ["Chapters without any", empty], ["From past papers", past], ["Not sorted into a chapter", unsortedCount]].map(([label, value]) => (
-          <div key={label} className="p-5 bg-surface"><dt className="text-[13px] text-faint">{label}</dt><dd className="mt-0.5 text-2xl font-bold tracking-[-0.02em]">{value.toLocaleString("en-IN")}</dd></div>
+          <div key={label} className="px-5 py-4 bg-surface"><dt className="text-[13px] text-faint">{label}</dt><dd className="mt-0.5 text-2xl font-bold tracking-[-0.02em]">{value.toLocaleString("en-IN")}</dd></div>
         ))}
       </dl>
 
       <div role="group" aria-label="Subject" className="mb-3 flex flex-wrap gap-2">
-        {SUBJECTS.map((name) => <button key={name} type="button" aria-pressed={subject === name} onClick={() => setSubject(name)} className="chip">{name || "All subjects"}</button>)}
+        {SUBJECTS.map((name) => <button key={name} type="button" aria-pressed={subject === name} onClick={() => setSubject(name)} title={`${ready(name)} chapters have enough questions`} className="chip">{name || "All subjects"} <span className="opacity-80 tabular-nums">{chapters.filter((c) => !name || c.subject === name).length - ready(name)}</span></button>)}
+        <span className="self-center ml-1 text-[13px] text-faint">chapters that need more</span>
       </div>
       <AdminTable columns={["Chapter", "Asked per paper", "On Orbit", "Level 1 to 6", "Past papers", "No solution"]} minWidth="min-w-[860px]">
-        {chapters.filter((c) => !subject || c.subject === subject).map((c) => (
+        {(all ? shown : shown.slice(0, FIRST)).map((c) => (
           <tr key={c.id}>
             <td><span className="flex items-center gap-2.5 font-medium"><span title={c.subject} className="w-2 h-2 shrink-0 rounded-full" style={{ backgroundColor: subjectStyle(c.subject).color }} /> {c.name}</span></td>
             <td className="text-muted">{c.perPaper ? c.perPaper.toFixed(1) : "–"}</td>
@@ -50,13 +56,14 @@ export default function QuestionGaps() {
           </tr>
         ))}
       </AdminTable>
+      {shown.length > FIRST && <button type="button" onClick={() => setAll(!all)} className="btn btn-secondary mt-3">{all ? `Only the first ${FIRST}` : `Show all ${plural(shown.length, "chapter")}`}</button>}
 
       {unsortedCount > 0 && (
         <section className="mt-10">
           <h2 className="text-lg">Not sorted into a chapter</h2>
           <p className="mt-1 mb-4 text-sm text-muted max-w-[70ch]">Practice sets and the syllabus cannot use {unsortedCount === 1 ? "this question" : `these ${plural(unsortedCount, "question")}`}. Open each one and choose its chapter, or delete it if it was only a test.</p>
           <AdminTable columns={["Title", "Subject", "Topics", "Edit"]}>
-            {unsorted.map((p) => (
+            {(allUnsorted ? unsorted : unsorted.slice(0, FIRST)).map((p) => (
               <tr key={p._id}>
                 <td className="font-medium">{p.title}</td>
                 <td className="text-muted">{p.subject || "None"}</td>
@@ -65,6 +72,7 @@ export default function QuestionGaps() {
               </tr>
             ))}
           </AdminTable>
+          {unsorted.length > FIRST && !allUnsorted && <button type="button" onClick={() => setAllUnsorted(true)} className="btn btn-secondary mt-3">Show all {plural(unsorted.length, "question")}</button>}
         </section>
       )}
     </Page>

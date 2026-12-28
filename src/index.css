@@ -1083,6 +1083,17 @@ button:not(:disabled):is(:hover, :focus-visible) .medal-shine { transform: trans
 .race-token[data-me] { z-index: 1; background-color: var(--brand-orange); color: var(--brand-ink); }
 .race-token[data-done] { background-color: var(--color-success); color: var(--bg-primary); }
 
+/* The rounds of the revision */
+.round-stop > span {
+  transition: transform 0.25s var(--ease), box-shadow 0.25s ease;
+}
+.round-stop:enabled:hover > span {
+  transform: scale(1.08);
+}
+.round-stop[aria-pressed="true"] > span {
+  box-shadow: 0 0 0 4px var(--bg-secondary), 0 0 0 5.5px var(--brand-orange);
+}
+
 /* Light and dark fade into each other. */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.3s; }
 

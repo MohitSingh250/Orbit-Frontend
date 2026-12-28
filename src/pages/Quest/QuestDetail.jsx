@@ -90,6 +90,7 @@ export default function QuestDetail() {
   };
 
   const levelProblems = selectedNode?.problemIds || [];
+  const region = selectedNode && quest.sections.find((section) => section.nodes.includes(selectedNode));
 
   return (
     <Page>
@@ -122,6 +123,8 @@ export default function QuestDetail() {
       <QuestModal
         isOpen={selectedNode !== null}
         title={selectedNode && levelTitle(selectedNode)}
+        place={region && `${region.title}, level ${levels.indexOf(selectedNode) + 1} of ${levels.length}`}
+        color={color}
         problems={levelProblems.map((pid) => progress.solvedProblems.includes(pid))}
         onClose={() => setSelectedNode(null)}
         onOpen={openProblem}

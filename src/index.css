@@ -1027,6 +1027,37 @@ button:not(:disabled):is(:hover, :focus-visible) .medal-shine { transform: trans
   .plan-part-words { display: block; flex: 1; min-width: 0; }
 }
 
+/* The mistakes without a reason as a stack of cards. A sorted card flies towards the reasons, a later one goes under the stack. */
+.deck { position: relative; flex: 1; display: flex; min-height: 236px; margin-bottom: 14px; }
+.deck::before, .deck::after { content: ""; position: absolute; height: 40px; border: 1px solid var(--border-primary); border-radius: 14px; background-color: var(--bg-primary); }
+.deck::before { inset: auto 14px -7px; z-index: 1; }
+.deck::after { inset: auto 28px -14px; opacity: 0.6; }
+.deck[data-cards="1"]::before, .deck[data-cards="0"]::before, .deck:not([data-cards="3"])::after { display: none; }
+.deck-card { position: relative; z-index: 2; flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 16px 18px 12px; border: 1px solid var(--border-primary); border-radius: 14px; background-color: var(--bg-primary); animation: deck-next 0.32s var(--ease) backwards; }
+.deck-words { margin-top: 8px; max-height: 132px; overflow-y: auto; scrollbar-width: thin; }
+.deck-gone { position: absolute; inset: 0; z-index: 3; pointer-events: none; animation: deck-sorted 0.46s ease-in forwards; }
+.deck-gone[data-way="later"] { animation: deck-later 0.4s ease-in forwards; }
+@keyframes deck-next { from { transform: translateY(9px) scale(0.965); } }
+@keyframes deck-sorted { to { transform: translate(62%, -14px) rotate(9deg) scale(0.82); opacity: 0; } }
+@keyframes deck-later { 60% { opacity: 1; } to { transform: translateY(26px) scale(0.9); opacity: 0; } }
+.deck-reason {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border-primary);
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: border-color 0.15s, background-color 0.15s, transform 0.15s var(--ease);
+}
+.deck-reason svg { color: var(--text-tertiary); transition: color 0.15s; }
+.deck-reason:hover:not(:disabled) { border-color: var(--brand-orange); background-color: color-mix(in srgb, var(--brand-orange) 9%, transparent); }
+.deck-reason:hover:not(:disabled) svg { color: var(--brand-text); }
+.deck-reason:active:not(:disabled) { transform: scale(0.97); }
+.deck-reason:disabled { opacity: 0.45; }
+
 /* Light and dark fade into each other. */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.3s; }
 

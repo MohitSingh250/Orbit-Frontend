@@ -1283,6 +1283,18 @@ button.set-stop:hover { border-color: var(--text-tertiary); }
 .missed-day:hover { border-color: var(--text-tertiary); color: var(--text-primary); }
 .missed-day[aria-pressed="true"] { border: 1.5px solid var(--brand-orange); background-color: var(--brand-orange); color: var(--brand-ink); }
 
+/* The way of an order from the store */
+.order-way { display: flex; font-size: 13px; color: var(--text-tertiary); }
+.order-way > li { position: relative; flex: 1; padding-top: 26px; }
+.order-way > li:last-child { flex: none; }
+.order-way > li:not(:last-child)::before { content: ""; position: absolute; top: 8px; left: 24px; right: 6px; height: 2px; border-radius: 2px; background-color: var(--border-primary); }
+.order-way > li > span { position: absolute; top: 0; left: 0; display: grid; place-items: center; width: 18px; height: 18px; border: 2px solid var(--border-primary); border-radius: 50%; }
+.order-way > li[data-done] { color: var(--text-secondary); }
+.order-way > li[data-done]::before { background-color: var(--color-success); }
+.order-way > li[data-done] > span { border-color: var(--color-success); background-color: var(--color-success); color: var(--bg-primary); }
+.order-way > li[aria-current] { font-weight: 600; color: var(--text-primary); }
+.order-way > li[aria-current] > span { border-color: var(--brand-orange); box-shadow: inset 0 0 0 3px var(--bg-secondary); background-color: var(--brand-orange); }
+
 /* Light and dark fade into each other. */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.3s; }
 

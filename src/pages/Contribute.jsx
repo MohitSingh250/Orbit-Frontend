@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { CircleHelp, Flag, Lightbulb, Link2, ShieldAlert } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "../api";
 import Markdown from "../components/Markdown";
@@ -10,17 +11,16 @@ import { errorMessage } from "../utils/errors";
 import { shortDate } from "../utils/format";
 
 const TYPES = {
-  question: { label: "JEE question", reward: 1000, hint: "Write the full question, the options if any, the correct answer and a short solution." },
-  solution: { label: "Solution", reward: 100, hint: "Explain the solution step by step, and link the problem it belongs to." },
-  issue: { label: "Content issue", reward: 100, hint: "Say what is wrong and what it should be, and link the page." },
-  violation: { label: "Contest violation", reward: 100, hint: "Say which contest it was, who was involved and what you saw." },
+  question: { Icon: CircleHelp, label: "JEE question", reward: 1000, hint: "Write the full question, the options if any, the correct answer and a short solution." },
+  solution: { Icon: Lightbulb, label: "Solution", reward: 100, hint: "Explain the solution step by step, and link the problem it belongs to." },
+  issue: { Icon: Flag, label: "Content issue", reward: 100, hint: "Say what is wrong and what it should be, and link the page." },
+  violation: { Icon: ShieldAlert, label: "Contest violation", reward: 100, hint: "Say which contest it was, who was involved and what you saw." },
 };
 const STATUS = { pending: ["In review", "text-medium"], approved: ["Approved", "text-success"], rejected: ["Not accepted", "text-danger"] };
 export default function Contribute() {
   const [params, setParams] = useSearchParams();
   const type = TYPES[params.get("type")] ? params.get("type") : "question";
   const [form, setForm] = useState({ title: "", content: "", link: params.get("link") || "" });
-  const [preview, setPreview] = useState(false);
   const [sending, setSending] = useState(false);
   const [mine, setMine] = useState(null);
 
@@ -44,7 +44,6 @@ export default function Contribute() {
       await api.post("/contributions", { type, title: form.title.trim(), content: form.content.trim(), link: form.link.trim() || undefined });
       toast.success("Sent for review");
       setForm({ title: "", content: "", link: "" });
-      setPreview(false);
       load();
     } catch (err) {
       toast.error(errorMessage(err, "Could not send this"));
@@ -53,47 +52,56 @@ export default function Contribute() {
     }
   };
 
+  const written = Boolean(form.title.trim() || form.content.trim());
   return (
-    <Page title="Contribute" description="Send a question, a solution or a report. An admin reads it, and you get the coins if it is approved." width="narrow">
-      <form onSubmit={submit} className="space-y-6">
-        <fieldset>
-          <legend className="label">What are you sending?</legend>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {Object.entries(TYPES).map(([id, item]) => (
-              <label key={id} className="option !py-3" data-state={type === id ? "chosen" : undefined}>
+    <Page title="Contribute" description="Send a question, a solution or a report. An admin reads it, and you get the coins if it is approved.">
+      <form onSubmit={submit} className="card grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
+        <fieldset className="col-span-full p-4 sm:p-5 border-b border-line-soft">
+          <legend className="sr-only">What are you sending?</legend>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+            {Object.entries(TYPES).map(([id, { Icon, label, reward }]) => (
+              <label key={id} className="option !p-3.5 !gap-3" data-state={type === id ? "chosen" : undefined}>
                 <input type="radio" name="type" checked={type === id} onChange={() => setParams({ type: id }, { replace: true })} className="sr-only" />
-                <span className="bubble !w-5 !h-5" />
-                <span className="flex-1 text-sm font-semibold">{item.label}</span>
-                <Coins amount={item.reward} sign="+" size={15} className="text-sm" />
+                <Icon size={19} className={`shrink-0 max-sm:hidden ${type === id ? "text-brand-text" : "text-faint"}`} aria-hidden="true" />
+                <span className="flex-1 min-w-0"><span className="block text-sm font-semibold leading-snug">{label}</span><Coins amount={reward} sign="+" size={13} className="mt-0.5 text-[13px] text-muted !font-medium" /></span>
               </label>
             ))}
           </div>
         </fieldset>
-        <Field label="Title" name="title" required maxLength={200} value={form.title} onChange={set} />
-        <div>
-          <div className="flex items-end justify-between gap-4 mb-1.5">
-            <span className="label !mb-0">Details</span>
-            <button type="button" onClick={() => setPreview(!preview)} className="btn btn-ghost btn-sm -mr-3">{preview ? "Edit" : "Preview"}</button>
-          </div>
-          {preview ? (
-            <div className="card min-h-[240px] p-4"><Markdown className="text-[15px]">{form.content || "Nothing to preview yet."}</Markdown></div>
-          ) : (
-            <textarea name="content" required maxLength={10000} rows={10} aria-label="Details" value={form.content} onChange={set} className="input resize-y" />
-          )}
-          <p className="hint mt-1.5">{TYPES[type].hint} Write maths between dollar signs: $x^2$.</p>
+        <div className="p-4 sm:p-5 space-y-5">
+          <Field label="Title" name="title" required maxLength={200} value={form.title} onChange={set} />
+          <Field label="Details" as="textarea" name="content" required maxLength={10000} rows={8} hint={`${TYPES[type].hint} Write maths between dollar signs: $x^2$.`} value={form.content} onChange={set} />
+          <Field label="Link (optional)" name="link" maxLength={500} placeholder="https://" value={form.link} onChange={set} />
         </div>
-        <Field label="Link (optional)" name="link" maxLength={500} placeholder="https://" value={form.link} onChange={set} />
-        <button disabled={sending || !form.content.trim()} className="btn btn-primary">{sending ? "Sending…" : "Send for review"}</button>
+        <section aria-label="Preview" className={`p-4 sm:p-5 border-line-soft max-lg:border-t lg:border-l flex flex-col min-w-0 ${written ? "" : "max-lg:hidden"}`}>
+          <p className="text-[13px] text-faint">This is what the admin reads</p>
+          {written ? (
+            <div className="mt-3 min-w-0 break-words">
+              <h2 className="text-xl leading-snug">{form.title || "No title yet"}</h2>
+              <Markdown className="mt-2 text-[15px]">{form.content}</Markdown>
+              {form.link.trim() && <p className="mt-3 flex items-center gap-2 text-sm text-muted break-all"><Link2 size={15} className="shrink-0" /> {form.link.trim()}</p>}
+            </div>
+          ) : (
+            <div aria-hidden="true" className="mt-4 flex-1 flex flex-col gap-3 opacity-70">
+              <span className="h-5 w-3/5 rounded-md bg-fill" />
+              {["w-full", "w-11/12", "w-4/5", "w-2/3"].map((width) => <span key={width} className={`h-3 rounded-md bg-fill ${width}`} />)}
+            </div>
+          )}
+        </section>
+        <div className="col-span-full px-4 sm:px-5 py-4 border-t border-line-soft flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-muted flex items-center gap-2"><Coins amount={TYPES[type].reward} size={16} className="text-ink" /> if it is approved</p>
+          <button disabled={sending || !form.title.trim() || !form.content.trim()} className="btn btn-primary">{sending ? "Sending…" : "Send for review"}</button>
+        </div>
       </form>
 
       {mine?.length > 0 && (
-        <section className="mt-12">
-          <h2 className="mb-4 text-lg">Your contributions</h2>
-          <ul className="card divide-y divide-line-soft">
+        <section className="mt-8">
+          <h2 className="mb-3 text-lg">Your contributions</h2>
+          <ul className="stagger grid gap-3 md:grid-cols-2">
             {mine.map((item) => {
               const [label, color] = STATUS[item.status] || [item.status, "text-muted"];
               return (
-                <li key={item._id} className="p-5">
+                <li key={item._id} className="card p-4">
                   <div className="flex justify-between gap-4"><span className="min-w-0 font-semibold break-words">{item.title}</span><span className={`text-sm font-medium whitespace-nowrap ${color}`}>{label}</span></div>
                   <p className="mt-0.5 text-[13px] text-faint">{TYPES[item.type]?.label} · {shortDate(item.createdAt)}</p>
                   {item.reviewNote && <p className="mt-2 text-sm text-muted break-words">{item.reviewNote}</p>}

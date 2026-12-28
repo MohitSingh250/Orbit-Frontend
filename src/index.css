@@ -1215,6 +1215,20 @@ button:not(:disabled):is(:hover, :focus-visible) .medal-shine { transform: trans
 }
 .formula-cover:hover { border-color: var(--text-tertiary); color: var(--text-primary); }
 
+/* Marks and ranks as a curve that can be pulled */
+.curve {
+  display: block;
+  width: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+  outline: none;
+  user-select: none;
+}
+.curve:active { cursor: grabbing; }
+.curve text { font-size: 12px; fill: var(--text-tertiary); }
+.curve:focus-visible .curve-you { stroke: var(--text-primary); }
+.curve-you { transition: stroke 0.15s; }
+
 /* Light and dark fade into each other. */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.3s; }
 

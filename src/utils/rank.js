@@ -24,6 +24,19 @@ const rough = (rank) => {
   return Math.max(1, Math.round(rank / step) * step);
 };
 
+/** The curve through all bands, as [marks, best rank, worst rank] in the middle of each band. */
+export const bandCurve = () => BANDS.map(([from, to, low, high]) => [(from + to) / 2, rankAt(high), rankAt(low)]).reverse();
+
+/** A rank between the best and the worst one for some marks, without steps between the bands. For the picture only. */
+export const rankAtMarks = (marks) => {
+  const points = bandCurve().map(([value, best, worst]) => [value, Math.log10(Math.sqrt(best * worst))]);
+  const next = points.findIndex(([value]) => value >= marks);
+  if (next === 0) return 10 ** points[0][1];
+  if (next === -1) return 10 ** points.at(-1)[1];
+  const [[fromX, from], [toX, to]] = [points[next - 1], points[next]];
+  return 10 ** (from + ((marks - fromX) / (toX - fromX)) * (to - from));
+};
+
 /** What some marks out of 300 were worth in 2026: a range of percentiles and of ranks. */
 export const estimate = (marks) => {
   const value = Math.min(MAX_MARKS, Math.max(0, Math.round(Number(marks) || 0)));

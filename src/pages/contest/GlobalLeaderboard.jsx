@@ -3,11 +3,11 @@ import { Link } from "react-router-dom";
 import { ArrowDown } from "lucide-react";
 import api from "../../api";
 import Avatar from "../../components/Avatar";
+import PlaceCard from "../../components/Contest/PlaceCard";
 import Podium from "../../components/Contest/Podium";
 import RankMark from "../../components/Contest/RankMark";
 import EmptyState from "../../components/EmptyState";
 import StateEmblem from "../../components/StateEmblem";
-import Count from "../../components/ui/Count";
 import Page from "../../components/ui/Page";
 import SearchBox from "../../components/ui/SearchBox";
 import { RowsSkeleton } from "../../components/ui/Skeleton";
@@ -15,6 +15,8 @@ import { AuthContext } from "../../context/AuthContext";
 import { errorMessage } from "../../utils/errors";
 import { plural } from "../../utils/format";
 import { lessMotion } from "../../utils/motion";
+
+const points = (rating) => rating.toLocaleString("en-IN");
 
 function Row({ item, mine, flash, rowRef }) {
   return (
@@ -28,7 +30,7 @@ function Row({ item, mine, flash, rowRef }) {
       </td>
       <td className="hidden sm:table-cell w-[190px]"><StateEmblem state={item.state} /></td>
       <td className="hidden sm:table-cell w-[110px] text-right text-muted">{item.attended}</td>
-      <td className="w-[90px] text-right font-semibold">{item.rating}</td>
+      <td className="w-[90px] text-right font-semibold !normal-nums">{points(item.rating)}</td>
     </tr>
   );
 }
@@ -40,18 +42,8 @@ function nextGoal(me, rows) {
   return `${plural(ahead.rating - me.rating + 1, "more point")} would put you past ${ahead.name}.`;
 }
 
-/** The reader's own place, with a way to find it in the list. */
-function MyPlace({ me, rows, onFind }) {
-  return (
-    <section aria-label="Your place" className="card p-5 sm:p-6 flex flex-col justify-center">
-      <p className="text-sm text-muted">Your place</p>
-      <p className="mt-1 text-[40px] leading-none font-bold tracking-[-0.02em] tabular-nums"><Count value={me.rank} from={rows.length} /></p>
-      <p className="mt-3 font-semibold">Rating {me.rating}</p>
-      <p className="mt-0.5 text-sm text-muted text-pretty">{nextGoal(me, rows)}</p>
-      {onFind && <button type="button" onClick={onFind} className="btn btn-secondary btn-sm mt-4 self-start"><ArrowDown size={14} /> Show me in the list</button>}
-    </section>
-  );
-}
+/** "Pune, Maharashtra" -> "Maharashtra" */
+const regionOf = (place) => place?.split(",").at(-1).trim() || "";
 
 export default function GlobalLeaderboard() {
   const { user } = useContext(AuthContext);
@@ -59,6 +51,7 @@ export default function GlobalLeaderboard() {
   const [error, setError] = useState(null);
   const [text, setText] = useState("");
   const [flash, setFlash] = useState(0);
+  const [home, setHome] = useState(false); // only the students of the reader's own state
   const myRow = useRef(null);
 
   useEffect(() => {
@@ -72,9 +65,12 @@ export default function GlobalLeaderboard() {
   const isMine = (row) => row.userId === user?._id;
   const query = text.trim().toLowerCase();
   const podium = rows.length >= 3;
+  const region = regionOf(me?.state);
+  const near = region ? rows.filter((row) => regionOf(row.state) === region) : [];
+  const pool = home ? near : rows;
   const list = query
-    ? rows.filter((row) => row.name.toLowerCase().includes(query) || row.state?.toLowerCase().includes(query))
-    : rows.slice(podium ? 3 : 0);
+    ? pool.filter((row) => row.name.toLowerCase().includes(query) || row.state?.toLowerCase().includes(query))
+    : home ? near : rows.slice(podium ? 3 : 0);
 
   const findMe = () => {
     myRow.current?.scrollIntoView({ block: "center", behavior: lessMotion() ? "auto" : "smooth" });
@@ -95,12 +91,26 @@ export default function GlobalLeaderboard() {
       )}
 
       {podium && (
-        <div className={`mb-4 grid gap-4 ${me ? "md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" : ""}`}>
-          <section aria-label="The first three" className="card flex flex-col justify-end px-4 sm:px-8 pt-6"><Podium users={rows} /></section>
-          {me && <MyPlace me={me} rows={rows} onFind={!query && list.some(isMine) ? findMe : null} />}
+        <div className={`mb-4 grid gap-4 ${me ? "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" : ""}`}>
+          <section aria-label="The first three" className="card px-4 sm:px-8 pt-5 pb-4"><Podium users={rows.slice(0, 3).map((row) => ({ ...row, rating: points(row.rating) }))} /></section>
+          {me && (
+            <PlaceCard rank={me.rank} of={board.total} headline={`Rating ${points(me.rating)}`} text={nextGoal(me, rows)}>
+              {!query && list.some(isMine) && <button type="button" onClick={findMe} className="btn btn-secondary btn-sm"><ArrowDown size={14} /> Show me in the list</button>}
+            </PlaceCard>
+          )}
         </div>
       )}
-      {rows.length > 5 && <SearchBox value={text} onChange={setText} label="Find a student or a state" className="block mb-4 w-full sm:w-72" />}
+      {rows.length > 5 && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <SearchBox value={text} onChange={setText} label="Find a student or a state" className="block w-full sm:w-72" />
+          {near.length > 1 && (
+            <div role="group" aria-label="Region" className="flex gap-1.5">
+              <button type="button" onClick={() => setHome(false)} aria-pressed={!home} className="chip">India</button>
+              <button type="button" onClick={() => setHome(true)} aria-pressed={home} className="chip">{region} <span className="tabular-nums opacity-85">{near.length}</span></button>
+            </div>
+          )}
+        </div>
+      )}
 
       {!error && (
         <div className="card overflow-hidden">
@@ -122,7 +132,7 @@ export default function GlobalLeaderboard() {
                 </tr>
               </thead>
               <tbody>
-                {me && !query && !rows.some(isMine) && <Row item={me} mine />}
+                {me && !query && !home && !rows.some(isMine) && <Row item={me} mine />}
                 {list.map((item) => <Row key={isMine(item) ? `me ${flash}` : item.userId} item={item} mine={isMine(item)} flash={isMine(item) && flash > 0} rowRef={isMine(item) ? myRow : undefined} />)}
               </tbody>
             </table>

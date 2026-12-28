@@ -13,14 +13,14 @@ import { plural } from "../../utils/format";
 function Row({ user, mine }) {
   return (
     <li>
-      <Link to={`/profile/${user.userId}`} className={`flex items-center gap-3 px-4 py-2.5 transition-colors ${mine ? "bg-brand/10" : "hover:bg-fill/60"}`}>
+      <Link to={`/profile/${user.userId}`} className={`flex items-center gap-3 px-5 py-2.5 transition-colors ${mine ? "bg-brand/10" : "hover:bg-fill/60"}`}>
         <span className="w-8 shrink-0 text-center"><RankMark rank={user.rank} /></span>
         <Avatar src={user.avatar} alt="" className="w-9 h-9 rounded-full object-cover shrink-0" />
         <span className="flex-1 min-w-0">
           <span className="block truncate text-sm font-semibold">{user.name}{mine && <span className="font-medium text-brand-text"> (you)</span>}</span>
           <span className="block text-[13px] text-faint">{plural(user.attended, "contest")}</span>
         </span>
-        <span className="font-semibold tabular-nums">{user.rating}</span>
+        <span className="font-semibold">{user.rating.toLocaleString("en-IN")}</span>
       </Link>
     </li>
   );
@@ -58,8 +58,8 @@ export default function GlobalRankingWidget() {
         <EmptyState compact title="Nobody is ranked yet" text="Ratings start with the first rated contest." />
       ) : (
         <>
-          {podium && <Podium users={users} className="mt-auto px-4 pt-3 border-b border-line" />}
-          <ol className="py-1.5">{list.map((item) => <Row key={item.userId} user={item} mine={item.userId === user?._id} />)}</ol>
+          {podium && <Podium users={users.map((item) => ({ ...item, rating: item.rating.toLocaleString("en-IN") }))} className="my-auto px-4 pt-1 pb-4" />}
+          <ol className="border-t border-line-soft">{list.map((item) => <Row key={item.userId} user={item} mine={item.userId === user?._id} />)}</ol>
         </>
       )}
     </section>

@@ -2,9 +2,9 @@ import { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
 import api from "../../api";
-import ContestCard from "./ContestCard";
 import FeaturedContest from "./FeaturedContest";
 import GlobalRankingWidget from "./GlobalRankingWidget";
+import ContestTickets from "../../components/Contest/ContestTickets";
 import DayTile from "../../components/Contest/DayTile";
 import LampHero from "../../components/Contest/LampHero";
 import MyRating from "../../components/Contest/MyRating";
@@ -31,11 +31,10 @@ function PastContest({ contest }) {
   const empty = !contest.questionCount;
   return (
     <li className="flex max-sm:flex-wrap items-center gap-3 sm:gap-4 px-4 sm:px-5 py-3.5 border-b border-line-soft last:border-0">
-      <DayTile date={contest.startTime} />
+      <DayTile date={contest.startTime} color={contestColor(contest)} />
       <div className={`flex-1 min-w-0 ${done ? "max-sm:basis-[calc(100%-56px)]" : ""}`}>
         <Link to={`/contest/${contest._id}`} className="block font-semibold truncate hover:text-brand-text transition-colors">{contest.title}</Link>
         <p className="mt-0.5 text-[13px] text-faint truncate">
-          <span aria-hidden="true" className="inline-block w-1.5 h-1.5 mr-1.5 mb-0.5 rounded-full" style={{ backgroundColor: contestColor(contest) }} />
           {[FORMATS[contest.format]?.label, ...contestFacts(contest)].filter(Boolean).join(", ")}
         </p>
       </div>
@@ -70,11 +69,12 @@ function FirstContest() {
   return (
     <section className="card p-5">
       <h2 className="mb-4 text-lg">Your first contest</h2>
-      <ol className="space-y-4">
+      <ol className="stagger">
         {STEPS.map(([title, text], i) => (
-          <li key={title} className="flex gap-3.5">
-            <span aria-hidden="true" className="bubble">{i + 1}</span>
-            <span><span className="block font-semibold">{title}</span><span className="block text-sm text-muted">{text}</span></span>
+          <li key={title} className="relative flex gap-3.5 pb-5 last:pb-0">
+            {i < STEPS.length - 1 && <span aria-hidden="true" className="absolute left-[14px] top-[34px] bottom-1 border-l-2 border-dotted border-line" />}
+            <span aria-hidden="true" className={`bubble ${i === 0 ? "!border-brand !bg-brand !text-brand-ink" : ""}`}>{i + 1}</span>
+            <span><span className="block font-semibold leading-[30px]">{title}</span><span className="block text-sm text-muted text-pretty">{text}</span></span>
           </li>
         ))}
       </ol>
@@ -93,6 +93,7 @@ export default function ContestList() {
   const [view, setView] = useState("past");
   const [format, setFormat] = useState("");
   const [page, setPage] = useState(1);
+  const [chosen, setChosen] = useState(null); // the ticket that was clicked
 
   useEffect(() => {
     let active = true;
@@ -111,9 +112,8 @@ export default function ContestList() {
   }, [view, format, page, user?._id]);
 
   const open = (current || []).filter((c) => contestPhase(c, now) !== "ended");
-  // The live contest is on top, else the next one to start.
-  const featured = open.find((c) => contestPhase(c, now) === "live") || open[0];
-  const others = open.filter((c) => c !== featured);
+  // Without a choice the live contest is under the lamp, else the next one to start.
+  const featured = open.find((c) => c._id === chosen) || open.find((c) => contestPhase(c, now) === "live") || open[0];
   const show = (setter, value) => {
     setter(value);
     setPage(1);
@@ -152,35 +152,30 @@ export default function ContestList() {
     <LampHero
       contest={featured}
       now={now}
+      foot={open.length > 1 && <ContestTickets contests={open} chosen={featured._id} now={now} onChoose={setChosen} />}
       heading={
         <>
-          <h1 className="text-[28px] sm:text-[38px] md:text-[44px] leading-[1.08] tracking-[-0.03em] text-balance">One paper, one clock, one rank</h1>
+          <h1 className="text-[28px] sm:text-[36px] md:text-[42px] leading-[1.08] tracking-[-0.03em] text-balance">One paper, one clock, one rank</h1>
           <p className="mt-3 max-w-[46ch] text-muted text-pretty md:text-base">{RHYTHM}</p>
         </>
       }
     >
-      {current === null && !error && <div className="skeleton md:mt-9 h-[196px] max-w-[560px] rounded-card" role="status" aria-label="Loading" />}
-      {featured && <FeaturedContest contest={featured} now={now} />}
-      {current !== null && !featured && <p className="md:mt-9 text-lg font-semibold">No contest is planned right now. The next one will be on this page in a minute.</p>}
+      {current === null && !error && <div className="skeleton md:mt-7 h-[230px] max-w-[560px] rounded-card" role="status" aria-label="Loading" />}
+      {featured && <FeaturedContest key={featured._id} contest={featured} now={now} />}
+      {current !== null && !featured && <p className="md:mt-7 text-lg font-semibold">No contest is planned right now. The next one will be on this page in a minute.</p>}
     </LampHero>
   );
 
   return (
     <Page hero={hero}>
-      {others.length > 0 && (
-        <section className="mb-12">
-          <h2 className="mb-4 text-xl">{others.some((c) => contestPhase(c, now) === "live") ? "Also open" : "Coming up"}</h2>
-          <div className={`stagger grid gap-4 ${others.length > 1 ? "md:grid-cols-2" : ""}`}>{others.map((contest) => <ContestCard key={contest._id} contest={contest} now={now} wide={others.length === 1} />)}</div>
-        </section>
-      )}
-      <div className="mb-12 grid md:grid-cols-2 gap-4">
-        {user?.contestHistory?.length > 0 ? <MyRating userId={user._id} /> : <FirstContest />}
+      <div className="mb-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+        {user?.contestHistory?.length > 0 ? <MyRating key={user._id} /> : <FirstContest />}
         <GlobalRankingWidget />
       </div>
       <section aria-label="Finished contests">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-3 mb-3">
           <Tabs tabs={VIEWS} active={view} onChange={openView} label="Finished contests" className="tab-pills" />
-          <select value={format} onChange={(e) => show(setFormat, e.target.value)} aria-label="Exam" className="input !w-auto">
+          <select value={format} onChange={(e) => show(setFormat, e.target.value)} aria-label="Exam" className="input !w-auto max-sm:!pl-2.5 max-sm:!pr-7">
             <option value="">All exams</option>
             {Object.entries(FORMATS).map(([id, { label }]) => <option key={id} value={id}>{label}</option>)}
           </select>

@@ -1,31 +1,39 @@
-const name = (date, weekday) => new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", { weekday });
+import { useState } from "react";
+import { plural } from "../../utils/format";
 
-/** Answers on each day of a week. The coloured part of a bar is what was right. */
+const name = (date, weekday) => new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", { weekday });
+const MOST = 30; // The radius of the busiest day
+
+/** The seven days of a week as planets: the bigger, the more was answered, and the filled part is what was right. A click names the numbers of one day. */
 export default function WeekChart({ days }) {
   const most = Math.max(5, ...days.map((d) => d.answered));
+  const best = days.reduce((a, b) => (b.answered > a.answered ? b : a));
+  const [chosen, setChosen] = useState(null);
+  const day = days.find((d) => d.date === chosen) || (best.answered > 0 ? best : null);
   return (
     <figure>
-      <figcaption className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px] text-muted">
-        <span className="flex items-center gap-2"><i className="w-2.5 h-2.5 rounded-[3px] bg-brand" /> Right</span>
-        <span className="flex items-center gap-2"><i className="w-2.5 h-2.5 rounded-[3px] bg-faint/45" /> Wrong</span>
-      </figcaption>
-      <ol className="grid grid-cols-7 gap-2 sm:gap-4">
-        {days.map(({ date, answered, correct }) => (
-          <li key={date} title={`${name(date, "long")}: ${answered} answered, ${correct} right`} className="text-center">
-            <span className="sr-only">{name(date, "long")}: {answered} answered, {correct} right</span>
-            <span aria-hidden="true" className="flex flex-col justify-end items-center h-36">
-              <span className={`mb-1.5 text-[13px] tabular-nums ${answered ? "font-semibold" : "text-faint"}`}>{answered}</span>
-              {answered > 0 && (
-                <span className="w-full max-w-[34px] flex flex-col gap-0.5 origin-bottom motion-safe:animate-[grow-up_0.5s_var(--ease)_backwards]" style={{ height: `${(answered / most) * 78}%` }}>
-                  {answered > correct && <span className="rounded-t-[4px] bg-faint/45" style={{ flexGrow: answered - correct }} />}
-                  {correct > 0 && <span className={`bg-brand ${answered > correct ? "" : "rounded-t-[4px]"}`} style={{ flexGrow: correct }} />}
-                </span>
-              )}
-            </span>
-            <span aria-hidden="true" className="block pt-2 border-t border-line text-[13px] text-muted">{name(date, "short")}</span>
-          </li>
-        ))}
+      <ol className="week">
+        {days.map(({ date, answered, correct }) => {
+          const r = answered ? 7 + (MOST - 7) * Math.sqrt(answered / most) : 3.5;
+          return (
+            <li key={date}>
+              <button
+                type="button" disabled={!answered} aria-pressed={day?.date === date} onClick={() => setChosen(date)} onPointerEnter={(e) => e.pointerType === "mouse" && answered > 0 && setChosen(date)}
+                aria-label={`${name(date, "long")}: ${answered} answered, ${correct} right`} className="week-day"
+              >
+                <svg viewBox="-34 -34 68 68" fill="none" aria-hidden="true">
+                  <circle r={r} fill={answered ? "var(--bg-hover)" : "var(--border-primary)"} />
+                  {correct > 0 && <circle r={r * Math.sqrt(correct / answered)} fill="var(--brand-orange)" className="week-right" />}
+                </svg>
+                <span>{name(date, "short")}</span>
+              </button>
+            </li>
+          );
+        })}
       </ol>
+      <figcaption aria-live="polite" className="mt-2 text-center text-sm text-muted">
+        {day ? <><b className="font-semibold text-ink">{name(day.date, "long")}:</b> {plural(day.answered, "answer")}, {day.correct} right. The filled part is what was right.</> : "No answers in this week."}
+      </figcaption>
     </figure>
   );
 }

@@ -33,20 +33,16 @@ function Summary({ report, person }) {
   );
 }
 
-function Table({ title, empty, rows }) {
+function Answers({ rows }) {
   return (
-    <section className="card p-5 sm:p-6">
-      <h2 className="mb-4 text-lg">{title}</h2>
-      {rows.length === 0 && <p className="text-sm text-muted">{empty}</p>}
-      <ul className="space-y-3.5">
-        {rows.map(({ key, name, answered, correct, accuracy, color }) => (
-          <li key={key}>
-            <span className="mb-1.5 flex items-baseline justify-between gap-3 text-sm"><span className="font-medium">{name}</span><span className="text-muted tabular-nums whitespace-nowrap">{answered ? `${correct} of ${answered} right` : "No answers"}</span></span>
-            <Bar value={(accuracy || 0) / 100} color={color} label={`${accuracy || 0}% right`} />
-          </li>
-        ))}
-      </ul>
-    </section>
+    <ul className="space-y-3">
+      {rows.map(({ key, name, answered, correct, accuracy, color }) => (
+        <li key={key}>
+          <span className="mb-1.5 flex items-baseline justify-between gap-3 text-sm"><span className="font-medium">{name}</span><span className="text-muted tabular-nums whitespace-nowrap">{answered ? `${correct} of ${answered} right` : "No answers"}</span></span>
+          <Bar value={(accuracy || 0) / 100} color={color} label={`${accuracy || 0}% right`} />
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -64,30 +60,44 @@ export default function ReportView({ report, person, onWeek }) {
 
   return (
     <div className="space-y-4">
-      <section className="card p-5 sm:p-7">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-lg">{current ? "This week" : weekName(report)}</h2>
-          <div className="flex gap-1">
-            <button type="button" onClick={() => onWeek(back + 1)} disabled={back >= maxBack} aria-label="The week before" title="The week before" className="icon-btn icon-btn-outline"><ChevronLeft size={18} /></button>
-            <button type="button" onClick={() => onWeek(back - 1)} disabled={back === 0} aria-label="The week after" title="The week after" className="icon-btn icon-btn-outline"><ChevronRight size={18} /></button>
+      <section aria-label="The week" className="card overflow-hidden">
+        <div className="p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-lg">{current ? "This week" : weekName(report)}</h2>
+            <div className="flex gap-1.5">
+              <button type="button" onClick={() => onWeek(back + 1)} disabled={back >= maxBack} aria-label="The week before" title="The week before" className="icon-btn icon-btn-outline"><ChevronLeft size={18} /></button>
+              <button type="button" onClick={() => onWeek(back - 1)} disabled={back === 0} aria-label="The week after" title="The week after" className="icon-btn icon-btn-outline"><ChevronRight size={18} /></button>
+            </div>
           </div>
+          <div className="mt-1 max-w-[62ch] text-muted text-pretty"><Summary report={report} person={person} /></div>
+          <div className="mt-6"><WeekChart key={report.from} days={days} /></div>
         </div>
-        <div className="mt-1 max-w-[62ch] text-muted text-pretty"><Summary report={report} person={person} /></div>
-        <dl className="mt-7 grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-6">
+        <dl className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-line-soft border-t border-line-soft">
           {facts.map(([label, value, note]) => (
-            <div key={label}><dt className="text-[13px] text-faint">{label}</dt><dd className="mt-0.5 text-2xl font-bold tracking-[-0.02em]">{value}</dd>{note && <dd className="mt-0.5 text-[13px] text-muted">{note}</dd>}</div>
+            <div key={label} className="px-5 sm:px-6 py-4 bg-surface"><dt className="text-[13px] text-faint">{label}</dt><dd className="mt-0.5 text-xl font-bold tracking-[-0.02em]">{value}</dd>{note && <dd className="mt-0.5 text-[13px] text-muted">{note}</dd>}</div>
           ))}
         </dl>
       </section>
 
-      <section className="card p-5 sm:p-7"><h2 className="mb-1 text-lg">Day by day</h2><WeekChart days={days} /></section>
-
-      <div className="grid gap-4 md:grid-cols-2 items-start">
-        <Table title="Subjects" rows={subjects.map((s) => ({ ...s, key: s.name, color: subjectStyle(s.name).color }))} />
-        <Table title="Chapters" empty="No chapter was practised in this week." rows={chapters.slice(0, 6).map((c) => ({ ...c, key: c.id, color: subjectStyle(c.subject).color }))} />
-      </div>
-
-      <div className="grid gap-4 md:grid-cols-2 items-start">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <section className="card p-5 sm:p-6">
+          <h2 className="mb-4 text-lg">What was practised</h2>
+          <Answers rows={subjects.map((s) => ({ ...s, key: s.name, color: subjectStyle(s.name).color }))} />
+          {chapters.length > 0 && (
+            <>
+              <h3 className="mt-6 mb-3 text-[13px] text-faint font-semibold">Chapters</h3>
+              <ul className="space-y-2 text-sm">
+                {chapters.slice(0, 6).map((c) => (
+                  <li key={c.id} className="flex items-center gap-2.5">
+                    <span aria-hidden="true" className="w-1.5 h-1.5 shrink-0 rounded-full" style={{ backgroundColor: subjectStyle(c.subject).color }} />
+                    <span className="flex-1 min-w-0 truncate">{c.name}</span>
+                    <span className="text-muted tabular-nums whitespace-nowrap">{c.correct} of {c.answered} right</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
         <section className="card p-5 sm:p-6">
           <h2 className="mb-3 text-lg">Contests</h2>
           {contests.length === 0 && <p className="text-sm text-muted">{person.subject} did not sit a contest paper in this week.</p>}
@@ -99,13 +109,14 @@ export default function ReportView({ report, person, onWeek }) {
               </li>
             ))}
           </ul>
-        </section>
-        <section className="card p-5 sm:p-6">
-          <h2 className="mb-3 text-lg">Syllabus and mistakes</h2>
+          <h2 className="mt-6 mb-1 text-lg">Syllabus and mistakes</h2>
           <p className="text-sm text-muted">{plural(syllabus.finished, "chapter")} finished so far{syllabus.thisWeek > 0 && `, ${syllabus.thisWeek} of them in this week`}.</p>
           {reasons.length > 0 && (
-            <ul className="mt-4 pt-4 border-t border-line-soft space-y-2 text-sm">
-              {reasons.map(([id, count]) => <li key={id} className="flex justify-between gap-4"><span>{REASONS[id].label}</span><span className="text-muted tabular-nums">{plural(count, "time")}</span></li>)}
+            <ul className="mt-3 space-y-2 text-sm">
+              {reasons.map(([id, count]) => {
+                const { Icon, label } = REASONS[id];
+                return <li key={id} className="flex items-center gap-2.5"><Icon size={16} aria-hidden="true" className="shrink-0 text-faint" /><span className="flex-1">{label}</span><span className="text-muted tabular-nums">{plural(count, "time")}</span></li>;
+              })}
             </ul>
           )}
         </section>

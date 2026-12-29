@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
-import { Beaker, BookOpenCheck, CircleX, Globe, GraduationCap, ListChecks, Lock, Map, Plus, RotateCcw, SquareLibrary, Star, Trophy, Users, WalletCards, X } from "lucide-react";
+import { Beaker, BookOpenCheck, CircleX, Globe, GraduationCap, ListChecks, Lock, Map, Plus, RotateCcw, SquareLibrary, Star, Users, WalletCards, X } from "lucide-react";
 import api from "../../api";
 import { AuthContext } from "../../context/AuthContext";
 import { CollectionContext } from "../../context/CollectionContext";
@@ -15,7 +15,6 @@ const LINKS = [
   ["/mistakes", "Mistake log", CircleX],
   ["/study-plan", "Study plans", GraduationCap],
   ["/quest", "Quests", Map],
-  ["/contests", "Contests", Trophy],
   ["/groups", "Study groups", Users],
 ];
 

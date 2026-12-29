@@ -43,9 +43,9 @@ export default function BadgeCard({ badges = [], upcoming = [] }) {
       </CardHead>
       {told ? (
         <>
-          <ul className="mx-auto max-w-[270px] grid grid-cols-3 gap-2.5" onPointerLeave={() => setPointed(null)}>
+          <ul className="mx-auto max-w-[270px] grid grid-cols-3 gap-2.5 @xl:flex @xl:max-w-none @xl:justify-center @xl:gap-4" onPointerLeave={() => setPointed(null)}>
             {shown.map((badge) => (
-              <li key={badge.id}>
+              <li key={badge.id} className="@xl:w-24">
                 <button type="button" onClick={() => setOpen(true)} onPointerEnter={() => setPointed(badge.id)} onFocus={() => setPointed(badge.id)} onBlur={() => setPointed(null)} aria-label={`${badge.name}, ${noteOf(badge)}`} className="block w-full rounded-full">
                   <BadgeIcon badge={badge} className="w-full" />
                 </button>

@@ -26,7 +26,7 @@ export default function ProfileView({ data, streak, action, mine }) {
       <div className="profile-grid">
         <div className="profile-side">
           <div className="profile-wide"><Pass data={data} action={action} /></div>
-          <section aria-label="Badges" className={`${card} order-2`}><BadgeCard badges={data.badges} upcoming={data.upcomingBadges} /></section>
+          <section aria-label="Badges" className={`${card} @container profile-wide order-3`}><BadgeCard badges={data.badges} upcoming={data.upcomingBadges} /></section>
           {wide && contents}
         </div>
         <div className="profile-main">

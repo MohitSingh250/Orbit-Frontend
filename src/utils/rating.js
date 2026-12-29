@@ -32,16 +32,18 @@ export const toNext = (rating) => {
 export const changeOf = (history, i) => history[i].change ?? (i > 0 ? history[i].rating - history[i - 1].rating : null);
 
 /**
- * How a student stands with each of the six levels: [{ level, state, contest, left }]. The state is "now", "won", "next" or "far".
- * A medal is won with the first contest that reaches its rating (`contest`), and stays when the rating falls. `left` is how many points are missing.
+ * How a student stands with each of the six levels: [{ level, state, contest, left, share }]. The state is "now", "won", "next" or "far".
+ * A medal is won with the first contest that reaches its rating (`contest`), and stays when the rating falls. `left` is how many points are missing,
+ * `share` how much of the way from the medal before is done.
  */
 export const levelRecord = (history = [], rating) => {
-  if (!history.length) return LEVELS.map((level) => ({ level, state: "far", left: level.from }));
+  if (!history.length) return LEVELS.map((level) => ({ level, state: "far", left: level.from, share: 0 }));
   const [now, highest] = [levelOf(rating), Math.max(rating, ...history.map((h) => h.rating))];
   return LEVELS.map((level, i) => {
     const contest = history.find((h) => h.rating >= level.from);
     const won = highest >= level.from;
-    return { level, contest, left: Math.max(0, level.from - rating), state: level === now ? "now" : won ? "won" : highest >= LEVELS[i - 1].from ? "next" : "far" };
+    const state = level === now ? "now" : won ? "won" : highest >= LEVELS[i - 1].from ? "next" : "far";
+    return { level, contest, state, left: Math.max(0, level.from - rating), share: won ? 1 : state === "next" ? wayThrough(rating, LEVELS[i - 1]) : 0 };
   });
 };
 /** How many students are in each level, from groups of 100 points: { scholar: 14 }. */

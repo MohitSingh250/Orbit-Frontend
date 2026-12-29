@@ -6,7 +6,7 @@ import { LEVELS, SETTLED, changeOf, levelOf, percentileChart, points, ratingChar
 import { subjectName, subjectStyle } from "../../utils/subjects";
 import Change from "../Rating/Change";
 import ContestRows from "../Rating/ContestRows";
-import LevelCards from "../Rating/LevelCards";
+import LevelRow from "../Rating/LevelRow";
 import LevelMark from "../Rating/LevelMark";
 import NextLevel from "../Rating/NextLevel";
 import RatingChart from "../Rating/RatingChart";
@@ -24,7 +24,7 @@ function NoRating({ mine }) {
       <h2 className="text-lg">No contest rating yet</h2>
       <p className="mt-1 text-sm text-muted text-pretty">{mine ? "Everybody starts at 1,500. Your first contest brings your first medals." : "It starts with the first contest."}</p>
       {mine && <Link to="/contests" className="btn btn-primary btn-sm mt-4">See contests</Link>}
-      <LevelCards className="mt-6" />
+      <LevelRow size={58} className="mt-6" />
     </div>
   );
 }
@@ -115,7 +115,7 @@ export default function ContestCard({ data, mine }) {
       <div className="md:col-span-2 min-w-0"><Rating data={data} mine={mine} linkOf={linkOf} /></div>
       <section aria-label="Level medals" className="card md:col-span-2 min-w-0 px-3 sm:px-4 pt-4 pb-3 sm:pb-4">
         <div className="px-2"><CardHead title="Level medals" note={`${won} of ${LEVELS.length}`} /></div>
-        <LevelCards rating={rating} history={history} students={studentsPerLevel(ratingDistribution)} linkOf={linkOf} />
+        <LevelRow size={58} rating={rating} history={history} students={studentsPerLevel(ratingDistribution)} linkOf={linkOf} />
       </section>
       <section className="card min-w-0 pt-4 pb-1.5 overflow-hidden">
         <div className="px-5 sm:px-6"><CardHead title="Last contests">{mine && <Link to="/contests?view=mine" className="btn btn-ghost btn-sm -mr-3">All contests <ArrowRight size={14} /></Link>}</CardHead></div>

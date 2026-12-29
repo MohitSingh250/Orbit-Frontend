@@ -935,6 +935,11 @@ button:not(:disabled):is(:hover, :focus-visible) .medal-shine { transform: trans
 .coin-back { transform: rotateY(180deg); }
 @keyframes coin-arrive { from { transform: rotateY(-360deg); } }
 
+/* Metal: how it looks without its light, and the light that runs over it. */
+:root { --medal-off: grayscale(1) brightness(0.62) contrast(0.85); }
+[data-theme="light"] { --medal-off: grayscale(1) brightness(1.5) contrast(0.42); }
+@keyframes medal-light { from { opacity: 1; background-position: 160% 0; } to { opacity: 1; background-position: -60% 0; } }
+
 /* The quests: the chosen world with its words beside it, and all worlds in a row. The row is above on narrow screens and below on wide ones. */
 .worlds { container-type: inline-size; overflow: hidden; }
 .worlds-inner { display: flex; flex-direction: column; }

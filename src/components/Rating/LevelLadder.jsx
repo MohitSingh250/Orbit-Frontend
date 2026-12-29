@@ -1,5 +1,5 @@
 import { levelOf } from "../../utils/rating";
-import LevelCards from "./LevelCards";
+import LevelRow from "./LevelRow";
 
 const WORDS = [
   ["Everybody starts at 1,500", "Orbit compares your rank in a contest with the rank that your rating and the ratings of all others would suggest. A better rank brings points, a worse one costs some."],
@@ -13,7 +13,7 @@ export default function LevelLadder({ rating, counts = [] }) {
   return (
     <section aria-labelledby="levels" className="card p-5 sm:p-6">
       <h2 id="levels" className="text-lg">Levels</h2>
-      <LevelCards students={Object.fromEntries(counts.map((c) => [c.id, c.students]))} rating={rating} className="mt-3" mine={mine} />
+      <LevelRow size={64} students={Object.fromEntries(counts.map((c) => [c.id, c.students]))} rating={rating} className="mt-5" mine={mine} />
       <dl className="mt-5 pt-5 border-t border-line-soft grid gap-x-8 gap-y-5 md:grid-cols-3 text-sm">
         {WORDS.map(([title, text]) => <div key={title}><dt className="font-semibold">{title}</dt><dd className="mt-1 text-muted text-pretty">{text}</dd></div>)}
       </dl>

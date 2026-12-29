@@ -10,7 +10,7 @@ import RatingChart from "../Rating/RatingChart";
 import Count from "../ui/Count";
 import StatRow from "../ui/StatRow";
 
-/** The reader's own rating next to the contests: the same picture as on the profile, only smaller. */
+/** The reader's own rating next to the contests, with a small chart. The one with medals is on the profile. */
 export default function MyRating() {
   const { data: me, error } = useLoaded("/users/me/dashboard");
   const history = me?.ratingHistory;

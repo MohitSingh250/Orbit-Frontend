@@ -9,6 +9,7 @@ export const LEVELS = [
   { id: "topper", name: "Topper", from: 1800, color: "var(--gold)" },
   { id: "legend", name: "Legend", from: 2100, color: "var(--brand-orange)" },
 ];
+export const START = 1500;
 const FLOOR = 900; // Where the bar of the first level starts: almost nobody is below
 export const SETTLED = 4; // contests; before that a rating still moves a lot
 
@@ -54,15 +55,18 @@ export const rangeOf = (level) => {
   return !level.from ? `below ${points(next.from)}` : next ? `${points(level.from)} to ${points(next.from - 1)}` : `from ${points(level.from)}`;
 };
 
-const RANGE = 250; // how far away the next level may be to be drawn
+const RANGE = 250;
 const stepFor = (range, most) => [50, 100, 200, 250, 500].find((step) => range / step <= most) || 1000;
 
-/** What the rating chart shows: the values, their range, the marks of the axis and the levels in this range. `lines` is about how many marks there may be. */
-export const ratingChart = (history, lines = 6) => {
+/**
+ * What the rating chart shows: the values, their range, the marks of the axis and the levels in this range. `lines` is about how many marks there may be,
+ * `near` how far away the next level may be to be drawn.
+ */
+export const ratingChart = (history, lines = 6, near = RANGE) => {
   const values = history.map((h) => h.rating);
   const [least, most] = [Math.min(...values), Math.max(...values)];
   const above = nextLevel(most);
-  const top = above && above.from - most < RANGE ? above.from + 40 : most + 60;
+  const top = above && above.from - most < near ? above.from + 40 : most + 60;
   const step = stepFor(top - least + 80, lines);
   const low = Math.max(0, Math.floor((least - 50) / step) * step);
   const high = Math.max(low + 200, top);

@@ -18,6 +18,7 @@ export default function useFrame(ref, draw) {
     let last;
     let frame;
     const step = (now) => {
+      if (!ref.current) return; // The page is just being left
       const passed = last === undefined ? 0 : Math.min(0.05, (now - last) / 1000);
       last = now;
       time += passed;

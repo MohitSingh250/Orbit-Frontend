@@ -1332,6 +1332,20 @@ button.set-stop:hover { border-color: var(--text-tertiary); }
 .lost-planet { offset-path: path("M251 51C284 18 330 6 392 14"); offset-distance: 100%; animation: lost 2.6s var(--ease); }
 @keyframes lost { from { offset-distance: 0%; } }
 
+/* The store: every item lies on one of three colours of the lamp */
+[data-tone] { --tone-bg: #2A2725; --tone-ink: #F4F2EF; --tone-btn: var(--brand-orange); --tone-btn-ink: var(--brand-ink); }
+[data-tone="sand"] { --tone-bg: #EAE2D5; --tone-ink: #1A1918; --tone-btn: #1A1918; --tone-btn-ink: #F4F2EF; }
+[data-tone="flame"] { --tone-bg: #FF8F3F; --tone-ink: #1F0F02; --tone-btn: #1F0F02; --tone-btn-ink: #FFE9D6; }
+.tone, .turn-picture, .store-stage { background-color: var(--tone-bg); color: var(--tone-ink); }
+.turn-picture { position: relative; display: block; overflow: hidden; background-image: radial-gradient(circle at 42% 30%, rgb(255 255 255 / 0.13), transparent 62%); }
+.turn-picture > img, .turn-sheet { position: absolute; inset: 0; margin: auto; height: 100%; aspect-ratio: 1; max-width: 100%; object-fit: contain; }
+.turn-sheet { width: auto; background-size: 700% 300%; visibility: hidden; }
+.turn-picture[data-turned="true"] > img { visibility: hidden; }
+.turn-picture[data-turned="true"] > .turn-sheet { visibility: visible; }
+.turn-by-hand { cursor: grab; touch-action: pan-y; user-select: none; }
+.turn-by-hand:active { cursor: grabbing; }
+.store-new { position: absolute; top: 10px; left: 10px; padding: 2px 9px; border-radius: 99px; background: var(--tone-btn); color: var(--tone-btn-ink); font-size: 12px; font-weight: 650; }
+
 /* The logo: a planet that flies round the black hole */
 .mark { --mark-hot: #FFE2AE; }
 [data-theme="light"] .mark { --mark-hot: #FFB45E; }

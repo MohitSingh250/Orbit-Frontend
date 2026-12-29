@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useId, useRef } from "react";
 import useFrame from "../../hooks/useFrame";
 import { scatter } from "../../utils/stars";
 import Count from "../ui/Count";
@@ -19,6 +19,7 @@ const half = (rx, ry, front) => `M${-rx} 0A${rx} ${ry} 0 0 ${front ? 0 : 1} ${rx
  */
 export default function SolarSystem({ levels, total, focus, onFocus }) {
   const frame = useRef(null);
+  const id = useId().replace(/\W/g, "");
   const parts = useRef([]);
   const view = useRef({ flat: FLAT, slant: SLANT, toFlat: FLAT, toSlant: SLANT });
   const glow = useRef(null);
@@ -30,7 +31,7 @@ export default function SolarSystem({ levels, total, focus, onFocus }) {
     now.flat = near(now.flat, now.toFlat, passed, still);
     now.slant = near(now.slant, now.toSlant, passed, still);
     const turn = `rotate(${now.slant.toFixed(2)})`;
-    glow.current.setAttribute("r", (43 + 2.5 * Math.sin(time * 1.6)).toFixed(2));
+    glow.current.setAttribute("transform", `scale(${(1 + 0.05 * Math.sin(time * 1.6)).toFixed(3)})`);
 
     levels.forEach(({ id, solved, all: ofAll }, i) => {
       const { rx, speed, from } = ORBITS[i];
@@ -73,7 +74,7 @@ export default function SolarSystem({ levels, total, focus, onFocus }) {
 
   // Each level is in the picture twice: behind the sun and in front of it.
   const layer = (front) =>
-    levels.map(({ id, solved, all: ofAll }, i) => {
+    levels.map(({ id: level, solved, all: ofAll }, i) => {
       const keep = (name) => (node) => {
         const own = (parts.current[i] ||= { planets: [], tails: [] });
         if (name === "half") own[front ? "front" : "back"] = node;
@@ -81,7 +82,7 @@ export default function SolarSystem({ levels, total, focus, onFocus }) {
       };
       const size = 5 + 5 * Math.sqrt(solved / (total || 1));
       return (
-        <g key={id} stroke={`var(--color-${id})`} opacity={focus && focus !== id ? 0.22 : 1} className="transition-opacity" onPointerEnter={() => onFocus(id)} onPointerLeave={() => onFocus(null)}>
+        <g key={level} stroke={`var(--color-${level})`} opacity={focus && focus !== level ? 0.22 : 1} className="transition-opacity" onPointerEnter={() => onFocus(level)} onPointerLeave={() => onFocus(null)}>
           <g ref={keep("half")}>
             <path strokeWidth="1" opacity="0.3" />
             <path strokeWidth="2.6" strokeLinecap="round" pathLength="1" />
@@ -89,8 +90,8 @@ export default function SolarSystem({ levels, total, focus, onFocus }) {
           <path ref={keep("tails")} strokeWidth={size * 0.7} strokeLinecap="round" strokeLinejoin="round" opacity="0.24" />
           <g ref={keep("planets")} stroke="none">
             <circle r={size + 7} fill="transparent" />
-            <circle r={size} fill={`var(--color-${id})`} stroke="var(--bg-secondary)" strokeWidth="2" />
-            <circle r={size * 0.28} cx={-size * 0.3} cy={-size * 0.32} fill="#fff" opacity="0.45" />
+            <circle r={size} fill={`var(--color-${level})`} stroke="var(--bg-secondary)" strokeWidth="2" />
+            <circle r={size} fill={`url(#${id}ball)`} />
           </g>
           <title>{`${solved} of ${ofAll}`}</title>
         </g>
@@ -102,10 +103,17 @@ export default function SolarSystem({ levels, total, focus, onFocus }) {
       ref={frame} viewBox={`${-WIDTH / 2} ${-HEIGHT / 2} ${WIDTH} ${HEIGHT}`} fill="none" onPointerMove={tip} onPointerLeave={rest}
       role="img" aria-label={`${total} of ${all} problems solved: ${levels.map((l) => `${l.id} ${l.solved} of ${l.all}`).join(", ")}`} className="block w-full overflow-visible select-none"
     >
+      <defs>
+        <radialGradient id={`${id}ball`} cx="0.34" cy="0.28" r="0.8"><stop stopColor="#fff" stopOpacity="0.6" /><stop offset="0.35" stopColor="#fff" stopOpacity="0.08" /><stop offset="0.6" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity="0.5" /></radialGradient>
+        <radialGradient id={`${id}sun`} cx="0.4" cy="0.3" r="0.8"><stop stopColor="#fff" stopOpacity="0.45" /><stop offset="0.5" stopColor="#fff" stopOpacity="0.05" /><stop offset="1" stopColor="#7a2a00" stopOpacity="0.38" /></radialGradient>
+        <radialGradient id={`${id}glow`}><stop offset="0.6" stopColor="#fff" stopOpacity="0.55" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
+        <mask id={`${id}soft`}><circle r="62" fill={`url(#${id}glow)`} /></mask>
+      </defs>
       {STARS.map(([x, y, r]) => <circle key={x} cx={(x - 0.5) * WIDTH} cy={(y - 0.5) * HEIGHT} r={r} fill="var(--text-tertiary)" opacity="0.4" />)}
       {layer(false)}
-      <circle ref={glow} r="43" fill={shown ? `var(--color-${shown.id})` : "var(--brand-orange)"} opacity="0.16" className="transition-[fill] duration-300" />
+      <g ref={glow} mask={`url(#${id}soft)`}><circle r="62" fill={shown ? `var(--color-${shown.id})` : "var(--brand-orange)"} opacity="0.7" className="transition-[fill] duration-300" /></g>
       <circle r="36" fill={shown ? `var(--color-${shown.id})` : "var(--brand-orange)"} className="transition-[fill] duration-300" />
+      <circle r="36" fill={`url(#${id}sun)`} />
       <g textAnchor="middle" fill={shown ? "var(--text-inverse)" : "var(--brand-ink)"} pointerEvents="none">
         <text y="4" fontSize="23" fontWeight="800" letterSpacing="-0.6">{shown ? shown.solved.toLocaleString("en-IN") : <Count value={total} from={0} />}</text>
         <text y="18" fontSize="10.5" fontWeight="600">of {(shown ? shown.all : all).toLocaleString("en-IN")}</text>

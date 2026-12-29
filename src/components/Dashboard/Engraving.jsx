@@ -18,9 +18,9 @@ function Engraving({ name, className = "" }) {
   const inner = band(54, 8 + (seed % 5), 5 + ((seed >>> 3) % 9), 3 + ((seed >>> 7) % 4));
   const outer = band(82, 8 + ((seed >>> 10) % 7), 9 + ((seed >>> 13) % 14), 2 + ((seed >>> 18) % 4));
   return (
-    <svg viewBox="0 0 200 200" fill="none" strokeWidth="0.45" aria-hidden="true" className={`engraving ${className}`}>
+    <svg viewBox="0 0 200 200" fill="none" strokeWidth="0.3" aria-hidden="true" className={`engraving ${className}`}>
       <path d={outer} stroke="var(--gold)" className="engraving-back" />
-      <path d={inner} stroke="var(--brand-orange)" />
+      <path d={inner} stroke="var(--gold)" />
     </svg>
   );
 }

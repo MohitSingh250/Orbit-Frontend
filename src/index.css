@@ -1332,6 +1332,26 @@ button.set-stop:hover { border-color: var(--text-tertiary); }
 .lost-planet { offset-path: path("M251 51C284 18 330 6 392 14"); offset-distance: 100%; animation: lost 2.6s var(--ease); }
 @keyframes lost { from { offset-distance: 0%; } }
 
+/* The logo: a planet that flies round the black hole */
+.mark { --mark-hot: #FFE2AE; }
+[data-theme="light"] .mark { --mark-hot: #FFB45E; }
+[data-theme="dark"] .mark { --mark-hot: #FFE2AE; }
+.mark-hot { stop-color: var(--mark-hot); }
+.mark-planet, .mark-tail { stroke: var(--text-primary); stroke-linecap: round; opacity: 0; }
+.mark-planet { stroke-width: 11; stroke-dasharray: 0.01 99.99; animation: mark-fly 1.7s 0.3s cubic-bezier(0.45, 0.05, 0.35, 1); }
+.mark-tail { stroke: #FFF1DC; stroke-width: 4; stroke-dasharray: 13 87; animation: mark-fly 1.7s 0.3s cubic-bezier(0.45, 0.05, 0.35, 1); --mark-from: 13; }
+.group:is(:hover, :focus-visible) .mark :is(.mark-planet, .mark-tail) { animation: mark-again 1.3s linear infinite; }
+.mark-loop :is(.mark-planet, .mark-tail) { animation: mark-again 1.3s linear infinite !important; }
+@keyframes mark-fly {
+  from { stroke-dashoffset: var(--mark-from, 0); opacity: 0; }
+  12%, 88% { opacity: 1; }
+  to { stroke-dashoffset: calc(var(--mark-from, 0) - 100); opacity: 0; }
+}
+@keyframes mark-again {
+  from { stroke-dashoffset: var(--mark-from, 0); opacity: 1; }
+  to { stroke-dashoffset: calc(var(--mark-from, 0) - 100); opacity: 1; }
+}
+
 /* Light and dark fade into each other. */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.3s; }
 

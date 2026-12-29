@@ -4,6 +4,7 @@ import { ChevronLeft } from "lucide-react";
 import { AuthContext } from "../../context/AuthContext";
 import useMediaQuery from "../../hooks/useMediaQuery";
 import AccountMenu from "../AccountMenu";
+import Mark from "../Mark";
 import SearchPalette from "../SearchPalette";
 import Tabs from "../ui/Tabs";
 
@@ -23,7 +24,7 @@ export default function QuestionBar({ back, steps, place, tabs, active, onChange
       <header className="question-bar">
         <div className={`question-bar-row ${wide && row ? "grid-cols-[1fr_auto_1fr]" : "grid-cols-[minmax(0,1fr)_auto]"}`}>
           <div className="flex items-center gap-1.5 min-w-0">
-            <Link to="/" aria-label="Orbit, home" className="hidden sm:block shrink-0 mr-1.5 rounded-full"><img src="/orbit-mark.png" alt="" width="30" height="30" /></Link>
+            <Link to="/" aria-label="Orbit, home" className="group hidden sm:block shrink-0 mr-1.5 rounded-lg"><Mark /></Link>
             <Link to={back.to} className="btn btn-ghost btn-sm shrink-0 !pl-2 !pr-3 sm:border-line"><ChevronLeft size={17} /> {back.label}</Link>
             {steps}
             {place && <p className="ml-1.5 pl-3.5 min-w-0 truncate border-l border-line text-sm font-semibold">{place}</p>}

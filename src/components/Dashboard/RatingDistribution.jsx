@@ -20,7 +20,7 @@ export default function RatingDistribution({ rating, topPercent, players, bucket
         {topPercent !== null && <b className="text-[26px] leading-tight font-semibold tracking-[-0.02em]">Top {topPercent < 1 ? topPercent : Math.round(topPercent)}%</b>}
         <span className="text-[13px] text-muted">of {plural(players, "rated student")}</span>
       </p>
-      <div className="mt-7 h-[104px] flex items-end gap-[2px]" role="img" aria-label={buckets.map((b) => `${b.from} to ${b.from + BAND - 1}: ${b.count}`).join(", ")}>
+      <div className="mt-6 h-[88px] flex items-end gap-[2px]" role="img" aria-label={buckets.map((b) => `${b.from} to ${b.from + BAND - 1}: ${b.count}`).join(", ")}>
         {buckets.map(({ from, count }, i) => (
           <div key={from} className="group relative flex-1 h-full flex items-end" {...tipFor(`${points(from)} to ${points(from + BAND - 1)}, ${levelOf(from).name}: ${plural(count, "student")}`)}>
             <i

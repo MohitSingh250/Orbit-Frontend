@@ -29,6 +29,9 @@
   .contest-rows :is(th, td):first-child { padding-left: 24px; }
   .contest-rows :is(th, td):last-child { padding-right: 24px; }
 }
+.contest-rows[data-slim] td { padding-block: 7px; }
+.contest-rows[data-slim] :is(th, td):first-child { padding-left: 20px; }
+.contest-rows[data-slim] :is(th, td):last-child { padding-right: 20px; }
 
 .spread-bar { transform-box: fill-box; transform-origin: bottom; animation: grow-up 0.5s var(--ease) backwards; transition: fill 0.2s, opacity 0.2s; }
 .level-up { position: relative; display: inline-flex; animation: level-in 0.9s 0.5s var(--ease) backwards; }

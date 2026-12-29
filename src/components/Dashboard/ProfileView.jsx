@@ -1,20 +1,20 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { CalendarDays, Eye, FileText, Github, Globe, Linkedin, MapPin, MessageSquare, Star } from "lucide-react";
-import Bar from "../ui/Bar";
+import { ArrowRight, CalendarDays, Github, Globe, Linkedin, MapPin } from "lucide-react";
+import ContestRows from "../Rating/ContestRows";
 import Difficulty from "../ui/Difficulty";
 import Page from "../ui/Page";
-import { subjectName, subjectStyle } from "../../utils/subjects";
 import BadgeCard from "./BadgeCard";
 import CardHead from "./CardHead";
-import ContestCard from "./ContestCard";
 import Pass from "./Pass";
+import RatingCard from "./RatingCard";
 import RecentActivity from "./RecentActivity";
 import SolarSystem from "./SolarSystem";
+import SubjectCard from "./SubjectCard";
 import YearCard from "./YearCard";
 
 const LEVELS = ["easy", "medium", "hard"];
-const TOPICS_SHOWN = 6;
+const TOPICS_SHOWN = 8;
 const capital = (word) => word[0].toUpperCase() + word.slice(1);
 const byCorrect = ([, a], [, b]) => b.correct - a.correct;
 
@@ -34,53 +34,18 @@ function About({ data }) {
   );
 }
 
-function Community({ data }) {
-  const rows = [[Star, "Reputation", data.reputation], [Eye, "Profile views", data.views], [FileText, "Solutions", data.solutions], [MessageSquare, "Discussions", data.discuss]];
-  return (
-    <section>
-      <h2 className="mb-3 text-[15px]">Community</h2>
-      <dl className="space-y-2.5 text-sm">
-        {rows.map(([Icon, label, value]) => <div key={label} className="flex items-center gap-2.5"><Icon size={15} aria-hidden="true" className="text-brand-text" /><dt className="flex-1 text-muted">{label}</dt><dd className="font-semibold">{(value || 0).toLocaleString("en-IN")}</dd></div>)}
-      </dl>
-    </section>
-  );
-}
-
-/** How many answers were right in each subject. */
-function Subjects({ stats, accuracy }) {
-  const subjects = Object.entries(stats || {}).sort(byCorrect);
-  return (
-    <section>
-      <h2 className="mb-3 text-[15px] flex justify-between">Right answers {subjects.length > 0 && <span className="text-sm text-muted">{Math.round(accuracy)}%</span>}</h2>
-      <ul className="space-y-3">
-        {subjects.map(([subject, { correct, attempts }]) => {
-          const { color, Icon } = subjectStyle(subject);
-          return (
-            <li key={subject} className="text-sm">
-              <p className="mb-1.5 flex items-center gap-2.5"><Icon size={15} style={{ color }} aria-hidden="true" /><span className="flex-1 text-muted">{subjectName(subject)}</span><span className="text-faint"><b className="font-semibold text-ink">{correct}</b> of {attempts}</span></p>
-              <Bar value={correct / (attempts || 1)} color={color} className="!h-1" />
-            </li>
-          );
-        })}
-        {subjects.length === 0 && <li className="text-sm text-muted">Nothing attempted yet</li>}
-      </ul>
-    </section>
-  );
-}
-
-/** The topics with the most solved problems. */
-function Topics({ stats }) {
+/** The topics with the most solved problems, as many as there is room for. */
+function Topics({ topics }) {
   const [all, setAll] = useState(false);
-  const topics = Object.entries(stats || {}).filter(([topic, s]) => topic !== "Unknown" && s.correct > 0).sort(byCorrect);
+  const more = topics.length > TOPICS_SHOWN;
   return (
-    <section>
+    <section className="flex-1 flex flex-col">
       <div className="mb-2 flex items-center justify-between min-h-8">
-        <h2 className="text-[15px]">Topics{topics.length > 0 && <span className="ml-1.5 font-medium text-faint">{topics.length}</span>}</h2>
-        {topics.length > TOPICS_SHOWN && <button type="button" onClick={() => setAll(!all)} aria-expanded={all} aria-label={all ? "Show fewer topics" : "View all topics"} className="btn btn-ghost btn-sm -mr-3">{all ? "Show fewer" : "View all"}</button>}
+        <h2 className="text-[15px]">Topics<span className="ml-1.5 font-medium text-faint">{topics.length}</span></h2>
+        {more && <button type="button" onClick={() => setAll(!all)} aria-expanded={all} aria-label={all ? "Show fewer topics" : "View all topics"} className="btn btn-ghost btn-sm -mr-3">{all ? "Show fewer" : "View all"}</button>}
       </div>
-      <ul tabIndex={all ? 0 : undefined} aria-label="Topics solved" className={all ? "h-[180px] -mr-3 pr-3 overflow-y-auto" : ""}>
-        {(all ? topics : topics.slice(0, TOPICS_SHOWN)).map(([topic, { correct }]) => <li key={topic} className="h-[30px] flex items-center justify-between gap-3 text-sm"><span className="truncate text-muted">{topic}</span><b className="font-semibold">{correct}</b></li>)}
-        {topics.length === 0 && <li className="text-sm text-muted">No topics yet</li>}
+      <ul key={all} tabIndex={all ? 0 : undefined} aria-label="Topics solved" data-all={all || undefined} data-cut={(more && !all) || undefined} className="topic-list">
+        {topics.map(([topic, { correct }]) => <li key={topic} className="h-[30px] flex items-center justify-between gap-3 text-sm"><span className="truncate text-muted">{topic}</span><b className="font-semibold">{correct}</b></li>)}
       </ul>
     </section>
   );
@@ -91,45 +56,56 @@ function Solved({ data }) {
   const [focus, setFocus] = useState(null);
   const levels = LEVELS.map((id) => ({ id, solved: data[`${id}Solved`] || 0, all: data[`total${capital(id)}`] || 0 }));
   return (
-    <>
+    <div className="h-full flex flex-col">
       <CardHead title="Solved" />
       <SolarSystem levels={levels} total={data.totalSolved || 0} focus={focus} onFocus={setFocus} />
-      <ul className="mt-4 grid grid-cols-3 gap-2">
+      <ul className="mt-auto pt-4 grid grid-cols-3 gap-2">
         {levels.map(({ id, solved, all }) => (
           <li key={id}>
             <Link
               to={`/problems?difficulty=${id}`} onPointerEnter={() => setFocus(id)} onPointerLeave={() => setFocus(null)} onFocus={() => setFocus(id)} onBlur={() => setFocus(null)}
               className="block py-2.5 rounded-xl bg-fill text-center transition-colors hover:bg-fill-hover"
             >
-              <Difficulty level={id} className="max-[359px]:[&>span]:hidden" />
+              <Difficulty level={id} className="max-[359px]:[&>span]:hidden lg:max-xl:[&>span]:hidden" />
               <span className="mt-0.5 block text-sm font-semibold">{solved}<span className="font-normal text-faint">/{all}</span></span>
             </Link>
           </li>
         ))}
       </ul>
-    </>
+    </div>
   );
 }
 
 /** The page body shared by the dashboard (own data) and public profiles. `action` is the button beside the share button. */
 export default function ProfileView({ data, streak, action, mine }) {
   const card = "card p-5 min-w-0 overflow-hidden";
+  const contests = data.ratingHistory?.length > 0;
+  const topics = Object.entries(data.topicStats || {}).filter(([topic, s]) => topic !== "Unknown" && s.correct > 0).sort(byCorrect);
+  const active = data.solvedProblems?.length > 0 || data.solutions > 0;
+  // On narrow screens both columns are taken apart, and the cards stand in the order that is written on them.
   return (
     <Page className="!pt-5 md:!pt-7">
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[288px_minmax(0,1fr)] lg:grid-rows-[auto_1fr] items-start">
-        <Pass data={data} action={action} />
-        <div className="min-w-0 grid grid-cols-1 gap-3 md:grid-cols-2 lg:row-span-2">
-          <div className="md:col-span-2 min-w-0"><ContestCard data={data} mine={mine} /></div>
-          <section className={card}><Solved data={data} /></section>
-          <section className={card}><BadgeCard badges={data.badges} upcoming={data.upcomingBadges} /></section>
-          <div className="card p-5 sm:p-6 min-w-0 md:col-span-2"><YearCard userId={data._id} currentStreak={streak?.currentStreak} /></div>
-          <div className="card min-w-0 overflow-hidden md:col-span-2"><RecentActivity userId={data._id} solved={data.solvedProblems} /></div>
+      <div className="profile-grid">
+        <div className="profile-side">
+          <div className="profile-wide"><Pass data={data} action={action} /></div>
+          <section aria-label="Badges" className={`${card} order-2`}><BadgeCard badges={data.badges} upcoming={data.upcomingBadges} /></section>
+          <div className={`card p-5 min-w-0 order-3 max-md:order-6 ${topics.length ? "lg:flex-1" : ""} flex flex-col gap-5 [&>section+section]:pt-5 [&>section+section]:border-t [&>section]:border-line-soft`}>
+            <About data={data} />
+            {topics.length > 0 && <Topics topics={topics} />}
+          </div>
         </div>
-        <div className="card p-5 grid grid-cols-1 gap-y-5 gap-x-10 sm:max-lg:grid-cols-2 lg:[&>section+section]:pt-5 lg:[&>section+section]:border-t [&>section]:border-line-soft">
-          <About data={data} />
-          <Community data={data} />
-          <Subjects stats={data.subjectStats} accuracy={data.accuracy} />
-          <Topics stats={data.topicStats} />
+        <div className="profile-main">
+          <div className="profile-wide order-1"><RatingCard data={data} mine={mine} /></div>
+          <section aria-label="Solved" className={`${card} order-2`}><Solved data={data} /></section>
+          <section aria-label="Subjects" className={`${card} order-3`}><SubjectCard stats={data.subjectStats} accuracy={data.accuracy} contestSubjects={data.contestSubjects} mine={mine} /></section>
+          <div className="card p-5 sm:p-6 profile-wide order-4"><YearCard userId={data._id} currentStreak={streak?.currentStreak} /></div>
+          {contests && (
+            <section aria-label="Last contests" className={`card min-w-0 pt-4 pb-1.5 overflow-hidden order-5 ${active ? "" : "profile-wide"}`}>
+              <div className="px-5"><CardHead title="Last contests">{mine && <Link to="/contests?view=mine" className="btn btn-ghost btn-sm -mr-3">All contests <ArrowRight size={14} /></Link>}</CardHead></div>
+              <ContestRows history={data.ratingHistory} mine={mine} count={5} slim />
+            </section>
+          )}
+          {active && <div className={`card min-w-0 overflow-hidden order-5 ${contests ? "" : "profile-wide"}`}><RecentActivity userId={data._id} solved={data.solvedProblems} /></div>}
         </div>
       </div>
     </Page>

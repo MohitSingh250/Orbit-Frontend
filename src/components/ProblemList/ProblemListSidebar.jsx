@@ -1,59 +1,143 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
-import { Beaker, BookOpenCheck, CircleX, Globe, GraduationCap, ListChecks, Lock, Map, PanelLeftClose, PanelLeftOpen, Plus, RotateCcw, SquareLibrary, Star, Users, WalletCards, X } from "lucide-react";
+import { Beaker, BookOpenCheck, ChevronDown, CircleX, Crown, Globe, GraduationCap, ListChecks, Lock, Map, PanelLeftClose, PanelLeftOpen, Plus, RotateCcw, SquareLibrary, Star, Users, WalletCards, X } from "lucide-react";
 import api from "../../api";
 import { AuthContext } from "../../context/AuthContext";
 import { CollectionContext } from "../../context/CollectionContext";
 import usePremium from "../../hooks/usePremium";
-import { EXPERIMENTS } from "../Lab/experiments";
-import Glyph from "../ui/Glyph";
 import "./sidebar.css";
 
-const [ORANGE, BLUE, PURPLE, GREEN, YELLOW, RED] = ["var(--brand-orange)", "var(--accent-blue)", "var(--accent-purple)", "var(--color-easy)", "var(--color-medium)", "var(--color-hard)"];
-// [heading, [address, name, icon, colour, how the icon moves when it is pointed at]]
-const GROUPS = [
-  ["Practice", [
-    ["/problems", "Library", SquareLibrary, ORANGE, "hop"],
-    ["/practice", "Practice sets", ListChecks, GREEN, "hop"],
-    ["/syllabus", "Syllabus", BookOpenCheck, BLUE, "tilt"],
-    ["/study-plan", "Study plans", GraduationCap, PURPLE, "tilt"],
-  ]],
-  ["Remember", [
-    ["/revision", "Revision", RotateCcw, YELLOW, "turn"],
-    ["/cards", "Formula cards", WalletCards, PURPLE, "hop"],
-    ["/mistakes", "Mistake log", CircleX, RED, "shake"],
-  ]],
-  ["Explore", [
-    ["/lab", "Experiments", Beaker, BLUE, "shake"],
-    ["/quest", "Quests", Map, GREEN, "tilt"],
-    ["/groups", "Study groups", Users, ORANGE, "hop"],
-  ]],
+// [address, name, icon, how the icon moves when it is pointed at]
+const PAGES = [
+  ["/problems", "Library", SquareLibrary, "hop"],
+  ["/practice", "Practice sets", ListChecks, "hop"],
+  ["/syllabus", "Syllabus", BookOpenCheck, "tilt"],
+  ["/study-plan", "Study plans", GraduationCap, "tilt"],
+  ["/revision", "Revision", RotateCcw, "turn"],
+  ["/lab", "Experiments", Beaker, "shake"],
+  ["/quest", "Quests", Map, "tilt"],
+];
+const MORE = [
+  ["/cards", "Formula cards", WalletCards, "hop"],
+  ["/mistakes", "Mistake log", CircleX, "shake"],
+  ["/groups", "Study groups", Users, "hop"],
 ];
 const KEY = "orbit-side";
+const LINE = { size: 20, strokeWidth: 1.8, "aria-hidden": true };
 
-/** One entry: a coloured sign, the name, and how much is waiting. In the narrow panel only the sign is left. */
-function Entry({ to, label, icon, color, move, active, count, note, small, onClick }) {
+/** A part that stays open or folded until the student changes it. */
+const useFold = (name, start) => {
+  const key = `${KEY}-${name}`;
+  const [open, setOpen] = useState(() => (localStorage.getItem(key) ?? String(start)) === "true");
+  const toggle = () => {
+    localStorage.setItem(key, String(!open));
+    setOpen(!open);
+  };
+  return [open, toggle];
+};
+
+const Due = ({ count }) => count > 0 && <span title={`${count} due now`} className="side-count">{count > 99 ? "99+" : count}</span>;
+
+/** One entry: a sign, the name, and how much is waiting. In the narrow panel only the sign is left. */
+function Entry({ to, label, icon, move, active, count, note, narrow, onClick }) {
   return (
-    <Link to={to} onClick={onClick} aria-current={active ? "page" : undefined} data-move={move} title={small ? label : undefined} className="side-link" style={{ "--c": color }}>
+    <Link to={to} onClick={onClick} aria-current={active ? "page" : undefined} data-move={move} title={narrow ? label : undefined} className="side-link">
       <span className="side-sign">{icon}{count > 0 && <span className="side-dot" />}</span>
       <span className="side-name">{label}</span>
-      {count > 0 && <span title={`${count} due now`} className="side-count">{count > 99 ? "99+" : count}</span>}
+      <Due count={count} />
       {note}
     </Link>
   );
 }
 
-export default function ProblemListSidebar({ isOpen, onClose }) {
+const PremiumLink = ({ onClick }) => (
+  <Entry to="/premium" label={<span className="text-[var(--gold-text)]">Premium</span>} icon={<Crown {...LINE} className="text-[var(--gold)]" />} move="tilt" onClick={onClick} />
+);
+
+function SideContent({ narrow, due, onNavigate }) {
   const { pathname } = useLocation();
   const { listId } = useParams();
   const { user } = useContext(AuthContext);
-  const { premium } = usePremium();
   const { collections, openCreateModal } = useContext(CollectionContext);
+  const [more, toggleMore] = useFold("more", false);
+  const [lists, toggleLists] = useFold("lists", true);
+  const glide = useRef(null);
+
+  const isOpen = ([to]) => pathname === to || pathname.startsWith(`${to}/`);
+  const openList = pathname.startsWith("/list") ? listId || "favorites" : null;
+  const folded = more ? [] : MORE.filter((page) => !isOpen(page));
+  const waiting = folded.reduce((sum, [to]) => sum + (due[to] || 0), 0);
+  const myLists = [{ _id: "favorites", name: "Favorites", isPrivate: true }, ...collections].filter((list) => lists || list._id === openList);
+
+  // A quiet light follows the pointer from entry to entry. It is not there while the next page is loading.
+  const follow = (e) => {
+    const link = e.target.closest?.(".side-link");
+    const light = glide.current;
+    if (!link || !light || e.pointerType === "touch") return;
+    if (!light.dataset.on) light.style.transition = "opacity 0.15s";
+    light.style.translate = `0 ${link.offsetTop}px`;
+    light.style.height = `${link.offsetHeight}px`;
+    light.dataset.on = "true";
+    requestAnimationFrame(() => { light.style.transition = ""; });
+  };
+
+  const entry = (page) => {
+    const [to, label, Icon, move] = page;
+    return <Entry key={to} to={to} label={label} icon={<Icon {...LINE} />} move={move} active={isOpen(page)} count={due[to]} narrow={narrow} onClick={onNavigate} />;
+  };
+
+  return (
+    <div className="side-content" onPointerOver={follow} onPointerLeave={() => delete glide.current?.dataset.on}>
+      <span ref={glide} aria-hidden="true" className="side-glide" />
+      <nav aria-label="Practice">
+        {PAGES.map(entry)}
+        {MORE.filter((page) => !folded.includes(page)).map(entry)}
+        <button type="button" onClick={toggleMore} aria-expanded={more} className="side-link side-quiet">
+          <span className="side-sign"><ChevronDown {...LINE} className="side-fold" />{waiting > 0 && <span className="side-dot" />}</span>
+          <span className="side-name">{more ? "Less" : "More"}</span>
+          <Due count={waiting} />
+        </button>
+      </nav>
+
+      {user && (
+        <section aria-label="My lists" className="side-lists">
+          <div className="side-head">
+            <h2 className="side-heading">
+              <button type="button" onClick={toggleLists} aria-expanded={lists}>My lists <ChevronDown size={15} aria-hidden="true" className="side-fold" /></button>
+            </h2>
+            <button
+              type="button"
+              onClick={() => {
+                openCreateModal();
+                onNavigate();
+              }}
+              aria-label="New list" title={narrow ? undefined : "New list"} className="side-add"
+            >
+              <Plus size={18} />
+            </button>
+          </div>
+          {myLists.map((list) => {
+            const Seen = list.isPrivate ? Lock : Globe;
+            return (
+              <Entry
+                key={list._id} to={`/list/${list._id}`} label={list.name} active={openList === list._id} narrow={narrow} onClick={onNavigate}
+                icon={<b className="side-letter">{list._id === "favorites" ? <Star size={14} fill="currentColor" aria-hidden="true" /> : list.name.charAt(0).toUpperCase()}</b>}
+                note={<Seen size={15} className="side-note" aria-label={list.isPrivate ? "Private" : "Public"} />}
+              />
+            );
+          })}
+        </section>
+      )}
+    </div>
+  );
+}
+
+export default function ProblemListSidebar({ isOpen, onClose }) {
+  const { user } = useContext(AuthContext);
+  const { premium } = usePremium();
   const [due, setDue] = useState({});
   const [narrow, setNarrow] = useState(() => localStorage.getItem(KEY) === "narrow");
-  const glide = useRef(null);
   const userId = user?._id;
-  const openList = pathname.startsWith("/list") ? listId || "favorites" : null;
 
   useEffect(() => {
     if (!userId) return;
@@ -66,85 +150,31 @@ export default function ProblemListSidebar({ isOpen, onClose }) {
     localStorage.setItem(KEY, narrow ? "wide" : "narrow");
     setNarrow(!narrow);
   };
-  // A quiet light follows the pointer from entry to entry.
-  const follow = (e) => {
-    const link = e.target.closest?.(".side-link");
-    const light = glide.current;
-    if (!link || !light || e.pointerType === "touch") return;
-    if (!light.dataset.on) light.style.transition = "opacity 0.15s";
-    light.style.translate = `0 ${link.offsetTop}px`;
-    light.style.height = `${link.offsetHeight}px`;
-    light.dataset.on = "true";
-    requestAnimationFrame(() => { light.style.transition = ""; });
-  };
-  const leave = () => delete glide.current?.dataset.on;
-
-  const content = (small) => (
-    <div className="side-content" data-narrow={small || undefined} onPointerOver={follow} onPointerLeave={leave}>
-      {!small && <span ref={glide} aria-hidden="true" className="side-glide" />}
-      <nav aria-label="Practice">
-        {GROUPS.map(([heading, links]) => (
-          <section key={heading} aria-label={heading} className="side-group">
-            <h2 className="side-heading">{heading}</h2>
-            {links.map(([to, label, Icon, color, move]) => (
-              <Entry key={to} to={to} label={label} icon={<Icon size={18} strokeWidth={2.2} />} color={color} move={move} active={pathname === to || pathname.startsWith(`${to}/`)} count={due[to]} small={small} onClick={onClose} />
-            ))}
-          </section>
-        ))}
-      </nav>
-
-      {user && (
-        <section aria-label="My lists" className="side-group">
-          <div className="flex items-center justify-between">
-            <h2 className="side-heading">My lists</h2>
-            <button
-              type="button"
-              onClick={() => {
-                openCreateModal();
-                onClose();
-              }}
-              aria-label="New list" title="New list" className="side-add"
-            >
-              <Plus size={16} strokeWidth={2.4} />
-            </button>
-          </div>
-          <Entry to="/list/favorites" label="Favorites" icon={<Star size={18} strokeWidth={2.2} />} color={YELLOW} move="turn" active={openList === "favorites"} small={small} onClick={onClose} note={<Lock size={13} className="side-note" aria-label="Private" />} />
-          {collections.map((list) => (
-            <Entry
-              key={list._id} to={`/list/${list._id}`} label={list.name} icon={<b className="text-[13px] leading-none">{list.name.charAt(0).toUpperCase()}</b>} color="var(--text-secondary)" move="hop" active={openList === list._id} small={small} onClick={onClose}
-              note={list.isPrivate ? <Lock size={13} className="side-note" aria-label="Private" /> : <Globe size={13} className="side-note" aria-label="Public" />}
-            />
-          ))}
-        </section>
-      )}
-
-      {!premium && (
-        <Link to="/premium" onClick={onClose} className="side-premium" aria-label="Orbit Premium">
-          <Glyph name="crown" size={small ? 26 : 32} />
-          <span className="side-name"><b className="block text-sm font-semibold text-ink">Orbit Premium</b><span className="block text-[12.5px] leading-snug text-muted">All {EXPERIMENTS.length} experiments, and advice after every contest</span></span>
-        </Link>
-      )}
-    </div>
-  );
+  const Panel = narrow ? PanelLeftOpen : PanelLeftClose;
 
   return (
     <>
-      <aside className={`side hidden lg:flex ${narrow ? "w-[76px]" : "w-[252px]"}`}>
-        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-3 pt-4 pb-3">{content(narrow)}</div>
-        <button type="button" onClick={resize} aria-expanded={!narrow} title={narrow ? "Show names" : "Only show signs"} className="side-resize">
-          {narrow ? <PanelLeftOpen size={18} aria-label="Show names" /> : <><PanelLeftClose size={18} aria-hidden="true" /> Make smaller</>}
-        </button>
+      <aside data-narrow={narrow || undefined} className="side hidden lg:flex">
+        <div className="side-scroll"><SideContent narrow={narrow} due={due} onNavigate={onClose} /></div>
+        <div className="side-foot">
+          {!premium && <PremiumLink />}
+          <button type="button" onClick={resize} aria-expanded={!narrow} className="side-link side-quiet">
+            <span className="side-sign"><Panel {...LINE} /></span>
+            <span className="side-name">{narrow ? "Show names" : "Make smaller"}</span>
+          </button>
+        </div>
       </aside>
 
       {isOpen && (
         <div className="lg:hidden fixed inset-0 z-[100]">
           <div className="animate-fade absolute inset-0 bg-overlay" onClick={onClose} />
-          <div className="animate-drawer absolute left-0 inset-y-0 w-[85%] max-w-[310px] p-4 overflow-y-auto bg-surface border-r border-line">
-            <div className="flex items-center justify-between pl-2 mb-2">
+          <div className="animate-drawer absolute left-0 inset-y-0 w-[85%] max-w-[310px] flex flex-col p-3 overflow-y-auto bg-surface border-r border-line">
+            <div className="flex items-center justify-between pl-3 mb-2">
               <h2 className="text-lg">Menu</h2>
               <button type="button" onClick={onClose} aria-label="Close menu" className="icon-btn"><X size={19} /></button>
             </div>
-            {content(false)}
+            <SideContent due={due} onNavigate={onClose} />
+            {!premium && <div className="mt-auto pt-4"><PremiumLink onClick={onClose} /></div>}
           </div>
         </div>
       )}

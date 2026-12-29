@@ -8,6 +8,7 @@ import Page from "../components/ui/Page";
 import { CardsSkeleton } from "../components/ui/Skeleton";
 import { errorMessage } from "../utils/errors";
 import { shortDate } from "../utils/format";
+import { artOf } from "../utils/store";
 
 const STEPS = ["Ordered", "Being prepared", "Completed"];
 
@@ -46,8 +47,9 @@ export default function Orders() {
         <ul className="stagger grid gap-3">
           {orders.map((order) => (
             <li key={order._id} className="card p-5">
-              <div className="flex items-start justify-between gap-4">
-                <div className="min-w-0">
+              <div className="flex items-start gap-4">
+                {artOf(order).still && <span data-tone={artOf(order).tone} className="tone shrink-0 w-14 h-14 rounded-[10px] overflow-hidden"><img src={artOf(order).still} alt="" className="w-full h-full object-contain" /></span>}
+                <div className="flex-1 min-w-0">
                   <h2 className="text-base leading-snug">{order.itemName}</h2>
                   <p className="mt-1 flex flex-wrap items-center gap-x-3 text-[13px] text-faint">{shortDate(order.createdAt)} <Coins amount={order.price} size={14} className="!font-medium" /></p>
                 </div>

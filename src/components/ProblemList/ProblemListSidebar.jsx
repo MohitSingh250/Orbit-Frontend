@@ -41,9 +41,9 @@ const useFold = (name, start) => {
 const Due = ({ count }) => count > 0 && <span title={`${count} due now`} className="side-count">{count > 99 ? "99+" : count}</span>;
 
 /** One entry: a sign, the name, and how much is waiting. In the narrow panel only the sign is left. */
-function Entry({ to, label, icon, move, active, count, note, narrow, onClick }) {
+function Entry({ to, label, icon, move, active, count, note, onClick }) {
   return (
-    <Link to={to} onClick={onClick} aria-current={active ? "page" : undefined} data-move={move} title={narrow ? label : undefined} className="side-link">
+    <Link to={to} onClick={onClick} aria-current={active ? "page" : undefined} data-move={move} className="side-link">
       <span className="side-sign">{icon}{count > 0 && <span className="side-dot" />}</span>
       <span className="side-name">{label}</span>
       <Due count={count} />
@@ -100,7 +100,7 @@ function SideContent({ narrow, due, onNavigate }) {
 
   const entry = (page) => {
     const [to, label, Icon, move] = page;
-    return <Entry key={to} to={to} label={label} icon={<Icon {...LINE} />} move={move} active={isOpen(page)} count={due[to]} narrow={narrow} onClick={onNavigate} />;
+    return <Entry key={to} to={to} label={label} icon={<Icon {...LINE} />} move={move} active={isOpen(page)} count={due[to]} onClick={onNavigate} />;
   };
 
   return (
@@ -138,7 +138,7 @@ function SideContent({ narrow, due, onNavigate }) {
             const Seen = list.isPrivate ? Lock : Globe;
             return (
               <Entry
-                key={list._id} to={`/list/${list._id}`} label={list.name} active={openList === list._id} narrow={narrow} onClick={onNavigate}
+                key={list._id} to={`/list/${list._id}`} label={list.name} active={openList === list._id} onClick={onNavigate}
                 icon={<b className="side-letter">{list._id === "favorites" ? <Star size={14} fill="currentColor" aria-hidden="true" /> : list.name.charAt(0).toUpperCase()}</b>}
                 note={<Seen size={15} className="side-note" aria-label={list.isPrivate ? "Private" : "Public"} />}
               />
@@ -156,6 +156,7 @@ export default function ProblemListSidebar({ isOpen, onClose }) {
   const { pathname } = useLocation();
   const [due, setDue] = useState({});
   const [sizes, setSizes] = useState({});
+  const tip = useRef(null);
   const wide = isWidePlace(pathname);
   const place = wide ? KEY : `${KEY}-other`;
   const narrow = (sizes[place] || localStorage.getItem(place) || (wide ? "wide" : "narrow")) === "narrow";
@@ -168,17 +169,33 @@ export default function ProblemListSidebar({ isOpen, onClose }) {
     count("/cards", "/cards", (data) => data.due);
   }, [userId]);
 
+  // Beside a sign without its name, the name appears for whoever points at it or reaches it with the keyboard.
+  const hideName = () => delete tip.current?.dataset.on;
+  const showName = (e) => {
+    const sign = narrow && e.pointerType !== "touch" && e.target.closest?.(".side-link, .side-add");
+    if (!sign || (e.type === "focus" && !e.target.matches(":focus-visible"))) {
+      hideName();
+      return;
+    }
+    const { top, height } = sign.getBoundingClientRect();
+    const { style, dataset } = tip.current;
+    tip.current.textContent = [sign.querySelector(".side-name")?.textContent || sign.ariaLabel, sign.querySelector(".side-count")?.title].filter(Boolean).join(", ");
+    style.top = `${top + height / 2 - tip.current.parentElement.getBoundingClientRect().top}px`;
+    dataset.on = "true";
+  };
+
   const resize = () => {
     const size = narrow ? "wide" : "narrow";
     localStorage.setItem(place, size);
     setSizes({ ...sizes, [place]: size });
+    hideName();
   };
   const Panel = narrow ? PanelLeftOpen : PanelLeftClose;
 
   return (
     <>
-      <aside data-narrow={narrow || undefined} className="side hidden lg:flex">
-        <div className="side-scroll"><SideContent narrow={narrow} due={due} onNavigate={onClose} /></div>
+      <aside data-narrow={narrow || undefined} onPointerOver={showName} onPointerLeave={hideName} onFocus={showName} onBlur={hideName} className="side hidden lg:flex">
+        <div onScroll={hideName} className="side-scroll"><SideContent narrow={narrow} due={due} onNavigate={onClose} /></div>
         <div className="side-foot">
           {!premium && <PremiumLink />}
           <button type="button" onClick={resize} aria-expanded={!narrow} className="side-link side-quiet">
@@ -186,6 +203,7 @@ export default function ProblemListSidebar({ isOpen, onClose }) {
             <span className="side-name">{narrow ? "Show names" : "Make smaller"}</span>
           </button>
         </div>
+        <span ref={tip} aria-hidden="true" className="side-tip" />
       </aside>
 
       {isOpen && (

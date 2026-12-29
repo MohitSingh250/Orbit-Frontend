@@ -46,7 +46,7 @@ export default function Lens({ id }) {
             const [ox, oy] = [c.X(0), c.Y(0)];
             // Two rays from the tip of the candle: one parallel to the axis, one through the middle
             const rays = [[TALL, HOT], [0, BLUE]].map(([start, color]) => {
-              const slope = (mirror ? -TALL : TALL) / far - (Number.isFinite(v) ? start / v : 0);
+              const slope = (mirror ? TALL : -TALL) / far - (Number.isFinite(v) ? start / v : 0); // So that it meets the tip of the image
               return { start, color, y: (x) => start + slope * x };
             });
             const bend = 26;
@@ -63,7 +63,8 @@ export default function Lens({ id }) {
                   : <path d={sign > 0 ? `M${ox} ${top}Q${ox + 22} ${oy} ${ox} ${low}Q${ox - 22} ${oy} ${ox} ${top}Z` : `M${ox - 12} ${top}H${ox + 12}Q${ox - 6} ${oy} ${ox + 12} ${low}H${ox - 12}Q${ox + 6} ${oy} ${ox - 12} ${top}Z`} fill="var(--accent-blue)" fillOpacity="0.16" stroke={INK} strokeWidth="1.8" />}
                 {rays.map(({ start, color, y }) => (
                   <g key={color}>
-                    <Line d={`M${c.X(u)} ${c.Y(TALL)}L${ox} ${c.Y(start)}L${c.X(way * EDGE)} ${c.Y(y(way * EDGE))}`} color={color} w={2} />
+                    <Line d={`M${c.X(u)} ${c.Y(TALL)}L${ox} ${c.Y(start)}L${c.X(way * EDGE)} ${c.Y(y(way * EDGE))}`} color={color} w={2} opacity="0.45" />
+                    <Line d={`M${c.X(u)} ${c.Y(TALL)}L${ox} ${c.Y(start)}L${c.X(way * EDGE)} ${c.Y(y(way * EDGE))}`} color={color} w={2.4} className="lab-flow" />
                     {!real && Number.isFinite(v) && <Line d={`M${ox} ${c.Y(start)}L${c.X(v)} ${c.Y(m * TALL)}`} color={color} w={1.6} dash />}
                   </g>
                 ))}

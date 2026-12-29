@@ -1,9 +1,9 @@
 import { useState } from "react";
-import useSteps from "../../hooks/useSteps";
+import useTime from "./useRoom";
 import { num, tex } from "../../utils/lab";
 import { Dot, Floor, Line, Note, Spring } from "../figures/kit";
 import { HOT, INK, clamp, through, trace } from "../figures/math";
-import { Bench, Choice, Graph, Handle, Slider, Stage } from "./parts";
+import { Bench, Graph, Handle, Slider, Stage } from "./parts";
 
 const WINDOW = 8; // seconds in the graph
 const BLUE = "var(--accent-blue)";
@@ -16,14 +16,17 @@ export default function SpringSwing({ id }) {
   const [pull, setPull] = useState(0.2); // The amplitude in metres, with its side
   const [t, setT] = useState(0);
   const [running, setRunning] = useState(false);
-  const [slow, setSlow] = useState(false);
+  const [rub, setRub] = useState(0); // How much the air brakes, in kg/s
   const [swings, setSwings] = useState([]); // [mass, k, amplitude] of every start
 
-  useSteps(running, (passed) => setT(t + passed * (slow ? 0.2 : 1)));
-  const w = Math.sqrt(k / mass);
-  const x = pull * Math.cos(w * t);
-  const total = (k * pull * pull) / 2;
+  useTime(running, (passed) => setT(t + passed));
+  const slower = rub / (2 * mass); // The swing gets smaller with e to the power of minus this times t
+  const w = Math.sqrt(k / mass - slower * slower);
+  const place = (s) => pull * Math.exp(-slower * s) * (Math.cos(w * s) + (slower / w) * Math.sin(w * s));
+  const [x, speed] = [place(t), ((pull * k) / (mass * w)) * Math.exp(-slower * t) * Math.abs(Math.sin(w * t))];
+  const first = (k * pull * pull) / 2;
   const stored = (k * x * x) / 2;
+  const total = Math.min(first, stored + (mass * speed * speed) / 2);
   const change = (set) => (value) => {
     set(value);
     setT(0);
@@ -60,8 +63,10 @@ export default function SpringSwing({ id }) {
                 </Handle>
                 <g transform={`translate(24 ${height - 40})`}>
                   <rect width={bar} height="12" rx="6" fill="var(--bg-hover)" />
-                  <rect width={total ? (bar * stored) / total : 0} height="12" rx="6" fill={BLUE} />
+                  <rect width={first ? (bar * total) / first : 0} height="12" rx="6" fill={HOT} opacity="0.8" />
+                  <rect width={first ? (bar * stored) / first : 0} height="12" rx="6" fill={BLUE} />
                   <Note x={0} y={30} at="start" size={13}>In the spring {num(stored * 1000, 0)} mJ</Note>
+                  {rub > 0 && width > 480 && <Note x={bar / 2} y={30} size={13}>Heat {num((first - total) * 1000, 0)} mJ</Note>}
                   <Note x={bar} y={30} at="end" size={13}>In the motion {num((total - stored) * 1000, 0)} mJ</Note>
                 </g>
               </>
@@ -69,13 +74,13 @@ export default function SpringSwing({ id }) {
           }}
         </Stage>
       )}
-      values={[["Time for one swing", `${num(period(mass, k), 2)} s`], ["Place", `${num(x * 100, 0)} cm`], ["Speed", `${num(Math.abs(pull * w * Math.sin(w * t)), 2)} m/s`]]}
+      values={[["Time for one swing", `${num(period(mass, k), 2)} s`], ["Place", `${num(x * 100, 0)} cm`], ["Speed", `${num(Math.abs(speed), 2)} m/s`]]}
       controls={(
         <>
           <Slider name="Pull" value={pull} set={change(setPull)} min={-0.3} max={0.3} step={0.01} show={`${num(pull * 100, 0)} cm`} />
           <Slider name="Mass" value={mass} set={change(setMass)} min={0.5} max={4} step={0.5} show={`${num(mass)} kg`} />
           <Slider name="Spring constant" value={k} set={change(setK)} min={2.5} max={40} step={2.5} show={`${num(k)} N/m`} />
-          <Choice name="Time" value={slow} set={setSlow} options={[[false, "Normal"], [true, "Slow motion"]]} />
+          <Slider name="Brake of the air" value={rub} set={change(setRub)} min={0} max={1} step={0.05} show={rub ? `${num(rub, 2)} kg/s` : "none"} />
           <button type="button" disabled={!pull} onClick={() => (running ? setRunning(false) : t ? setRunning(true) : letGo())} className="btn btn-primary w-full min-h-[44px]">{running ? "Stop" : t ? "Go on" : "Let go"}</button>
         </>
       )}
@@ -88,13 +93,14 @@ export default function SpringSwing({ id }) {
         <Graph label="The place of the block over time" x={[from, from + WINDOW]} y={[-30, 30]} xName="Time in s" yName="Place in cm" yTicks={[-30, -15, 0, 15, 30].map((n) => [n, num(n, 0)])}>
           {(v) => (
             <>
-              <Line d={through(trace((s) => [s, pull * 100 * Math.cos(w * s)], from, t, 160).map(v.at))} color={HOT} w={2.4} />
+              {rub > 0 && [1, -1].map((side) => <Line key={side} d={through(trace((s) => [s, side * pull * 100 * Math.exp(-slower * s)], from, from + WINDOW, 60).map(v.at))} dash w={1.4} />)}
+              <Line d={through(trace((s) => [s, place(s) * 100], from, t, 160).map(v.at))} color={HOT} w={2.4} />
               <Dot x={v.X(t)} y={v.Y(x * 100)} r={6} />
             </>
           )}
         </Graph>
       )}
-      formula={`$$T=2\\pi\\sqrt{\\frac mk}=2\\pi\\sqrt{\\frac{${tex(mass)}}{${tex(k)}}}=${tex(period(mass, k), 2)}\\text{ s}\\qquad E=\\frac{kA^2}{2}=${tex(total * 1000, 0)}\\text{ mJ}$$`}
+      formula={`$$T=2\\pi\\sqrt{\\frac mk}=2\\pi\\sqrt{\\frac{${tex(mass)}}{${tex(k)}}}=${tex(period(mass, k), 2)}\\text{ s}\\qquad ${rub ? `A(t)=A\\,e^{-bt/2m},\\quad \\frac b{2m}=${tex(slower, 2)}\\text{ s}^{-1}` : `E=\\frac{kA^2}{2}=${tex(first * 1000, 0)}\\text{ mJ}`}$$`}
     />
   );
 }

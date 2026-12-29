@@ -42,12 +42,14 @@ export default function Slits({ id }) {
                   <linearGradient id={name} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={v.Y(shift)} y2={v.Y(shift - width)} spreadMethod="repeat">
                     {range(9).map((i) => <stop key={i} offset={i / 8} stopColor={color} stopOpacity={Math.cos((Math.PI * i) / 8) ** 2} />)}
                   </linearGradient>
+                  <clipPath id={`${name}-right`}><rect x={wall + 3} y="0" width={Math.max(0, screen - wall - 3)} height={h} /></clipPath>
                 </defs>
+                {[one, two].map((from) => range(9).map((i) => <circle key={`${from}-${i}`} cx={wall} cy={from} r={14 + i * 22} stroke={color} strokeWidth="1.2" opacity={0.42 - i * 0.042} clipPath={`url(#${name}-right)`} className="lab-wave" style={{ "--turn": i }} />))}
                 <Line d={`M12 ${middle}H${screen}`} dash w={1.3} />
                 <Line d={`M${wall} 12V${one - 5}M${wall} ${one + 5}V${two - 5}M${wall} ${two + 5}V${h - 12}`} color={INK} w={4} />
                 {film > 0 && <rect x={wall + 4} y={one - 10} width={3 + film * 1.6} height="20" rx="2" fill={BLUE} fillOpacity="0.55" />}
-                <Line d={`M${wall} ${one}L${screen} ${point}`} color={HOT} w={1.8} />
-                <Line d={`M${wall} ${two}L${screen} ${point}`} color={BLUE} w={1.8} />
+                <Line d={`M${wall} ${one}L${screen} ${point}`} color={HOT} w={2.2} className="lab-flow" />
+                <Line d={`M${wall} ${two}L${screen} ${point}`} color={BLUE} w={2.2} className="lab-flow" />
                 <rect x={screen} y="12" width="40" height={h - 24} fill="#000" />
                 <rect x={screen} y="12" width="40" height={h - 24} fill={`url(#${name})`} />
                 <Line d={through(trace((s) => [screen + 50 + 42 * light(s), v.Y(s)], -HALF, HALF, 260))} color={INK} w={1.6} />

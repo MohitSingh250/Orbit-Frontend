@@ -1,12 +1,14 @@
 import { useState } from "react";
-import useSteps from "../../hooks/useSteps";
+import useTime from "./useRoom";
 import { num, snap, tex, view } from "../../utils/lab";
 import { Arrow, Dot, Floor, Line, Note } from "../figures/kit";
-import { HOT, INK, SOFT, clamp, through, trace } from "../figures/math";
+import { HOT, INK, SOFT, clamp, range, through, trace } from "../figures/math";
 import { Bench, Choice, Graph, Handle, Slider, Stage } from "./parts";
 import { flight } from "./science";
 
 const FLAG = 35; // metres
+const DUST = 0.6; // Seconds
+const BEAT = 0.4; // The ball leaves a mark after equal times
 const [BLUE, PURPLE] = ["var(--accent-blue)", "var(--accent-purple)"];
 const bestAngle = (speed, height) => (Math.atan(speed / Math.sqrt(speed * speed + 2 * 9.8 * height)) * 180) / Math.PI;
 
@@ -17,13 +19,16 @@ export default function Throw({ id }) {
   const [air, setAir] = useState(null); // The ball on its way: { speed, angle, height, t }
   const [landed, setLanded] = useState([]); // The last throws, the newest at the end
   const [curve, setCurve] = useState(false);
+  const [dust, setDust] = useState(DUST); // Seconds since the last ball landed
 
-  useSteps(Boolean(air), (passed) => {
+  useTime(Boolean(air), (passed) => {
     const t = air.t + passed * 1.5;
     if (t < flight(air.speed, air.angle, air.height).time) return setAir({ ...air, t });
     setLanded([...landed, air].slice(-6));
     setAir(null);
+    setDust(0);
   });
+  useTime(dust < DUST, (passed) => setDust(dust + passed));
 
   const last = landed.at(-1);
   const shown = last && flight(last.speed, last.angle, last.height);
@@ -57,9 +62,12 @@ export default function Throw({ id }) {
                     <Line d={path(air, air.t)} color={HOT} w={2.6} />
                     <Arrow from={ball} to={[ball[0] + now.vx * fast, ball[1]]} color={BLUE} />
                     <Arrow from={ball} to={[ball[0], ball[1] - (now.vy - 9.8 * air.t) * fast]} color={PURPLE} />
+                    {range(Math.floor(air.t / BEAT) + 1).map((i) => { const [x, y] = v.at(now.at(i * BEAT)); return <Dot key={i} x={x} y={y} r={3.4} color={HOT} />; })}
                     <Dot x={ball[0]} y={ball[1]} r={7} />
                   </>
                 )}
+                {!air && last && range(Math.floor(shown.time / BEAT) + 1).map((i) => { const [x, y] = v.at(shown.at(i * BEAT)); return <Dot key={i} x={x} y={y} r={3} color={HOT} opacity="0.75" />; })}
+                {dust < DUST && last && range(9).map((i) => { const s = dust / DUST; return <Dot key={i} x={v.X(shown.range) + (i - 4) * 9 * s} y={v.Y(0) - 4 - (18 - Math.abs(i - 4) * 3) * 4 * s * (1 - s)} r={3.4 * (1 - s)} color="var(--text-secondary)" />; })}
                 {!air && (
                   <>
                     <Arrow from={start} to={tip} color={INK} />
@@ -105,7 +113,7 @@ export default function Throw({ id }) {
               </>
             )}
           </Graph>
-          <div className="px-5 pb-4"><Choice name="Every throw with this speed and height is a dot." value={curve} set={setCurve} options={[[false, "Only my throws"], [true, "The whole curve"]]} /></div>
+          <div className="px-5 pb-4"><Choice quiet name="Every throw with this speed and height is a dot." value={curve} set={setCurve} options={[[false, "Only my throws"], [true, "The whole curve"]]} /></div>
         </>
       )}
       formula={height ? `$$R=\\frac{u\\cos\\theta}{g}\\left(u\\sin\\theta+\\sqrt{u^2\\sin^2\\theta+2gh}\\right)$$` : `$$R=\\frac{u^2\\sin2\\theta}{g}=\\frac{${speed}^2\\times${tex(Math.sin((angle * Math.PI) / 90), 2)}}{9.8}=${tex(snap(flight(speed, angle).range, 0.1))}\\text{ m}$$`}

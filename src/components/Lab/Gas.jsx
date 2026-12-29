@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import useSteps from "../../hooks/useSteps";
+import useTime from "./useRoom";
 import { num, tex } from "../../utils/lab";
 import { lessMotion } from "../../utils/motion";
 import { Arrow, Dot, Line, Note } from "../figures/kit";
@@ -36,7 +36,7 @@ function Atoms({ x, y, w, h, kelvin }) {
       dot.setAttribute("cy", y + 5 + atom.y * (h - 10));
     });
   };
-  useSteps(moving, place);
+  useTime(moving, place);
   useEffect(() => place(0));
   return <g ref={group}>{range(30).map((i) => <circle key={i} r="3.6" fill={INK} opacity="0.8" />)}</g>;
 }
@@ -108,7 +108,8 @@ export default function Gas({ id }) {
                   <path d="M5 0H34M34 -16V16" stroke={locked ? "var(--text-tertiary)" : HOT} strokeWidth="5" />
                 </Handle>
                 {locked && <Note x={px} y={y0 - 14} size={13}>locked</Note>}
-                {way !== "heat" && Math.abs(last) > 0.01 && <Arrow from={[flame, inward ? y0 + tall + 42 : y0 + tall + 8]} to={[flame, inward ? y0 + tall + 8 : y0 + tall + 42]} color={inward ? HOT : BLUE} w={3} />}
+                {way !== "heat" && last > 0.01 && <g transform={`translate(${flame} ${y0 + tall + 44})`} className="lab-flame"><path d="M0 -36C12 -22 15 -14 9 -5C5 0 -5 0 -9 -5C-15 -14 -6 -20 0 -36Z" fill={HOT} /><path d="M0 -19C6 -12 7 -8 4 -4C2 -1.500 -2 -1.500 -4 -4C-7 -8 -3 -11 0 -19Z" fill="#ffd56b" /></g>}
+                {way !== "heat" && last < -0.01 && <Arrow from={[flame, y0 + tall + 8]} to={[flame, y0 + tall + 42]} color={BLUE} w={3} />}
                 <Note x={way === "heat" ? x0 : flame + 14} y={y0 + tall + 32} at="start" size={13}>{way === "heat" ? "No heat gets through" : !last ? "Heat goes in or out here" : inward ? "Heat goes in" : "Heat goes out"}</Note>
               </>
             );
@@ -136,6 +137,7 @@ export default function Gas({ id }) {
           {(v) => (
             <>
               <Dot x={v.X(START.v)} y={v.Y(pressure(START))} r={4} color={BLUE} />
+              {home && Math.abs(work) > 20 && <path d={through(path.map(v.at), true)} fill={work > 0 ? HOT : BLUE} opacity="0.22" />}
               <Line d={through(path.map(v.at))} color={HOT} w={2.4} />
               <Dot x={v.X(state.v)} y={v.Y(p)} r={6} />
             </>

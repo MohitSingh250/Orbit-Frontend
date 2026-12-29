@@ -1,5 +1,5 @@
 import { useState } from "react";
-import useSteps from "../../hooks/useSteps";
+import useTime from "./useRoom";
 import { num, tex } from "../../utils/lab";
 import { Dot, Line, Note } from "../figures/kit";
 import { HOT, INK, clamp, range, through } from "../figures/math";
@@ -32,7 +32,7 @@ export default function Balance({ id }) {
   const off = Math.abs(Math.log(q / k));
   const resting = off < 0.01;
 
-  useSteps(!resting || calm < 3, (passed) => {
+  useTime(!resting || calm < 3, (passed) => {
     let next = state;
     for (let i = 0; i < 4; i++) next = splitStep(next, passed / 4);
     const t = time + passed;

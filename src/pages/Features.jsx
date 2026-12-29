@@ -8,7 +8,7 @@ import { estimate, marksFor, percentileForRank, rankText } from "../utils/rank";
 import { subjectStyle } from "../utils/subjects";
 
 const FEATURES = [
-  [Beaker, "Experiments", "Sixteen drawings that you can move, from a thrown ball to a pH curve, with the numbers, the graph and the formula beside them.", "/lab", "Try one"],
+  [Beaker, "Experiments", "34 drawings that you can move, from a thrown ball to a crystal. Predict a result, try it out, measure, and plot your own points.", "/lab", "Try one"],
   [Shuffle, "Same question, new numbers", "Try a number question again with other values. The method stays, the answer changes. Revision uses it too.", "/problems", "Open a question"],
   [Atom, "Rating levels", "Six levels from Aspirant to Legend. Your profile shows every step your rating took, and what each contest did to it.", "/dashboard", "See my rating"],
   [ChartColumn, "Your place among all students", "After a contest, see how the marks were spread, your percentile in each subject, and the rank that a few more marks would have brought.", "/contests", "See contests"],

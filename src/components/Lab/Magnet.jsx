@@ -1,5 +1,5 @@
 import { useState } from "react";
-import useSteps from "../../hooks/useSteps";
+import useTime from "./useRoom";
 import { num, snap, tex, view } from "../../utils/lab";
 import { Arrow, Dot, Line, Note } from "../figures/kit";
 import { HOT, INK, clamp, range, through, trace } from "../figures/math";
@@ -23,7 +23,7 @@ export default function Magnet({ id }) {
 
   const [, mass, charge, sign] = KINDS[kind];
   const now = inField({ v, b, e, mass, charge });
-  useSteps(flying, (passed) => {
+  useTime(flying, (passed) => {
     const t = run.t + passed * 0.3;
     const [x, y] = now.at(t);
     setRun({ t });

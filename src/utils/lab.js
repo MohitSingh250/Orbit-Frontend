@@ -1,25 +1,4 @@
-// The goals a student has reached in the experiments. They stay on this device, like a tick in a book.
-const KEY = "orbit-lab";
-
-export function labDone() {
-  try {
-    return JSON.parse(localStorage.getItem(KEY)) || {};
-  } catch {
-    return {};
-  }
-}
-
-/** Ticks the goal number `index` of an experiment and returns all its ticks. */
-export function tickGoal(id, index) {
-  const all = labDone();
-  const own = [...new Set([...(all[id] || []), index])];
-  try {
-    localStorage.setItem(KEY, JSON.stringify({ ...all, [id]: own }));
-  } catch {
-    // Without storage the tick lasts until the page is closed.
-  }
-  return own;
-}
+// Numbers, places and readings of the experiments.
 
 /** A number with a fixed count of decimals and a real minus sign, so words beside it do not jump. */
 export const num = (x, digits = 1) => {
@@ -58,3 +37,58 @@ export function ticks(from, to, count = 5) {
 
 /** Rounds to a step, without tails such as 0.30000000000000004. */
 export const snap = (x, step) => Number((Math.round(x / step) * step).toFixed(6));
+
+/** Reads what a drawing shows: "−40.2 m" is [-40.2, "m"]. Words give null. */
+export function reading(text) {
+  const [, number, unit] = String(text).match(/^([−-]?\d+(?:\.\d+)?)\s*(.*)$/) || [];
+  return number === undefined ? null : [Number(number.replace("−", "-")), unit];
+}
+
+const notesKey = (id) => `orbit-lab-notes-${id}`;
+/** The notebook of an experiment on this device: [{ setup: { Angle: 40 }, cells: { Angle: "40°", Range: "40.2 m" } }] */
+export function readNotes(id) {
+  try {
+    return JSON.parse(localStorage.getItem(notesKey(id))) || [];
+  } catch {
+    return [];
+  }
+}
+export function saveNotes(id, notes) {
+  try {
+    localStorage.setItem(notesKey(id), JSON.stringify(notes));
+  } catch {
+    // Without storage the notes last until the page is closed.
+  }
+}
+
+const LAST_KEY = "orbit-lab-last";
+export const lastExperiment = () => {
+  try {
+    return localStorage.getItem(LAST_KEY);
+  } catch {
+    return null;
+  }
+};
+export const rememberExperiment = (id) => {
+  try {
+    localStorage.setItem(LAST_KEY, id);
+  } catch {
+    // It is only a shortcut.
+  }
+};
+
+/** Ways to look at a column of the notebook. The right one turns a curve into a straight line. */
+export const VIEWS = [
+  ["plain", (name) => name, (x) => x], ["square", (name) => `(${name})²`, (x) => x * x], ["root", (name) => `√(${name})`, Math.sqrt],
+  ["inverse", (name) => `1 / (${name})`, (x) => 1 / x], ["inverseSquare", (name) => `1 / (${name})²`, (x) => 1 / (x * x)], ["log", (name) => `ln (${name})`, Math.log],
+];
+
+/** The straight line that fits points best, and how well (1 is perfect). Null when all of them have the same x. */
+export function straight(points) {
+  const n = points.length;
+  const [mx, my] = [0, 1].map((k) => points.reduce((sum, p) => sum + p[k], 0) / n);
+  const [xx, yy, xy] = points.reduce(([a, b, c], [x, y]) => [a + (x - mx) ** 2, b + (y - my) ** 2, c + (x - mx) * (y - my)], [0, 0, 0]);
+  if (n < 2 || xx < 1e-18) return null;
+  const slope = xy / xx;
+  return { slope, start: my - slope * mx, fit: yy < 1e-18 ? 1 : (xy * xy) / (xx * yy) };
+}

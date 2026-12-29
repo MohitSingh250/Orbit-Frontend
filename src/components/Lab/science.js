@@ -122,3 +122,101 @@ export function circuit(r, mh, uf, f) {
   const z = Math.hypot(r, xl - xc);
   return { xl, xc, z, current: 10 / z, angle: (Math.atan2(xl - xc, r) * 180) / Math.PI, best: 1 / (2 * Math.PI * Math.sqrt((mh / 1000) * (uf / 1e6))) };
 }
+
+/** Two bodies on one line before and after they meet. `e` is the coefficient of restitution. */
+export function crash(m1, u1, m2, u2, e) {
+  const all = m1 + m2;
+  const middle = (m1 * u1 + m2 * u2) / all;
+  const [v1, v2] = [middle - (e * m2 * (u1 - u2)) / all, middle + (e * m1 * (u1 - u2)) / all];
+  const energy = (a, b) => (m1 * a * a + m2 * b * b) / 2;
+  return { v1, v2, middle, momentum: all * middle, before: energy(u1, u2), after: energy(v1, v2) };
+}
+
+/** A round body on a slope. `k` is I/(m r²). With too little friction `mu` it slips. */
+export function rollDown(k, angle, mu) {
+  const [s, c] = [Math.sin(rad(angle)), Math.cos(rad(angle))];
+  const needed = (k / (1 + k)) * (s / c); // The friction coefficient without which it slips
+  const slips = needed > mu + 1e-9;
+  const a = slips ? G * (s - mu * c) : (G * s) / (1 + k);
+  return { a, needed, slips, turning: k === 0 ? 0 : slips ? (mu * G * c) / k : a, turns: k / (1 + k) }; // `turning` is r times the angular acceleration
+}
+
+/** The field and the potential of point charges. Charges are [nC, x, y] with metres. The results are in N/C and V. */
+export function fieldAt(charges, x, y) {
+  let [ex, ey, volts] = [0, 0, 0];
+  for (const [q, cx, cy] of charges) {
+    const r = Math.max(0.02, Math.hypot(x - cx, y - cy));
+    const f = (9 * q) / r ** 3;
+    ex += f * (x - cx);
+    ey += f * (y - cy);
+    volts += (9 * q) / r;
+  }
+  return { ex, ey, size: Math.hypot(ex, ey), volts };
+}
+
+/** Light on a metal. `work` in eV, `nm` is the wavelength, `volts` is the voltage of the other plate, `light` the photons in 10^13 per second. Every photon with enough energy frees one electron. The current is in µA. */
+export function photo(work, nm, volts, light) {
+  const photon = 1240 / nm;
+  const fastest = Math.max(0, photon - work);
+  const share = !fastest ? 0 : volts >= 0 ? 1 : Math.max(0, 1 + volts / fastest);
+  return { photon, fastest, current: 1.6 * light * share, limit: 1240 / work };
+}
+
+/** A string of length 1.2 m with 5 g per metre, moved at one end. The other end is held or free. */
+export const STRING = { long: 1.2, heavy: 0.005 };
+export function swing(hertz, pull, free) {
+  const speed = Math.sqrt(pull / STRING.heavy);
+  const k = (2 * Math.PI * hertz) / speed;
+  const first = speed / ((free ? 4 : 2) * STRING.long);
+  const end = free ? Math.cos(k * STRING.long) : Math.sin(k * STRING.long);
+  const size = 1 / Math.hypot(end, 0.075); // Some of the energy always gets lost
+  return { speed, k, first, wave: speed / hertz, end, size, near: hertz / first };
+}
+
+/** The meter bridge: `x` in the left gap and `r` in the right one, both in ohm, the jockey at `l` cm. The current is in mA. */
+export function bridge(x, r, l) {
+  const [battery, wire, meter] = [2, 2, 20];
+  const share = l / 100;
+  const volts = battery * (r / (x + r) - (1 - share));
+  return { milli: (1000 * volts) / (meter + (x * r) / (x + r) + wire * share * (1 - share)), balance: (100 * x) / (x + r) };
+}
+
+/** A cell of two metals. Metals are [E°, electrons], concentrations in mol/L. Above zero the right side is the plus side. */
+export function cell([eLeft, nLeft], cLeft, [eRight, nRight], cRight) {
+  const half = (e, n, c) => e + (0.0591 / n) * Math.log10(c);
+  return { standard: eRight - eLeft, volts: half(eRight, nRight, cRight) - half(eLeft, nLeft, cLeft) };
+}
+
+/** Two liquids at one temperature. `x` is the part of B in the liquid, `odd` is 0 for an ideal mixture. */
+export function vapour(x, pA, pB, odd = 0) {
+  const [a, b] = [(1 - x) * pA * Math.exp(odd * x * x), x * pB * Math.exp(odd * (1 - x) ** 2)];
+  return { a, b, total: a + b, y: b / (a + b) };
+}
+
+/** The energy of a molecule that is twisted by an angle in degrees, in kJ/mol above the best form. */
+export const TWIST = {
+  ethane: (d) => 6 * (1 + Math.cos(rad(3 * d))),
+  butane: (d) => 4.184 * 0.5 * (1.411 * (1 + Math.cos(rad(d))) - 0.271 * (1 - Math.cos(rad(2 * d))) + 3.145 * (1 + Math.cos(rad(3 * d)))),
+};
+
+/** How d electrons fill the split levels: [lower, upper]. `strong` pairs them before it uses the upper level. */
+export function fillD(count, strong, tetra) {
+  const [low, high] = tetra ? [2, 3] : [3, 2];
+  const spins = [0, 0]; // Electrons in the lower and in the upper level
+  const order = strong ? [[0, low], [0, low], [1, high], [1, high]] : [[0, low], [1, high], [0, low], [1, high]];
+  let left = count;
+  for (const [place, room] of order) {
+    const now = Math.min(left, room);
+    spins[place] += now;
+    left -= now;
+  }
+  const alone = (n, room) => (n <= room ? n : 2 * room - n);
+  const unpaired = alone(spins[0], low) + alone(spins[1], high);
+  const gain = tetra ? -0.6 * spins[0] + 0.4 * spins[1] : -0.4 * spins[0] + 0.6 * spins[1];
+  return { low: spins[0], high: spins[1], unpaired, gain, magnetism: Math.sqrt(unpaired * (unpaired + 2)) };
+}
+
+/** The part of the molecules with more than `kj` kJ/mol. */
+export const enough = (kj, kelvin) => Math.exp((-1000 * kj) / (R * kelvin));
+
+export const choose = (n, k) => { let all = 1; for (let i = 1; i <= k; i++) all = (all * (n - k + i)) / i; return Math.round(all); };

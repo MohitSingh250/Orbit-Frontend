@@ -1,5 +1,5 @@
 import { useState } from "react";
-import useSteps from "../../hooks/useSteps";
+import useTime from "./useRoom";
 import { num, tex } from "../../utils/lab";
 import { lessMotion } from "../../utils/motion";
 import { Arrow, Dot, Line, Note } from "../figures/kit";
@@ -22,7 +22,7 @@ export default function Hydrogen({ id }) {
   const [jumps, setJumps] = useState([]); // [from, to] of every jump, the newest at the end
   const [age, setAge] = useState(9); // Seconds since the last jump
 
-  useSteps(age < 1.6, (passed) => setAge(age + passed));
+  useTime(age < 1.6, (passed) => setAge(age + passed));
   const jump = (to) => {
     setHeld(null);
     if (to === n) return;

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import useSteps from "../../hooks/useSteps";
+import useTime from "./useRoom";
 import { num, tex } from "../../utils/lab";
 import { Arrow, Dot, Line, Note } from "../figures/kit";
 import { HOT, INK, LINE, clamp, rad, through, trace } from "../figures/math";
@@ -21,7 +21,7 @@ export default function Slope({ id }) {
   const acceleration = moving ? (at.pull - friction) / mass : 0;
   const slipAngle = (Math.atan(mu) * 180) / Math.PI;
 
-  useSteps(moving, (passed) => {
+  useTime(moving, (passed) => {
     const next = Math.max(0, speed + acceleration * passed);
     const to = place - (next * passed) / 9; // The slope is 9 m long
     setBlock(to <= 0.12 ? { place: 0.12, speed: 0 } : { place: to, speed: next });

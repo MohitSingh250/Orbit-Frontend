@@ -1,5 +1,5 @@
 import { useState } from "react";
-import useSteps from "../../hooks/useSteps";
+import useTime from "./useRoom";
 import { num, snap, tex } from "../../utils/lab";
 import { Dot, Line, Note } from "../figures/kit";
 import { HOT, INK, LINE, clamp, through, trace } from "../figures/math";
@@ -36,7 +36,7 @@ export default function Titration({ id }) {
     setMost(Math.max(most, ml));
     if (ml === FULL) setOpen(false);
   };
-  useSteps(open, (passed) => add(added + passed * 2.5));
+  useTime(open, (passed) => add(added + passed * 2.5));
   const change = (set) => (value) => {
     set(value);
     setOpen(false);
@@ -72,6 +72,7 @@ export default function Titration({ id }) {
                 <Note x={x + 60} y={top + 12.5} at="start" size={13}>NaOH, 0.1 M</Note>
                 {open && <Dot x={x} y={top + long + 20 + drip * (flask - deep - top - long - 24)} r={3.4} color="var(--accent-blue)" />}
                 <path d={`M${x - half(flask - deep)} ${flask - deep}H${x + half(flask - deep)}L${x + 78} ${flask}H${x - 78}Z`} fill={mixed(colour, now)} fillOpacity="0.85" />
+                {open && <ellipse cx={x} cy={flask - deep} rx={4 + drip * 30} ry={1 + drip * 4} stroke="white" strokeWidth="1.6" opacity={0.8 * (1 - drip)} />}
                 <Line d={`M${x - 16} ${flask - 128}V${flask - 104}L${x - 78} ${flask}H${x + 78}L${x + 16} ${flask - 104}V${flask - 128}`} color={INK} w={2.4} />
                 <Note x={x} y={h - 9} size={13}>25 mL {name}, 0.1 M</Note>
                 <Note x={x + 92} y={flask - 22} at="start" size={22} color={INK}>pH {num(now)}</Note>
@@ -86,7 +87,7 @@ export default function Titration({ id }) {
         <>
           <Choice name="Acid in the flask" value={acid} set={restart} options={Object.entries(ACIDS).map(([key, [words]]) => [key, words])} />
           <Choice name="Indicator" value={colour} set={change(setColour)} options={Object.entries(COLOURS).map(([key, [words]]) => [key, words])} />
-          <Slider name="Base added" value={snap(added, 0.1)} set={add} min={0} max={FULL} step={0.1} show={`${num(added)} mL`} />
+          <Slider still name="Base added" value={snap(added, 0.1)} set={add} min={0} max={FULL} step={0.1} show={`${num(added)} mL`} />
           <div className="grid grid-cols-2 gap-2">
             <button type="button" disabled={added >= FULL} onClick={() => setOpen(!open)} className="btn btn-primary min-h-[44px]">{open ? "Close the tap" : "Open the tap"}</button>
             <button type="button" disabled={!most} onClick={() => restart(acid)} className="btn btn-secondary min-h-[44px]">Fill again</button>

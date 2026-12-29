@@ -922,7 +922,7 @@ button:not(:disabled):is(:hover, :focus-visible) .medal-shine { transform: trans
 .engraving path { transform-origin: 100px 100px; opacity: 0.6; animation: spin 140s linear infinite; }
 .engraving .engraving-back { opacity: 0.4; animation-direction: reverse; animation-duration: 190s; }
 
-/* Two columns that end on the same line. On narrow screens the cards of both stand in one order. */
+/* Two columns. On narrow screens the cards of both stand in one order. */
 .profile-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .profile-side, .profile-main { display: contents; }
 .profile-wide { min-width: 0; }
@@ -940,12 +940,6 @@ button:not(:disabled):is(:hover, :focus-visible) .medal-shine { transform: trans
 :root { --medal-off: grayscale(1) brightness(0.62) contrast(0.85); }
 [data-theme="light"] { --medal-off: grayscale(1) brightness(1.5) contrast(0.42); }
 @keyframes medal-light { from { opacity: 1; background-position: 160% 0; } to { opacity: 1; background-position: -60% 0; } }
-
-/* The topics fill what is left of their column. The last one fades out until all are shown. */
-.topic-list { max-height: 240px; overflow: hidden; }
-.topic-list[data-cut] { -webkit-mask-image: linear-gradient(#000 calc(100% - 44px), transparent); mask-image: linear-gradient(#000 calc(100% - 44px), transparent); }
-.topic-list[data-all] { overflow-y: auto; margin-right: -12px; padding-right: 12px; }
-@media (min-width: 1024px) { .topic-list { flex: 1 0 240px; height: 0; max-height: none; } }
 
 /* A badge: a coin of metal. It leans back under the mouse while light runs over it. */
 .badge-coin { position: relative; display: block; flex-shrink: 0; aspect-ratio: 1; }

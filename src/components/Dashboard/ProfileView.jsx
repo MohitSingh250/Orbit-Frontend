@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
+import useMediaQuery from "../../hooks/useMediaQuery";
 import ContestRows from "../Rating/ContestRows";
 import Difficulty from "../ui/Difficulty";
 import Page from "../ui/Page";
@@ -11,29 +12,11 @@ import RatingCard from "./RatingCard";
 import RecentActivity from "./RecentActivity";
 import SolarSystem from "./SolarSystem";
 import SubjectCard from "./SubjectCard";
+import TopicContents from "./TopicContents";
 import YearCard from "./YearCard";
 
 const LEVELS = ["easy", "medium", "hard"];
-const TOPICS_SHOWN = 8;
 const capital = (word) => word[0].toUpperCase() + word.slice(1);
-const byCorrect = ([, a], [, b]) => b.correct - a.correct;
-
-/** The topics with the most solved problems, as many as there is room for. */
-function Topics({ topics }) {
-  const [all, setAll] = useState(false);
-  const more = topics.length > TOPICS_SHOWN;
-  return (
-    <section className="flex-1 flex flex-col">
-      <div className="mb-2 flex items-center justify-between min-h-8">
-        <h2 className="text-[15px]">Topics<span className="ml-1.5 font-medium text-faint">{topics.length}</span></h2>
-        {more && <button type="button" onClick={() => setAll(!all)} aria-expanded={all} aria-label={all ? "Show fewer topics" : "View all topics"} className="btn btn-ghost btn-sm -mr-3">{all ? "Show fewer" : "View all"}</button>}
-      </div>
-      <ul key={all} tabIndex={all ? 0 : undefined} aria-label="Topics solved" data-all={all || undefined} data-cut={(more && !all) || undefined} className="topic-list">
-        {topics.map(([topic, { correct }]) => <li key={topic} className="h-[30px] flex items-center justify-between gap-3 text-sm"><span className="truncate text-muted">{topic}</span><b className="font-semibold">{correct}</b></li>)}
-      </ul>
-    </section>
-  );
-}
 
 /** The solar system of solved problems. The levels below it open the matching problems. */
 function Solved({ data }) {
@@ -64,8 +47,10 @@ function Solved({ data }) {
 export default function ProfileView({ data, streak, action, mine }) {
   const card = "card p-5 min-w-0 overflow-hidden";
   const contests = data.ratingHistory?.length > 0;
-  const topics = Object.entries(data.topicStats || {}).filter(([topic, s]) => topic !== "Unknown" && s.correct > 0).sort(byCorrect);
+  const topics = Object.entries(data.topicStats || {}).filter(([topic, s]) => topic !== "Unknown" && s.correct > 0).sort(([one, a], [two, b]) => b.correct - a.correct || a.attempts - b.attempts || one.localeCompare(two));
   const active = data.solvedProblems?.length > 0 || data.solutions > 0;
+  const wide = useMediaQuery("(min-width: 1024px)");
+  const contents = topics.length > 0 && <TopicContents topics={topics} />; // On narrow screens they come last, also for the keyboard
   // On narrow screens both columns are taken apart, and the cards stand in the order that is written on them.
   return (
     <Page className="!pt-5 md:!pt-7">
@@ -73,7 +58,7 @@ export default function ProfileView({ data, streak, action, mine }) {
         <div className="profile-side">
           <div className="profile-wide"><Pass data={data} action={action} /></div>
           <section aria-label="Badges" className={`${card} order-2`}><BadgeCard badges={data.badges} upcoming={data.upcomingBadges} /></section>
-          {topics.length > 0 && <div className="card p-5 min-w-0 order-3 max-md:order-6 lg:flex-1 flex flex-col"><Topics topics={topics} /></div>}
+          {wide && contents}
         </div>
         <div className="profile-main">
           <div className="profile-wide order-1"><RatingCard data={data} mine={mine} /></div>
@@ -87,6 +72,7 @@ export default function ProfileView({ data, streak, action, mine }) {
             </section>
           )}
           {active && <div className={`card min-w-0 overflow-hidden order-5 ${contests ? "" : "profile-wide"}`}><RecentActivity userId={data._id} solved={data.solvedProblems} /></div>}
+          {!wide && contents}
         </div>
       </div>
     </Page>

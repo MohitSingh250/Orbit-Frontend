@@ -4,7 +4,7 @@ import { RATING_AFTER, contestTime } from "../../utils/contest";
 export default function Timeline({ contest, now }) {
   const { startsAt, closesAt, resultsAt } = contest;
   const steps = [
-    ["Registration", now < closesAt ? "Open until the end" : "Closed", true],
+    ["Registration", contest.me ? "You are registered" : now < closesAt ? "Open until the end" : "Closed", true],
     ["Start", contestTime(startsAt), now >= startsAt],
     ["End and results", contestTime(closesAt), now >= closesAt && !!resultsAt],
     ["Rating and coins", contestTime(closesAt + RATING_AFTER), false],

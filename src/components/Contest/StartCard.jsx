@@ -24,8 +24,9 @@ export default function StartCard({ contest, virtual, waiting, needsPromise, fai
         </label>
       )}
       <button type="button" onClick={onOpen} disabled={waiting || opening || !lit} className="btn btn-lg btn-primary w-full mt-4">
-        {opening ? "Opening…" : contest.running ? "Continue" : virtual ? "Start virtual contest" : "Start"}
+        {opening ? "Opening…" : waiting && fair ? "It opens by itself" : contest.running ? "Continue" : virtual ? "Start virtual contest" : "Start"}
       </button>
+      {waiting && needsPromise && <p className="mt-3 text-center text-[13px] text-muted">{fair ? "Stay on this page. Your paper opens at the start." : "Tick the box now, and your paper opens by itself at the start."}</p>}
     </section>
   );
 }

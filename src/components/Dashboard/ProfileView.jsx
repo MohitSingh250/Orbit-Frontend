@@ -119,10 +119,10 @@ export default function ProfileView({ data, streak, action, mine }) {
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-[288px_minmax(0,1fr)] lg:grid-rows-[auto_1fr] items-start">
         <Pass data={data} action={action} />
         <div className="min-w-0 grid grid-cols-1 gap-3 md:grid-cols-2 lg:row-span-2">
-          <section aria-label="Contests" className={`${card} md:col-span-2`}><ContestCard data={data} mine={mine} /></section>
+          <div className="md:col-span-2 min-w-0"><ContestCard data={data} mine={mine} /></div>
           <section className={card}><Solved data={data} /></section>
           <section className={card}><BadgeCard badges={data.badges} upcoming={data.upcomingBadges} /></section>
-          <div className={`${card} md:col-span-2`}><YearCard userId={data._id} currentStreak={streak?.currentStreak} /></div>
+          <div className="card p-5 sm:p-6 min-w-0 md:col-span-2"><YearCard userId={data._id} currentStreak={streak?.currentStreak} /></div>
           <div className="card min-w-0 overflow-hidden md:col-span-2"><RecentActivity userId={data._id} solved={data.solvedProblems} /></div>
         </div>
         <div className="card p-5 grid grid-cols-1 gap-y-5 gap-x-10 sm:max-lg:grid-cols-2 lg:[&>section+section]:pt-5 lg:[&>section+section]:border-t [&>section]:border-line-soft">

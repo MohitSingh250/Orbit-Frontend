@@ -1,23 +1,21 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { percentileOf } from "../../utils/contest";
+import { ArrowRight } from "lucide-react";
 import { plural } from "../../utils/format";
 import { LEVELS, SETTLED, changeOf, levelOf, percentileChart, points, ratingChart } from "../../utils/rating";
 import { subjectName, subjectStyle } from "../../utils/subjects";
 import Change from "../Rating/Change";
 import ContestRows from "../Rating/ContestRows";
-import LevelBar from "../Rating/LevelBar";
 import LevelMark from "../Rating/LevelMark";
+import LevelScale from "../Rating/LevelScale";
+import RatingChart from "../Rating/RatingChart";
 import Bar from "../ui/Bar";
 import Count from "../ui/Count";
-import FlightNote from "./FlightNote";
-import FlightPath from "./FlightPath";
+import StatRow from "../ui/StatRow";
+import CardHead from "./CardHead";
 import RatingDistribution from "./RatingDistribution";
 
 const VIEWS = [["rating", "Rating"], ["percentile", "Percentile"]];
-
-const Fact = ({ label, children }) => <div><dt className="text-[13px] text-muted">{label}</dt><dd className="mt-0.5 text-[17px] font-semibold">{children}</dd></div>;
-const Of = ({ children }) => <span className="text-sm font-normal text-faint"> of {children}</span>;
 
 /** For a student without a contest: the six levels that are waiting. */
 function NoRating({ mine }) {
@@ -33,16 +31,16 @@ function NoRating({ mine }) {
   );
 }
 
-/** How the student does in each subject, compared with everybody else in the same contests. */
+/** How the student does in each subject, compared with everybody else in the same contests. The line is the middle of the field. */
 function SubjectStrength({ subjects }) {
   return (
-    <ul className="space-y-3">
+    <ul className="space-y-3.5">
       {subjects.map(({ subject, percentile }) => {
         const { Icon, color } = subjectStyle(subject);
         return (
           <li key={subject} className="text-sm">
-            <p className="mb-1.5 flex items-center gap-2"><Icon size={14} style={{ color }} aria-hidden="true" /><span className="flex-1 text-muted">{subjectName(subject)}</span><b className="font-semibold tabular-nums">{percentile}</b></p>
-            <Bar value={percentile / 100} color={color} label={`${percentile} percentile`} className="!h-1" />
+            <p className="mb-2 flex items-center gap-2"><Icon size={14} style={{ color }} aria-hidden="true" /><span className="flex-1 text-muted">{subjectName(subject)}</span><b className="font-semibold">{percentile}</b></p>
+            <Bar value={percentile / 100} color={color} label={`${percentile} percentile`} />
           </li>
         );
       })}
@@ -50,77 +48,86 @@ function SubjectStrength({ subjects }) {
   );
 }
 
-/** The contest rating: its level, the way it took, the last contests and the ratings of all players. */
-export default function ContestCard({ data, mine }) {
+/** The contest rating: the number and its level, the way it took, and the key figures. */
+function Rating({ data, mine }) {
   const [view, setView] = useState("rating");
-  const [chosen, setChosen] = useState(null);
-  const { rating, attended = 0, globalRank, ratedUsers = 0, topPercent = null, ratingDistribution, ratingHistory: history, contestSubjects = [] } = data;
-  const withPercentile = useMemo(() => (history || []).filter((h) => Number.isFinite(h.percentile)), [history]);
+  const { rating, attended = 0, globalRank, ratedUsers = 0, topPercent = null, ratingHistory: history } = data;
+  const withPercentile = useMemo(() => history.filter((h) => Number.isFinite(h.percentile)), [history]);
   const byPercentile = view === "percentile";
   const shown = byPercentile ? withPercentile : history;
-  const chart = useMemo(() => (shown?.length ? (byPercentile ? percentileChart : ratingChart)(shown) : null), [shown, byPercentile]);
-  if (!history?.length) return <NoRating mine={mine} />;
-
-  const at = chosen === null ? null : shown[chosen];
-  const now = at?.rating ?? rating;
-  const last = changeOf(history, history.length - 1);
-  const ranks = history.filter((h) => h.rank);
+  const chart = useMemo(() => (byPercentile ? percentileChart : ratingChart)(shown), [shown, byPercentile]);
+  const ranks = history.filter((h) => h.rank && Number.isFinite(h.percentile)); // Without a percentile there were too few students
   const best = ranks.length > 0 && ranks.reduce((a, b) => (b.rank < a.rank ? b : a));
 
   return (
-    <div>
-      <div className="grid grid-cols-1 gap-x-8 gap-y-5 md:grid-cols-[minmax(0,1fr)_auto] items-center">
-        <div className="flex items-center gap-4 sm:gap-5 min-w-0">
-          <LevelMark rating={now} size={84} />
-          <div className="flex-1 min-w-0 max-w-[340px]">
-            <h2 className="flex items-baseline gap-2.5">
-              <span className="sr-only">Contest rating </span><span className="text-[34px] leading-none font-bold tracking-[-0.03em]"><Count value={now} /></span>
-              <span className="text-[17px]">{levelOf(now).name}</span>
-              {!at && last !== null && <span title="Change after the last contest" className="text-sm font-semibold"><Change value={last} /></span>}
-            </h2>
-            <LevelBar rating={now} className="mt-3" />
+    <section aria-label="Contest rating" className="card p-5 sm:p-6 min-w-0">
+      <div className="grid grid-cols-1 gap-x-12 gap-y-6 md:grid-cols-[auto_minmax(0,1fr)] items-center">
+        <div className="flex items-center gap-4">
+          <LevelMark rating={rating} size={68} />
+          <div>
+            <h2 className="text-[13px] font-medium text-muted">Contest rating</h2>
+            <p className="mt-1 flex items-baseline gap-2.5">
+              <span className="text-[42px] leading-[0.95] font-bold tracking-[-0.035em]"><Count value={rating} from={Math.max(0, rating - 200)} /></span>
+              <span title="Change after the last contest" className="text-[15px] font-semibold"><Change value={changeOf(history, history.length - 1)} /></span>
+            </p>
+            <p className="mt-1.5 text-[15px] font-semibold">{levelOf(rating).name}</p>
           </div>
         </div>
-        <dl className="grid grid-cols-4 max-[420px]:grid-cols-2 md:grid-cols-2 xl:grid-cols-4 gap-x-7 gap-y-3">
-          <Fact label="Rank">{globalRank ? <>{points(globalRank)}<Of>{points(ratedUsers)}</Of></> : "–"}</Fact>
-          <Fact label="Highest">{points(Math.max(rating, ...history.map((h) => h.rating)))}</Fact>
-          <Fact label="Best place">{best ? <>{best.rank}{best.participants && <Of>{best.participants}</Of>}</> : "–"}</Fact>
-          <Fact label="Contests">{attended}</Fact>
-        </dl>
+        <LevelScale rating={rating} className="w-full md:max-w-[440px] md:ml-auto" />
       </div>
-      {mine && history.length < SETTLED && <p className="mt-4 text-sm text-muted">Your first contests move the rating a lot. It settles after about {SETTLED}.</p>}
+      {mine && history.length < SETTLED && <p className="mt-5 text-sm text-muted">Your first contests move the rating a lot. It settles after about {SETTLED}.</p>}
 
-      <div className="mt-5 pt-4 border-t border-line-soft">
-        {withPercentile.length > 0 && (
-          <div role="group" aria-label="Show" className="mb-1 flex justify-end gap-1.5">
-            {VIEWS.map(([id, label]) => <button key={id} type="button" aria-pressed={view === id} onClick={() => { setChosen(null); setView(id); }} className="chip">{label}</button>)}
-          </div>
-        )}
-        <FlightPath key={view} history={shown} chart={chart} name={byPercentile ? "Percentile" : "Contest rating"} height={172} chosen={chosen} onChoose={setChosen} />
-        <FlightNote history={shown} chosen={chosen} />
-        {byPercentile && <p className="mt-2 text-[13px] text-muted">{at ? <>In this contest you had <b className="font-semibold text-ink">{percentileOf(at.percentile)} percentile</b>.</> : "The share of students with the same marks or fewer, as in JEE Main."}</p>}
-      </div>
-
-      <div className="mt-5 pt-5 border-t border-line-soft grid grid-cols-1 gap-x-8 gap-y-6 md:grid-cols-[minmax(0,1fr)_220px]">
-        <section className="min-w-0">
-          <div className="mb-1 flex items-center justify-between min-h-8">
-            <h3 className="text-[15px]">Last contests</h3>
-            {mine && <Link to="/contests?view=mine" className="btn btn-ghost btn-sm -mr-3">All contests</Link>}
-          </div>
-          <ContestRows history={history} count={5} mine={mine} />
-        </section>
-        <div className="min-w-0 space-y-6 md:pl-6 md:border-l border-line-soft">
-          <section aria-label={topPercent === null ? undefined : `Top ${topPercent}% of ${plural(ratedUsers, "rated player")}`}>
-            <RatingDistribution rating={rating} topPercent={topPercent} players={ratedUsers} buckets={ratingDistribution} />
-          </section>
-          {contestSubjects.length > 1 && (
-            <section>
-              <h3 className="mb-3 text-[13px] font-medium text-muted">Percentile by subject, last {plural(Math.max(...contestSubjects.map((s) => s.contests)), "contest")}</h3>
-              <SubjectStrength subjects={contestSubjects} />
-            </section>
+      <div className="mt-6 pt-5 border-t border-line-soft">
+        <div className="mb-3 flex items-center justify-between gap-3 min-h-9">
+          <h3 className="text-[15px]">{byPercentile ? "Percentile" : "Rating"} history</h3>
+          {withPercentile.length > 0 && (
+            <div role="group" aria-label="Show" className="tab-pills flex shrink-0">
+              {VIEWS.map(([id, label]) => <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)} className="tab !h-7 !px-3 !text-[13px]">{label}</button>)}
+            </div>
           )}
         </div>
+        <RatingChart key={view} history={shown} chart={chart} name={byPercentile ? "Percentile" : "Contest rating"} linkOf={(c) => `/contest/${c.contestId}/${mine ? "result" : "leaderboard"}`} />
+        {byPercentile && <p className="mt-2 text-[13px] text-muted">The share of students with the same marks or fewer, as in JEE Main.</p>}
       </div>
+
+      <StatRow
+        className="mt-5"
+        stats={[
+          ["Global rank", globalRank ? points(globalRank) : "–", globalRank && `of ${points(ratedUsers)}`],
+          ["Highest rating", points(Math.max(rating, ...history.map((h) => h.rating)))],
+          ["Best place", best ? best.rank : "–", best.participants && `of ${best.participants}`],
+          ["Contests", attended],
+          topPercent !== null && ["Better than", `${Math.max(0, 100 - Math.round(topPercent))}%`],
+        ]}
+      />
+    </section>
+  );
+}
+
+/** Everything about the contests of a student. */
+export default function ContestCard({ data, mine }) {
+  const { rating, ratedUsers = 0, topPercent = null, ratingDistribution, ratingHistory: history, contestSubjects = [] } = data;
+  if (!history?.length) return <section aria-label="Contests" className="card p-5"><NoRating mine={mine} /></section>;
+  return (
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_268px]">
+      <div className="md:col-span-2 min-w-0"><Rating data={data} mine={mine} /></div>
+      <section className="card min-w-0 pt-4 pb-1.5 overflow-hidden">
+        <div className="px-5 sm:px-6"><CardHead title="Last contests">{mine && <Link to="/contests?view=mine" className="btn btn-ghost btn-sm -mr-3">All contests <ArrowRight size={14} /></Link>}</CardHead></div>
+        <ContestRows history={history} mine={mine} />
+      </section>
+      <section className="card min-w-0 p-5 pt-4 max-md:grid max-md:gap-x-10 max-md:gap-y-7 sm:max-md:grid-cols-2">
+        <div>
+          <CardHead title="All students" />
+          <RatingDistribution rating={rating} topPercent={topPercent} players={ratedUsers} buckets={ratingDistribution} />
+        </div>
+        {contestSubjects.length > 1 && (
+          <div className="md:mt-6 md:pt-5 md:border-t border-line-soft">
+            <h3 className="text-[15px]">Percentile by subject</h3>
+            <p className="mt-0.5 mb-4 text-[13px] text-muted">In the last {plural(Math.max(...contestSubjects.map((s) => s.contests)), "contest")}</p>
+            <SubjectStrength subjects={contestSubjects} />
+          </div>
+        )}
+      </section>
     </div>
   );
 }

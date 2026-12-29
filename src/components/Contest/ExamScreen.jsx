@@ -8,7 +8,9 @@ import SubjectArt from "../Workspace/SubjectArt";
 import ExamAnswer from "./ExamAnswer";
 import ExamClock from "./ExamClock";
 import ExamPalette from "./ExamPalette";
-import { PALETTE_STATES, TYPE_LABEL } from "../../utils/contest";
+import PaletteBubble from "./PaletteBubble";
+import useExamKeys from "../../hooks/useExamKeys";
+import { PALETTE_STATES, TYPE_LABEL, toggleOption } from "../../utils/contest";
 import { plural } from "../../utils/format";
 import { subjectStyle } from "../../utils/subjects";
 
@@ -28,11 +30,11 @@ function Marks({ question: { points, negativePoints, inputType } }) {
 
 /**
  * The paper of a contest. `answers` and `marked` are objects by question id, `status` is [text, colour class].
- * `onQuestion` is told which question is on the screen.
+ * `onQuestion` is told which question is on the screen. `start` is the id of the question to begin with; questions with time on them were seen before.
  */
-export default function ExamScreen({ title, virtual, status, notice, questions, answers, marked, onAnswer, onMark, onQuestion, endsAt, length, onQuit, onSubmit, submitting, submitError, noCopy }) {
-  const [index, setIndex] = useState(0);
-  const [visited, setVisited] = useState({});
+export default function ExamScreen({ start, title, virtual, status, notice, questions, answers, marked, onAnswer, onMark, onQuestion, endsAt, length, onQuit, onSubmit, submitting, submitError, noCopy }) {
+  const [index, setIndex] = useState(() => Math.max(0, questions.findIndex((q) => q._id === start)));
+  const [visited, setVisited] = useState(() => Object.fromEntries(questions.filter((q) => q.seconds > 0).map((q) => [q._id, true])));
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [finishing, setFinishing] = useState(false);
   const question = questions[index];
@@ -61,6 +63,7 @@ export default function ExamScreen({ title, virtual, status, notice, questions, 
   questions.forEach((q) => (counts[stateOf(q)] += 1));
   const answeredCount = counts.answered + counts.markedAnswered;
   const markedCount = counts.marked + counts.markedAnswered;
+  const open = questions.length - answeredCount;
   const answeredIn = (list) => list.filter((q) => answers[q._id]).length;
 
   const go = (next) => {
@@ -69,6 +72,25 @@ export default function ExamScreen({ title, virtual, status, notice, questions, 
   };
   const last = index === questions.length - 1;
   const isMarked = Boolean(marked[question._id]);
+  const goToNext = (states) => {
+    const same = questions.map((q, i) => [stateOf(q), i]).filter(([state]) => states.includes(state));
+    setFinishing(false);
+    go((same.find(([, i]) => i > index) || same[0])[1]);
+  };
+
+  const mark = () => {
+    onMark(question._id, !isMarked);
+    if (!isMarked && !last) go(index + 1);
+  };
+  const choose = (id) => onAnswer(question._id, question.inputType === "mcq_multi" ? toggleOption(answers[question._id] || "", id) : id);
+  const options = question.inputType.startsWith("mcq") ? question.options || [] : [];
+  useExamKeys({
+    arrowleft: () => go(index - 1),
+    arrowright: () => go(index + 1),
+    m: mark,
+    ...(options.length > 0 && { backspace: () => onAnswer(question._id, ""), delete: () => onAnswer(question._id, "") }),
+    ...Object.fromEntries(options.flatMap(({ id }, i) => [[String(id).toLowerCase(), () => choose(id)], [String(i + 1), () => choose(id)]])),
+  });
 
   return (
     <div onCopy={noCopy ? (e) => e.preventDefault() : undefined} className="exam">
@@ -112,13 +134,8 @@ export default function ExamScreen({ title, virtual, status, notice, questions, 
 
           <footer className="exam-foot">
             <button onClick={() => go(index - 1)} disabled={index === 0} aria-label="Previous question" className="btn btn-secondary max-sm:px-3"><ChevronLeft size={17} /> <span className="hidden sm:inline">Previous</span></button>
-            <button
-              onClick={() => {
-                onMark(question._id, !isMarked);
-                if (!isMarked && !last) go(index + 1);
-              }}
-              className="btn btn-secondary ml-auto"
-            >
+            <p className="max-lg:hidden mx-auto text-[13px] text-faint">Keys: {options.length > 0 && <><kbd>A</kbd> to <kbd>{String.fromCharCode(64 + options.length)}</kbd> choose, </>}<kbd>←</kbd> <kbd>→</kbd> move, <kbd>M</kbd> marks</p>
+            <button onClick={mark} className="btn btn-secondary max-lg:ml-auto">
               <Bookmark size={16} className={isMarked ? "fill-current text-violet" : "text-violet"} />
               {isMarked ? "Unmark" : <span>Mark<span className="hidden sm:inline"> for review</span></span>}
             </button>
@@ -167,7 +184,12 @@ export default function ExamScreen({ title, virtual, status, notice, questions, 
             );
           })}
         </ul>
-        {markedCount > 0 && <p className="mt-5 flex items-center gap-2.5 text-sm text-muted"><Bookmark size={16} className="text-violet" /> {plural(markedCount, "question")} marked for review</p>}
+        {(open > 0 || markedCount > 0) && (
+          <div className="mt-5 grid gap-2">
+            {open > 0 && <button type="button" onClick={() => goToNext(["new", "skipped", "marked"])} className="check-row"><PaletteBubble small state="skipped" /> {plural(open, "question")} without an answer <ChevronRight size={16} className="ml-auto text-faint" /></button>}
+            {markedCount > 0 && <button type="button" onClick={() => goToNext(["marked", "markedAnswered"])} className="check-row"><Bookmark size={16} className="text-violet" /> {plural(markedCount, "question")} marked for review <ChevronRight size={16} className="ml-auto text-faint" /></button>}
+          </div>
+        )}
       </Modal>
     </div>
   );

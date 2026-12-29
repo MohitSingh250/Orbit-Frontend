@@ -8,6 +8,7 @@ import Footer from "./components/Footer";
 import MobileNav from "./components/MobileNav";
 import SmallFooter from "./components/SmallFooter";
 import Spinner from "./components/Spinner";
+import RunningPaper from "./components/Contest/RunningPaper";
 import ConfirmHost from "./components/ui/ConfirmHost";
 import { PageSkeleton } from "./components/ui/Skeleton";
 import AdminRoute from "./components/AdminRoute";
@@ -243,6 +244,7 @@ export default function App() {
       </Suspense>
 
       {showFooter && (isHome ? <Footer /> : <SmallFooter />)}
+      {user && <RunningPaper userId={user._id} />}
       {showMobileNav && (
         <>
           {!showFooter && <div className="h-[var(--mobile-nav-h)] shrink-0" />}

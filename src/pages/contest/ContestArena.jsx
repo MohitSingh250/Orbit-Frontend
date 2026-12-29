@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { Clock, Eye, MonitorSmartphone, Save, Send, Trophy } from "lucide-react";
@@ -15,6 +15,7 @@ import { contestPhase, withLocalClock } from "../../utils/contest";
 import { formatDuration } from "../../utils/day";
 import { errorMessage } from "../../utils/errors";
 import { plural } from "../../utils/format";
+import { forgetRunning } from "../../utils/runningPaper";
 
 const POINTS = [
   [Clock, "The clock does not stop", "It runs on our server, also when you close this page."],
@@ -57,6 +58,7 @@ export default function ContestArena() {
 
   const finish = useCallback((entryId) => {
     sessionStorage.removeItem(sessionKey);
+    forgetRunning(contestId);
     navigate(`/contest/${contestId}/result${virtual ? `?attempt=${entryId}` : ""}`, { replace: true });
   }, [contestId, navigate, sessionKey, virtual]);
 
@@ -84,8 +86,12 @@ export default function ContestArena() {
       .then(async ({ data }) => {
         const loaded = withLocalClock(data.contest, data.contest.serverNow);
         if (!current) return;
-        if (!virtual && loaded.me?.submittedAt) return navigate(`/contest/${contestId}/result`, { replace: true });
+        if (!virtual && loaded.me?.submittedAt) {
+          forgetRunning(contestId);
+          return navigate(`/contest/${contestId}/result`, { replace: true });
+        }
         const running = virtual ? loaded.attempts.some((a) => !a.submittedAt) : loaded.me?.startedAt && contestPhase(loaded) === "live";
+        if (!running) forgetRunning(contestId);
         if (running && sessionStorage.getItem(sessionKey)) await open();
         if (current) setContest({ ...loaded, running: Boolean(running) });
       })
@@ -94,6 +100,17 @@ export default function ContestArena() {
       current = false;
     };
   }, [contestId, navigate, open, sessionKey, virtual]);
+
+  // Who has waited here and has promised to work alone gets the paper by itself, within the first two seconds.
+  const waitingNow = Boolean(contest) && !virtual && contestPhase(contest, now) === "upcoming";
+  const waited = useRef(false);
+  useEffect(() => {
+    if (waitingNow) waited.current = true;
+    if (waitingNow || !waited.current || !fair) return undefined;
+    waited.current = false;
+    const timer = setTimeout(open, Math.random() * 2000);
+    return () => clearTimeout(timer);
+  }, [waitingNow, fair, open]);
 
   const backLink = <Link to={`/contest/${contestId}`} className="btn btn-primary">Go to the contest page</Link>;
   if (error) return <EmptyState title="The paper did not open" text={error}>{backLink}</EmptyState>;

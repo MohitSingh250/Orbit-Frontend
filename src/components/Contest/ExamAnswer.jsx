@@ -1,9 +1,6 @@
 import Markdown from "../Markdown";
-
-const toggle = (value, id) => {
-  const chosen = value ? value.split(",") : [];
-  return (chosen.includes(id) ? chosen.filter((c) => c !== id) : [...chosen, id]).sort().join(",");
-};
+import NumberPad from "./NumberPad";
+import { toggleOption } from "../../utils/contest";
 
 /** Where a student answers one question of a paper: options, or a field for a number. */
 export default function ExamAnswer({ question, value, onChange }) {
@@ -20,7 +17,7 @@ export default function ExamAnswer({ question, value, onChange }) {
               return (
                 <button
                   key={option.id} role={multi ? "checkbox" : "radio"} aria-checked={chosen} data-state={chosen ? "chosen" : undefined}
-                  onClick={() => onChange(multi ? toggle(value, option.id) : option.id)} className="option min-h-[60px]"
+                  onClick={() => onChange(multi ? toggleOption(value, option.id) : option.id)} className="option min-h-[60px]"
                 >
                   <span className={`bubble ${multi ? "!rounded-[8px]" : ""}`}>{String(option.id).toUpperCase()}</span>
                   <span className="min-w-0"><Markdown inline>{option.text}</Markdown></span>
@@ -30,12 +27,16 @@ export default function ExamAnswer({ question, value, onChange }) {
           </div>
         </>
       ) : (
-        <label className="block">
-          <span className="block mb-4 font-semibold">{number ? "Type a number" : "Type your answer"}</span>
-          <input value={value} onChange={(e) => onChange(e.target.value)} inputMode={number ? "decimal" : "text"} autoComplete="off" spellCheck="false" className="input min-h-[56px] !text-lg font-semibold" />
-        </label>
+        <>
+          <label className="block">
+            <span className="block mb-4 font-semibold">{number ? "Type a number" : "Type your answer"}</span>
+            {/* With the number pad below, a phone does not need its own keyboard */}
+            <input value={value} onChange={(e) => onChange(e.target.value)} inputMode={number ? "none" : "text"} autoComplete="off" spellCheck="false" className={`input min-h-[56px] !text-lg font-semibold ${number ? "max-w-[300px]" : ""}`} />
+          </label>
+          {number && <NumberPad value={value} onChange={onChange} />}
+        </>
       )}
-      {value && <button onClick={() => onChange("")} className="mt-3 -ml-3 btn btn-sm btn-ghost">Clear answer</button>}
+      {value && !number && <button onClick={() => onChange("")} className="mt-3 -ml-3 btn btn-sm btn-ghost">Clear answer</button>}
     </>
   );
 }

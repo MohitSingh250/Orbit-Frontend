@@ -36,6 +36,12 @@ export const TYPE_LABEL = {
   mcq_single: "Single correct", mcq_multi: "One or more correct", numeric: "Numerical value", expression: "Expression", manual: "Written answer",
 };
 
+/** Adds an option to an answer like "a,c", or takes it out. */
+export const toggleOption = (value, id) => {
+  const chosen = value ? value.split(",") : [];
+  return (chosen.includes(id) ? chosen.filter((c) => c !== id) : [...chosen, id]).sort().join(",");
+};
+
 /** Ratings and coins come out this long after the end. */
 export const RATING_AFTER = 2 * 60 * 60 * 1000;
 

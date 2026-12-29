@@ -42,20 +42,20 @@ const streakText = (streak, solvedToday) => {
   return "Solve one problem today to start a new streak.";
 };
 
-/** The last seven days as answer bubbles. A filled one is a day with a solved problem. */
-function Week({ activeDays = [] }) {
+/** The last seven days as answer bubbles. Only a day whose problem of the day was solved is green; other problems do not count here. */
+function Week({ solvedDays = [] }) {
   const today = istDay();
   const days = Array.from({ length: 7 }, (_, i) => istDay(Date.now() - (6 - i) * 864e5));
   return (
-    <ol aria-label="Your last seven days" className="flex gap-1.5">
+    <ol aria-label="Problem of the day, last seven days" className="flex gap-1.5">
       {days.map((day) => {
-        const solved = activeDays.includes(day);
+        const solved = solvedDays.includes(day);
         const date = new Date(`${day}T00:00:00`);
         const look = solved ? "!bg-success !border-success !text-canvas" : day === today ? "!border-brand !text-ink" : "opacity-80";
         return (
           <li key={day}>
             <span className={`bubble ${look}`} aria-hidden="true">{date.toLocaleDateString("en-IN", { weekday: "narrow" })}</span>
-            <span className="sr-only">{date.toLocaleDateString("en-IN", { weekday: "long" })}: {solved ? "solved" : "nothing solved"}</span>
+            <span className="sr-only">{date.toLocaleDateString("en-IN", { weekday: "long" })}: {solved ? "solved" : day === today ? "not solved yet" : "not solved"}</span>
           </li>
         );
       })}
@@ -89,7 +89,7 @@ function DailyCard({ streak }) {
         <Link to="/daily" className={`btn min-h-[44px] ${done ? "btn-secondary" : "btn-primary"}`}>
           {done && <Check size={16} strokeWidth={3} className="text-success" />} {done ? "Solved, open it again" : "Solve it"} {!done && <ArrowRight size={16} />}
         </Link>
-        <Week activeDays={streak?.activeDays} />
+        <Week solvedDays={streak?.dailyHistory} />
       </div>
     </section>
   );

@@ -1,9 +1,10 @@
-import { useCallback, useContext, useEffect, useState } from "react";
+import { Fragment, useCallback, useContext, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Flag } from "lucide-react";
+import { ArrowLeftRight, Flag } from "lucide-react";
 import api from "../../api";
 import Avatar from "../../components/Avatar";
 import EmptyState from "../../components/EmptyState";
+import Compare from "../../components/Contest/Compare";
 import Podium from "../../components/Contest/Podium";
 import PlaceCard from "../../components/Contest/PlaceCard";
 import RankMark from "../../components/Contest/RankMark";
@@ -32,18 +33,18 @@ const clock = (ms) => {
 
 const subjectMarks = (row, name) => (row.subjects[name] === undefined ? "–" : minus(row.subjects[name]));
 
-function Row({ row, mine, subjects, finalized, inGroup }) {
+function Row({ row, mine, subjects, finalized, inGroup, comparing, onCompare }) {
   const { user } = row;
   return (
     <tr className={mine ? "bg-brand/10 hover:!bg-brand/15" : ""}>
       <td className="w-[60px]"><RankMark rank={inGroup ? row.place : row.rank} /></td>
       <td className="max-w-0 w-full lg:max-w-none lg:w-auto">
         <Link to={`/profile/${user._id}`} className="flex items-center gap-3 min-w-0 hover:text-brand-text transition-colors">
-          <Avatar src={user.avatar} alt="" className="w-9 h-9 rounded-full object-cover shrink-0" />
+          <Avatar src={user.avatar} alt="" className="max-sm:hidden w-9 h-9 rounded-full object-cover shrink-0" />
           <span className="min-w-0">
             <span className="flex items-center gap-1.5 font-semibold lg:max-w-[240px]"><span className="truncate">{user.username}{mine && <span className="font-medium text-brand-text"> (you)</span>}</span><LevelMark rating={user.rating} title /></span>
             {user.location && <span className="hidden lg:block text-[13px] text-faint truncate max-w-[200px]">{user.location}</span>}
-            <span className="lg:hidden flex gap-2.5 text-[13px] text-muted tabular-nums">
+            <span className="lg:hidden flex gap-2 sm:gap-2.5 text-[13px] text-muted">
               {subjects.map((name) => {
                 const { Icon, color } = subjectStyle(name);
                 return <span key={name} className="flex items-center gap-1"><Icon size={12} style={{ color }} aria-label={name} /> {subjectMarks(row, name)}</span>;
@@ -58,6 +59,7 @@ function Row({ row, mine, subjects, finalized, inGroup }) {
       <td className="hidden lg:table-cell text-right text-muted !normal-nums">{row.accuracy === null ? "–" : `${row.accuracy}%`}</td>
       <td className="hidden lg:table-cell text-right text-muted !normal-nums">{clock(row.timeTakenMs)}</td>
       {finalized && <td className="text-right font-semibold !normal-nums whitespace-nowrap">{row.ratingAfter !== null && <span className="max-sm:hidden mr-2 font-normal text-muted">{points(row.ratingAfter)}</span>}<Change value={row.ratingChange || 0} /></td>}
+      {onCompare && <td className="w-10 !px-1 sm:!pr-3 text-right">{!mine && <button type="button" onClick={onCompare} aria-expanded={comparing} title="Compare with my paper" aria-label={`Compare my paper with ${user.username}`} className="icon-btn !w-8 !h-8"><ArrowLeftRight size={15} /></button>}</td>}
     </tr>
   );
 }
@@ -86,6 +88,7 @@ export default function ContestLeaderboard() {
   const [text, setText] = useState("");
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState(""); // only the members of a study group
+  const [compared, setCompared] = useState(null); // the student whose paper is shown next to the reader's
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -152,7 +155,7 @@ export default function ContestLeaderboard() {
             </div>
           )}
           <div className="card overflow-hidden">
-            <table className="table">
+            <table className="table ranking-table">
               <thead>
                 <tr>
                   <th>Rank</th>
@@ -166,11 +169,21 @@ export default function ContestLeaderboard() {
                   <th className="hidden lg:table-cell text-right">Accuracy</th>
                   <th className="hidden lg:table-cell text-right">Finish time</th>
                   {finalized && <th className="text-right">Rating</th>}
+                  {me && <th className="w-10"><span className="sr-only">Compare</span></th>}
                 </tr>
               </thead>
               <tbody>
-                {me && !mineShown && !query && <Row row={me} mine subjects={subjects} finalized={finalized} inGroup={Boolean(group)} />}
-                {leaderboard.map((row) => <Row key={row.user._id} row={row} mine={row.user._id === user?._id} subjects={subjects} finalized={finalized} inGroup={Boolean(group)} />)}
+                {me && !mineShown && !query && <Row row={me} mine subjects={subjects} finalized={finalized} inGroup={Boolean(group)} onCompare={() => {}} />}
+                {leaderboard.map((row) => {
+                  const { _id } = row.user;
+                  const open = Boolean(me) && compared === _id;
+                  return (
+                    <Fragment key={_id}>
+                      <Row row={row} mine={_id === user?._id} subjects={subjects} finalized={finalized} inGroup={Boolean(group)} comparing={open} onCompare={me ? () => setCompared(open ? null : _id) : undefined} />
+                      {open && <tr className="hover:!bg-transparent"><td colSpan={12} className="bg-canvas"><Compare me={me} other={row} subjects={subjects} clock={clock} /></td></tr>}
+                    </Fragment>
+                  );
+                })}
               </tbody>
             </table>
             {leaderboard.length === 0 && <EmptyState compact title={query ? "Nobody with that name took part" : "Nobody took part in this contest"} />}

@@ -32,15 +32,20 @@ export const toNext = (rating) => {
 export const changeOf = (history, i) => history[i].change ?? (i > 0 ? history[i].rating - history[i - 1].rating : null);
 
 const RANGE = 250; // how far away the next level may be to be drawn
-/** What the flight path shows: the values, how high the picture goes, and the lines in it. */
-export const ratingChart = (history) => {
+const stepFor = (range, most) => [50, 100, 200, 250, 500].find((step) => range / step <= most) || 1000;
+
+/** What the rating chart shows: the values, their range, the marks of the axis and the levels in this range. `lines` is about how many marks there may be. */
+export const ratingChart = (history, lines = 6) => {
   const values = history.map((h) => h.rating);
   const [least, most] = [Math.min(...values), Math.max(...values)];
   const above = nextLevel(most);
-  const low = Math.max(0, least - 40);
-  const high = above && above.from - most < RANGE ? above.from + 25 : most + 50;
-  return { values, low, high, lines: LEVELS.filter((l) => l.from > low && l.from < high).map((l) => ({ value: l.from, label: `${l.name} ${points(l.from)}`, color: l.color })) };
+  const top = above && above.from - most < RANGE ? above.from + 40 : most + 60;
+  const step = stepFor(top - least + 80, lines);
+  const low = Math.max(0, Math.floor((least - 50) / step) * step);
+  const high = Math.max(low + 200, top);
+  const ticks = [];
+  for (let value = low; value <= high; value += step) ticks.push(value);
+  const bands = LEVELS.map((level, i) => ({ ...level, to: LEVELS[i + 1]?.from ?? Infinity })).filter((l) => l.to > low && l.from < high);
+  return { values, low, high, ticks, bands };
 };
-export const percentileChart = (history) => ({
-  values: history.map((h) => h.percentile), low: 0, high: 104, lines: [50, 90].map((value) => ({ value, label: `${value}th`, color: "var(--text-tertiary)" })),
-});
+export const percentileChart = (history) => ({ values: history.map((h) => h.percentile), low: 0, high: 100, ticks: [0, 25, 50, 75, 100], bands: [], unit: "%" });

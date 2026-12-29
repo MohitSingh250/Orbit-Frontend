@@ -1,9 +1,36 @@
-/* The marks of a contest and the rating levels. */
+/* The rating chart, the scale of the levels, and the marks of a contest. */
+.rating-chart text { font-size: 11.5px; fill: var(--text-tertiary); }
+.rating-chart text.is-mine { font-weight: 600; fill: var(--text-primary); }
+.chart-grid { stroke: var(--border-secondary); stroke-width: 1; shape-rendering: crispEdges; }
+.chart-cross { stroke: var(--text-tertiary); stroke-width: 1; stroke-dasharray: 3 3; }
+.chart-line { stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; animation: chart-draw 1s var(--ease) backwards; }
+.chart-area { animation: fade-in 0.6s 0.4s ease backwards; }
+.chart-dot { fill: var(--bg-secondary); stroke-width: 1.75; animation: fade-in 0.25s ease backwards; }
+.chart-now { stroke: var(--bg-secondary); stroke-width: 2.5; }
+@keyframes chart-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+.level-scale { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }
+.level-part { display: block; height: 6px; border-radius: 2px; overflow: hidden; background-color: color-mix(in srgb, var(--level) 20%, var(--bg-tertiary)); }
+.level-part i { display: block; height: 100%; background-color: var(--level); transition: width 0.5s ease-out; }
+.level-scale li:first-child .level-part { border-radius: 99px 2px 2px 99px; }
+.level-scale li:last-child .level-part { border-radius: 2px 99px 99px 2px; }
+
+.rating-bar { display: block; width: 100%; border-radius: 3px 3px 0 0; background-color: color-mix(in srgb, var(--text-tertiary) 42%, var(--bg-secondary)); transform-origin: bottom; animation: grow-up 0.5s var(--ease) backwards; transition: background-color 0.15s; }
+.contest-rows :is(th, td) { padding-inline: 9px; }
+.contest-rows .text-right { font-variant-numeric: normal; }
+.contest-rows :is(th, td):first-child { padding-left: 20px; }
+.contest-rows :is(th, td):last-child { padding-right: 20px; }
+@media (min-width: 640px) {
+  .contest-rows :is(th, td):first-child { padding-left: 24px; }
+  .contest-rows :is(th, td):last-child { padding-right: 24px; }
+}
+
 .spread-bar { transform-box: fill-box; transform-origin: bottom; animation: grow-up 0.5s var(--ease) backwards; transition: fill 0.2s, opacity 0.2s; }
 .level-up { position: relative; display: inline-flex; animation: level-in 0.9s 0.5s var(--ease) backwards; }
 .level-up::after { content: ""; position: absolute; inset: 12%; border-radius: 50%; border: 2px solid var(--gold); opacity: 0; animation: level-ring 1.3s 0.9s ease-out 2; }
 @keyframes level-in { from { opacity: 0; scale: 0.4; rotate: -90deg; } }
 @keyframes level-ring { from { opacity: 0.9; } to { opacity: 0; transform: scale(1.4); } }
 @media (prefers-reduced-motion: reduce) {
-  .spread-bar, .level-up, .level-up::after { animation: none; }
+  .spread-bar, .level-up, .level-up::after, .chart-line, .chart-area, .chart-dot, .rating-bar { animation: none; }
+  .level-part i { transition: none; }
 }

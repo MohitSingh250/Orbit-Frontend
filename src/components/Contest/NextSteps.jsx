@@ -45,8 +45,8 @@ export default function NextSteps({ questions, next }) {
   const chapters = lostChapters(questions);
   if (chapters.length === 0 && !next) return null;
   return (
-    <section aria-labelledby="next" className="card p-5 sm:p-6">
-      <h2 id="next" className="text-lg">What to do now</h2>
+    <section aria-labelledby="next-title" className="card p-5 sm:p-6">
+      <h2 id="next-title" className="text-lg">What to do now</h2>
       <div className="mt-3 grid grid-cols-1 gap-x-10 gap-y-6 md:grid-cols-[minmax(0,1fr)_280px] items-start">
         {chapters.length > 0 && (
           <div>

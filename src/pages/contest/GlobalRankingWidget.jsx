@@ -27,7 +27,7 @@ function Row({ user, mine }) {
   );
 }
 
-/** The best three ratings and the reader's own place. */
+/** The best three ratings, and the reader's own place with the student who is next to beat. */
 export default function GlobalRankingWidget() {
   const { user } = useContext(AuthContext);
   const [users, setUsers] = useState(null);
@@ -47,7 +47,9 @@ export default function GlobalRankingWidget() {
 
   const podium = users?.length >= 3;
   const own = users?.find((item) => item.userId === user?._id) || me;
-  const list = podium ? [own && own.rank > 3 ? own : users[3]].filter(Boolean) : users || [];
+  const place = users?.findIndex((item) => item.userId === own?.userId) ?? -1;
+  const nearby = own && place < 0 ? [own] : users?.slice(...(place > 3 ? [place - 1, place + 1] : [3, 5])) || [];
+  const list = podium ? nearby : users || [];
 
   return (
     <section className="card overflow-hidden flex flex-col">

@@ -9,6 +9,7 @@ import ContestQuestions from "../../components/Contest/ContestQuestions";
 import LampHero from "../../components/Contest/LampHero";
 import MyAdmitCard from "../../components/Contest/MyAdmitCard";
 import PaperSheet from "../../components/Contest/PaperSheet";
+import Prepare from "../../components/Contest/Prepare";
 import PhaseLabel from "../../components/Contest/PhaseLabel";
 import RankMark from "../../components/Contest/RankMark";
 import RegularSwitch from "../../components/Contest/RegularSwitch";
@@ -164,7 +165,7 @@ export default function ContestDetail() {
     return (
       <>
         <Link to={arena} className={MAIN}>Read the instructions</Link>
-        <button onClick={cancel} disabled={busy} className="btn btn-lg btn-ghost max-sm:w-full">Cancel</button>
+        <button onClick={cancel} disabled={busy} className="btn btn-lg btn-ghost max-sm:w-full">Cancel registration</button>
       </>
     );
   };
@@ -247,6 +248,7 @@ export default function ContestDetail() {
           </div>
         )}
         <div className="space-y-5 min-w-0 lg:col-start-1 lg:row-start-1 lg:row-span-2">
+          {phase === "upcoming" && <Prepare contest={contest} signedIn={Boolean(user)} />}
           {problems.length > 0 && <ContestQuestions problems={problems} />}
           <Section title="Paper">
             {paper.sections.length > 0 ? <PaperSheet paper={paper} length={contest.closesAt - contest.startsAt} /> : <p className="text-muted">The questions are still being prepared.</p>}

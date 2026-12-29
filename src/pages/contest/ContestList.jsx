@@ -1,68 +1,33 @@
 import { useContext, useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { ChevronDown } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
 import api from "../../api";
 import FeaturedContest from "./FeaturedContest";
 import GlobalRankingWidget from "./GlobalRankingWidget";
 import ContestTickets from "../../components/Contest/ContestTickets";
-import DayTile from "../../components/Contest/DayTile";
 import LampHero from "../../components/Contest/LampHero";
 import MyRating from "../../components/Contest/MyRating";
-import RankMark from "../../components/Contest/RankMark";
+import PastContests from "../../components/Contest/PastContests";
 import EmptyState from "../../components/EmptyState";
-import Change from "../../components/Rating/Change";
 import Page from "../../components/ui/Page";
 import Pager from "../../components/ui/Pager";
+import SearchBox from "../../components/ui/SearchBox";
 import { RowsSkeleton } from "../../components/ui/Skeleton";
+import StatRow from "../../components/ui/StatRow";
 import Tabs from "../../components/ui/Tabs";
 import { AuthContext } from "../../context/AuthContext";
 import useLoginGuard from "../../hooks/useLoginGuard";
 import useNow from "../../hooks/useNow";
-import { FORMATS, contestColor, contestFacts, contestPhase, minus, percentileOf, withLocalClock } from "../../utils/contest";
+import { FORMATS, contestPhase, percentileOf, withLocalClock } from "../../utils/contest";
 import { errorMessage } from "../../utils/errors";
-import { plural } from "../../utils/format";
 
-const VIEWS = [["past", "Past contests"], ["mine", "My contests"]];
+const VIEWS = [["past", "All"], ["mine", "My contests"], ["new", "Not taken yet"]];
+const NOTHING = {
+  past: ["No finished contests yet", "Contests appear here after they end."],
+  mine: ["You have not finished a contest yet", "Register for one above, or take a past contest in virtual mode."],
+  new: ["You have taken every paper", "The next one comes on Sunday."],
+};
 
 const RHYTHM = "JEE Main every Sunday at 9 AM IST. JEE Advanced every second Saturday at 8 PM IST.";
-
-function PastContest({ contest }) {
-  const { me, field, virtual } = contest;
-  const done = me?.rank && me.score !== undefined;
-  const empty = !contest.questionCount;
-  return (
-    <li className="flex max-sm:flex-wrap items-center gap-3 sm:gap-4 px-4 sm:px-5 py-3.5 border-b border-line-soft last:border-0">
-      <DayTile date={contest.startTime} color={contestColor(contest)} />
-      <div className={`flex-1 min-w-0 ${done ? "max-sm:basis-[calc(100%-56px)]" : ""}`}>
-        <Link to={`/contest/${contest._id}`} className="block font-semibold truncate hover:text-brand-text transition-colors">{contest.title}</Link>
-        <p className="mt-0.5 text-[13px] text-faint truncate">
-          {field?.participants >= 5
-            ? [FORMATS[contest.format]?.label, `${field.participants.toLocaleString("en-IN")} took part`, `average ${minus(field.average)}`, `best ${minus(field.best)}`].filter(Boolean).join(", ")
-            : [FORMATS[contest.format]?.label, ...contestFacts(contest)].filter(Boolean).join(", ")}
-        </p>
-      </div>
-      {done && (
-        <Link to={`/contest/${contest._id}/result`} title="See my result" className="max-sm:flex-1 max-sm:pl-14 sm:w-[184px] flex items-center gap-2.5 text-sm group">
-          <RankMark rank={me.rank} />
-          <span>
-            <span className="block font-semibold group-hover:text-brand-text transition-colors">{minus(me.score)} marks <Change value={me.ratingChange} className="ml-1" /></span>
-            <span className="block text-[13px] text-muted">{Number.isFinite(me.percentile) ? `${percentileOf(me.percentile, field?.participants)} percentile` : `Rank ${me.rank}`}</span>
-          </span>
-        </Link>
-      )}
-      {!done && virtual && (
-        <Link to={`/contest/${contest._id}`} className="max-sm:flex-1 max-sm:pl-14 sm:w-[184px] sm:pl-[38px] text-sm hover:text-brand-text transition-colors">
-          <span className="block font-semibold">{minus(virtual.best)} marks</span><span className="block text-[13px] text-muted">{plural(virtual.papers, "virtual paper")}</span>
-        </Link>
-      )}
-      {empty ? <span className="px-3 text-[13px] text-faint">No paper</span> : (
-        <Link to={contest.resultsAt ? `/contest/${contest._id}/arena?mode=virtual` : `/contest/${contest._id}`} className="btn btn-sm btn-secondary shrink-0 sm:min-w-[112px]">
-          {!contest.resultsAt ? "Results soon" : done || virtual ? "Take it again" : "Take it now"}
-        </Link>
-      )}
-    </li>
-  );
-}
 
 const STEPS = [
   ["Register", "Free, and possible until the contest ends."],
@@ -88,6 +53,19 @@ function FirstContest() {
   );
 }
 
+/** The record of the student over all contests, above their own list. */
+function MyRecord({ summary: { contests, virtual, average, best, bestRank } }) {
+  return (
+    <StatRow
+      className="!border-t-0 px-4 sm:px-5 pb-4 border-b border-line-soft"
+      stats={[
+        ["Contests", contests], ["Virtual papers", virtual],
+        average !== null && ["Average percentile", percentileOf(average)], best !== null && ["Best percentile", percentileOf(best)], bestRank !== null && ["Best place", bestRank],
+      ]}
+    />
+  );
+}
+
 export default function ContestList() {
   const { user } = useContext(AuthContext);
   const requireLogin = useLoginGuard();
@@ -97,7 +75,10 @@ export default function ContestList() {
   const [hasMore, setHasMore] = useState(false);
   const [error, setError] = useState(null);
   const [params] = useSearchParams();
-  const [view, setView] = useState(params.get("view") === "mine" ? "mine" : "past");
+  const [view, setView] = useState(NOTHING[params.get("view")] ? params.get("view") : "past");
+  const [summary, setSummary] = useState(null);
+  const [text, setText] = useState("");
+  const [query, setQuery] = useState("");
   const [regular, setRegular] = useState([]); // the exams that this student sits every time
   const [format, setFormat] = useState("");
   const [page, setPage] = useState(1);
@@ -105,12 +86,13 @@ export default function ContestList() {
 
   useEffect(() => {
     let active = true;
-    api.get("/contests", { params: { page, format: format || undefined, view: view === "mine" ? "mine" : undefined } })
+    api.get("/contests", { params: { page, format: format || undefined, view: view === "past" ? undefined : view, q: query || undefined } })
       .then(({ data }) => {
         if (!active) return;
         setCurrent(data.current.map((c) => withLocalClock(c, data.serverNow)));
         setPast(data.past);
         setHasMore(data.hasMore);
+        setSummary(data.summary || null);
         setRegular(data.regular || []);
         setError(null);
       })
@@ -118,7 +100,14 @@ export default function ContestList() {
     return () => {
       active = false;
     };
-  }, [view, format, page, user?._id]);
+  }, [view, format, page, query, user?._id]);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setQuery(text.trim());
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [text]);
 
   const open = (current || []).filter((c) => contestPhase(c, now) !== "ended");
   // Without a choice the live contest is under the lamp, else the next one to start.
@@ -134,7 +123,7 @@ export default function ContestList() {
     markRegistered((c) => c.autoGenerated && next.includes(c.format) && !regular.includes(c.format) && c.startsAt > Date.now());
   };
   const openView = (next) => {
-    if (next === "mine" && !requireLogin("Sign in to see your contests")) return;
+    if (next !== "past" && !requireLogin("Sign in to see your contests")) return;
     show(setView, next);
   };
 
@@ -142,25 +131,10 @@ export default function ContestList() {
     if (error) return <p role="alert" className="py-16 px-5 text-center text-sm text-danger">{error}</p>;
     if (past === null) return <RowsSkeleton rows={5} />;
     if (past.length === 0) {
-      return view === "mine"
-        ? <EmptyState compact title="You have not finished a contest yet" text="Register for one above, or take a past contest in virtual mode." />
-        : <EmptyState compact title="No finished contests yet" text="Contests appear here after they end." />;
+      const [title, about] = query ? ["No contest found", "Try another name or number."] : NOTHING[view];
+      return <EmptyState compact title={title} text={about} />;
     }
-    const rows = (contests) => <ul>{contests.map((contest) => <PastContest key={contest._id} contest={contest} />)}</ul>;
-    const withPaper = past.filter((contest) => contest.questionCount);
-    const without = past.filter((contest) => !contest.questionCount);
-    if (withPaper.length === 0 || without.length === 0) return rows(past);
-    return (
-      <>
-        {rows(withPaper)}
-        <details className="group border-t border-line-soft">
-          <summary className="flex items-center gap-2 min-h-[52px] px-4 sm:px-5 text-sm text-muted hover:text-ink cursor-pointer list-none [&::-webkit-details-marker]:hidden transition-colors">
-            {plural(without.length, "contest")} without questions <ChevronDown size={16} className="ml-auto text-faint transition-transform group-open:rotate-180" />
-          </summary>
-          <div className="animate-fade border-t border-line-soft">{rows(without)}</div>
-        </details>
-      </>
-    );
+    return <PastContests contests={past} />;
   };
 
   const hero = (
@@ -188,14 +162,17 @@ export default function ContestList() {
         <GlobalRankingWidget />
       </div>
       <section aria-label="Finished contests">
-        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-3 mb-3">
-          <Tabs tabs={VIEWS} active={view} onChange={openView} label="Finished contests" className="tab-pills" />
-          <select value={format} onChange={(e) => show(setFormat, e.target.value)} aria-label="Exam" className="input !w-auto max-sm:!pl-2.5 max-sm:!pr-7">
+        <div className="mb-3 flex flex-wrap items-center gap-2.5">
+          <h2 className="text-lg max-md:basis-full md:mr-auto">Finished contests</h2>
+          <Tabs tabs={VIEWS} active={view} onChange={openView} label="Finished contests" className="tab-pills max-md:order-1 max-md:basis-full" />
+          <SearchBox value={text} onChange={setText} label="Find a contest" className="max-md:order-2 flex-1 md:flex-none md:w-52" />
+          <select value={format} onChange={(e) => show(setFormat, e.target.value)} aria-label="Exam" className="input !w-auto max-md:order-3">
             <option value="">All exams</option>
             {Object.entries(FORMATS).map(([id, { label }]) => <option key={id} value={id}>{label}</option>)}
           </select>
         </div>
-        <div className="card">
+        <div className="card overflow-hidden">
+          {view === "mine" && summary?.contests + summary?.virtual > 0 && !query && !format && <MyRecord summary={summary} />}
           {list()}
           <Pager page={page} hasMore={hasMore} onChange={setPage} className="p-4 border-t border-line" />
         </div>

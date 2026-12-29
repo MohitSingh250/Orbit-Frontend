@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ListOrdered } from "lucide-react";
 import OrbitRing from "../ui/OrbitRing";
+import SectionNav from "../ui/SectionNav";
 import "../Rating/rating.css";
 import MarkedSheet from "./MarkedSheet";
 import MarksSpread from "./MarksSpread";
@@ -76,8 +77,11 @@ export default function ResultView({ result }) {
     setWanted({ id });
   };
 
+  const sections = [["overview", "Overview"], ["sheet", "Answer sheet"], result.attempted > 0 && questions.some((q) => q.seconds > 0) && ["how", "Strategy"], ["next", "What to do now"], ["questions", "Questions"]].filter(Boolean);
+
   return (
     <div className="space-y-5">
+      <SectionNav sections={sections} label="Parts of the result" />
       {disqualified && (
         <div role="alert" className="notice notice-error p-5">
           <b className="font-semibold">You were disqualified from this contest.</b> {result.disqualifiedReason && `Reason: ${result.disqualifiedReason}. `}
@@ -85,7 +89,7 @@ export default function ResultView({ result }) {
         </div>
       )}
 
-      <section className="card">
+      <section id="overview" className="card scroll-mt-[calc(var(--header-h)+72px)]">
         <div className="grid md:grid-cols-[auto_minmax(0,1fr)] items-center gap-x-10 gap-y-6 p-5 sm:p-7">
           <OrbitRing value={score / (maxScore || 1)} size={176} stroke={6} color={contestColor(contest)} label={`${score} of ${maxScore} marks`} className="mx-auto">
             <span className="block text-[46px] leading-none font-bold tracking-[-0.03em]">{minus(score)}</span>
@@ -113,15 +117,15 @@ export default function ResultView({ result }) {
         </div>
       )}
 
-      <section className="card p-5 sm:p-6">
+      <section id="sheet" className="card p-5 sm:p-6 scroll-mt-[calc(var(--header-h)+72px)]">
         <h2 className="mb-5 text-lg">Your answer sheet</h2>
         <MarkedSheet subjects={result.subjects} fields={result.subjectField} questions={numbered} onOpen={openQuestion} />
       </section>
 
-      <Strategy result={result} onOpen={openQuestion} />
-      <NextSteps questions={numbered} next={result.next} />
+      <div id="how" className="empty:hidden scroll-mt-[calc(var(--header-h)+72px)]"><Strategy result={result} onOpen={openQuestion} /></div>
+      <div id="next" className="empty:hidden scroll-mt-[calc(var(--header-h)+72px)]"><NextSteps questions={numbered} next={result.next} /></div>
 
-      <section className="pt-3">
+      <section id="questions" className="pt-3 scroll-mt-[calc(var(--header-h)+60px)]">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg">Questions</h2>
           <div className="flex flex-wrap gap-2">

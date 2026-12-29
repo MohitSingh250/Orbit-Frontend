@@ -1,39 +1,40 @@
 import useChartTip from "../../hooks/useChartTip";
 import { plural } from "../../utils/format";
-import { levelOf } from "../../utils/rating";
+import { LEVELS, levelOf, points } from "../../utils/rating";
+import "../Rating/rating.css";
 
-const LIGHTS = 12;
+const BAND = 100;
 
-/** How many rated players are in each band of 100 points, as columns of small lights in the colour of the level, with this player's column switched on. */
+/** How many rated players are in each band of 100 points. This player's own band has the colour of their level; the levels stand below as a scale. */
 export default function RatingDistribution({ rating, topPercent, players, buckets = [] }) {
   const { tip, tipFor } = useChartTip();
+  if (!buckets.length) return <p className="text-sm text-muted">No one has a rating yet.</p>;
   const most = Math.max(1, ...buckets.map((b) => b.count));
-  const isMine = (from) => topPercent !== null && rating >= from && rating < from + 100;
-
+  const own = topPercent === null ? -1 : buckets.findIndex(({ from }) => rating >= from && rating < from + BAND);
+  const [first, last] = [buckets[0].from, buckets.at(-1).from + BAND];
+  const shareOf = (value) => ((value - first) / (last - first)) * 100;
+  const levels = LEVELS.map((level, i) => ({ ...level, from: Math.max(first, level.from), to: Math.min(last, LEVELS[i + 1]?.from ?? last) })).filter((l) => l.to > l.from);
   return (
-    <div className="flex md:flex-col gap-x-8">
-      <div className="shrink-0">
-        <h3 className="text-[13px] font-medium text-muted">{topPercent === null ? "Rating spread" : "Top"}</h3>
-        <p className="text-[26px] leading-tight font-bold tracking-tight">{topPercent === null ? "–" : `${topPercent}%`}</p>
-        <p className="text-xs text-faint">{buckets.length ? `of ${plural(players, "rated player")}` : "No one has a rating yet."}</p>
-      </div>
-      {buckets.length > 0 && (
-        <div className="flex-1 min-w-0 flex flex-col">
-          <div className="md:mt-4 flex-1 flex items-end justify-center gap-[3px]" role="img" aria-label={buckets.map((b) => `${b.from} to ${b.from + 99}: ${b.count}`).join(", ")}>
-            {buckets.map(({ from, count }, i) => {
-              const lit = count ? Math.max(1, Math.round((count / most) * LIGHTS)) : 0;
-              return (
-                <div key={from} className="group flex-1 max-w-6 h-full min-h-[86px] flex flex-col-reverse gap-[3px]" {...tipFor(`${levelOf(from).name}, ${from} to ${from + 99}: ${plural(count, "player")}`)}>
-                  {Array.from({ length: Math.max(1, lit) }, (_, n) => (
-                    <i key={n} className="rating-light h-[5px] rounded-[1.5px] group-hover:brightness-125" style={{ backgroundColor: lit ? levelOf(from).color : "var(--bg-hover)", opacity: !lit || isMine(from) ? 1 : 0.38, animationDelay: `${i * 30 + n * 35}ms` }} />
-                  ))}
-                </div>
-              );
-            })}
+    <div>
+      <p className="flex items-baseline gap-2">
+        {topPercent !== null && <b className="text-[26px] leading-tight font-semibold tracking-[-0.02em]">Top {topPercent < 1 ? topPercent : Math.round(topPercent)}%</b>}
+        <span className="text-[13px] text-muted">of {plural(players, "rated student")}</span>
+      </p>
+      <div className="mt-7 h-[104px] flex items-end gap-[2px]" role="img" aria-label={buckets.map((b) => `${b.from} to ${b.from + BAND - 1}: ${b.count}`).join(", ")}>
+        {buckets.map(({ from, count }, i) => (
+          <div key={from} className="group relative flex-1 h-full flex items-end" {...tipFor(`${points(from)} to ${points(from + BAND - 1)}, ${levelOf(from).name}: ${plural(count, "student")}`)}>
+            <i
+              className={`rating-bar ${i === own ? "" : "group-hover:!bg-faint"}`}
+              style={{ height: count ? `max(3px, ${(count / most) * 100}%)` : 1, backgroundColor: i === own ? levelOf(rating).color : undefined, animationDelay: `${i * 25}ms` }}
+            />
+            {i === own && <span className="absolute left-1/2 -translate-x-1/2 text-[12px] font-semibold" style={{ bottom: `calc(${(count / most) * 100}% + 4px)` }}>You</span>}
           </div>
-          <div className="flex justify-between mt-2 text-[11px] text-faint tabular-nums"><span>{buckets[0].from}</span><span>{buckets.at(-1).from + 99}</span></div>
-        </div>
-      )}
+        ))}
+      </div>
+      <div aria-hidden="true" className="relative mt-1.5 h-[22px]">
+        {levels.map((l) => <i key={l.id} className="absolute top-0 h-[3px] rounded-full" style={{ left: `${shareOf(l.from)}%`, width: `calc(${shareOf(l.to) - shareOf(l.from)}% - 2px)`, backgroundColor: l.color, opacity: l.id === levelOf(rating).id ? 1 : 0.45 }} />)}
+        {levels.slice(1).filter((l, i, all) => shareOf(l.from) > 6 && shareOf(l.from) < 96 && (i === 0 || shareOf(l.from) - shareOf(all[i - 1].from) > 13)).map((l) => <span key={l.id} className="absolute top-[7px] -translate-x-1/2 text-[11px] text-faint" style={{ left: `${shareOf(l.from)}%` }}>{points(l.from)}</span>)}
+      </div>
       {tip}
     </div>
   );

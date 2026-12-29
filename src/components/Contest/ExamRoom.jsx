@@ -1,16 +1,19 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import api from "../../api";
 import EmptyState from "../EmptyState";
 import ExamScreen from "./ExamScreen";
+import { AuthContext } from "../../context/AuthContext";
 import confirmAction from "../../utils/confirm";
 import { errorMessage } from "../../utils/errors";
+import { saveRunning } from "../../utils/runningPaper";
 
 const SAVE_AFTER = 700;
 const RETRY_EVERY = 3000;
 const HEARTBEAT_EVERY = 60000; // also brings news of extra time
 const GRACE = 25000; // the server accepts the last answers for 30 seconds after the end
+const WARN_AT = [30, 10, 5]; // minutes before the end
 const SAVE_TEXT = { saved: ["All answers saved", "bg-success"], saving: ["Saving…", "bg-brand"], failed: ["Not sent yet", "bg-danger"] };
 
 const pick = (questions, field) => Object.fromEntries(questions.map((q) => [q._id, q[field]]));
@@ -27,8 +30,12 @@ const readBackup = (key, sessionId) => {
 /** The running paper. The server holds the answers and the clock; this keeps both in step with the screen. `length` is the time of the contest. */
 export default function ExamRoom({ contestId, paper, length, onReopen, onFinished }) {
   const navigate = useNavigate();
+  const { user } = useContext(AuthContext);
   const { entryId, sessionId, virtual, questions } = paper;
   const backupKey = `contest-unsaved:${entryId}`;
+  const placeKey = `contest-place:${entryId}`;
+  // After a refresh the paper opens at the question where it was left; on another device at the last one that was looked at.
+  const [start] = useState(() => sessionStorage.getItem(placeKey) || questions.findLast((q) => q.seconds > 0)?._id);
   const [restored] = useState(() => readBackup(backupKey, sessionId));
   const [answers, setAnswers] = useState(() => ({ ...pick(questions, "answer"), ...Object.fromEntries(Object.entries(restored).filter(([, c]) => c.answer !== undefined).map(([id, c]) => [id, c.answer])) }));
   const [marked, setMarked] = useState(() => pick(questions, "marked"));
@@ -72,7 +79,8 @@ export default function ExamRoom({ contestId, paper, length, onReopen, onFinishe
     const before = watching.current.id;
     if (before) unsaved.current[before] = { ...unsaved.current[before] }; // sends its time with the next save
     watch(id);
-  }, [countTime, watch]);
+    sessionStorage.setItem(placeKey, id);
+  }, [countTime, placeKey, watch]);
 
   const save = useCallback(async (heartbeat = false) => {
     const changes = unsaved.current;
@@ -130,6 +138,7 @@ export default function ExamRoom({ contestId, paper, length, onReopen, onFinishe
         answers: Object.keys(now.answers).map((problemId) => ({ problemId, answer: now.answers[problemId], marked: Boolean(now.marked[problemId]), seconds: timeOf(problemId) })),
       });
       sessionStorage.removeItem(backupKey);
+      sessionStorage.removeItem(placeKey);
       onFinished(entryId);
       return true;
     } catch (err) {
@@ -139,7 +148,7 @@ export default function ExamRoom({ contestId, paper, length, onReopen, onFinishe
       else setSubmitError(errorMessage(err, "Could not submit. Try again."));
       return false;
     }
-  }, [backupKey, countTime, entryId, onFinished, sessionId]);
+  }, [backupKey, countTime, entryId, onFinished, placeKey, sessionId]);
 
   useEffect(() => {
     if (closed) return undefined;
@@ -177,6 +186,18 @@ export default function ExamRoom({ contestId, paper, length, onReopen, onFinishe
     };
   }, [closed, countTime, save, virtual, watch]);
 
+  // Other pages show that this clock is running, until the paper is handed in.
+  useEffect(() => {
+    if (!closed) saveRunning({ userId: user?._id, contestId, title: paper.title, virtual, endsAt });
+  }, [closed, contestId, endsAt, paper.title, user?._id, virtual]);
+
+  // The real exam room calls out the last minutes too.
+  useEffect(() => {
+    const timers = WARN_AT.map((minutes) => [minutes, endsAt - minutes * 60000 - Date.now()]).filter(([, wait]) => wait > 0)
+      .map(([minutes, wait]) => setTimeout(() => toast(`${minutes} minutes left`, { icon: "⏱", id: "time-left" }), wait));
+    return () => timers.forEach(clearTimeout);
+  }, [endsAt]);
+
   // Hands the paper in when the time is up. Without a connection the answers saved so far count.
   useEffect(() => {
     if (closed) return undefined;
@@ -202,6 +223,7 @@ export default function ExamRoom({ contestId, paper, length, onReopen, onFinishe
 
   return (
     <ExamScreen
+      start={start}
       title={paper.title}
       virtual={virtual}
       status={SAVE_TEXT[saveState]}

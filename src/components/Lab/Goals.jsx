@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Check, Lightbulb } from "lucide-react";
+import { AuthContext } from "../../context/AuthContext";
 import useLabProgress from "../../hooks/useLabProgress";
 import { tickGoal } from "../../utils/labProgress";
+import { hasPremium } from "../../utils/premium";
 import Markdown from "../Markdown";
 import OrbitRing from "../ui/OrbitRing";
 import { nextOf } from "./experiments";
@@ -12,6 +14,7 @@ const HOLD = 700; // A goal counts after this time, so running past it with a sl
 
 /** The goals of an experiment: [what to do, whether it is true now, what it means]. A goal that was reached stays ticked. */
 export default function Goals({ id, goals }) {
+  const premium = hasPremium(useContext(AuthContext).user);
   const done = useLabProgress().goals[id] || [];
   const [before] = useState(done.length); // Ticks from earlier do not celebrate again
   const [helped, setHelped] = useState([]);
@@ -22,7 +25,7 @@ export default function Goals({ id, goals }) {
     return () => clearTimeout(timer);
   }, [id, now]);
   const all = done.length >= goals.length;
-  const next = nextOf(id);
+  const next = nextOf(id, premium);
   return (
     <section aria-label="Goals" className="card p-5">
       <h2 className="flex items-center justify-between text-base">

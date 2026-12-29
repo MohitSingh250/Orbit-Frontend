@@ -246,6 +246,23 @@
     border-radius: 14px;
     box-shadow: var(--shadow-lg);
   }
+  /* The menu of the account: below the picture, or from the side on phones. */
+  .account-menu { position: fixed; inset: 0 0 0 auto; z-index: 100; width: min(88%, 350px); padding: 14px; overflow-y: auto; background-color: var(--bg-secondary); border-left: 1px solid var(--border-primary); animation: drawer-in 0.24s var(--ease) backwards; --from: 100%; }
+  @media (min-width: 768px) {
+    .account-menu { position: absolute; inset: calc(100% + 10px) 0 auto auto; width: 348px; max-height: calc(100dvh - var(--header-h) - 16px); padding: 12px; border: 1px solid var(--border-primary); border-radius: 18px; box-shadow: var(--shadow-lg); transform-origin: top right; animation: pop-in 0.16s var(--ease) backwards; }
+  }
+  .account-me { display: flex; align-items: center; gap: 14px; padding: 8px; border-radius: 12px; transition: background-color 0.15s; }
+  .account-me:hover { background-color: var(--bg-tertiary); }
+  .account-photo, .gold-ring { display: inline-flex; flex-shrink: 0; padding: 3px; border-radius: 50%; background-color: var(--border-primary); }
+  .gold-ring { background: conic-gradient(from 210deg, var(--gold-light), var(--gold), var(--gold-dark), var(--gold), var(--gold-light)); }
+  .account-photo img, .gold-ring img { border: 2px solid var(--bg-secondary); }
+  .account-premium { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--gold) 38%, var(--border-primary)); border-radius: 12px; background: linear-gradient(110deg, color-mix(in srgb, var(--gold) 16%, var(--bg-secondary)), var(--bg-secondary) 80%); transition: border-color 0.15s; }
+  .account-premium:hover { border-color: var(--gold); }
+  .account-tile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; height: 88px; border: 1px solid transparent; border-radius: 14px; background-color: var(--bg-tertiary); transition: background-color 0.15s, border-color 0.15s; animation: rise 0.3s calc(var(--i) * 25ms) var(--ease) backwards; }
+  .account-tile:hover { background-color: var(--bg-hover); border-color: var(--border-primary); }
+  .account-tile .glyph { transition: transform 0.25s var(--ease); }
+  .account-tile:hover .glyph { transform: translateY(-3px) scale(1.07); }
+  .account-count { position: absolute; top: 7px; right: 7px; min-width: 20px; height: 20px; padding: 0 5px; display: grid; place-items: center; border-radius: 99px; background-color: var(--brand-orange); color: var(--brand-ink); font-size: 11px; font-weight: 700; }
   .menu-item {
     display: flex;
     align-items: center;
@@ -872,8 +889,8 @@
 @keyframes chapter-fly { from { transform: rotate(0deg); } }
 
 /* The gold of the daily problem dial and its medals */
-[data-theme="dark"] { --gold: #DDB565; --gold-light: #F8E6B6; --gold-dark: #97702E; --gold-ink: #1E1604; }
-[data-theme="light"] { --gold: #B5862E; --gold-light: #F0D696; --gold-dark: #85601F; --gold-ink: #1E1604; }
+[data-theme="dark"] { --gold: #DDB565; --gold-light: #F8E6B6; --gold-dark: #97702E; --gold-ink: #1E1604; --gold-text: #EBCB87; }
+[data-theme="light"] { --gold: #B5862E; --gold-light: #F0D696; --gold-dark: #85601F; --gold-ink: #1E1604; --gold-text: #7A5512; }
 
 /* The engraving turns with the day on the dial, and a medal catches the light when someone points at it. */
 .medal { display: block; overflow: visible; }

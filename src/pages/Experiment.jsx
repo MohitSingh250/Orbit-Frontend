@@ -1,15 +1,19 @@
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useContext, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, BookOpen, Target } from "lucide-react";
 import EmptyState from "../components/EmptyState";
-import { EXPERIMENTS } from "../components/Lab/experiments";
+import { EXPERIMENTS, isFree, isOpen } from "../components/Lab/experiments";
+import LockedExperiment from "../components/Lab/LockedExperiment";
 import Room from "../components/Lab/Room";
 import { SCENES } from "../components/Lab/scenes";
 import Sketch from "../components/Lab/Sketch";
 import Spinner from "../components/Spinner";
 import Page from "../components/ui/Page";
+import PremiumTag from "../components/Premium/PremiumTag";
+import { AuthContext } from "../context/AuthContext";
 import useStartPractice from "../hooks/useStartPractice";
 import { rememberExperiment } from "../utils/lab";
+import { hasPremium } from "../utils/premium";
 
 const MORE = 3;
 /** Experiments of the same chapters first, then those that come next in the same subject. */
@@ -29,9 +33,12 @@ export default function Experiment() {
   const { start, starting } = useStartPractice();
   const restart = useCallback(() => setRound((n) => n + 1), []);
   const index = EXPERIMENTS.findIndex((e) => e.id === id);
+  const { user, loading, unreachable } = useContext(AuthContext);
+  const premium = hasPremium(user);
+  const open = isOpen(id, premium);
   useEffect(() => {
-    if (index >= 0) rememberExperiment(id);
-  }, [id, index]);
+    if (index >= 0 && open) rememberExperiment(id);
+  }, [id, index, open]);
   if (index < 0) return <EmptyState title="There is no such experiment" text="It may have a new name."><Link to="/lab" className="btn btn-primary">All experiments</Link></EmptyState>;
 
   const experiment = EXPERIMENTS[index];
@@ -48,7 +55,14 @@ export default function Experiment() {
         </>
       )}
     >
-      <Room key={`${id}${round}`} restart={restart}><Suspense fallback={<Spinner />}><Scene id={id} /></Suspense></Room>
+      {open ? (
+        <>
+          {!premium && !isFree(id) && <p className="notice mb-4">This one belongs to Premium. This week it is open for everybody, until Sunday.</p>}
+          <Room key={`${id}${round}`} restart={restart}><Suspense fallback={<Spinner />}><Scene id={id} /></Suspense></Room>
+        </>
+      ) : loading ? <Spinner />
+        : !user && unreachable ? <EmptyState title="Orbit is not answering" text="You are still signed in. This page tries again every few seconds." />
+          : <LockedExperiment experiment={experiment} />}
       <section aria-label="Go on" className="card mt-6 p-5 flex flex-wrap items-center gap-x-6 gap-y-4">
         <div className="flex-1 min-w-[220px]">
           <h2 className="text-base">Now use it in JEE questions</h2>
@@ -66,7 +80,7 @@ export default function Experiment() {
             <li key={e.id}>
               <Link to={`/lab/${e.id}`} className="card card-link h-full block overflow-hidden">
                 <Sketch id={e.id} className="h-[104px] border-b border-line-soft" />
-                <span className="block px-4 py-3 font-medium">{e.name}</span>
+                <span className="flex items-center justify-between gap-3 px-4 py-3 font-medium">{e.name} {!isOpen(e.id, premium) && <PremiumTag />}</span>
               </Link>
             </li>
           ))}

@@ -5,7 +5,7 @@ import useLoaded from "../../hooks/useLoaded";
 import { changeOf, levelOf, points, ratingChart } from "../../utils/rating";
 import Change from "../Rating/Change";
 import LevelMark from "../Rating/LevelMark";
-import LevelScale from "../Rating/LevelScale";
+import NextLevel from "../Rating/NextLevel";
 import RatingChart from "../Rating/RatingChart";
 import Count from "../ui/Count";
 import StatRow from "../ui/StatRow";
@@ -24,7 +24,7 @@ export default function MyRating() {
       </div>
       <div className="mt-4 mb-4 grid grid-cols-1 sm:grid-cols-[auto_minmax(0,1fr)] items-center gap-x-8 gap-y-4">
         <div className="flex items-center gap-3.5">
-          <LevelMark rating={me.rating} size={52} />
+          <LevelMark rating={me.rating} size={60} />
           <div>
             <p className="flex items-baseline gap-2">
               <span className="text-[30px] leading-none font-bold tracking-[-0.03em]"><Count value={me.rating} /></span>
@@ -33,7 +33,7 @@ export default function MyRating() {
             <p className="mt-1 text-sm font-semibold">{levelOf(me.rating).name}</p>
           </div>
         </div>
-        <LevelScale rating={me.rating} names={false} />
+        <NextLevel rating={me.rating} />
       </div>
       <RatingChart history={history} chart={chart} height={176} linkOf={(c) => `/contest/${c.contestId}/result`} />
       <StatRow

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Activity, ArrowRight, Atom, Beaker, BookOpenCheck, CalendarCheck, CalendarRange, ChartColumn, ChartNoAxesColumn, CircleX, FileText, Gift, Lightbulb, Map, Orbit, Rewind, RotateCcw, Shuffle, Timer, Trophy, Users, WalletCards } from "lucide-react";
+import { Activity, ArrowRight, Beaker, BookOpenCheck, CalendarCheck, CalendarRange, ChartColumn, ChartNoAxesColumn, CircleX, Crown, FileText, Gift, Lightbulb, Map, Medal, Orbit, Rewind, RotateCcw, Shuffle, Timer, Trophy, Users, WalletCards } from "lucide-react";
 import SetDial from "../components/Practice/SetDial";
 import RankCurve from "../components/RankCurve";
 import Page from "../components/ui/Page";
@@ -8,12 +8,13 @@ import { estimate, marksFor, percentileForRank, rankText } from "../utils/rank";
 import { subjectStyle } from "../utils/subjects";
 
 const FEATURES = [
-  [Beaker, "Experiments", "34 drawings that you can move, from a thrown ball to a crystal. Predict a result, try it out, measure, and plot your own points.", "/lab", "Try one"],
+  [Beaker, "Experiments", "34 drawings that you can move, 14 of them free. Predict a result, try it out, measure, and plot your own points.", "/lab", "Try one"],
   [Shuffle, "Same question, new numbers", "Try a number question again with other values. The method stays, the answer changes. Revision uses it too.", "/problems", "Open a question"],
-  [Atom, "Rating levels", "Six levels from Aspirant to Legend. Your profile shows every step your rating took, and what each contest did to it.", "/dashboard", "See my rating"],
+  [Medal, "Level medals", "Six medals from Aspirant to Legend. Click one to see the day you won it, or how many points are missing.", "/dashboard", "See my medals"],
+  [Crown, "Orbit Premium", "20 more experiments, advice after every contest, longer practice sets and a ticket every month. You can get it with OrbitCoins.", "/premium", "See Premium"],
   [ChartColumn, "Your place among all students", "After a contest, see how the marks were spread, your percentile in each subject, and the rank that a few more marks would have brought.", "/contests", "See contests"],
   [CalendarCheck, "Registered for every contest", "One switch registers you for each JEE Main or JEE Advanced contest from now on. A study group gets its own ranking.", "/contests", "Open contests"],
-  [Rewind, "Exam strategy replay", "After a contest, watch your paper minute by minute, see where time and marks went, and get a better order for the next one.", "/contests", "See contests"],
+  [Rewind, "Exam strategy replay", "After a contest, watch your paper minute by minute, and see where time and marks went.", "/contests", "See contests"],
   [Orbit, "Questions with drawings that move", "Many questions show their experiment. After your answer the drawing plays what really happens.", "/problems", "Open a question"],
   [Timer, "Stopwatch and timer", "Both sit over every question. Choose the one you like, or hide it.", "/problems", "Open a question"],
   [Map, "Quests as journeys", "One topic from the first idea to the end, stop by stop, with a chest at the end of each world.", "/quest", "See the quests"],
@@ -28,7 +29,7 @@ const FEATURES = [
   [RotateCcw, "Revision list", "A problem you get wrong comes back after 1, 3, 7, 15 and 30 days, until you know it.", "/revision", "Open revision"],
   [FileText, "Six levels in every chapter", "From the first idea to JEE Advanced. Filter questions by chapter, level, kind or status.", "/problems", "Browse problems"],
   [Lightbulb, "Student solutions", "After you solve a problem, read how others solved it and share your own method.", "/problems", "Solve a problem"],
-  [Activity, "New profile", "See your rating graph, where you stand among all players, your medals and a whole year as a sunrise.", "/dashboard", "See my profile"],
+  [Activity, "New profile", "See your rating graph, where you stand among all players, your medals and every day of a year.", "/dashboard", "See my profile"],
 ];
 
 const GOAL = 10000;

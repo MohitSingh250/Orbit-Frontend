@@ -36,8 +36,25 @@ export const EXPERIMENTS = [
   ["galton", "Balls through pins", "Maths", ["statistics-probability", "binomial-theorem"], "Every pin is a coin toss. Together they draw the binomial distribution.", true],
 ].map(([id, name, subject, chapters, about, isNew = false]) => ({ id, name, subject, chapters, about, isNew }));
 
+// Free for everybody, so that every subject can be tried. All others belong to Premium.
+const FREE = new Set(["throw", "slope", "spring", "gas", "bridge", "lens", "hydrogen", "shapes", "titration", "cell", "circle", "tangent", "area", "conic"]);
+export const isFree = (id) => FREE.has(id);
+export const PREMIUM_EXPERIMENTS = EXPERIMENTS.filter((e) => !isFree(e.id));
+
+const WEEK = 7 * 24 * 60 * 60 * 1000;
+const MONDAY = Date.parse("2026-01-05T00:00:00+05:30");
+const STEP = 7; // Not one after the other, so the subject changes from week to week
+/** One Premium experiment is open for everybody from Monday to Sunday. */
+export const openThisWeek = (now = Date.now()) => PREMIUM_EXPERIMENTS[(Math.floor((now - MONDAY) / WEEK) * STEP) % PREMIUM_EXPERIMENTS.length].id;
+/** Whether somebody may use an experiment. `premium` says whether they have Premium. */
+export const isOpen = (id, premium) => premium || isFree(id) || id === openThisWeek();
+
 export const GOALS = 3; // Every experiment has the same number
 export const STAR = 5; // So many right predictions bring the star
 
 export const ofChapter = (chapter) => EXPERIMENTS.filter((e) => e.chapters.includes(chapter));
-export const nextOf = (id) => EXPERIMENTS[(EXPERIMENTS.findIndex((e) => e.id === id) + 1) % EXPERIMENTS.length];
+/** The next experiment in the list that somebody may use. */
+export const nextOf = (id, premium) => {
+  const at = EXPERIMENTS.findIndex((e) => e.id === id);
+  return [...EXPERIMENTS.slice(at + 1), ...EXPERIMENTS.slice(0, at + 1)].find((e) => isOpen(e.id, premium));
+};

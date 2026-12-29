@@ -31,6 +31,27 @@ export const toNext = (rating) => {
 /** The rating change of one contest in a list from the server. Contests from before changes were saved are compared with the one before. */
 export const changeOf = (history, i) => history[i].change ?? (i > 0 ? history[i].rating - history[i - 1].rating : null);
 
+/**
+ * How a student stands with each of the six levels: [{ level, state, contest, left }]. The state is "now", "won", "next" or "far".
+ * A medal is won with the first contest that reaches its rating (`contest`), and stays when the rating falls. `left` is how many points are missing.
+ */
+export const levelRecord = (history = [], rating) => {
+  if (!history.length) return LEVELS.map((level) => ({ level, state: "far", left: level.from }));
+  const [now, highest] = [levelOf(rating), Math.max(rating, ...history.map((h) => h.rating))];
+  return LEVELS.map((level, i) => {
+    const contest = history.find((h) => h.rating >= level.from);
+    const won = highest >= level.from;
+    return { level, contest, left: Math.max(0, level.from - rating), state: level === now ? "now" : won ? "won" : highest >= LEVELS[i - 1].from ? "next" : "far" };
+  });
+};
+/** How many students are in each level, from groups of 100 points: { scholar: 14 }. */
+export const studentsPerLevel = (buckets = []) => buckets.reduce((all, { from, count }) => ({ ...all, [levelOf(from).id]: (all[levelOf(from).id] || 0) + count }), {});
+/** "1,600 to 1,799", "below 1,200" or "from 2,100". */
+export const rangeOf = (level) => {
+  const next = LEVELS[LEVELS.indexOf(level) + 1];
+  return !level.from ? `below ${points(next.from)}` : next ? `${points(level.from)} to ${points(next.from - 1)}` : `from ${points(level.from)}`;
+};
+
 const RANGE = 250; // how far away the next level may be to be drawn
 const stepFor = (range, most) => [50, 100, 200, 250, 500].find((step) => range / step <= most) || 1000;
 

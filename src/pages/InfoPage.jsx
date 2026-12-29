@@ -46,7 +46,7 @@ const PAGES = {
   students: {
     title: "For Students",
     sections: [
-      ["Free to use", "Practice problems, contests, study plans, quests and discussions are free. Only problems marked Premium need a subscription."],
+      ["Free to use", "Problems with their solutions, contests, study plans, quests and discussions are free. Premium adds more experiments, advice after every contest and longer practice sets."],
       ["Where to begin", "Follow a study plan if you want an order to work in, or solve the daily problem to build a habit."],
     ],
     link: ["/study-plan", "See study plans"],
@@ -59,7 +59,7 @@ const PAGES = {
       ["Fair play", "In contests, work alone: no AI tools, no help from others, no searching for solutions, and no sharing of questions or answers before the end. Do not use several accounts to gain coins or rating. We disqualify papers that break these rules and can suspend the account."],
       ["What you post", "You keep your rights to what you write. By posting it, you let Orbit show it on the site. Do not post anything illegal, abusive or copied without permission. We can remove posts that break these rules."],
       ["OrbitCoins", "Coins have no cash value and cannot be sold or moved to another account. If we cannot deliver a store order, we give the coins back."],
-      ["Premium", "Premium opens the problems marked Premium for the period you bought."],
+      ["Premium", "Premium opens everything on the Premium page for the period you bought, earned with OrbitCoins or got for an invitation."],
       ["No guarantee", "Orbit helps you practise. It does not promise an exam result, and questions or solutions can contain mistakes."],
     ],
   },

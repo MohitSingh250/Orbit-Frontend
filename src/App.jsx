@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useContext, useEffect } from "react";
+import React, { lazy, useContext, useEffect } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 
@@ -9,6 +9,8 @@ import MobileNav from "./components/MobileNav";
 import SmallFooter from "./components/SmallFooter";
 import Spinner from "./components/Spinner";
 import RunningPaper from "./components/Contest/RunningPaper";
+import PageBoundary from "./components/PageBoundary";
+import PremiumHost from "./components/Premium/PremiumHost";
 import ConfirmHost from "./components/ui/ConfirmHost";
 import { PageSkeleton } from "./components/ui/Skeleton";
 import AdminRoute from "./components/AdminRoute";
@@ -134,9 +136,10 @@ export default function App() {
     <div className="min-h-dvh flex flex-col bg-canvas text-ink relative">
       <Toaster position="top-center" toastOptions={TOAST} containerStyle={{ top: "calc(var(--header-h) + 12px)" }} />
       <ConfirmHost />
+      <PremiumHost />
       {showHeader && (user || loading || unreachable ? <Header /> : <VisitorHeader />)}
 
-      <Suspense fallback={isHome || isAdmin || fullScreen ? <Spinner /> : <PageSkeleton />}>
+      <PageBoundary place={pathname} fallback={isHome || isAdmin || fullScreen ? <Spinner /> : <PageSkeleton />}>
         <Routes>
           <Route
             path="/"
@@ -241,7 +244,7 @@ export default function App() {
           <Route path="/reminders" element={<ReminderLink />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
-      </Suspense>
+      </PageBoundary>
 
       {showFooter && (isHome ? <Footer /> : <SmallFooter />)}
       {user && <RunningPaper userId={user._id} />}

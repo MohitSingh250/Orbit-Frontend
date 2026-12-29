@@ -1,21 +1,24 @@
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Search } from "lucide-react";
 import api from "../api";
-import { EXPERIMENTS } from "./Lab/experiments";
+import { AuthContext } from "../context/AuthContext";
+import { hasPremium } from "../utils/premium";
+import { EXPERIMENTS, isOpen } from "./Lab/experiments";
 
 const PAGES = [
   ["Problems", "/problems"], ["Today's problem", "/daily"], ["Syllabus", "/syllabus"], ["Practice sets", "/practice"], ["Revision", "/revision"], ["Formula cards", "/cards"], ["Experiments", "/lab"], ["Mistake log", "/mistakes"], ["Contests", "/contests"], ["Leaderboard", "/leaderboard"],
   ["Study plans", "/study-plan"], ["Quests", "/quest"], ["Discuss", "/discuss"], ["My profile", "/dashboard"], ["Progress", "/progress"], ["Notebook", "/notebook"],
   ["My lists", "/list"], ["Study groups", "/groups"], ["Weekly report", "/report"], ["Rank estimator", "/rank-estimator"], ["Invite friends", "/invite"],
-  ["Store", "/store"], ["Earn coins", "/earn"], ["Settings", "/settings"],
+  ["Store", "/store"], ["Earn coins", "/earn"], ["Settings", "/settings"], ["Premium", "/premium"],
   ["Help Center", "/help"], ["What's new", "/features"], ["Jobs", "/jobs"], ["Bug Bounty", "/bug-bounty"], ["For students", "/students"],
-  ...EXPERIMENTS.map(({ id, name }) => [`${name}, experiment`, `/lab/${id}`]),
-].map(([label, to]) => ({ key: to, label, to }));
+  ...EXPERIMENTS.map(({ id, name }) => [`${name}, experiment`, `/lab/${id}`, id]),
+].map(([label, to, experiment]) => ({ key: to, label, to, experiment }));
 
 /** Search for problems and pages from anywhere. Opens with Ctrl+K or Cmd+K. */
 export default function SearchPalette({ open, onOpenChange }) {
   const navigate = useNavigate();
+  const premium = hasPremium(useContext(AuthContext).user);
   const dialog = useRef(null);
   const [query, setQuery] = useState("");
   const [problems, setProblems] = useState([]);
@@ -91,7 +94,7 @@ export default function SearchPalette({ open, onOpenChange }) {
           <li key={item.key}>
             <button onClick={() => choose(item)} onPointerMove={() => setSelected(i)} aria-selected={i === selected} className="menu-item hover:!bg-transparent aria-selected:!bg-fill">
               <span className="flex-1 truncate">{item.label}</span>
-              <span className="text-xs text-faint">{item.note || "Page"}</span>
+              <span className="text-xs text-faint">{item.note || (item.experiment && !isOpen(item.experiment, premium) ? "Premium" : "Page")}</span>
               <ArrowRight size={14} className={i === selected ? "text-brand-text" : "opacity-0"} />
             </button>
           </li>

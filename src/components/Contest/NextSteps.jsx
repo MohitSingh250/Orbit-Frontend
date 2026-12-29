@@ -6,7 +6,6 @@ import api from "../../api";
 import useStartPractice from "../../hooks/useStartPractice";
 import { contestColor, contestTime, minus } from "../../utils/contest";
 import { errorMessage } from "../../utils/errors";
-import { plural } from "../../utils/format";
 import { lostChapters } from "../../utils/marks";
 import { subjectName, subjectStyle } from "../../utils/subjects";
 import DayTile from "./DayTile";
@@ -66,7 +65,7 @@ export default function NextSteps({ questions, next }) {
                 );
               })}
             </ul>
-            {chapters.length > 1 && <button type="button" disabled={starting} onClick={() => start({ chapters: chapters.map((c) => c.id), source: "new", size: 5 * chapters.length })} className="btn btn-secondary mt-3 max-sm:w-full">{starting ? "Making your set…" : `Practise all ${chapters.length}, ${plural(5 * chapters.length, "question")}`}</button>}
+            {chapters.length > 1 && <button type="button" disabled={starting} onClick={() => start({ chapters: chapters.map((c) => c.id), source: "new", size: 5 * chapters.length })} className="btn btn-secondary mt-3 max-sm:w-full">{starting ? "Making your set…" : `Practise all ${chapters.length} chapters`}</button>}
           </div>
         )}
         {next && <NextContest contest={next} />}

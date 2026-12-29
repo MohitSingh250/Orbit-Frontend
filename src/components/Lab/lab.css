@@ -112,3 +112,7 @@
   .lab-tint { transition: none; }
   .lab-flame, .lab-flame path, .lab-wave { animation: none; }
 }
+
+.lab-week { flex-shrink: 0; height: 22px; padding: 0 8px; border-radius: 99px; font-size: 12px; font-weight: 600; line-height: 22px; white-space: nowrap; color: var(--color-success); background-color: color-mix(in srgb, var(--color-success) 14%, var(--bg-secondary)); }
+.lab-card[data-locked] > svg { opacity: 0.55; transition: opacity 0.2s; }
+.lab-card[data-locked]:is(:hover, :focus-visible) > svg { opacity: 1; }

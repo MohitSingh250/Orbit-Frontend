@@ -13,9 +13,9 @@ const within = (size) => Math.min(MOST, Math.max(LEAST, size));
 
 /**
  * How many questions a set has, as a dial: one dot is one question, and the planet can be pulled round.
- * `mix` holds [colour, share] for each subject and paints the dots.
+ * `mix` holds [colour, share] for each subject and paints the dots. Dots after `free` are golden, because they need Premium.
  */
-export default function SetDial({ size, mix, onChange }) {
+export default function SetDial({ size, mix, free = MOST, onChange }) {
   const dial = useRef(null);
   const pull = (e) => {
     const box = dial.current.getBoundingClientRect();
@@ -46,7 +46,7 @@ export default function SetDial({ size, mix, onChange }) {
         <circle r={RING} stroke="var(--border-primary)" strokeWidth="1" />
         {Array.from({ length: MOST }, (_, k) => k + 1).map((i) => {
           const [cx, cy] = spot(i);
-          return <circle key={i} cx={cx} cy={cy} r={i <= size ? 5.5 : 3} fill={i <= size ? colourOf(i) : "var(--border-primary)"} className="set-dot" />;
+          return <circle key={i} cx={cx} cy={cy} r={i <= size ? 5.5 : 3} fill={i <= size ? colourOf(i) : i > free ? "color-mix(in srgb, var(--gold) 62%, var(--bg-secondary))" : "var(--border-primary)"} className="set-dot" />;
         })}
         <circle
           r={RING} stroke="transparent" strokeWidth="42" className="set-grip"

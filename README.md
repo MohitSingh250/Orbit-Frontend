@@ -65,7 +65,7 @@ VITE_GOOGLE_CLIENT_ID=your-google-client-id
 | `/store` | Store | Redeem OrbitCoins for study materials & swag |
 | `/settings` | Settings | Profile management & customization |
 | `/features` | Beta Lab | Preview upcoming and experimental features |
-| `/premium` | Premium | Subscription plans and benefits |
+| `/premium` | Premium | What Premium opens, how to get it, and the membership |
 | `/discuss` | Discuss | Community discussions and solutions |
 | `/quest` | Quest | Structured learning paths |
 | `/study-plan` | Study Plan | Curated study tracks |
@@ -98,7 +98,8 @@ VITE_GOOGLE_CLIENT_ID=your-google-client-id
 - **Progress Analytics**: Deep dive into your solve stats, difficulty breakdown, and ranking.
 - **Orbit Store**: Earn OrbitCoins through missions and redeem them for rewards.
 - **Theme Support**: Full compatibility with Light and Dark themes (Pure Black mode available).
-- **Premium Features**: Early access to beta features and exclusive study materials.
+- **Premium**: 20 of the 34 experiments, advice after every contest, larger practice sets, a monthly ticket and more coins. `experiments.js` says which experiments are free, and one Premium experiment is open to everybody each week. `askPremium()` in `src/utils/premium.js` opens the dialog. The limits come from the server.
+- **Level Medals**: `src/components/Rating/LevelMedal.jsx` draws the six medals from the levels in `src/utils/rating.js`.
 - **Responsive Design**: Optimized for all screen sizes with a premium, modern UI.
 - **Smooth Animations**: Powered by Framer Motion for an interactive user experience.
 

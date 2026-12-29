@@ -4,19 +4,23 @@ import toast from "react-hot-toast";
 import { ArrowRight, Target, Trash2, XCircle } from "lucide-react";
 import api from "../api";
 import SetDial from "../components/Practice/SetDial";
+import PremiumTag from "../components/Premium/PremiumTag";
 import OrbitRing from "../components/ui/OrbitRing";
 import Page from "../components/ui/Page";
 import Skeleton, { RowsSkeleton } from "../components/ui/Skeleton";
 import { AuthContext } from "../context/AuthContext";
 import useLoaded from "../hooks/useLoaded";
+import usePlans from "../hooks/usePlans";
 import useStartPractice from "../hooks/useStartPractice";
 import confirmAction from "../utils/confirm";
 import { errorMessage } from "../utils/errors";
+import { askPremium, hasPremium } from "../utils/premium";
 import { plural, timeAgo } from "../utils/format";
 import { LEVELS } from "../utils/levels";
 import { subjectStyle } from "../utils/subjects";
 import { shortName } from "../utils/syllabus";
 
+const MOST = 30;
 const SUBJECTS = ["Physics", "Chemistry", "Maths"];
 const SOURCES = [["new", "New questions"], ["mistakes", "My unsolved mistakes"], ["favorites", "My favorites"], ["all", "Everything"]];
 
@@ -85,17 +89,28 @@ function RecentSets() {
   );
 }
 
+/** How many sets are left today without Premium. */
+function SetsLeft() {
+  const { data } = useLoaded("/premium/me");
+  if (!data) return null;
+  const { today, limit } = data.sets;
+  return <p className="-mt-1 text-center text-[13px] text-faint">{today >= limit ? "No free sets left today" : `${limit - today} of ${limit} free sets left today`}</p>;
+}
+
 export default function Practice() {
   const { user } = useContext(AuthContext);
   const { data: syllabus } = useLoaded("/syllabus");
+  const { data: plans } = usePlans();
   const { start, starting } = useStartPractice();
   const [subject, setSubject] = useState("");
   const [chapters, setChapters] = useState([]);
   const [source, setSource] = useState("new");
   const [level, setLevel] = useState(0);
   const [params] = useSearchParams();
-  const [size, setSize] = useState(() => Math.min(30, Math.max(5, Math.round(Number(params.get("size"))) || 10)));
+  const [size, setSize] = useState(() => Math.min(MOST, Math.max(5, Math.round(Number(params.get("size"))) || 10)));
 
+  const most = hasPremium(user) || !plans ? MOST : plans.free.setSize; // The server has the same limit
+  const tooMany = size > most;
   const all = syllabus?.chapters || [];
   const available = all.filter((c) => c.subject === subject && c.questions > 0);
   const drawn = all.filter((c) => (chapters.length ? chapters.includes(c.id) : !subject || c.subject === subject));
@@ -106,7 +121,8 @@ export default function Practice() {
   const toggle = (id) => setChapters(chapters.includes(id) ? chapters.filter((c) => c !== id) : [...chapters, id]);
   const submit = (e) => {
     e.preventDefault();
-    start({ subject, chapters, source, levels: level ? [level] : [], size });
+    if (tooMany) return askPremium({ title: "Sets of up to 30 questions", text: `Without Premium a set has up to ${most} questions, and you can make ${plans.free.setsPerDay} a day.` });
+    return start({ subject, chapters, source, levels: level ? [level] : [], size });
   };
 
   return (
@@ -144,11 +160,12 @@ export default function Practice() {
           <Choice label="Level" value={level} options={[[0, "Any"], ...LEVELS.map(({ id, name }) => [id, name])]} onChange={setLevel} />
         </div>
         <div className="flex flex-col justify-center gap-4 p-5 sm:p-6 max-lg:border-t lg:border-l border-line-soft">
-          <SetDial size={size} mix={mix.length ? mix : [["var(--brand-orange)", 1]]} onChange={setSize} />
+          <SetDial size={size} mix={mix.length ? mix : [["var(--brand-orange)", 1]]} free={most} onChange={setSize} />
           <p aria-live="polite" className="min-h-[21px] text-center text-sm text-muted">
-            {counted && (pool < size ? `Only ${plural(pool, "question")} ${pool === 1 ? "matches" : "match"}, so the set is shorter.` : `Drawn from ${plural(pool, "question")}`)}
+            {tooMany ? <PremiumTag>More than {most} questions with Premium</PremiumTag> : counted && (pool < size ? `Only ${plural(pool, "question")} ${pool === 1 ? "matches" : "match"}, so the set is shorter.` : `Drawn from ${plural(pool, "question")}`)}
           </p>
-          <button disabled={starting || (counted && pool === 0)} className="btn btn-primary btn-lg w-full">{starting ? "Choosing questions…" : <>Start {plural(counted ? Math.min(size, pool) : size, "question")} <ArrowRight size={18} /></>}</button>
+          <button disabled={starting || (counted && pool === 0)} className="btn btn-primary btn-lg w-full">{tooMany ? "Get Premium" : starting ? "Choosing questions…" : <>Start {plural(counted ? Math.min(size, pool) : size, "question")} <ArrowRight size={18} /></>}</button>
+          {user && !hasPremium(user) && <SetsLeft />}
         </div>
       </form>
 

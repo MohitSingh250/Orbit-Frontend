@@ -63,7 +63,7 @@ export default function RatingChart({ history, chart, name = "Contest rating", h
   const [chosen, setChosen] = useState(null);
   const { values, low, high, ticks, bands, unit = "" } = chart;
   const named = bands.length > 0 && width >= WIDE;
-  const [left, right] = [46, named ? SCALE : bands.length ? 16 : 10];
+  const [left, right] = [46, named ? SCALE : 8];
   const base = height - BOTTOM;
   const yOf = (value) => TOP + (1 - (value - low) / (high - low)) * (base - TOP);
   const end = Math.max(left + 1, width - right);
@@ -130,13 +130,13 @@ export default function RatingChart({ history, chart, name = "Contest rating", h
               <text x={left - 10} y={yOf(value) + 4} textAnchor="end">{points(value)}{unit}</text>
             </g>
           ))}
-          {bands.map((band) => {
+          {named && bands.map((band) => {
             const [top, bottom] = [yOf(Math.min(high, band.to)), yOf(Math.max(low, band.from))];
             const mine = band.id === levelOf(values[index]).id;
             return (
               <g key={band.id}>
                 <rect x={end + 4} y={top + 1.5} width="4" height={Math.max(2, bottom - top - 3)} rx="2" style={{ fill: band.color }} opacity={mine ? 1 : 0.45} />
-                {named && bottom - top > 20 && <text x={end + 16} y={(top + bottom) / 2 + 4} className={mine ? "is-mine" : undefined}>{band.name}</text>}
+                {bottom - top > 20 && <text x={end + 16} y={(top + bottom) / 2 + 4} className={mine ? "is-mine" : undefined}>{band.name}</text>}
               </g>
             );
           })}

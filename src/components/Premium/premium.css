@@ -1,0 +1,37 @@
+/* Premium wears the gold of the medals. */
+.premium-tag { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; height: 22px; padding: 0 8px; border-radius: 99px; font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--gold-text); background-color: color-mix(in srgb, var(--gold) 16%, var(--bg-secondary)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 38%, transparent); }
+.premium-sign { display: grid; place-items: center; flex-shrink: 0; width: 42px; height: 42px; border-radius: 12px; color: var(--gold-text); background-color: color-mix(in srgb, var(--gold) 15%, var(--bg-secondary)); }
+.premium-glow { border-radius: inherit; background: radial-gradient(360px 190px at 50% 0, color-mix(in srgb, var(--gold) 24%, transparent), transparent); }
+.premium-card { position: relative; border-color: color-mix(in srgb, var(--gold) 40%, var(--border-primary)); background: radial-gradient(110% 120% at 100% 0%, color-mix(in srgb, var(--gold) 13%, transparent), transparent 60%), var(--bg-secondary); }
+
+/* What waits behind Premium: grey lines instead of the text. */
+.premium-lines { display: grid; gap: 11px; }
+@media (max-width: 767px) { .premium-lines { display: none; } }
+.premium-lines i { display: block; height: 10px; border-radius: 5px; background-color: var(--bg-tertiary); }
+
+/* The cards of the Premium page */
+.perk { position: relative; display: flex; flex-direction: column; overflow: hidden; }
+.perk-stage { flex: 0 0 164px; display: grid; place-items: center; padding: 18px; background-color: color-mix(in srgb, var(--bg-tertiary) 60%, transparent); border-bottom: 1px solid var(--border-secondary); }
+.perk-sketches { display: grid; grid-template-columns: repeat(3, 1fr); padding: 0; place-items: stretch; }
+.perk-sketches > * + * { border-left: 1px solid var(--border-secondary); }
+.perk-ticket { position: relative; display: flex; align-items: center; gap: 14px; padding: 16px 26px; border-radius: 12px; font-weight: 700; color: var(--gold-ink); background: linear-gradient(120deg, var(--gold-light), var(--gold) 60%, var(--gold-dark)); rotate: -4deg; transition: rotate 0.3s var(--ease); -webkit-mask: radial-gradient(circle 8px at 0 50%, #0000 98%, #000) 0 / 51% 100% no-repeat, radial-gradient(circle 8px at 100% 50%, #0000 98%, #000) 100% / 51% 100% no-repeat; mask: radial-gradient(circle 8px at 0 50%, #0000 98%, #000) 0 / 51% 100% no-repeat, radial-gradient(circle 8px at 100% 50%, #0000 98%, #000) 100% / 51% 100% no-repeat; }
+.perk:hover .perk-ticket { rotate: 2deg; }
+.perk-dot { transform-origin: 60px 60px; }
+.perk:hover .perk-dot { animation: perk-dot 0.5s var(--ease) calc(var(--i) * 22ms) backwards; }
+@keyframes perk-dot { from { transform: scale(0.72); opacity: 0; } }
+.perk-order { display: grid; gap: 10px; justify-items: start; }
+.perk-order li { transition: transform 0.6s var(--ease); }
+.perk-order span { display: block; height: 16px; border-radius: 5px; }
+.perk:hover .perk-order li { transform: translateY(calc(var(--to) * 26px)); }
+.perk-ring { transition: rotate 0.8s var(--ease); }
+.perk:hover .perk-ring { rotate: 180deg; }
+.perk-ring img { transition: rotate 0.8s var(--ease); }
+.perk:hover .perk-ring img { rotate: -180deg; }
+.premium-column { background-color: color-mix(in srgb, var(--gold) 9%, transparent); }
+thead .premium-column { color: var(--gold-text); }
+@media (min-width: 640px) {
+  .perk-wide { flex-direction: row; align-items: stretch; }
+  .perk-wide > :last-child { align-self: center; }
+  .perk-wide .perk-stage { flex: 0 0 240px; min-height: 124px; border-bottom: 0; border-right: 1px solid var(--border-secondary); }
+}
+@media (prefers-reduced-motion: reduce) { .perk * { animation: none !important; transition: none !important; } }

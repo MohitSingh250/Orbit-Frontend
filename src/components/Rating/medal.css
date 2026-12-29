@@ -1,0 +1,35 @@
+/* The medals of the six rating levels. The enamel stays dark in both themes, as on a real medal, so these colours do not follow the theme.
+   rim: the metal from light to dark. tint: the colour of the level from light to dark. */
+.level-medal {
+  --enamel: #131211; --enamel-light: #34302d;
+  --rim-a: #dcd9d5; --rim-b: #a7a29c; --rim-c: #7d7873; --rim-d: #55514d;
+  --tint-a: #d8d2ca; --tint-b: #9b948b; --tint-c: #5f5a54;
+  overflow: visible;
+}
+.level-medal[data-level="challenger"] { --rim-a: #d6ddda; --rim-b: #9fadA9; --rim-c: #72817d; --rim-d: #475451; --tint-a: #a5f0dd; --tint-b: #3fc2a8; --tint-c: #10705f; --enamel-light: #263431; }
+.level-medal[data-level="achiever"] { --rim-a: #dde3e8; --rim-b: #a6b1ba; --rim-c: #77838d; --rim-d: #49535c; --tint-a: #a8dcff; --tint-b: #3b9fe0; --tint-c: #125688; --enamel-light: #232f39; }
+.level-medal[data-level="scholar"] { --rim-a: #ebe2f0; --rim-b: #b9a9c3; --rim-c: #8a7896; --rim-d: #574a60; --tint-a: #f3ccff; --tint-b: #bd72d8; --tint-c: #6a2f86; --enamel-light: #342839; }
+.level-medal[data-level="topper"] { --rim-a: #fff0bd; --rim-b: #e3bb55; --rim-c: #b18526; --rim-d: #74530f; --tint-a: #fff0b0; --tint-b: #f2c14e; --tint-c: #a66f0c; --enamel-light: #382f1b; }
+.level-medal[data-level="legend"] { --rim-a: #ffd9b8; --rim-b: #ff9a50; --rim-c: #d4631b; --rim-d: #853306; --tint-a: #ffe3b0; --tint-b: #ff8f3f; --tint-c: #c23a10; --enamel-light: #42271a; }
+.level-medal:not([data-won]) { filter: grayscale(0.85) brightness(0.8); opacity: 0.5; }
+[data-theme="light"] .level-medal:not([data-won]) { filter: grayscale(0.85) brightness(1.5) contrast(0.7); }
+
+.medal-moon { offset-path: path("M79 56A29 10.5 0 0 1 21 56A29 10.5 0 0 1 79 56"); offset-rotate: 0deg; offset-distance: calc(var(--start) * 100%); }
+.medal-rays { transform-origin: 50px 55px; }
+.level-medal-shine { transform: rotate(20deg) translateX(0); transform-origin: 50px 50px; opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .is-alive .medal-moon, :is(a, button):is(:hover, :focus-visible) .medal-moon { animation: medal-moon var(--slow) linear infinite; animation-delay: calc(var(--start) * var(--slow) * -1); }
+  .is-alive .medal-rays, :is(a, button):is(:hover, :focus-visible) .medal-rays { animation: spin 40s linear infinite; }
+  :is(a, button, .is-alive):hover .level-medal-shine { animation: medal-sweep 0.9s var(--ease); }
+}
+@keyframes medal-moon { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes medal-sweep { from { opacity: 1; transform: rotate(20deg) translateX(0); } to { opacity: 1; transform: rotate(20deg) translateX(150px); } }
+
+/* A medal on its card, and the large one that leans towards the mouse. */
+.medal-card { width: 100%; height: 100%; padding: 16px 6px 14px; border: 1px solid transparent; border-radius: 14px; text-align: center; transition: background-color 0.18s, border-color 0.18s; }
+.medal-card .level-medal { transition: transform 0.3s var(--ease); }
+.medal-card:hover { background-color: var(--bg-tertiary); }
+.medal-card:hover .level-medal { transform: translateY(-3px) scale(1.04); }
+.medal-card[aria-current] { border-color: color-mix(in srgb, var(--level) 45%, var(--border-primary)); background: radial-gradient(90% 70% at 50% 0%, color-mix(in srgb, var(--level) 17%, transparent), transparent), var(--bg-tertiary); }
+.medal-stage { display: flex; justify-content: center; padding: 14px 0 10px; perspective: 700px; background: radial-gradient(closest-side, color-mix(in srgb, var(--level) 24%, transparent), transparent); }
+.medal-stage > span { transform: rotateX(var(--lean-x, 0deg)) rotateY(var(--lean-y, 0deg)); transition: transform 0.25s ease-out; filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.35)); }

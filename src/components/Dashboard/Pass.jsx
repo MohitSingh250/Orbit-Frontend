@@ -35,7 +35,9 @@ export default function Pass({ data, action, as: Heading = "h1" }) {
     <header className="pass card relative overflow-hidden px-5 pt-7 text-center" onPointerMove={lean} onPointerLeave={rest}>
       <Engraving name={data.username} className="absolute left-1/2 top-[86px] w-[284px] h-[284px] -translate-x-1/2 -translate-y-1/2" />
       <OrbitRing value={(data.totalSolved || 0) / (all || 1)} size={116} stroke={4} label={`${data.totalSolved || 0} of ${all} problems solved`} className="rounded-full bg-surface">
-        <Avatar src={data.avatar} className="w-[90px] h-[90px] rounded-full object-cover" />
+        {data.isPremium
+          ? <span className="gold-ring"><Avatar src={data.avatar} className="w-[86px] h-[86px] rounded-full object-cover" /></span>
+          : <Avatar src={data.avatar} className="w-[90px] h-[90px] rounded-full object-cover" />}
       </OrbitRing>
       <div className="relative">
         <Heading className="mt-9 text-[23px] leading-tight break-all">{data.username}{data.isPremium && <Crown size={16} className="inline ml-2 -mt-1 text-brand-text" aria-label="Premium member" />}</Heading>

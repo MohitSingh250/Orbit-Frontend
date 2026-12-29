@@ -6,6 +6,7 @@ import api from "../api";
 import { AuthContext } from "../context/AuthContext";
 import { errorMessage } from "../utils/errors";
 import EmptyState from "./EmptyState";
+import PremiumTag from "./Premium/PremiumTag";
 import Coins from "./ui/Coins";
 import OrbitArt from "./ui/OrbitArt";
 import { RowsSkeleton } from "./ui/Skeleton";
@@ -18,7 +19,7 @@ const ICONS = {
 const Done = () => <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-success animate-pop"><CheckCircle2 size={16} /> Done</span>;
 
 /** One way to earn coins. The whole card leads to the place where it is done. */
-function Mission({ mission: { id, title, reward, link, done } }) {
+function Mission({ mission: { id, title, reward, link, done, locked } }) {
   const Icon = ICONS[id] || Trophy;
   const Frame = link && !done ? Link : "div";
   return (
@@ -26,7 +27,7 @@ function Mission({ mission: { id, title, reward, link, done } }) {
       <span className={`w-11 h-11 shrink-0 flex items-center justify-center rounded-full bg-fill ${done ? "text-success" : "text-brand-text"}`}><Icon size={19} aria-hidden="true" /></span>
       <span className="flex-1 min-w-0">
         <span className={`block font-semibold leading-snug text-pretty ${done ? "text-muted" : ""}`}>{title}</span>
-        <Coins amount={reward} sign="+" size={15} className="mt-1 text-sm !font-medium text-muted" />
+        <span className="mt-1 flex items-center gap-3"><Coins amount={reward} sign="+" size={15} className="text-sm !font-medium text-muted" /> {locked && <PremiumTag />}</span>
       </span>
       {done ? <Done /> : link && <ArrowRight size={17} aria-hidden="true" className="shrink-0 text-faint transition group-hover:translate-x-0.5 group-hover:text-ink" />}
     </Frame>

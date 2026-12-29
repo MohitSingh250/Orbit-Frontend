@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, CalendarDays, Github, Globe, Linkedin, MapPin } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import ContestRows from "../Rating/ContestRows";
 import Difficulty from "../ui/Difficulty";
 import Page from "../ui/Page";
@@ -17,22 +17,6 @@ const LEVELS = ["easy", "medium", "hard"];
 const TOPICS_SHOWN = 8;
 const capital = (word) => word[0].toUpperCase() + word.slice(1);
 const byCorrect = ([, a], [, b]) => b.correct - a.correct;
-
-/** Where to find the student, when they joined and what they are good at. */
-function About({ data }) {
-  const links = [[Github, "GitHub", data.github], [Linkedin, "LinkedIn", data.linkedin], [Globe, "Website", data.website]].filter(([, , url]) => /^https?:/i.test(url || ""));
-  const row = "flex items-center gap-2.5 min-w-0";
-  return (
-    <section className="space-y-2.5 text-sm text-muted">
-      {data.location && <p className={row}><MapPin size={15} className="shrink-0" /> {data.location}</p>}
-      {data.joinedAt && <p className={row}><CalendarDays size={15} className="shrink-0" /> Joined {new Date(data.joinedAt).toLocaleDateString("en-IN", { month: "long", year: "numeric" })}</p>}
-      {links.map(([Icon, label, url]) => (
-        <a key={label} href={url} target="_blank" rel="noopener noreferrer" className={`${row} hover:text-ink`}><Icon size={15} aria-label={label} className="shrink-0" /> <span className="truncate">{url.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "")}</span></a>
-      ))}
-      {data.skills?.length > 0 && <p className="pt-1 flex flex-wrap gap-1.5">{data.skills.map((skill) => <span key={skill} className="tag">{skill}</span>)}</p>}
-    </section>
-  );
-}
 
 /** The topics with the most solved problems, as many as there is room for. */
 function Topics({ topics }) {
@@ -89,10 +73,7 @@ export default function ProfileView({ data, streak, action, mine }) {
         <div className="profile-side">
           <div className="profile-wide"><Pass data={data} action={action} /></div>
           <section aria-label="Badges" className={`${card} order-2`}><BadgeCard badges={data.badges} upcoming={data.upcomingBadges} /></section>
-          <div className={`card p-5 min-w-0 order-3 max-md:order-6 ${topics.length ? "lg:flex-1" : ""} flex flex-col gap-5 [&>section+section]:pt-5 [&>section+section]:border-t [&>section]:border-line-soft`}>
-            <About data={data} />
-            {topics.length > 0 && <Topics topics={topics} />}
-          </div>
+          {topics.length > 0 && <div className="card p-5 min-w-0 order-3 max-md:order-6 lg:flex-1 flex flex-col"><Topics topics={topics} /></div>}
         </div>
         <div className="profile-main">
           <div className="profile-wide order-1"><RatingCard data={data} mine={mine} /></div>

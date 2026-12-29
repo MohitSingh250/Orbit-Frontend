@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 import Bar from "../ui/Bar";
 import Coins from "../ui/Coins";
-import TurnPicture from "./TurnPicture";
+import TurnPicture from "../ui/TurnPicture";
 
 /** An item of the store. Its picture turns with the mouse. `balance` is null for visitors. */
 export default function ItemCard({ item, balance, onOpen }) {

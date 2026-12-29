@@ -7,9 +7,10 @@ const clamp = (view) => Math.min(VIEWS - 1, Math.max(0, view));
 /**
  * An item on its colour that can be seen from 21 sides. The item follows the mouse; with `drag` it is turned by hand
  * or with the arrow keys. The sheet with all sides is loaded when it is needed for the first time.
+ * `art` holds other pictures than those of the store: { still, turn }.
  */
-export default function TurnPicture({ item, drag = false, className = "", children }) {
-  const { still, turn, tone } = artOf(item);
+export default function TurnPicture({ item, art, drag = false, className = "", children }) {
+  const { still, turn, tone } = art || artOf(item);
   const box = useRef(null);
   const sheet = useRef(null);
   const move = useRef({ now: FRONT, to: FRONT, frame: 0, ready: false, from: null }).current;

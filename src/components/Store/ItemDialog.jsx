@@ -3,7 +3,7 @@ import { Download, Truck, Zap } from "lucide-react";
 import Bar from "../ui/Bar";
 import Coins from "../ui/Coins";
 import Modal from "../ui/Modal";
-import TurnPicture from "./TurnPicture";
+import TurnPicture from "../ui/TurnPicture";
 
 const DELIVERY = {
   ship: [Truck, "Posted to your address after an admin confirms the order."],

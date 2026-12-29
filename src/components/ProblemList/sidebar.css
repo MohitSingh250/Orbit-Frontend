@@ -1,6 +1,7 @@
-/* The panel on the left of the practice pages: plain signs in the colour of the text. Only Premium has a colour. */
+/* The panel on the left of the practice pages: plain signs in the colour of the text. Only Premium and the planet have a colour. */
 .side { flex-direction: column; flex-shrink: 0; align-self: flex-start; position: sticky; top: var(--header-h); width: 240px; height: calc(100dvh - var(--header-h)); border-right: 1px solid var(--border-primary); transition: width 0.28s var(--ease); }
-.side-scroll { flex: 1; min-height: 0; padding: 14px 12px 12px; overflow: hidden auto; scrollbar-width: none; mask-image: linear-gradient(to top, transparent, #000 18px); }
+/* Reaches over the edge of the panel, so that the planet can fly on it. */
+.side-scroll { flex: 1; min-height: 0; margin-right: -5px; padding: 14px 17px 12px 12px; overflow: hidden auto; scrollbar-width: none; mask-image: linear-gradient(to top, transparent, #000 18px); }
 .side-content { position: relative; }
 .side-link { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 42px; padding: 0 12px; border-radius: 10px; font-size: 15px; font-weight: 500; text-align: left; color: var(--text-primary); }
 .side-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -18,6 +19,9 @@
 
 .side-glide { position: absolute; inset: 0 0 auto; border-radius: 10px; background-color: var(--bg-tertiary); opacity: 0; transition: translate 0.22s var(--ease), height 0.22s var(--ease), opacity 0.15s; }
 .side-glide[data-on] { opacity: 1; }
+.side-planet { display: none; }
+.side .side-planet { display: block; position: absolute; top: -4px; right: -17px; width: 9px; height: 9px; border-radius: 50%; background-color: var(--brand-orange); box-shadow: 0 0 0 3px var(--bg-primary); opacity: 0; transition: translate 0.5s var(--ease), opacity 0.2s; }
+.side .side-planet[data-on] { opacity: 1; }
 
 .side-lists { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-primary); }
 .side-head { display: flex; align-items: center; justify-content: space-between; min-height: 38px; padding: 0 6px 0 12px; }
@@ -42,7 +46,7 @@
   .side-link[data-move="turn"] { --move: side-turn; }
   .side-link[data-move="shake"] { --move: side-shake; }
 }
-@media (prefers-reduced-motion: reduce) { .side, .side-glide, .side-fold { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .side, .side-glide, .side .side-planet, .side-fold { transition: none !important; } }
 @keyframes side-hop { 40% { translate: 0 -4px; } 70% { translate: 0 1px; } }
 @keyframes side-tilt { 45% { rotate: -14deg; scale: 1.1; } }
 @keyframes side-turn { from { rotate: 0deg; } to { rotate: -360deg; } }

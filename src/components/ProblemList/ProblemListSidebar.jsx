@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { Beaker, BookOpenCheck, ChevronDown, CircleX, Crown, Globe, GraduationCap, ListChecks, Lock, Map, PanelLeftClose, PanelLeftOpen, Plus, RotateCcw, SquareLibrary, Star, Users, WalletCards, X } from "lucide-react";
 import api from "../../api";
@@ -61,13 +61,28 @@ function SideContent({ narrow, due, onNavigate }) {
   const { collections, openCreateModal } = useContext(CollectionContext);
   const [more, toggleMore] = useFold("more", false);
   const [lists, toggleLists] = useFold("lists", true);
+  const box = useRef(null);
   const glide = useRef(null);
+  const planet = useRef(null);
 
   const isOpen = ([to]) => pathname === to || pathname.startsWith(`${to}/`);
   const openList = pathname.startsWith("/list") ? listId || "favorites" : null;
   const folded = more ? [] : MORE.filter((page) => !isOpen(page));
   const waiting = folded.reduce((sum, [to]) => sum + (due[to] || 0), 0);
   const myLists = [{ _id: "favorites", name: "Favorites", isPrivate: true }, ...collections].filter((list) => lists || list._id === openList);
+
+  // The planet on the edge of the panel flies to the page that is open.
+  useLayoutEffect(() => {
+    const link = box.current.querySelector("[aria-current]");
+    const { style, dataset } = planet.current;
+    if (!link) {
+      delete dataset.on;
+      return;
+    }
+    style.transition = dataset.on ? "" : "opacity 0.2s";
+    style.translate = `0 ${link.offsetTop + link.offsetHeight / 2}px`;
+    dataset.on = "true";
+  });
 
   // A quiet light follows the pointer from entry to entry. It is not there while the next page is loading.
   const follow = (e) => {
@@ -87,8 +102,9 @@ function SideContent({ narrow, due, onNavigate }) {
   };
 
   return (
-    <div className="side-content" onPointerOver={follow} onPointerLeave={() => delete glide.current?.dataset.on}>
+    <div ref={box} className="side-content" onPointerOver={follow} onPointerLeave={() => delete glide.current?.dataset.on}>
       <span ref={glide} aria-hidden="true" className="side-glide" />
+      <span ref={planet} aria-hidden="true" className="side-planet" />
       <nav aria-label="Practice">
         {PAGES.map(entry)}
         {MORE.filter((page) => !folded.includes(page)).map(entry)}

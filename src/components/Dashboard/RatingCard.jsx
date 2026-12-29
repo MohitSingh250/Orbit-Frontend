@@ -6,7 +6,7 @@ import LevelMark from "../Rating/LevelMark";
 import LevelRow from "../Rating/LevelRow";
 import RatingChart from "../Rating/RatingChart";
 import Count from "../ui/Count";
-import RatingDistribution from "./RatingDistribution";
+import StudentHill from "./StudentHill";
 
 const VIEWS = [["rating", "Rating"], ["percentile", "Percentile"], ["students", "Students"]];
 const TITLES = { rating: "Rating history", percentile: "Percentile history", students: "All students" };
@@ -78,7 +78,7 @@ function Rating({ data, mine }) {
             </div>
           </div>
           {view === "students"
-            ? <RatingDistribution rating={rating} topPercent={topPercent} players={ratedUsers} buckets={ratingDistribution} />
+            ? <StudentHill rating={rating} highest={Math.max(rating, ...history.map((h) => h.rating))} ranked={topPercent !== null} mine={mine} buckets={ratingDistribution} height={176} />
             : <RatingChart key={view} history={shown} chart={chart} height={176} name={byPercentile ? "Percentile" : "Contest rating"} linkOf={linkOf} />}
           {byPercentile && <p className="mt-2 text-[13px] text-muted">The share of students with the same marks or fewer, as in JEE Main.</p>}
         </div>

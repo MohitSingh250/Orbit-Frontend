@@ -9,17 +9,6 @@
 .chart-now { stroke: var(--bg-secondary); stroke-width: 2.5; }
 @keyframes chart-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
-/* The key figures beside the rating chart: a column on wide screens, pairs on small ones. */
-.key-figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; align-content: center; font-size: 13.5px; }
-.key-figures dt { color: var(--text-secondary); }
-.key-figures dd { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
-@media (min-width: 640px) and (max-width: 1023px) { .key-figures { grid-template-columns: repeat(5, auto); justify-content: space-between; } }
-@media (min-width: 1024px) {
-  .key-figures { grid-template-columns: 1fr; gap: 0; padding-left: 26px; border-left: 1px solid var(--border-secondary); }
-  .key-figures > div { display: flex; align-items: baseline; justify-content: space-between; padding: 9.5px 0; }
-  .key-figures > div + div { border-top: 1px solid var(--border-secondary); }
-}
-
 .contest-rows :is(th, td) { padding-inline: 9px; }
 .contest-rows .text-right { font-variant-numeric: normal; }
 .contest-rows :is(th, td):first-child { padding-left: 20px; }

@@ -158,6 +158,25 @@ export default function App() {
             <Route path="/cards" element={<Cards />} />
             <Route path="/lab" element={<Lab />} />
             <Route path="/practice" element={<Practice />} />
+            <Route path="/lab/:id" element={<Experiment />} />
+
+            <Route path="/contests" element={<ContestList />} />
+            <Route path="/contest/:contestId" element={<ContestDetail />} />
+            <Route path="/contest/:contestId/leaderboard" element={<ContestLeaderboard />} />
+            <Route path="/leaderboard" element={<GlobalLeaderboard />} />
+
+            <Route path="/discuss" element={<Discuss />} />
+            <Route path="/discuss/:discussionId" element={<Discuss />} />
+            <Route path="/store" element={<Store />} />
+            <Route path="/premium" element={<Premium />} />
+            <Route path="/features" element={<Features />} />
+            <Route path="/rank-estimator" element={<RankEstimator />} />
+            <Route path="/join/:code" element={<JoinGroup />} />
+            <Route path="/profile/:id" element={<Profile />} />
+            {INFO_PAGES.map((page) => (
+              <Route key={page} path={`/${page}`} element={<InfoPage page={page} />} />
+            ))}
+
             <Route element={<PrivateRoute />}>
               <Route path="/list" element={<Navigate to="/list/favorites" replace />} />
               <Route path="/list/favorites" element={<MyLists />} />
@@ -166,50 +185,32 @@ export default function App() {
               <Route path="/mistakes" element={<Mistakes />} />
               <Route path="/groups" element={<Groups />} />
               <Route path="/groups/:id" element={<GroupDetail />} />
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/notebook" element={<Notebook />} />
+              <Route path="/progress" element={<Progress />} />
+              <Route path="/report" element={<Report />} />
+              <Route path="/invite" element={<Invite />} />
+              <Route path="/points" element={<Points />} />
+              <Route path="/orders" element={<Orders />} />
+              <Route path="/settings" element={<Settings />} />
+              <Route path="/earn" element={<EarnCoins />} />
+              <Route path="/contribute" element={<Contribute />} />
+              <Route path="/contest/:contestId/result" element={<ContestResult />} />
             </Route>
+            <Route path="*" element={<NotFound />} />
           </Route>
           <Route path="/favorites" element={<Navigate to="/list/favorites" replace />} />
+          {/* Mock tests became contests; old links still work */}
+          {["/assessment", "/tests", "/tests/:id"].map((path) => <Route key={path} path={path} element={<Navigate to="/contests" replace />} />)}
 
+          {/* The whole screen for one question or one paper */}
           <Route path="/problems/:id" element={<ProblemDetail />} />
           <Route path="/daily" element={<DailyProblem />} />
           <Route path="/cards/:chapter" element={<CardRound />} />
-          <Route path="/lab/:id" element={<Experiment />} />
-
-          <Route path="/contests" element={<ContestList />} />
-          <Route path="/contest/:contestId" element={<ContestDetail />} />
-          <Route path="/contest/:contestId/leaderboard" element={<ContestLeaderboard />} />
-          <Route path="/leaderboard" element={<GlobalLeaderboard />} />
-
-          <Route path="/discuss" element={<Discuss />} />
-          <Route path="/discuss/:discussionId" element={<Discuss />} />
-          <Route path="/store" element={<Store />} />
-          <Route path="/premium" element={<Premium />} />
-          <Route path="/features" element={<Features />} />
-          <Route path="/rank-estimator" element={<RankEstimator />} />
-          <Route path="/join/:code" element={<JoinGroup />} />
-          <Route path="/report/:token" element={<SharedReport />} />
-          <Route path="/profile/:id" element={<Profile />} />
-          {/* Mock tests became contests; old links still work */}
-          {["/assessment", "/tests", "/tests/:id"].map((path) => <Route key={path} path={path} element={<Navigate to="/contests" replace />} />)}
-          {INFO_PAGES.map((page) => (
-            <Route key={page} path={`/${page}`} element={<InfoPage page={page} />} />
-          ))}
-
           <Route element={<PrivateRoute />}>
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/notebook" element={<Notebook />} />
-            <Route path="/progress" element={<Progress />} />
             <Route path="/practice/:id" element={<PracticeSet />} />
-            <Route path="/report" element={<Report />} />
-            <Route path="/invite" element={<Invite />} />
-            <Route path="/points" element={<Points />} />
-            <Route path="/orders" element={<Orders />} />
-            <Route path="/settings" element={<Settings />} />
-            <Route path="/earn" element={<EarnCoins />} />
-            <Route path="/contribute" element={<Contribute />} />
             <Route path="/quest/problem/:id" element={<QuestProblem />} />
             <Route path="/contest/:contestId/arena" element={<ContestArena />} />
-            <Route path="/contest/:contestId/result" element={<ContestResult />} />
           </Route>
 
           <Route path="/admin" element={<AdminRoute />}>
@@ -242,7 +243,7 @@ export default function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/reminders" element={<ReminderLink />} />
-          <Route path="*" element={<NotFound />} />
+          <Route path="/report/:token" element={<SharedReport />} />
         </Routes>
       </PageBoundary>
 

@@ -23,6 +23,8 @@ const MORE = [
   ["/groups", "Study groups", Users, "hop"],
 ];
 const KEY = "orbit-side";
+/** The panel is wide where students choose what to practise. On all other pages it starts with the signs only. */
+const isWidePlace = (pathname) => !/^\/lab\/./.test(pathname) && [...PAGES, ...MORE, ["/list"]].some(([to]) => pathname === to || pathname.startsWith(`${to}/`));
 const LINE = { size: 20, strokeWidth: 1.8, "aria-hidden": true };
 
 /** A part that stays open or folded until the student changes it. */
@@ -151,8 +153,12 @@ function SideContent({ narrow, due, onNavigate }) {
 export default function ProblemListSidebar({ isOpen, onClose }) {
   const { user } = useContext(AuthContext);
   const { premium } = usePremium();
+  const { pathname } = useLocation();
   const [due, setDue] = useState({});
-  const [narrow, setNarrow] = useState(() => localStorage.getItem(KEY) === "narrow");
+  const [sizes, setSizes] = useState({});
+  const wide = isWidePlace(pathname);
+  const place = wide ? KEY : `${KEY}-other`;
+  const narrow = (sizes[place] || localStorage.getItem(place) || (wide ? "wide" : "narrow")) === "narrow";
   const userId = user?._id;
 
   useEffect(() => {
@@ -163,8 +169,9 @@ export default function ProblemListSidebar({ isOpen, onClose }) {
   }, [userId]);
 
   const resize = () => {
-    localStorage.setItem(KEY, narrow ? "wide" : "narrow");
-    setNarrow(!narrow);
+    const size = narrow ? "wide" : "narrow";
+    localStorage.setItem(place, size);
+    setSizes({ ...sizes, [place]: size });
   };
   const Panel = narrow ? PanelLeftOpen : PanelLeftClose;
 

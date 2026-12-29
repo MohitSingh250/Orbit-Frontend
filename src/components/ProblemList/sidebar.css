@@ -1,5 +1,5 @@
-/* The panel on the left of the practice pages: plain signs in the colour of the text. Only Premium and the planet have a colour. */
-.side { flex-direction: column; flex-shrink: 0; align-self: flex-start; position: sticky; top: var(--header-h); width: 240px; height: calc(100dvh - var(--header-h)); border-right: 1px solid var(--border-primary); transition: width 0.28s var(--ease); }
+/* The panel on the left of the pages: plain signs in the colour of the text. Only Premium and the planet have a colour. */
+.side { flex-direction: column; flex-shrink: 0; align-self: flex-start; position: sticky; top: var(--header-h); z-index: 30; width: 240px; height: calc(100dvh - var(--header-h)); border-right: 1px solid var(--border-primary); transition: width 0.28s var(--ease); }
 /* Reaches over the edge of the panel, so that the planet can fly on it. */
 .side-scroll { flex: 1; min-height: 0; margin-right: -5px; padding: 14px 17px 12px 12px; overflow: hidden auto; scrollbar-width: none; mask-image: linear-gradient(to top, transparent, #000 18px); }
 .side-content { position: relative; }

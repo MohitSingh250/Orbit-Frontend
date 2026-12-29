@@ -1346,6 +1346,29 @@ button.set-stop:hover { border-color: var(--text-tertiary); }
 .turn-by-hand:active { cursor: grabbing; }
 .store-new { position: absolute; top: 10px; left: 10px; padding: 2px 9px; border-radius: 99px; background: var(--tone-btn); color: var(--tone-btn-ink); font-size: 12px; font-weight: 650; }
 
+/* The orbit of the store, seen a little from above */
+.store-stage {
+  position: relative; display: grid; grid-template-columns: 250px minmax(0, 1fr); align-items: center; min-height: 400px; padding-left: 32px; overflow: hidden;
+  border-radius: var(--radius-card, 16px); background-image: radial-gradient(circle at 66% 42%, rgb(255 255 255 / 0.14), transparent 58%); cursor: grab; touch-action: pan-y; user-select: none; transition: background-color 0.6s;
+}
+.store-stage:active { cursor: grabbing; }
+.store-note { position: relative; z-index: 30; grid-area: 1 / 1; }
+.store-orbit { position: relative; grid-area: 1 / 2; height: 100%; container-type: size; }
+.store-orbit > svg { position: absolute; inset: 0; width: 100%; height: 100%; stroke: currentColor; }
+.store-orbit ellipse { stroke-width: 1.25; vector-effect: non-scaling-stroke; opacity: 0.3; }
+.store-orbit ellipse + ellipse { opacity: 0.16; }
+.store-planet { position: absolute; left: 50%; top: 50%; width: min(88cqh, 78cqw); aspect-ratio: 1; opacity: 0; border-radius: 24px; will-change: transform; }
+.store-planet img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.store-btn { background: var(--tone-btn); color: var(--tone-btn-ink); }
+.store-btn:hover { filter: brightness(1.12); }
+.store-arrow { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border: 1px solid color-mix(in srgb, currentColor 32%, transparent); border-radius: 10px; transition: background-color 0.15s; }
+.store-arrow:hover { background-color: color-mix(in srgb, currentColor 12%, transparent); }
+@media (max-width: 639px) {
+  .store-stage { grid-template-columns: minmax(0, 1fr); padding: 0 20px 20px; }
+  .store-orbit { grid-area: 1 / 1; height: 270px; }
+  .store-note { grid-area: 2 / 1; }
+}
+
 /* The logo: a planet that flies round the black hole */
 .mark { --mark-hot: #FFE2AE; }
 [data-theme="light"] .mark { --mark-hot: #FFB45E; }

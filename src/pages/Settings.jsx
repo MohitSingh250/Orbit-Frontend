@@ -19,11 +19,11 @@ const TEXTS = {
   password: "Leave both empty to keep your password. A new one signs you out everywhere else.",
   reminders: "What Orbit tells you outside the site. Changes here are saved at once.",
 };
-const address = (value, base) => toProfileUrl(value, base).replace(/^https?:\/\/(www\.)?/, "");
+const address = (value, field) => toProfileUrl(value, field).replace(/^https?:\/\/(www\.)?/, "");
 
 export default function Settings() {
   const { user } = useContext(AuthContext);
-  const { form, onChange, onPhoto, save, saving, uploading, changed, undo } = useProfileForm(user);
+  const { form, profile, onChange, onPhoto, save, saving, uploading, changed, undo } = useProfileForm(user);
   const { data: numbers } = useLoaded("/users/me/dashboard"); // For the pass; without them it only shows the name
   const { hash } = useLocation();
   const navigate = useNavigate();
@@ -39,7 +39,7 @@ export default function Settings() {
     <Page title="Settings" width="medium">
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[272px_minmax(0,1fr)] items-start">
         <aside aria-label="How others see you" className={`lg:sticky lg:top-[calc(var(--header-h)+20px)] max-lg:order-last ${tab === "profile" ? "" : "max-lg:hidden"}`}>
-          <Pass as="h2" data={{ ...numbers, ...user, username: form.username || "Your name", avatar: form.avatar, about: form.about.trim() }} />
+          <Pass as="h2" data={{ ...numbers, ...user, ...profile, username: form.username || "Your name" }} />
         </aside>
 
         <div className="card min-w-0">
@@ -64,8 +64,8 @@ export default function Settings() {
                   )}
                   {tab === "links" && (
                     <>
-                      <Field label="GitHub" placeholder="username" hint={address(form.github, "https://github.com/")} {...field("github")} />
-                      <Field label="LinkedIn" placeholder="username" hint={address(form.linkedin, "https://www.linkedin.com/in/")} {...field("linkedin")} />
+                      <Field label="GitHub" placeholder="username" hint={address(form.github, "github")} {...field("github")} />
+                      <Field label="LinkedIn" placeholder="username" hint={address(form.linkedin, "linkedin")} {...field("linkedin")} />
                       <Field label="Website" placeholder="https://" className="sm:col-span-2" {...field("website")} />
                     </>
                   )}

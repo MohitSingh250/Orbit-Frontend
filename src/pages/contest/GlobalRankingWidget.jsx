@@ -7,6 +7,7 @@ import Podium from "../../components/Contest/Podium";
 import RankMark from "../../components/Contest/RankMark";
 import EmptyState from "../../components/EmptyState";
 import { RowsSkeleton } from "../../components/ui/Skeleton";
+import LevelMark from "../../components/Rating/LevelMark";
 import { AuthContext } from "../../context/AuthContext";
 import { plural } from "../../utils/format";
 
@@ -17,7 +18,7 @@ function Row({ user, mine }) {
         <span className="w-8 shrink-0 text-center"><RankMark rank={user.rank} /></span>
         <Avatar src={user.avatar} alt="" className="w-9 h-9 rounded-full object-cover shrink-0" />
         <span className="flex-1 min-w-0">
-          <span className="block truncate text-sm font-semibold">{user.name}{mine && <span className="font-medium text-brand-text"> (you)</span>}</span>
+          <span className="flex items-center gap-1.5 text-sm font-semibold"><span className="truncate">{user.name}{mine && <span className="font-medium text-brand-text"> (you)</span>}</span><LevelMark rating={user.rating} title /></span>
           <span className="block text-[13px] text-faint">{plural(user.attended, "contest")}</span>
         </span>
         <span className="font-semibold">{user.rating.toLocaleString("en-IN")}</span>

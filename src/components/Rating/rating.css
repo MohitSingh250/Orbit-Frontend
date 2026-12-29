@@ -1,0 +1,9 @@
+/* The marks of a contest and the rating levels. */
+.spread-bar { transform-box: fill-box; transform-origin: bottom; animation: grow-up 0.5s var(--ease) backwards; transition: fill 0.2s, opacity 0.2s; }
+.level-up { position: relative; display: inline-flex; animation: level-in 0.9s 0.5s var(--ease) backwards; }
+.level-up::after { content: ""; position: absolute; inset: 12%; border-radius: 50%; border: 2px solid var(--gold); opacity: 0; animation: level-ring 1.3s 0.9s ease-out 2; }
+@keyframes level-in { from { opacity: 0; scale: 0.4; rotate: -90deg; } }
+@keyframes level-ring { from { opacity: 0.9; } to { opacity: 0; transform: scale(1.4); } }
+@media (prefers-reduced-motion: reduce) {
+  .spread-bar, .level-up, .level-up::after { animation: none; }
+}

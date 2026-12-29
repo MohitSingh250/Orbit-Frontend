@@ -1,6 +1,4 @@
-import { contestTime } from "../../utils/contest";
-
-const TWO_HOURS = 2 * 60 * 60 * 1000;
+import { RATING_AFTER, contestTime } from "../../utils/contest";
 
 /** The four moments of a contest with their real times, until its ratings are out. The part that is over is orange. */
 export default function Timeline({ contest, now }) {
@@ -9,7 +7,7 @@ export default function Timeline({ contest, now }) {
     ["Registration", now < closesAt ? "Open until the end" : "Closed", true],
     ["Start", contestTime(startsAt), now >= startsAt],
     ["End and results", contestTime(closesAt), now >= closesAt && !!resultsAt],
-    ["Rating and coins", contestTime(closesAt + TWO_HOURS), false],
+    ["Rating and coins", contestTime(closesAt + RATING_AFTER), false],
   ];
   const current = steps.findLastIndex(([, , done]) => done);
   // Between the start and the end the line shows how much of the contest is over.

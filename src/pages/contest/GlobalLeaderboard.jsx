@@ -7,6 +7,8 @@ import PlaceCard from "../../components/Contest/PlaceCard";
 import Podium from "../../components/Contest/Podium";
 import RankMark from "../../components/Contest/RankMark";
 import EmptyState from "../../components/EmptyState";
+import LevelLadder from "../../components/Rating/LevelLadder";
+import LevelMark from "../../components/Rating/LevelMark";
 import StateEmblem from "../../components/StateEmblem";
 import Page from "../../components/ui/Page";
 import SearchBox from "../../components/ui/SearchBox";
@@ -15,8 +17,7 @@ import { AuthContext } from "../../context/AuthContext";
 import { errorMessage } from "../../utils/errors";
 import { plural } from "../../utils/format";
 import { lessMotion } from "../../utils/motion";
-
-const points = (rating) => rating.toLocaleString("en-IN");
+import { levelOf, points, toNext } from "../../utils/rating";
 
 function Row({ item, mine, flash, rowRef }) {
   return (
@@ -25,7 +26,10 @@ function Row({ item, mine, flash, rowRef }) {
       <td className="max-w-0 w-full sm:w-auto">
         <Link to={`/profile/${item.userId}`} className="flex items-center gap-3 min-w-0 hover:text-brand-text transition-colors">
           <Avatar src={item.avatar} alt="" className="w-9 h-9 rounded-full object-cover shrink-0" />
-          <span className="font-semibold truncate">{item.name}{mine && <span className="font-medium text-brand-text"> (you)</span>}</span>
+          <span className="min-w-0">
+            <span className="block font-semibold truncate">{item.name}{mine && <span className="font-medium text-brand-text"> (you)</span>}</span>
+            <span className="flex items-center gap-1.5 text-[13px] text-muted"><LevelMark rating={item.rating} size={16} /> {levelOf(item.rating).name}</span>
+          </span>
         </Link>
       </td>
       <td className="hidden sm:table-cell w-[190px]"><StateEmblem state={item.state} /></td>
@@ -56,7 +60,7 @@ export default function GlobalLeaderboard() {
 
   useEffect(() => {
     api.get("/leaderboards/global")
-      .then(({ data }) => setBoard({ rows: data.leaderboard || [], total: data.totalParticipants || 0, me: data.userRank }))
+      .then(({ data }) => setBoard({ rows: data.leaderboard || [], total: data.totalParticipants || 0, me: data.userRank, levels: data.levels }))
       .catch((err) => setError(errorMessage(err, "Could not load the leaderboard")));
   }, []);
 
@@ -94,7 +98,7 @@ export default function GlobalLeaderboard() {
         <div className={`mb-4 grid gap-4 ${me ? "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" : ""}`}>
           <section aria-label="The first three" className="card px-4 sm:px-8 pt-5 pb-4"><Podium users={rows.slice(0, 3).map((row) => ({ ...row, rating: points(row.rating) }))} /></section>
           {me && (
-            <PlaceCard rank={me.rank} of={board.total} headline={`Rating ${points(me.rating)}`} text={nextGoal(me, rows)}>
+            <PlaceCard rank={me.rank} of={board.total} headline={`Rating ${points(me.rating)}, ${levelOf(me.rating).name}`} text={`${nextGoal(me, rows)} ${toNext(me.rating)}.`}>
               {!query && list.some(isMine) && <button type="button" onClick={findMe} className="btn btn-secondary btn-sm"><ArrowDown size={14} /> Show me in the list</button>}
             </PlaceCard>
           )}
@@ -139,6 +143,7 @@ export default function GlobalLeaderboard() {
           )}
         </div>
       )}
+      {board && <div className="mt-5"><LevelLadder rating={me?.rating} counts={board.levels} /></div>}
     </Page>
   );
 }

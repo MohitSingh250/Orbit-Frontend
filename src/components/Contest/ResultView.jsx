@@ -2,20 +2,36 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ListOrdered } from "lucide-react";
 import OrbitRing from "../ui/OrbitRing";
+import "../Rating/rating.css";
 import MarkedSheet from "./MarkedSheet";
+import MarksSpread from "./MarksSpread";
+import NextSteps from "./NextSteps";
+import RatingResult from "./RatingResult";
 import ResultQuestion from "./ResultQuestion";
-import ScoreLine from "./ScoreLine";
 import Strategy from "./Strategy";
-import { contestColor, minus, percentile, signed } from "../../utils/contest";
+import { contestColor, minus, percentileOf, signed } from "../../utils/contest";
 import { shortTime } from "../../utils/day";
 import { lessMotion } from "../../utils/motion";
 import { MAX_MARKS, estimate, percentileText, rankText } from "../../utils/rank";
 import { KINDS, accuracyText, kindOf } from "../../utils/result";
 
-function ratingOf({ contest, virtual, ratingChange }) {
-  if (virtual || !contest.rated) return null;
-  if (!contest.finalizedAt) return "2 h after the end";
-  return <span className={ratingChange > 0 ? "text-success" : ratingChange < 0 ? "text-danger" : ""}>{signed(ratingChange || 0)}</span>;
+const MIN_SPREAD = 5; // students; with fewer there is no picture to show
+
+/** This paper next to the last contest of the student. */
+function SinceLast({ result, previous }) {
+  const { percentile, score, maxScore, rank } = result;
+  const same = previous.maxScore === maxScore;
+  const steps = [
+    Number.isFinite(percentile) && Number.isFinite(previous.percentile) && ["percentile", Math.round((percentile - previous.percentile) * 10) / 10],
+    same && [Math.abs(score - previous.score) === 1 ? "mark" : "marks", score - previous.score],
+  ].filter(Boolean);
+  if (steps.length === 0) return null;
+  return (
+    <p className="mt-5 pt-4 border-t border-line-soft text-sm text-muted text-pretty">
+      Since <Link to={`/contest/${previous.contestId}/result`} className="font-medium text-ink hover:text-brand-text transition-colors">{previous.title}</Link>:{" "}
+      {steps.map(([unit, change], i) => <span key={unit}>{i > 0 && ", "}<b className={`font-semibold ${change > 0 ? "text-success" : change < 0 ? "text-danger" : "text-ink"}`}>{signed(change)}</b> {unit}</span>)}, rank {previous.rank} then and {rank} now.
+    </p>
+  );
 }
 
 /** What this score would have been worth in the real JEE Main. */
@@ -39,11 +55,11 @@ export default function ResultView({ result }) {
   const count = (kind) => numbered.filter((q) => q.kind === kind).length;
   const shown = numbered.filter((q) => filter === "all" || q.kind === filter);
   const ranked = rank && participants > 0;
-  const rating = ratingOf(result);
+  const spread = result.marks?.length > 1 && participants >= MIN_SPREAD && maxScore > 0;
+  const rated = virtual ? result.performance : result.rating;
   const facts = [
     ranked && [virtual ? "Possible rank" : "Rank", <>{rank} <span className="text-base font-normal text-muted">of {virtual ? participants + 1 : participants}</span></>],
-    ranked && !virtual && ["Percentile", percentile(rank, participants)],
-    rating && ["Rating", rating],
+    Number.isFinite(result.percentile) && ["Percentile", percentileOf(result.percentile, participants)],
     ["Accuracy", accuracyText(result)],
     result.startedAt && result.finishedAt && ["Time used", shortTime(new Date(result.finishedAt) - new Date(result.startedAt))],
   ].filter(Boolean);
@@ -80,7 +96,7 @@ export default function ResultView({ result }) {
             <dl className="mt-4 grid grid-cols-2 sm:flex sm:flex-wrap gap-x-9 gap-y-4">
               {facts.map(([label, value]) => <div key={label}><dt className="text-[13px] text-muted">{label}</dt><dd className="mt-0.5 text-[21px] leading-tight font-semibold">{value}</dd></div>)}
             </dl>
-            {participants > 0 && maxScore > 0 && <div className="mt-5"><ScoreLine score={score} average={result.average} best={result.best} max={maxScore} /></div>}
+            {result.previous && ranked && <SinceLast result={result} previous={result.previous} />}
             <div className="mt-6 flex flex-wrap gap-2">
               <Link to={`/contest/${contest._id}/leaderboard`} className="btn btn-primary max-sm:w-full"><ListOrdered size={16} /> See the ranking</Link>
               {result.wrong > 0 && <Link to="/mistakes" className="btn btn-secondary max-sm:w-full">See why I lost marks</Link>}
@@ -90,12 +106,20 @@ export default function ResultView({ result }) {
         {contest.format === "jee-main" && maxScore > 0 && result.attempted > 0 && <RealExam score={score} maxScore={maxScore} />}
       </section>
 
+      {(rated || spread) && (
+        <div className={`grid grid-cols-1 gap-5 ${rated && spread ? "md:grid-cols-2" : ""}`}>
+          {rated && <RatingResult result={result} />}
+          {spread && <MarksSpread {...{ marks: result.marks, score, rank, percentile: result.percentile, average: result.average, best: result.best, maxScore, virtual }} />}
+        </div>
+      )}
+
       <section className="card p-5 sm:p-6">
         <h2 className="mb-5 text-lg">Your answer sheet</h2>
-        <MarkedSheet subjects={result.subjects} questions={numbered} onOpen={openQuestion} />
+        <MarkedSheet subjects={result.subjects} fields={result.subjectField} questions={numbered} onOpen={openQuestion} />
       </section>
 
       <Strategy result={result} onOpen={openQuestion} />
+      <NextSteps questions={numbered} next={result.next} />
 
       <section className="pt-3">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">

@@ -112,14 +112,14 @@ function Solved({ data }) {
 }
 
 /** The page body shared by the dashboard (own data) and public profiles. `action` is the button beside the share button. */
-export default function ProfileView({ data, streak, action }) {
+export default function ProfileView({ data, streak, action, mine }) {
   const card = "card p-5 min-w-0 overflow-hidden";
   return (
     <Page className="!pt-5 md:!pt-7">
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-[288px_minmax(0,1fr)] lg:grid-rows-[auto_1fr] items-start">
         <Pass data={data} action={action} />
         <div className="min-w-0 grid grid-cols-1 gap-3 md:grid-cols-2 lg:row-span-2">
-          <section aria-label="Contests" className={`${card} md:col-span-2`}><ContestCard data={data} /></section>
+          <section aria-label="Contests" className={`${card} md:col-span-2`}><ContestCard data={data} mine={mine} /></section>
           <section className={card}><Solved data={data} /></section>
           <section className={card}><BadgeCard badges={data.badges} upcoming={data.upcomingBadges} /></section>
           <div className={`${card} md:col-span-2`}><YearCard userId={data._id} currentStreak={streak?.currentStreak} /></div>

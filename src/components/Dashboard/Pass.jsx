@@ -1,5 +1,6 @@
 import { Crown, Share2 } from "lucide-react";
 import { lessMotion } from "../../utils/motion";
+import { levelOf } from "../../utils/rating";
 import { copyText, siteUrl } from "../../utils/share";
 import Avatar from "../Avatar";
 import OrbitRing from "../ui/OrbitRing";
@@ -8,7 +9,7 @@ import Engraving from "./Engraving";
 const LINE = 34;
 /** The two lines at the bottom of a passport, with what Orbit knows. */
 const codeOf = (data) =>
-  [`ORBIT<<${data.username}`, `${data.joinedAt ? new Date(data.joinedAt).getFullYear() : ""}<<${data.totalSolved || 0}SOLVED<<${data.ratingHistory?.length ? data.rating : "NEW"}`]
+  [`ORBIT<<${data.username}`, `${data.joinedAt ? new Date(data.joinedAt).getFullYear() : ""}<<${data.totalSolved || 0}SOLVED<<${data.ratingHistory?.length ? `${data.rating}<${levelOf(data.rating).name}` : "NEW"}`]
     .map((line) => line.toUpperCase().replace(/[^A-Z0-9<]/g, "<").slice(0, LINE).padEnd(LINE, "<"));
 
 /** The student pass: the picture in the middle of an engraving that belongs to this name. It leans towards the mouse. */
@@ -38,7 +39,7 @@ export default function Pass({ data, action, as: Heading = "h1" }) {
       </OrbitRing>
       <div className="relative">
         <Heading className="mt-9 text-[23px] leading-tight break-all">{data.username}{data.isPremium && <Crown size={16} className="inline ml-2 -mt-1 text-brand-text" aria-label="Premium member" />}</Heading>
-        <p className="mt-1 text-sm text-muted">{data.globalRank ? <>Rank <b className="font-semibold text-ink">{data.globalRank.toLocaleString("en-IN")}</b></> : "Not ranked yet"}{data.tier && <> · <b className="font-semibold text-brand-text">{data.tier}</b></>}</p>
+        <p className="mt-1 text-sm text-muted">{data.globalRank ? <>Rank <b className="font-semibold text-ink">{data.globalRank.toLocaleString("en-IN")}</b></> : "Not ranked yet"}{data.ratingHistory?.length > 0 && <> · <b className="font-semibold text-ink">{levelOf(data.rating).name}</b></>}</p>
         {data.about && <p className="mt-3 text-sm text-muted text-pretty whitespace-pre-line break-words">{data.about}</p>}
         <div className="mt-5 mx-auto max-w-[300px] flex justify-center gap-2 [&>:first-child:not(:last-child)]:flex-1">
           {action}

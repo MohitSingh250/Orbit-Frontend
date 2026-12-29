@@ -32,16 +32,12 @@ export const contestFacts = ({ startTime, endTime, questionCount, participantCou
   participantCount > 0 && `${participantCount.toLocaleString("en-IN")} registered`,
 ].filter(Boolean);
 
-/** What a student can do next with a contest that is live or still to come. */
-export const nextStep = ({ me }, live) => {
-  if (me?.submittedAt) return "Your paper is in";
-  if (live) return me ? "Enter the contest" : "Join now";
-  return me ? "See details" : "Register";
-};
-
 export const TYPE_LABEL = {
   mcq_single: "Single correct", mcq_multi: "One or more correct", numeric: "Numerical value", expression: "Expression", manual: "Written answer",
 };
+
+/** Ratings and coins come out this long after the end. */
+export const RATING_AFTER = 2 * 60 * 60 * 1000;
 
 export const minus = (n) => String(n ?? 0).replace("-", "−");
 export const signed = (n) => (n > 0 ? `+${n}` : minus(n));
@@ -51,9 +47,8 @@ export const contestTime = (date) =>
 
 export const clockTime = (date) => new Date(date).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 
-/** Like NTA: the share of students who scored the same or less. */
-export const percentile = (rank, participants) =>
-  rank && participants ? (((participants - Math.min(rank, participants) + 1) / participants) * 100).toFixed(participants > 100 ? 2 : 1) : null;
+/** A percentile in the style of NTA, with two digits only where they mean something. Null when too few students took part. */
+export const percentileOf = (value, participants = 0) => (Number.isFinite(value) ? value.toFixed(participants > 100 ? 2 : 1) : null);
 
 export const calendarUrl = (contest) => {
   const stamp = (date) => new Date(date).toISOString().replace(/[-:]|\.\d{3}/g, "");

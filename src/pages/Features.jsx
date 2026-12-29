@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Activity, ArrowRight, Beaker, BookOpenCheck, CalendarRange, ChartNoAxesColumn, CircleX, FileText, Gift, Lightbulb, Map, Orbit, Rewind, RotateCcw, Shuffle, Timer, Trophy, Users, WalletCards } from "lucide-react";
+import { Activity, ArrowRight, Atom, Beaker, BookOpenCheck, CalendarCheck, CalendarRange, ChartColumn, ChartNoAxesColumn, CircleX, FileText, Gift, Lightbulb, Map, Orbit, Rewind, RotateCcw, Shuffle, Timer, Trophy, Users, WalletCards } from "lucide-react";
 import SetDial from "../components/Practice/SetDial";
 import RankCurve from "../components/RankCurve";
 import Page from "../components/ui/Page";
@@ -10,6 +10,9 @@ import { subjectStyle } from "../utils/subjects";
 const FEATURES = [
   [Beaker, "Experiments", "Sixteen drawings that you can move, from a thrown ball to a pH curve, with the numbers, the graph and the formula beside them.", "/lab", "Try one"],
   [Shuffle, "Same question, new numbers", "Try a number question again with other values. The method stays, the answer changes. Revision uses it too.", "/problems", "Open a question"],
+  [Atom, "Rating levels", "Six levels from Aspirant to Legend. Your profile shows every step your rating took, and what each contest did to it.", "/dashboard", "See my rating"],
+  [ChartColumn, "Your place among all students", "After a contest, see how the marks were spread, your percentile in each subject, and the rank that a few more marks would have brought.", "/contests", "See contests"],
+  [CalendarCheck, "Registered for every contest", "One switch registers you for each JEE Main or JEE Advanced contest from now on. A study group gets its own ranking.", "/contests", "Open contests"],
   [Rewind, "Exam strategy replay", "After a contest, watch your paper minute by minute, see where time and marks went, and get a better order for the next one.", "/contests", "See contests"],
   [Orbit, "Questions with drawings that move", "Many questions show their experiment. After your answer the drawing plays what really happens.", "/problems", "Open a question"],
   [Timer, "Stopwatch and timer", "Both sit over every question. Choose the one you like, or hide it.", "/problems", "Open a question"],

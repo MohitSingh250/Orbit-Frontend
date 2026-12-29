@@ -1,11 +1,11 @@
 import OrbitRing from "../ui/OrbitRing";
-import { minus } from "../../utils/contest";
+import { minus, percentileOf } from "../../utils/contest";
 import { shortTime } from "../../utils/day";
 import { KINDS, accuracyText } from "../../utils/result";
 import { subjectName, subjectStyle } from "../../utils/subjects";
 
 /** The answer sheet after it was marked: a column for each subject, every question as a bubble. A click opens the question. */
-export default function MarkedSheet({ subjects, questions, onOpen }) {
+export default function MarkedSheet({ subjects, fields, questions, onOpen }) {
   const wide = subjects.length > 1;
   return (
     <ul className={`grid grid-cols-1 gap-y-6 ${wide ? "md:grid-cols-3 md:gap-x-7" : ""}`}>
@@ -16,6 +16,7 @@ export default function MarkedSheet({ subjects, questions, onOpen }) {
         const partly = own.filter((q) => q.kind === "partial").length;
         const facts = [`${row.correct} right`, partly > 0 && `${partly} partly right`, row.wrong > 0 && `${row.wrong} wrong`, own.length > row.attempted && `${own.length - row.attempted} skipped`].filter(Boolean).join(", ");
         const pace = [row.attempted > 0 && `${accuracyText(row)} right`, seconds > 0 && shortTime(seconds * 1000)].filter(Boolean).join(", ");
+        const field = fields?.find((f) => f.subject === row.subject);
         return (
           <li key={row.subject} className={wide ? "max-md:pt-6 max-md:border-t border-line-soft max-md:first:border-0 max-md:first:pt-0" : ""}>
             <div className="flex items-center gap-3.5">
@@ -37,6 +38,7 @@ export default function MarkedSheet({ subjects, questions, onOpen }) {
               ))}
             </div>
             <p className="mt-3 text-[13px] text-muted">{facts}</p>
+            {Number.isFinite(row.percentile) && <p className="mt-1 text-[13px] text-muted"><b className="font-semibold text-ink">{percentileOf(row.percentile)} percentile</b>{field && `, average ${minus(field.average)}`}</p>}
           </li>
         );
       })}

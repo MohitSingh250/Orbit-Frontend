@@ -3,9 +3,7 @@ import useFrame from "../../hooks/useFrame";
 import useWidth from "../../hooks/useWidth";
 import { shortDate } from "../../utils/format";
 
-const HEIGHT = 128;
 const PAD = { left: 6, right: 14, top: 20, bottom: 14 };
-const SCHOLAR = 1600; // From this rating on, the best quarter of all players are Scholars
 const STEPS = 16;
 const KEYS = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 };
 
@@ -34,8 +32,11 @@ function curve(points) {
 }
 const line = (way) => `M${way.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join("L")}`;
 
-/** The rating as the flight of a planet, one stop for each contest, oldest first. It flies to the contest that is pointed at. */
-export default function FlightPath({ history, chosen, onChoose }) {
+/**
+ * One value of every contest as the flight of a planet, oldest first. It flies to the contest that is pointed at.
+ * `chart` has the values, how low and high the picture goes, and lines with a name: see utils/rating.js.
+ */
+export default function FlightPath({ history, chart, name = "Contest rating", height: HEIGHT = 128, chosen, onChoose }) {
   const frame = useRef(null);
   const planet = useRef(null);
   const flown = useRef(null);
@@ -43,18 +44,15 @@ export default function FlightPath({ history, chosen, onChoose }) {
   const width = useWidth(frame);
   const [touched, setTouched] = useState(false);
 
-  const { points, way, stops, scholar } = useMemo(() => {
-    const ratings = history.map((h) => h.rating);
-    const low = Math.min(...ratings) - 25;
-    const best = Math.max(...ratings);
-    const high = best < SCHOLAR && best > SCHOLAR - 250 ? SCHOLAR + 20 : best + 25;
+  const { points, way, stops, lines } = useMemo(() => {
+    const { values, low, high } = chart;
     const xOf = (i) => PAD.left + (history.length > 1 ? i / (history.length - 1) : 1) * Math.max(1, width - PAD.left - PAD.right);
-    const yOf = (rating) => PAD.top + (1 - (rating - low) / (high - low)) * (HEIGHT - PAD.top - PAD.bottom);
-    const list = history.map((h, i) => ({ x: xOf(i), y: yOf(h.rating) }));
+    const yOf = (value) => PAD.top + (1 - (value - low) / (high - low)) * (HEIGHT - PAD.top - PAD.bottom);
+    const list = values.map((value, i) => ({ x: xOf(i), y: yOf(value) }));
     // A single contest still gets a way to fly.
     const curved = curve(list.length > 1 ? list : [{ x: PAD.left, y: list[0].y }, list[0]]);
-    return { points: list, ...curved, stops: list.length > 1 ? curved.stops : [curved.stops[1]], scholar: SCHOLAR > low && SCHOLAR < high ? yOf(SCHOLAR) : null };
-  }, [history, width]);
+    return { points: list, ...curved, stops: list.length > 1 ? curved.stops : [curved.stops[1]], lines: chart.lines.map((l) => ({ ...l, y: yOf(l.value) })) };
+  }, [history, chart, width, HEIGHT]);
 
   const index = chosen ?? history.length - 1;
   useFrame(frame, ({ passed, still }) => {
@@ -87,12 +85,12 @@ export default function FlightPath({ history, chosen, onChoose }) {
     return choose(Math.min(history.length - 1, Math.max(0, next)));
   };
   const at = history[index];
-  const labelRight = Math.abs(points[0].y - scholar) < Math.abs(points.at(-1).y - scholar); // Where the curve is further away
+  const labelRight = (y) => Math.abs(points[0].y - y) < Math.abs(points.at(-1).y - y); // Where the curve is further away
 
   return (
     <div
-      ref={frame} role="slider" tabIndex={0} aria-label="Contest rating over time" aria-valuemin={1} aria-valuemax={history.length} aria-valuenow={index + 1}
-      aria-valuetext={`${at.title}, ${shortDate(at.date)}: rating ${at.rating}`} onKeyDown={onKeyDown} onBlur={() => onChoose(null)} className="rounded-lg"
+      ref={frame} role="slider" tabIndex={0} aria-label={`${name} over time`} aria-valuemin={1} aria-valuemax={history.length} aria-valuenow={index + 1}
+      aria-valuetext={`${at.title}, ${shortDate(at.date)}: ${name.toLowerCase()} ${chart.values[index]}`} onKeyDown={onKeyDown} onBlur={() => onChoose(null)} className="rounded-lg"
     >
       <svg
         width="100%" height={HEIGHT} fill="none" aria-hidden="true" className="block overflow-visible select-none touch-pan-y cursor-crosshair"
@@ -101,12 +99,12 @@ export default function FlightPath({ history, chosen, onChoose }) {
         <rect width="100%" height={HEIGHT} fill="transparent" />
         {width > 0 && (
           <>
-            {scholar !== null && (
-              <g>
-                <line x1="0" x2={width} y1={scholar} y2={scholar} stroke="var(--gold)" strokeDasharray="3 5" opacity="0.7" />
-                <text x={labelRight ? width : 0} textAnchor={labelRight ? "end" : "start"} y={scholar - 6} fontSize="11" fontWeight="600" fill="var(--text-secondary)">Scholar 1,600</text>
+            {lines.map(({ y, label, color, value }) => (
+              <g key={value}>
+                <line x1="0" x2={width} y1={y} y2={y} stroke={color} strokeDasharray="3 5" opacity="0.6" />
+                <text x={labelRight(y) ? width : 0} textAnchor={labelRight(y) ? "end" : "start"} y={y - 6} fontSize="11" fontWeight="600" fill="var(--text-secondary)" stroke="var(--bg-secondary)" strokeWidth="3" paintOrder="stroke">{label}</text>
               </g>
-            )}
+            ))}
             <path d={`${line(way)}L${way.at(-1).x} ${HEIGHT}L${way[0].x} ${HEIGHT}Z`} fill="var(--brand-orange)" opacity="0.07" />
             <path d={line(way)} stroke="var(--text-tertiary)" strokeWidth="1.5" strokeDasharray="1 5" strokeLinecap="round" opacity="0.8" />
             <path ref={flown} d={line(way)} pathLength="1" stroke="var(--brand-orange)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />

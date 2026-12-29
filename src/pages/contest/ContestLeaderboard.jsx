@@ -7,14 +7,18 @@ import EmptyState from "../../components/EmptyState";
 import Podium from "../../components/Contest/Podium";
 import PlaceCard from "../../components/Contest/PlaceCard";
 import RankMark from "../../components/Contest/RankMark";
+import Change from "../../components/Rating/Change";
+import LevelMark from "../../components/Rating/LevelMark";
 import Page from "../../components/ui/Page";
 import Pager from "../../components/ui/Pager";
 import SearchBox from "../../components/ui/SearchBox";
 import { PageSkeleton } from "../../components/ui/Skeleton";
+import Tabs from "../../components/ui/Tabs";
 import { AuthContext } from "../../context/AuthContext";
-import { contestTime, minus, signed } from "../../utils/contest";
+import { contestTime, minus, percentileOf } from "../../utils/contest";
 import { errorMessage } from "../../utils/errors";
 import { plural } from "../../utils/format";
+import { points } from "../../utils/rating";
 import { subjectStyle } from "../../utils/subjects";
 
 const SUBJECTS = ["Physics", "Chemistry", "Maths"];
@@ -28,16 +32,16 @@ const clock = (ms) => {
 
 const subjectMarks = (row, name) => (row.subjects[name] === undefined ? "–" : minus(row.subjects[name]));
 
-function Row({ row, mine, subjects, finalized }) {
+function Row({ row, mine, subjects, finalized, inGroup }) {
   const { user } = row;
   return (
     <tr className={mine ? "bg-brand/10 hover:!bg-brand/15" : ""}>
-      <td className="w-[60px]"><RankMark rank={row.rank} /></td>
+      <td className="w-[60px]"><RankMark rank={inGroup ? row.place : row.rank} /></td>
       <td className="max-w-0 w-full lg:max-w-none lg:w-auto">
         <Link to={`/profile/${user._id}`} className="flex items-center gap-3 min-w-0 hover:text-brand-text transition-colors">
           <Avatar src={user.avatar} alt="" className="w-9 h-9 rounded-full object-cover shrink-0" />
           <span className="min-w-0">
-            <span className="block font-semibold truncate lg:max-w-[240px]">{user.username}{mine && <span className="font-medium text-brand-text"> (you)</span>}</span>
+            <span className="flex items-center gap-1.5 font-semibold lg:max-w-[240px]"><span className="truncate">{user.username}{mine && <span className="font-medium text-brand-text"> (you)</span>}</span><LevelMark rating={user.rating} title /></span>
             {user.location && <span className="hidden lg:block text-[13px] text-faint truncate max-w-[200px]">{user.location}</span>}
             <span className="lg:hidden flex gap-2.5 text-[13px] text-muted tabular-nums">
               {subjects.map((name) => {
@@ -48,22 +52,24 @@ function Row({ row, mine, subjects, finalized }) {
           </span>
         </Link>
       </td>
+      {inGroup && <td className="text-right text-muted">{row.rank}</td>}
       <td className="text-right font-semibold">{minus(row.score)}</td>
       {subjects.map((name) => <td key={name} className="hidden lg:table-cell text-right text-muted">{subjectMarks(row, name)}</td>)}
       <td className="hidden lg:table-cell text-right text-muted !normal-nums">{row.accuracy === null ? "–" : `${row.accuracy}%`}</td>
       <td className="hidden lg:table-cell text-right text-muted !normal-nums">{clock(row.timeTakenMs)}</td>
-      {finalized && <td className={`text-right font-semibold ${row.ratingChange > 0 ? "text-success" : row.ratingChange < 0 ? "text-danger" : ""}`}>{signed(row.ratingChange || 0)}</td>}
+      {finalized && <td className="text-right font-semibold !normal-nums whitespace-nowrap">{row.ratingAfter !== null && <span className="max-sm:hidden mr-2 font-normal text-muted">{points(row.ratingAfter)}</span>}<Change value={row.ratingChange || 0} /></td>}
     </tr>
   );
 }
 
 /** The reader's own place, and who is next to beat. */
-function MyPlace({ me, rows, participants, contestId }) {
+function MyPlace({ me, rows, participants, contestId, inGroup }) {
   const ahead = rows.filter((row) => row.score > me.score).at(-1);
+  const share = !inGroup && percentileOf(me.percentile, participants);
   return (
     <PlaceCard
-      rank={me.rank} of={participants}
-      headline={<>{minus(me.score)} marks{me.ratingChange !== null && <>, rating <span className={me.ratingChange > 0 ? "text-success" : me.ratingChange < 0 ? "text-danger" : ""}>{signed(me.ratingChange)}</span></>}</>}
+      rank={inGroup ? me.place : me.rank} of={participants}
+      headline={<>{minus(me.score)} marks{share && `, ${share} percentile`}{me.ratingChange !== null && <>, rating <Change value={me.ratingChange} /></>}</>}
       text={ahead ? `${plural(ahead.score - me.score + 1, "more mark")} would have put you past ${ahead.user.username}.` : "Nobody has more marks."}
     >
       <Link to={`/contest/${contestId}/result`} className="btn btn-secondary btn-sm">See my result</Link>
@@ -79,6 +85,7 @@ export default function ContestLeaderboard() {
   const [page, setPage] = useState(1);
   const [text, setText] = useState("");
   const [query, setQuery] = useState("");
+  const [group, setGroup] = useState(""); // only the members of a study group
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -90,10 +97,10 @@ export default function ContestLeaderboard() {
 
   const load = useCallback(
     (isCurrent = () => true) =>
-      api.get(`/leaderboards/${contestId}`, { params: { page, q: query || undefined } })
+      api.get(`/leaderboards/${contestId}`, { params: { page, q: query || undefined, group: group || undefined } })
         .then(({ data }) => isCurrent() && (setBoard(data), setError(null)))
         .catch((err) => isCurrent() && setError(errorMessage(err, "Could not load the ranking"))),
-    [contestId, page, query]
+    [contestId, page, query, group]
   );
   useEffect(() => {
     let current = true;
@@ -118,12 +125,12 @@ export default function ContestLeaderboard() {
   const subjects = SUBJECTS.filter((s) => leaderboard.some((r) => r.subjects[s] !== undefined));
   const pages = Math.ceil(board.total / 50);
   const mineShown = leaderboard.some((r) => r.user._id === user?._id);
-  const podium = page === 1 && !query && leaderboard.length >= 3 && leaderboard.slice(0, 3).map((row) => ({ userId: row.user._id, avatar: row.user.avatar, name: row.user.username, rank: row.rank, rating: plural(row.score, "mark") }));
+  const podium = page === 1 && !query && leaderboard.length >= 3 && leaderboard.slice(0, 3).map((row) => ({ userId: row.user._id, avatar: row.user.avatar, name: row.user.username, rank: group ? row.place : row.rank, rating: plural(row.score, "mark") }));
 
   return (
     <Page
       back={[contest.title, `/contest/${contestId}`]} title="Ranking"
-      description={!board.published ? `${participants} registered` : `${participants} took part. ${finalized ? "These results are final." : "Ranks can still change until ratings come out, two hours after the end."}`}
+      description={!board.published ? `${participants} registered` : `${participants} ${group ? "of this group " : ""}took part. ${finalized ? "These results are final." : "Ranks can still change until ratings come out, two hours after the end."}`}
       actions={board.published && <SearchBox value={text} onChange={setText} label="Find a student" className="w-[calc(100vw-32px)] sm:w-64" />}
     >
       {!board.published ? (
@@ -132,10 +139,16 @@ export default function ContestLeaderboard() {
         </div>
       ) : (
         <>
+          {board.groups?.length > 0 && (
+            <Tabs
+              tabs={[["", "Everybody"], ...board.groups.map((g) => [g._id, g.name])]} active={group} label="Who to show" className="tab-pills mb-4 w-fit max-w-full"
+              onChange={(id) => { setGroup(id); setPage(1); }}
+            />
+          )}
           {podium && (
-            <div className={`mb-4 grid gap-4 ${me ? "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" : ""}`}>
+            <div className={`mb-4 grid grid-cols-1 gap-4 ${me ? "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" : ""}`}>
               <section aria-label="The first three" className="card px-4 sm:px-8 pt-5 pb-4"><Podium users={podium} /></section>
-              {me && <MyPlace me={me} rows={leaderboard} participants={participants} contestId={contestId} />}
+              {me && <MyPlace me={me} rows={leaderboard} participants={participants} contestId={contestId} inGroup={Boolean(group)} />}
             </div>
           )}
           <div className="card overflow-hidden">
@@ -144,6 +157,7 @@ export default function ContestLeaderboard() {
                 <tr>
                   <th>Rank</th>
                   <th>Name</th>
+                  {group && <th className="text-right">Overall</th>}
                   <th className="text-right">Score</th>
                   {subjects.map((s) => {
                     const { Icon, color } = subjectStyle(s);
@@ -155,8 +169,8 @@ export default function ContestLeaderboard() {
                 </tr>
               </thead>
               <tbody>
-                {me && !mineShown && !query && <Row row={me} mine subjects={subjects} finalized={finalized} />}
-                {leaderboard.map((row) => <Row key={row.user._id} row={row} mine={row.user._id === user?._id} subjects={subjects} finalized={finalized} />)}
+                {me && !mineShown && !query && <Row row={me} mine subjects={subjects} finalized={finalized} inGroup={Boolean(group)} />}
+                {leaderboard.map((row) => <Row key={row.user._id} row={row} mine={row.user._id === user?._id} subjects={subjects} finalized={finalized} inGroup={Boolean(group)} />)}
               </tbody>
             </table>
             {leaderboard.length === 0 && <EmptyState compact title={query ? "Nobody with that name took part" : "Nobody took part in this contest"} />}

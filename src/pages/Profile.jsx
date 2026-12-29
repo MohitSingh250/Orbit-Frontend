@@ -36,7 +36,7 @@ export default function Profile() {
 
   return (
     <ProfileView
-      data={data}
+      data={data} mine={user?._id === data._id}
       action={user?._id === data._id && <Link to="/dashboard" className="btn btn-secondary btn-sm">Go to dashboard</Link>}
     />
   );

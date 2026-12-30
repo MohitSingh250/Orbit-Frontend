@@ -1,6 +1,6 @@
-import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
-import { Beaker, BookOpenCheck, ChevronDown, CircleX, Crown, Globe, GraduationCap, ListChecks, Lock, Map, PanelLeftClose, PanelLeftOpen, Plus, RotateCcw, SquareLibrary, Star, Users, WalletCards, X } from "lucide-react";
+import { Beaker, BookOpenCheck, ChevronDown, ChevronLeft, CircleX, Crown, Globe, GraduationCap, ListChecks, ListMusic, Lock, Map, NotebookPen, Plus, RotateCcw, SquareLibrary, Star, Users, WalletCards, X } from "lucide-react";
 import api from "../../api";
 import { AuthContext } from "../../context/AuthContext";
 import { CollectionContext } from "../../context/CollectionContext";
@@ -20,16 +20,17 @@ const PAGES = [
 const MORE = [
   ["/cards", "Formula cards", WalletCards, "hop"],
   ["/mistakes", "Mistake log", CircleX, "shake"],
+  ["/notebook", "Notebook", NotebookPen, "tilt"],
   ["/groups", "Study groups", Users, "hop"],
 ];
-const KEY = "orbit-side";
-/** The panel is wide where students choose what to practise. On all other pages it starts with the signs only. */
-const isWidePlace = (pathname) => !/^\/lab\/./.test(pathname) && [...PAGES, ...MORE, ["/list"]].some(([to]) => pathname === to || pathname.startsWith(`${to}/`));
+// These names are too wide for the small panel.
+const SHORT = { "/practice": "Practice", "/cards": "Formulas", "/groups": "Groups" };
+const SIZE = "orbit-panel";
 const LINE = { size: 20, strokeWidth: 1.8, "aria-hidden": true };
 
 /** A part that stays open or folded until the student changes it. */
 const useFold = (name, start) => {
-  const key = `${KEY}-${name}`;
+  const key = `orbit-side-${name}`;
   const [open, setOpen] = useState(() => (localStorage.getItem(key) ?? String(start)) === "true");
   const toggle = () => {
     localStorage.setItem(key, String(!open));
@@ -40,11 +41,11 @@ const useFold = (name, start) => {
 
 const Due = ({ count }) => count > 0 && <span title={`${count} due now`} className="side-count">{count > 99 ? "99+" : count}</span>;
 
-/** One entry: a sign, the name, and how much is waiting. In the narrow panel only the sign is left. */
-function Entry({ to, label, icon, move, active, count, note, onClick }) {
+/** One entry: a sign, the name, and how much is waiting. In the small panel the name stands below the sign. */
+function Entry({ to, label, title, icon, move, active, count, note, onClick, className = "" }) {
   return (
-    <Link to={to} onClick={onClick} aria-current={active ? "page" : undefined} data-move={move} className="side-link">
-      <span className="side-sign">{icon}{count > 0 && <span className="side-dot" />}</span>
+    <Link to={to} onClick={onClick} title={title} aria-current={active ? "page" : undefined} data-move={move} className={`side-link ${className}`}>
+      <span className="side-sign">{icon}</span>
       <span className="side-name">{label}</span>
       <Due count={count} />
       {note}
@@ -52,11 +53,23 @@ function Entry({ to, label, icon, move, active, count, note, onClick }) {
   );
 }
 
-const PremiumLink = ({ onClick }) => (
-  <Entry to="/premium" label={<span className="text-[var(--gold-text)]">Premium</span>} icon={<Crown {...LINE} className="text-[var(--gold)]" />} move="tilt" onClick={onClick} />
-);
+const PremiumLink = ({ active, onClick }) => <Entry to="/premium" label="Premium" icon={<Crown {...LINE} />} move="tilt" active={active} onClick={onClick} className="side-gold" />;
 
-function SideContent({ narrow, due, onNavigate }) {
+/** The line at the edge of the panel. Pointing at it brings an arrow, and a click makes the panel small or big again. */
+function Edge({ small, onClick }) {
+  const line = useRef(null);
+  const follow = (e) => {
+    const { top, height } = line.current.getBoundingClientRect();
+    line.current.style.setProperty("--y", `${Math.max(26, Math.min(height - 26, e.clientY - top))}px`);
+  };
+  return (
+    <button ref={line} type="button" onClick={onClick} onPointerEnter={follow} onPointerMove={follow} aria-label={small ? "Make the side panel bigger" : "Make the side panel smaller"} className="side-edge">
+      <span className="side-arrow"><ChevronLeft size={16} strokeWidth={2.4} aria-hidden="true" /></span>
+    </button>
+  );
+}
+
+function SideContent({ small, due, onNavigate }) {
   const { pathname } = useLocation();
   const { listId } = useParams();
   const { user } = useContext(AuthContext);
@@ -69,22 +82,31 @@ function SideContent({ narrow, due, onNavigate }) {
 
   const isOpen = ([to]) => pathname === to || pathname.startsWith(`${to}/`);
   const openList = pathname.startsWith("/list") ? listId || "favorites" : null;
-  const folded = more ? [] : MORE.filter((page) => !isOpen(page));
+  const extra = user ? MORE : MORE.filter(([to]) => to !== "/notebook"); // Without an account there are no notes
+  const folded = more ? [] : extra.filter((page) => !isOpen(page));
   const waiting = folded.reduce((sum, [to]) => sum + (due[to] || 0), 0);
   const myLists = [{ _id: "favorites", name: "Favorites", isPrivate: true }, ...collections].filter((list) => lists || list._id === openList);
 
-  // The planet on the edge of the panel flies to the page that is open.
-  useLayoutEffect(() => {
+  // The planet on the edge of the panel flies to the page that is open. While the panel changes its size, it stays beside the entry.
+  const placePlanet = useCallback((resizing) => {
     const link = box.current.querySelector("[aria-current]");
     const { style, dataset } = planet.current;
     if (!link) {
       delete dataset.on;
       return;
     }
-    style.transition = dataset.on ? "" : "opacity 0.2s";
-    style.translate = `0 ${link.offsetTop + link.offsetHeight / 2}px`;
-    dataset.on = "true";
-  });
+    const y = String(link.offsetTop + link.offsetHeight / 2);
+    if (dataset.on === y) return;
+    style.transition = dataset.on && resizing !== true ? "" : "opacity 0.2s";
+    style.translate = `0 ${y}px`;
+    dataset.on = y;
+  }, []);
+  useLayoutEffect(placePlanet);
+  useLayoutEffect(() => {
+    const watch = new ResizeObserver(() => placePlanet(true));
+    watch.observe(box.current);
+    return () => watch.disconnect();
+  }, [placePlanet]);
 
   // A quiet light follows the pointer from entry to entry. It is not there while the next page is loading.
   const follow = (e) => {
@@ -100,7 +122,8 @@ function SideContent({ narrow, due, onNavigate }) {
 
   const entry = (page) => {
     const [to, label, Icon, move] = page;
-    return <Entry key={to} to={to} label={label} icon={<Icon {...LINE} />} move={move} active={isOpen(page)} count={due[to]} onClick={onNavigate} />;
+    const short = small && SHORT[to];
+    return <Entry key={to} to={to} label={short || label} title={short ? label : undefined} icon={<Icon {...LINE} />} move={move} active={isOpen(page)} count={due[to]} onClick={onNavigate} />;
   };
 
   return (
@@ -109,15 +132,15 @@ function SideContent({ narrow, due, onNavigate }) {
       <span ref={planet} aria-hidden="true" className="side-planet" />
       <nav aria-label="Practice">
         {PAGES.map(entry)}
-        {MORE.filter((page) => !folded.includes(page)).map(entry)}
-        <button type="button" onClick={toggleMore} aria-expanded={more} className="side-link side-quiet">
-          <span className="side-sign"><ChevronDown {...LINE} className="side-fold" />{waiting > 0 && <span className="side-dot" />}</span>
+        {extra.filter((page) => !folded.includes(page)).map(entry)}
+        <button type="button" onClick={toggleMore} aria-expanded={more} className="side-link side-more">
+          <span className="side-sign"><ChevronDown {...LINE} className="side-fold" /></span>
           <span className="side-name">{more ? "Less" : "More"}</span>
           <Due count={waiting} />
         </button>
       </nav>
 
-      {user && (
+      {user && !small && (
         <section aria-label="My lists" className="side-lists">
           <div className="side-head">
             <h2 className="side-heading">
@@ -129,7 +152,7 @@ function SideContent({ narrow, due, onNavigate }) {
                 openCreateModal();
                 onNavigate();
               }}
-              aria-label="New list" title={narrow ? undefined : "New list"} className="side-add"
+              aria-label="New list" title="New list" className="side-add"
             >
               <Plus size={18} />
             </button>
@@ -155,11 +178,8 @@ export default function ProblemListSidebar({ isOpen, onClose }) {
   const { premium } = usePremium();
   const { pathname } = useLocation();
   const [due, setDue] = useState({});
-  const [sizes, setSizes] = useState({});
-  const tip = useRef(null);
-  const wide = isWidePlace(pathname);
-  const place = wide ? KEY : `${KEY}-other`;
-  const narrow = (sizes[place] || localStorage.getItem(place) || (wide ? "wide" : "narrow")) === "narrow";
+  // Big on every page, until the student makes it small.
+  const [small, setSmall] = useState(() => localStorage.getItem(SIZE) === "small");
   const userId = user?._id;
 
   useEffect(() => {
@@ -169,41 +189,27 @@ export default function ProblemListSidebar({ isOpen, onClose }) {
     count("/cards", "/cards", (data) => data.due);
   }, [userId]);
 
-  // Beside a sign without its name, the name appears for whoever points at it or reaches it with the keyboard.
-  const hideName = () => delete tip.current?.dataset.on;
-  const showName = (e) => {
-    const sign = narrow && e.pointerType !== "touch" && e.target.closest?.(".side-link, .side-add");
-    if (!sign || (e.type === "focus" && !e.target.matches(":focus-visible"))) {
-      hideName();
-      return;
-    }
-    const { top, height } = sign.getBoundingClientRect();
-    const { style, dataset } = tip.current;
-    tip.current.textContent = [sign.querySelector(".side-name")?.textContent || sign.ariaLabel, sign.querySelector(".side-count")?.title].filter(Boolean).join(", ");
-    style.top = `${top + height / 2 - tip.current.parentElement.getBoundingClientRect().top}px`;
-    dataset.on = "true";
-  };
+  // The pages choose their columns by it, see `desk` in index.css.
+  useLayoutEffect(() => {
+    const { dataset } = document.documentElement;
+    dataset.panel = small ? "small" : "big";
+    return () => delete dataset.panel;
+  }, [small]);
 
   const resize = () => {
-    const size = narrow ? "wide" : "narrow";
-    localStorage.setItem(place, size);
-    setSizes({ ...sizes, [place]: size });
-    hideName();
+    localStorage.setItem(SIZE, small ? "big" : "small");
+    setSmall(!small);
   };
-  const Panel = narrow ? PanelLeftOpen : PanelLeftClose;
 
   return (
     <>
-      <aside data-narrow={narrow || undefined} onPointerOver={showName} onPointerLeave={hideName} onFocus={showName} onBlur={hideName} className="side hidden lg:flex">
-        <div onScroll={hideName} className="side-scroll"><SideContent narrow={narrow} due={due} onNavigate={onClose} /></div>
+      <aside data-small={small || undefined} className="side hidden lg:flex">
+        <div className="side-scroll"><SideContent small={small} due={due} onNavigate={onClose} /></div>
         <div className="side-foot">
-          {!premium && <PremiumLink />}
-          <button type="button" onClick={resize} aria-expanded={!narrow} className="side-link side-quiet">
-            <span className="side-sign"><Panel {...LINE} /></span>
-            <span className="side-name">{narrow ? "Show names" : "Make smaller"}</span>
-          </button>
+          {small && user && <Entry to="/list/favorites" label="My lists" icon={<ListMusic {...LINE} />} move="hop" active={pathname.startsWith("/list/")} />}
+          {!premium && <PremiumLink active={pathname === "/premium"} />}
         </div>
-        <span ref={tip} aria-hidden="true" className="side-tip" />
+        <Edge small={small} onClick={resize} />
       </aside>
 
       {isOpen && (

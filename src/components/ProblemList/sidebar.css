@@ -1,56 +1,83 @@
-/* The panel on the left of the pages: plain signs in the colour of the text. Only Premium and the planet have a colour. */
-.side { flex-direction: column; flex-shrink: 0; align-self: flex-start; position: sticky; top: var(--header-h); z-index: 30; width: 240px; height: calc(100dvh - var(--header-h)); border-right: 1px solid var(--border-primary); transition: width 0.28s var(--ease); }
+/* The panel on the left of the pages: plain signs in the colour of the text. Only Premium, the planet and the arrow have a colour. */
+.side { flex-direction: column; flex-shrink: 0; align-self: flex-start; position: sticky; top: var(--header-h); z-index: 30; width: 240px; height: calc(100dvh - var(--header-h)); border-right: 1px solid var(--border-primary); transition: width 0.3s var(--ease); }
 /* Reaches over the edge of the panel, so that the planet can fly on it. */
 .side-scroll { flex: 1; min-height: 0; margin-right: -5px; padding: 14px 17px 12px 12px; overflow: hidden auto; scrollbar-width: none; mask-image: linear-gradient(to top, transparent, #000 18px); }
 .side-content { position: relative; }
-.side-link { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 42px; padding: 0 12px; border-radius: 10px; font-size: 15px; font-weight: 500; text-align: left; color: var(--text-primary); }
-.side-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.side-sign { position: relative; display: grid; place-items: center; flex-shrink: 0; width: 24px; height: 24px; }
+
+/* Sign, name and number have fixed places in an entry, so that they glide to the new ones when the panel changes its size. */
+.side-link { position: relative; display: block; width: 100%; height: 42px; border-radius: 10px; font-size: 15px; font-weight: 500; line-height: 1.4; text-align: left; color: var(--text-primary); }
+.side-sign { position: absolute; top: 50%; left: 24px; translate: -50% -50%; display: grid; place-items: center; width: 24px; height: 24px; }
+.side-name { position: absolute; top: 50%; left: 50px; translate: 0 -50%; max-width: calc(100% - 62px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-link:has(.side-count, .side-note) .side-name { max-width: calc(100% - 92px); }
 .side-link[aria-current] { background-color: var(--bg-tertiary); font-weight: 600; }
 .side-link[aria-current] .side-sign > svg { fill: color-mix(in srgb, currentColor 16%, transparent); }
-.side-quiet { color: var(--text-tertiary); }
-.side-quiet:hover { color: var(--text-primary); }
+.side-more { color: var(--text-tertiary); }
+.side-more:hover { color: var(--text-primary); }
+.side-gold { color: var(--gold-text); }
+.side-gold svg { color: var(--gold); }
 .side-foot .side-link:hover { background-color: var(--bg-tertiary); }
 .side-fold { transition: rotate 0.22s var(--ease); }
 [aria-expanded="true"] .side-fold { rotate: 180deg; }
-.side-count { min-width: 24px; padding: 2px 7px; border-radius: 99px; background-color: var(--bg-hover); font-size: 12px; font-weight: 600; line-height: 1.4; text-align: center; font-variant-numeric: tabular-nums; color: var(--text-primary); }
-.side-note { flex-shrink: 0; color: var(--text-tertiary); }
-.side-dot { display: none; }
+.side-count { position: absolute; top: 50%; right: 12px; translate: 0 -50%; display: grid; place-items: center; min-width: 24px; height: 21px; padding: 0 7px; border-radius: 99px; background-color: var(--bg-hover); font-size: 12px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; color: var(--text-primary); animation: side-show-big 0.25s ease 0.1s backwards; }
+.side-note { position: absolute; top: 50%; right: 12px; translate: 0 -50%; color: var(--text-tertiary); }
 
 .side-glide { position: absolute; inset: 0 0 auto; border-radius: 10px; background-color: var(--bg-tertiary); opacity: 0; transition: translate 0.22s var(--ease), height 0.22s var(--ease), opacity 0.15s; }
 .side-glide[data-on] { opacity: 1; }
 .side-planet { display: none; }
-.side .side-planet { display: block; position: absolute; top: -4px; right: -17px; width: 9px; height: 9px; border-radius: 50%; background-color: var(--brand-orange); box-shadow: 0 0 0 3px var(--bg-primary); opacity: 0; transition: translate 0.5s var(--ease), opacity 0.2s; }
+.side .side-planet, .side-foot .side-link[aria-current]::after { display: block; position: absolute; top: -4px; right: -17px; width: 9px; height: 9px; border-radius: 50%; background-color: var(--brand-orange); box-shadow: 0 0 0 3px var(--bg-primary); }
+.side .side-planet { opacity: 0; transition: translate 0.5s var(--ease), opacity 0.2s; }
 .side .side-planet[data-on] { opacity: 1; }
+.side-foot .side-link[aria-current]::after { content: ""; top: calc(50% - 4.5px); }
 
-.side-lists { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-primary); }
+.side-lists { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-primary); animation: side-show-big 0.25s ease 0.1s backwards; }
 .side-head { display: flex; align-items: center; justify-content: space-between; min-height: 38px; padding: 0 6px 0 12px; }
 .side-heading { font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--text-tertiary); }
-.side-heading button { display: flex; align-items: center; gap: 6px; min-height: 32px; transition: color 0.15s; }
+.side-heading button { display: flex; align-items: center; gap: 6px; min-height: 32px; white-space: nowrap; transition: color 0.15s; }
 .side-heading button:hover { color: var(--text-primary); }
 .side-add { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; color: var(--text-primary); transition: background-color 0.15s; }
 .side-add:hover { background-color: var(--bg-tertiary); }
-.side-letter { display: grid; place-items: center; width: 26px; height: 26px; margin: -1px; border: 1px solid var(--border-primary); border-radius: 7px; background-color: var(--bg-secondary); font-size: 12.5px; font-weight: 600; line-height: 1; color: var(--text-secondary); }
+.side-letter { display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--border-primary); border-radius: 7px; background-color: var(--bg-secondary); font-size: 12.5px; font-weight: 600; line-height: 1; color: var(--text-secondary); }
 .side-link[aria-current] .side-letter { background-color: var(--text-primary); border-color: transparent; color: var(--bg-primary); }
-.side-foot { padding: 8px 12px; }
+.side-foot { padding: 8px 12px 10px; }
 
-/* Only the signs. A dot stands for what is due. */
-.side[data-narrow] { width: 73px; }
-[data-narrow] .side-name, [data-narrow] .side-count, [data-narrow] .side-note, [data-narrow] .side-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-[data-narrow] .side-head { padding: 0 0 0 9px; }
-[data-narrow] .side-dot { display: block; position: absolute; top: -2px; right: -3px; width: 9px; height: 9px; border: 2px solid var(--bg-primary); border-radius: 50%; background-color: var(--text-primary); }
-/* The name beside the sign that is pointed at. */
-.side-tip { position: absolute; left: calc(100% + 8px); translate: -4px -50%; padding: 6px 11px; border: 1px solid var(--border-primary); border-radius: 9px; background-color: var(--bg-secondary); box-shadow: var(--shadow-md); font-size: 13.5px; font-weight: 550; line-height: 1.35; white-space: nowrap; color: var(--text-primary); opacity: 0; pointer-events: none; transition: opacity 0.12s, translate 0.18s var(--ease); }
-.side-tip[data-on] { opacity: 1; translate: 0 -50%; }
+/* Small: every name stands below its sign. */
+.side[data-small] { width: 96px; }
+[data-small] .side-scroll { padding: 10px 13px 12px 8px; }
+[data-small] .side-link { height: 62px; margin-bottom: 2px; border-radius: 12px; font-size: 12px; line-height: 1.2; }
+[data-small] .side-sign { top: 23px; left: 50%; scale: 1.1; }
+[data-small] .side-name, [data-small] .side-link:has(.side-count) .side-name { top: 46px; left: 50%; translate: -50% -50%; max-width: none; }
+[data-small] .side-more { height: 40px; }
+[data-small] .side-more .side-sign { top: 50%; }
+[data-small] .side-more .side-name { top: 50%; opacity: 0; }
+[data-small] .side-count { top: 14px; right: auto; left: calc(50% + 5px); min-width: 17px; height: 17px; padding: 0 4px; background-color: var(--text-primary); box-shadow: 0 0 0 2px var(--bg-primary); font-size: 10.5px; font-weight: 700; color: var(--bg-primary); animation-name: side-show-small; }
+[data-small] .side-glide { border-radius: 12px; }
+[data-small] .side-planet, [data-small] .side-foot .side-link[aria-current]::after { right: -13px; }
+[data-small] .side-foot { padding: 0; margin: 0 8px; padding: 8px 0 6px; border-top: 1px solid var(--border-primary); }
+
+/* The arrow on the line. */
+.side-edge { position: absolute; top: 0; bottom: 0; right: -10px; z-index: 5; width: 20px; cursor: pointer; }
+.side-edge::before { content: ""; position: absolute; top: 0; bottom: 0; left: 9px; width: 2px; background-color: var(--brand-orange); mask-image: linear-gradient(transparent calc(var(--y, 50%) - 150px), #000 var(--y, 50%), transparent calc(var(--y, 50%) + 150px)); opacity: 0; transition: opacity 0.18s; }
+.side-arrow { position: absolute; top: calc(var(--y, 50%) - 13px); left: -3px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background-color: var(--brand-orange); box-shadow: 0 0 0 4px var(--bg-primary), var(--shadow-md); color: var(--brand-ink); scale: 0.3; opacity: 0; transition: scale 0.22s var(--ease), opacity 0.14s; }
+[data-small] .side-arrow > svg { rotate: 180deg; }
+.side-edge:hover::before, .side-edge:hover .side-arrow, .side-edge:focus-visible::before, .side-edge:focus-visible .side-arrow { opacity: 1; }
+.side-edge:hover .side-arrow, .side-edge:focus-visible .side-arrow { scale: 1; }
+.side-edge:focus-visible { outline: none; }
+/* A finger cannot point at the line, so the arrow stays there. */
+@media (hover: none) { .side-arrow { top: calc(100% - 118px); scale: 0.92; opacity: 1; } .side-edge { width: 30px; right: -15px; } .side-edge::before { left: 14px; } .side-arrow { left: 2px; } }
 
 @media (prefers-reduced-motion: no-preference) {
+  .side-scroll { transition: padding 0.3s var(--ease); }
+  .side-link { transition: height 0.3s var(--ease); }
+  .side-sign, .side-name { transition: top 0.3s var(--ease), left 0.3s var(--ease), translate 0.3s var(--ease), scale 0.3s var(--ease), font-size 0.3s var(--ease), opacity 0.2s; }
   .side-link:hover .side-sign > :first-child:not(.side-fold) { animation: 0.45s var(--ease) var(--move, none); }
   .side-link[data-move="hop"] { --move: side-hop; }
   .side-link[data-move="tilt"] { --move: side-tilt; }
   .side-link[data-move="turn"] { --move: side-turn; }
   .side-link[data-move="shake"] { --move: side-shake; }
 }
-@media (prefers-reduced-motion: reduce) { .side, .side-glide, .side .side-planet, .side-fold, .side-tip { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .side, .side-glide, .side .side-planet, .side-fold, .side-arrow { transition: none !important; } .side-count, .side-lists { animation: none; } }
+@keyframes side-show-big { from { opacity: 0; } }
+@keyframes side-show-small { from { opacity: 0; } }
 @keyframes side-hop { 40% { translate: 0 -4px; } 70% { translate: 0 1px; } }
 @keyframes side-tilt { 45% { rotate: -14deg; scale: 1.1; } }
 @keyframes side-turn { from { rotate: 0deg; } to { rotate: -360deg; } }

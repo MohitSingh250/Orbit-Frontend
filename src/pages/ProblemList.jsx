@@ -112,7 +112,8 @@ export default function ProblemList() {
   const { totalSolved, totalProblems } = userStats;
 
   return (
-    <main className="animate-page w-full max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pt-5 md:pt-8 pb-16">
+    // The same space on both sides, whatever the size of the side panel: only the middle moves with it, the right column stays.
+    <main className="animate-page w-full px-4 sm:px-6 lg:px-[max(2rem,calc(50vw-708px))] pt-5 md:pt-8 pb-16">
       <div className="flex gap-8">
         <div className="flex-1 min-w-0">
           {listFirst ? (

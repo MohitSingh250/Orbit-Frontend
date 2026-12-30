@@ -1,6 +1,16 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+/* `desk:` is for pages with columns: a window from 1024px on, and 144px more while the side panel is big, because the page has less room then. */
+@custom-variant desk {
+  @media (min-width: 1024px) { :where(:root:not([data-panel="big"])) & { @slot; } }
+  @media (min-width: 1168px) { @slot; }
+}
+@custom-variant max-desk {
+  @media (max-width: 1023.98px) { @slot; }
+  @media (max-width: 1167.98px) { :where(:root[data-panel="big"]) & { @slot; } }
+}
+
 /* ------------------------------------------------------------------
    1. Design tokens
    Charcoal, flame orange and the quiet warm greys come from the contest

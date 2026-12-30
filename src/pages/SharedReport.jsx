@@ -1,6 +1,7 @@
 import { useParams, useSearchParams } from "react-router-dom";
 import EmptyState from "../components/EmptyState";
 import ReportView from "../components/Report/ReportView";
+import WeekSwitch from "../components/Report/WeekSwitch";
 import Page from "../components/ui/Page";
 import { PageSkeleton } from "../components/ui/Skeleton";
 import useLoaded from "../hooks/useLoaded";
@@ -14,9 +15,11 @@ export default function SharedReport() {
 
   if (error) return <EmptyState title="This report did not open" text={`${error}. Ask the student for a new link.`} />;
   if (!report) return <PageSkeleton />;
+  const { student } = report;
   return (
-    <Page title={`${report.student}'s week`} width="full" description={`${report.student} prepares for JEE on Orbit and shared this report with you. It counts the questions practised from Monday to Sunday.`}>
-      <ReportView report={report} person={{ subject: report.student }} onWeek={(week) => setParams(week ? { back: week } : {})} />
+    <Page title="Weekly report" actions={<WeekSwitch report={report} onWeek={(week) => setParams(week ? { back: week } : {})} />} className="rp-frame">
+      <ReportView key={report.from} report={report} name={student} />
+      <p className="mt-6 text-sm text-faint">{student} prepares for JEE on Orbit and shared this report with you. It counts the questions practised from Monday to Sunday.</p>
     </Page>
   );
 }

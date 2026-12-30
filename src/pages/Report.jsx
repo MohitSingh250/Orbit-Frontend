@@ -1,23 +1,27 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { Share2 } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "../api";
 import EmptyState from "../components/EmptyState";
 import ReportView from "../components/Report/ReportView";
+import WeekSwitch from "../components/Report/WeekSwitch";
 import ShareLink from "../components/ShareLink";
+import Modal from "../components/ui/Modal";
 import Page from "../components/ui/Page";
 import { PageSkeleton } from "../components/ui/Skeleton";
+import { AuthContext } from "../context/AuthContext";
 import useLoaded from "../hooks/useLoaded";
 import { errorMessage } from "../utils/errors";
 import { siteUrl } from "../utils/share";
 
-const YOU = { subject: "You" };
-
 export default function Report() {
+  const { user } = useContext(AuthContext);
   const [params, setParams] = useSearchParams();
   const back = Number(params.get("back")) || 0;
   const { data: report, error, setData } = useLoaded(`/reports/me?back=${back}`, { keep: true });
   const [saving, setSaving] = useState(false);
+  const [sharing, setSharing] = useState(false);
 
   if (error) return <EmptyState title="Your report did not load" text={error} />;
   if (!report) return <PageSkeleton />;
@@ -35,26 +39,29 @@ export default function Report() {
     }
   };
 
+  const { shareToken } = report;
   return (
-    <Page title="Weekly report" width="full" description="What you did in a week, from Monday to Sunday. Send the link to your parents or a teacher if you want them to follow along.">
-      <ReportView report={report} person={YOU} onWeek={(week) => setParams(week ? { back: week } : {})}>
-        <section aria-label="Share with parents">
-          {report.shareToken ? (
-            <>
-              <h2 className="text-lg">Your parents can see this</h2>
-              <p className="mt-1 mb-4 text-sm text-muted text-pretty">Anyone with this link sees your weekly reports, now and in the coming weeks. They need no account, and they do not see your email, notes or messages.</p>
-              <ShareLink label="Link to your report" url={siteUrl(`/report/${report.shareToken}`)} message="My JEE practice report on Orbit, updated every week:" />
-              <button type="button" disabled={saving} onClick={() => share(false)} className="btn btn-sm btn-ghost mt-2 -ml-3">Stop sharing</button>
-            </>
-          ) : (
-            <>
-              <h2 className="text-lg">Share with parents</h2>
-              <p className="mt-1 mb-4 text-sm text-muted text-pretty">Make a link that opens this report without an account. You can switch it off at any time.</p>
-              <button type="button" disabled={saving} onClick={() => share(true)} className="btn btn-secondary">Make a link</button>
-            </>
-          )}
-        </section>
-      </ReportView>
+    <Page
+      title="Weekly report" width="full" className="rp-frame"
+      actions={
+        <>
+          <WeekSwitch report={report} onWeek={(week) => setParams(week ? { back: week } : {})} />
+          <button type="button" onClick={() => setSharing(true)} className="btn btn-secondary min-h-[46px]"><Share2 size={17} /> <span>{shareToken ? "Shared" : "Share"}<span className="max-sm:sr-only"> with parents</span></span></button>
+        </>
+      }
+    >
+      <ReportView key={report.from} report={report} name={user.username} own />
+      <Modal
+        open={sharing} onClose={() => setSharing(false)} calm title={shareToken ? "Your parents can see this" : "Share with parents"}
+        description={shareToken ? "Anyone with this link sees your weekly reports, now and in the coming weeks. They need no account, and they do not see your email, notes or messages." : "Make a link that opens this report without an account. You can switch it off at any time."}
+      >
+        {shareToken ? (
+          <>
+            <ShareLink label="Link to your report" url={siteUrl(`/report/${shareToken}`)} message="My JEE practice report on Orbit, updated every week:" />
+            <button type="button" disabled={saving} onClick={() => share(false)} className="btn btn-ghost mt-4 -ml-3">Stop sharing</button>
+          </>
+        ) : <button type="button" disabled={saving} onClick={() => share(true)} className="btn btn-primary btn-lg w-full">{saving ? "Making the link…" : "Make a link"}</button>}
+      </Modal>
     </Page>
   );
 }

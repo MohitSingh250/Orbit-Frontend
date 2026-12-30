@@ -50,6 +50,13 @@ export function AuthProvider({ children }) {
     };
   }, [refreshUser]);
 
+  // An answer that brought coins comes with the new balance, so every page shows it at once.
+  useEffect(() => {
+    const onSolved = ({ detail }) => Number.isFinite(detail?.balance) && setUser((old) => old && { ...old, orbitCoins: detail.balance });
+    window.addEventListener('orbit:solved', onSolved);
+    return () => window.removeEventListener('orbit:solved', onSolved);
+  }, []);
+
   const userId = user?._id;
   useEffect(() => {
     if (userId) refreshPush(userId).catch(() => {});

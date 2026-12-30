@@ -14,9 +14,11 @@ import SubjectArt from "../components/Workspace/SubjectArt";
 import QuestionBar from "../components/Workspace/QuestionBar";
 import QuestionSkeleton from "../components/Workspace/QuestionSkeleton";
 import QuestionClock from "../components/Workspace/QuestionClock";
+import Earned from "../components/ui/Earned";
 import Level from "../components/ui/Level";
 import useLoaded from "../hooks/useLoaded";
 import useTitle from "../hooks/useTitle";
+import { announceSolved } from "../utils/coins";
 import { TYPE_LABEL } from "../utils/contest";
 import { shortTime } from "../utils/day";
 import { errorMessage } from "../utils/errors";
@@ -91,7 +93,7 @@ export default function PracticeSet() {
       const { data } = await api.post(`/practice-sets/${id}/answers`, { problemId: questionId, answer: value, skip, seconds: Math.round((Date.now() - since) / 1000) });
       patch(questionId, { ...data, answer: skip ? "" : value });
       setIndex(current); // stay here to read the solution
-      if (data.result === "correct") window.dispatchEvent(new Event("orbit:solved"));
+      if (data.result === "correct") announceSolved(data);
     } catch (err) {
       toast.error(errorMessage(err, "Could not check your answer"));
       if (err.response?.status === 409) reload();
@@ -150,7 +152,7 @@ export default function PracticeSet() {
               {result && (
                 <p className="animate-pop flex items-start gap-3 text-[16px] font-semibold">
                   <Icon size={21} className="shrink-0 mt-0.5" />
-                  <span>{text}{result !== "skipped" && <span className="block text-[13px] font-normal text-muted">Your time: {shortTime(question.seconds * 1000)}</span>}</span>
+                  <span>{text}{result !== "skipped" && <span className="block text-[13px] font-normal text-muted">Your time: {shortTime(question.seconds * 1000)}</span>}<Earned coins={question.earned} className="mt-1" /></span>
                 </p>
               )}
             </div>

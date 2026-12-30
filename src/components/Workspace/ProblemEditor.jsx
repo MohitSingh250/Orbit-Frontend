@@ -7,6 +7,7 @@ import { optionColumns } from "../../utils/options";
 import EmptyState from "../EmptyState";
 import Markdown from "../Markdown";
 import ReasonPicker from "../ReasonPicker";
+import Earned from "../ui/Earned";
 
 const ICONS = { success: CheckCircle2, error: XCircle, info: Clock3 };
 const HEADINGS = {
@@ -130,7 +131,7 @@ export default function ProblemEditor({ problem, answer, setAnswer, submit, subm
             {verdict && (
               <p key={verdict.text} className="animate-pop flex items-start gap-3 text-[16px] font-semibold">
                 <Icon size={21} className="shrink-0 mt-0.5" />
-                <span>{verdict.text}{solvedNow && <span className="block text-[13px] font-normal text-muted">Your time: {shortTime(spent)}</span>}</span>
+                <span>{verdict.text}{solvedNow && <span className="block text-[13px] font-normal text-muted">Your time: {shortTime(spent)}</span>}<Earned coins={verdict.earned} className="mt-1" /></span>
               </p>
             )}
           </div>

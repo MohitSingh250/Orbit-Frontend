@@ -1,6 +1,7 @@
 import { useCallback, useContext, useEffect, useState } from "react";
 import api from "../api";
 import { AuthContext } from "../context/AuthContext";
+import { announceSolved } from "../utils/coins";
 import confirmAction from "../utils/confirm";
 import { errorMessage } from "../utils/errors";
 import useLoginGuard from "./useLoginGuard";
@@ -75,7 +76,7 @@ export default function useProblem(id, numbers) {
       });
       setMsg(
         data.manual ? { type: "info", text: "Saved. This answer is checked by hand." }
-        : data.correct ? { type: "success", text: successText(data) }
+        : data.correct ? { type: "success", text: successText(data), earned: data.earned }
         : { type: "error", text: "Wrong answer, try again", wrong: true }
       );
       setProblem((p) => ({
@@ -84,7 +85,7 @@ export default function useProblem(id, numbers) {
         tried: answer, // For the drawing, which can show where it leads
         ...(data.correct && { solved: true, justSolved: true, solutionOpen: true, solution: data.solution, formulas: data.formulas, mistake: data.mistake, correctAnswer: data.correctAnswer ?? answer }),
       }));
-      if (data.correct) window.dispatchEvent(new Event("orbit:solved"));
+      if (data.correct) announceSolved(data);
       loadSubmissions();
       return data;
     } catch (err) {
@@ -97,7 +98,7 @@ export default function useProblem(id, numbers) {
 
   /** Shows the answer and the solution of a problem the user has tried. */
   const reveal = async () => {
-    const sure = await confirmAction({ title: "Show the answer and solution?", text: "If this is today's problem, it will not earn coins afterwards.", action: "Show the answer" });
+    const sure = await confirmAction({ title: "Show the answer and solution?", text: "This problem will not earn coins afterwards.", action: "Show the answer" });
     if (!sure) return;
     try {
       const { data } = await api.post(`/problems/${id}/reveal`, { variant: problem.variant });

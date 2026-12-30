@@ -1,0 +1,114 @@
+/* The syllabus as a library: books on boards on the left, the chosen book with its cover on the right.
+   Everything follows the width of the page (container `sy`). The books are placed in shelves.js. */
+@property --glow { syntax: "<color>"; inherits: true; initial-value: transparent; }
+.sy { container: sy / inline-size; display: flex; flex-direction: column; flex: 1; width: 100%; overflow-x: clip; }
+.sy-page { isolation: isolate; flex: 1; padding: 24px 16px 40px; --glow: color-mix(in srgb, var(--subject) 17%, transparent); background: radial-gradient(90% 320px at 40% 330px, var(--glow), transparent); transition: --glow 0.7s; }
+.sy-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; margin-bottom: 14px; }
+.sy-head h1 { font-size: 32px; line-height: 1.05; letter-spacing: -0.03em; }
+.sy-head [role="group"] { margin-inline: -16px; padding-inline: 16px; }
+.sy-subjects { display: flex; gap: 6px; margin-bottom: 14px; }
+.sy-desk { display: flex; flex-direction: column-reverse; gap: 22px; }
+.sy-shelves, .sy-aside { min-width: 0; }
+.sy-aside { scroll-margin-block: calc(var(--header-h) + 12px) 84px; }
+
+/* A shelf: dark wood behind the books, and a lighter board under them */
+.sy-shelf { --high: 212px; --wood: #171210; --deep: #0c0a09; position: relative; height: calc(var(--boards) * var(--high)); }
+[data-theme="light"] .sy-shelf { --wood: #5b4434; --deep: #3d2b1f; }
+.sy-shelf + .sy-shelf { margin-top: 0; }
+.sy-board { position: absolute; left: 0; right: 0; bottom: calc(var(--up) * var(--high)); height: var(--high); background: radial-gradient(60% 100% at 50% 0, #ffcf9a26, transparent 75%), linear-gradient(180deg, var(--deep), var(--wood) 45%); box-shadow: inset 0 14px 22px -12px #000, inset 12px 0 18px -14px #000, inset -12px 0 18px -14px #000; }
+.sy-shelf:first-child .sy-board:first-of-type { border-radius: 8px 8px 0 0; }
+.sy-board::after { content: ""; position: absolute; left: -6px; right: -6px; bottom: 0; height: 15px; border-radius: 3px; background: linear-gradient(180deg, #8a5a37 0, #6b4327 12%, #54331d 60%, #38210f 100%); box-shadow: 0 10px 18px -4px #000c, inset 0 1px 0 #b98258; }
+.sy-plate { position: absolute; z-index: 1; left: 16px; bottom: -1px; display: flex; align-items: center; gap: 6px; height: 17px; padding: 0 9px; border-radius: 3px; font-size: 12px; line-height: 1; font-weight: 700; white-space: nowrap; color: #2a1804; background: linear-gradient(180deg, #f3cf92, #d09c57 55%, #b27f3e); box-shadow: 0 1px 2px #0008; }
+.sy-plate span { font-weight: 600; }
+
+/* A book. Its cloth is dark, and the colour of the subject rises in it. */
+.sy-book { position: absolute; left: 0; bottom: 15px; width: var(--w); min-height: var(--least); padding: 16px 0 20px; display: flex; align-items: center; justify-content: flex-start; writing-mode: vertical-rl; border-radius: 3px 3px 1px 1px; background-color: color-mix(in srgb, var(--c) 28%, #1b1716); box-shadow: 1px 0 0 #0009, 3px 3px 8px -3px #000c; transform: translate(var(--x), calc(var(--up) * var(--high) * -1)); transition: transform 0.7s var(--ease), translate 0.35s var(--ease), box-shadow 0.35s, width 0.4s var(--ease); animation: sy-in 0.5s var(--ease) calc(var(--i) * 16ms) backwards; }
+@keyframes sy-in { from { opacity: 0; translate: 0 26px; } }
+.sy-book[data-finished] { padding-bottom: 38px; }
+.sy-fill { position: absolute; inset: auto 0 0; border-radius: inherit; background-color: color-mix(in srgb, var(--c) 62%, #24130c); transition: height 0.8s var(--ease); }
+[data-theme="light"] .sy-book { background-color: color-mix(in srgb, var(--c) 48%, #2e231d); }
+[data-theme="light"] .sy-fill { background-color: color-mix(in srgb, var(--c) 94%, #fff); }
+.sy-bands { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, #0008, #fff3 16%, #fff1 34%, #0000 55%, #0007 100%); }
+.sy-bands::before, .sy-bands::after { content: ""; position: absolute; left: 0; right: 0; height: 5px; border: solid #f2cf94b8; border-width: 1px 0; opacity: 0.75; }
+.sy-bands::before { top: 6px; }
+.sy-bands::after { bottom: 6px; }
+.sy-name { position: relative; width: 100%; display: flex; align-items: center; font-size: 14px; line-height: 1; font-weight: 650; white-space: nowrap; color: #fff; text-shadow: 0 1px 2px #0009; }
+.sy-check { position: absolute; bottom: 16px; left: calc(50% - 6.5px); color: #f7d79f; }
+.sy-ribbon { position: absolute; top: -1px; right: 1px; width: 8px; height: 29px; background: var(--brand-orange); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
+@media (hover: hover) { .sy-book:hover { translate: 0 -8px; } }
+.sy-book[aria-pressed="true"] { z-index: 1; translate: 0 -14px; box-shadow: 0 0 0 1.5px #fff, 0 18px 26px -8px #000; }
+.sy-book:focus-visible { z-index: 2; outline: 3px solid var(--brand-orange); outline-offset: 2px; }
+
+/* The card with the exam. On the last board it stands behind the books. */
+.sy-stand { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 10px; background: linear-gradient(170deg, #fbf3e4, #e6d7be); color: #2b2119; box-shadow: 0 12px 16px -10px #000a, inset 0 0 0 1px #fff8; }
+.sy-stand b { font-size: 50px; line-height: 0.95; font-weight: 700; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.sy-stand label { flex: 1; min-width: 0; }
+.sy-stand label span { display: block; font-size: 13px; line-height: 1.35; font-weight: 500; color: #5c4b3b; }
+.sy-stand select { display: block; max-width: 100%; margin: 1px 0 1px -5px; padding: 1px 21px 1px 5px; border-radius: 6px; font-size: 14px; font-weight: 700; text-overflow: ellipsis; color: inherit; cursor: pointer; appearance: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235c4b3b' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 4px center / 14px; }
+.sy-stand select:hover { background-color: #0000000f; }
+.sy-stand option { background-color: var(--bg-secondary); color: var(--text-primary); }
+.sy-shelf > .sy-stand { position: absolute; right: 12px; bottom: 15px; width: 194px; flex-direction: column; gap: 5px; padding: 13px 12px 12px; border-radius: 6px 6px 2px 2px; text-align: center; transform: perspective(500px) rotateX(9deg); transform-origin: 50% 100%; }
+.sy-shelf > .sy-stand select { margin-inline: auto; font-size: 13px; }
+
+/* The chosen book. Six tabs come out of its pages. */
+.sy-chosen { display: grid; grid-template: "book about" auto "actions actions" auto "ties ties" auto / 128px minmax(0, 1fr); gap: 0 18px; }
+.sy-about { align-self: center; }
+.sy-room { grid-area: book; perspective: 1300px; width: 128px; height: 176px; }
+.sy-cover { position: relative; width: 218px; height: 292px; transform-style: preserve-3d; transform: rotateY(26deg) rotateX(2deg); animation: sy-turn 0.6s var(--ease); }
+@keyframes sy-turn { from { opacity: 0; transform: rotateY(68deg) rotateX(2deg); } }
+.sy-room .sy-cover { zoom: 0.6; margin-left: 14px; }
+.sy-cover > * { position: absolute; }
+.sy-front { inset: 0; display: flex; flex-direction: column; padding: 26px 20px 27px 36px; border-radius: 2px 7px 7px 2px; color: #fff; background: linear-gradient(100deg, #0007 0, #fff2 4.5%, #0004 7%, #0000 14%, #fff1 60%, #0003), color-mix(in srgb, var(--c) 64%, #1a120d); box-shadow: inset 0 0 0 1px #ffffff1c; }
+.sy-front::before { content: ""; position: absolute; inset: 12px 12px 12px 22px; border: 1px solid #f2cf9488; border-radius: 3px; }
+.sy-sign { position: absolute; left: 66px; top: 116px; width: 96px; height: 96px; color: #f2cf94; opacity: 0.45; }
+.sy-spine { left: 0; top: 0; width: 44px; height: 100%; border-radius: 4px 0 0 4px; transform-origin: 0 50%; transform: rotateY(-90deg) translateX(-44px); background: linear-gradient(90deg, #000a, #fff2 40%, #0006), color-mix(in srgb, var(--c) 58%, #1a120d); }
+.sy-tab { display: none; left: calc(100% - 3px); top: calc(20px + var(--i) * 43px); width: 124px; height: 34px; align-items: center; justify-content: space-between; padding: 0 9px 0 14px; border-radius: 0 8px 8px 0; font-size: 12.5px; font-weight: 600; background: #efe4d1; color: #2b2119; transform: translateZ(-14px); box-shadow: inset 6px 0 8px -4px #0006, 0 2px 5px #0006; transition: transform 0.25s var(--ease), background-color 0.2s; }
+.sy-tab span { font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.sy-tab i { position: absolute; left: 0; bottom: 0; height: 3px; border-radius: 0 0 8px 0; background: color-mix(in srgb, var(--c) 80%, #1a120d); }
+.sy-tab:disabled { cursor: default; }
+@media (hover: hover) { .sy-tab:not(:disabled):hover { background: #fff8ea; transform: translate3d(9px, 0, -14px); } }
+.sy-about { grid-area: about; }
+.sy-path { margin: 8px 0 6px; }
+.sy-ties { grid-area: ties; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+.sy-actions { grid-area: actions; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 18px; }
+.sy-actions > a { grid-column: 1 / -1; }
+.sy-actions .input { min-height: 42px; }
+
+/* Below the shelves */
+.sy-more { display: grid; gap: 22px; margin-top: 26px; }
+.sy-waiting { display: grid; gap: 4px; margin-top: 8px; }
+.sy-waiting li { display: flex; align-items: center; gap: 13px; min-height: 66px; padding: 9px 8px 9px 16px; border-radius: 14px; background-color: color-mix(in srgb, var(--bg-tertiary) 55%, transparent); }
+.sy-ready { display: flex; align-items: center; gap: 16px; min-width: 0; padding: 10px 18px 10px 14px; border: 1px solid var(--border-primary); border-radius: 18px; background-color: var(--bg-secondary); transition: border-color 0.18s; }
+.sy-ready:hover { border-color: var(--text-tertiary); }
+.sy-ready b { font-weight: 650; }
+.sy-source { max-width: 130ch; margin-top: 24px; font-size: 13px; color: var(--text-tertiary); text-wrap: pretty; }
+
+@container sy (min-width: 660px) {
+  .sy-page { padding: 26px 28px 40px; }
+  .sy-head { margin-bottom: 18px; }
+  .sy-head [role="group"] { margin-inline: 0; padding-inline: 0; }
+  .sy-head h1 { font-size: 36px; }
+  .sy-chosen { grid-template: "book about" auto "book ties" 1fr "book actions" auto / 350px minmax(0, 1fr); column-gap: 24px; }
+  .sy-room { width: auto; height: auto; padding: 4px 0 6px 34px; }
+  .sy-room .sy-cover { zoom: 1; margin-left: 0; }
+  .sy-tab { display: flex; }
+  .sy-path { display: none; }
+  .sy-ties { grid-template-columns: minmax(0, 1fr); margin-top: 14px; }
+  .sy-about { align-self: auto; }
+  .sy-waiting { grid-template-columns: repeat(auto-fit, minmax(214px, 1fr)); gap: 12px; }
+  .sy-more { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .sy-more > :is(section:first-child, .sy-ready:last-child) { grid-column: 1 / -1; }
+}
+@container sy (min-width: 1160px) {
+  .sy-page { background: radial-gradient(38% 620px at 88% 380px, var(--glow), transparent); }
+  .sy-desk { display: grid; grid-template-columns: minmax(0, 1fr) 338px; column-gap: 34px; align-items: center; padding-inline: 6px 0; }
+  .sy-desk[data-list] { display: block; padding: 0; }
+  .sy-chosen { display: block; }
+  .sy-room { padding: 0 0 0 34px; }
+  .sy-about { margin-top: 20px; }
+  .sy-ties { margin-top: 18px; }
+  .sy-more { grid-template-columns: minmax(0, 1fr) 338px; column-gap: 34px; align-items: end; }
+  .sy-more > :is(section:first-child, .sy-ready:last-child) { grid-column: auto; }
+}
+@container sy (min-width: 1260px) { .sy-head h1 { font-size: 40px; } .sy-desk, .sy-more { grid-template-columns: minmax(0, 1fr) 350px; column-gap: 44px; } }
+@media (prefers-reduced-motion: reduce) { .sy-book, .sy-cover { animation: none; transition: none; } }

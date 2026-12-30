@@ -1,3 +1,5 @@
+import { plural } from "./format";
+
 /** How far a student is with a chapter. The server knows the same four names. */
 export const STAGES = {
   todo: { label: "Not started", color: "var(--text-tertiary)" },
@@ -10,23 +12,35 @@ export const isFinished = ({ stage }) => stage === "done" || stage === "revised"
 /** The share of the questions of a chapter that are solved, from 0 to 1. */
 export const solvedShare = ({ solved, questions }) => solved / (questions || 1);
 
-const sum = (chapters) => chapters.reduce((total, c) => total + (c.perPaper || 0), 0);
+/**
+ * How many questions a paper of JEE Main usually has from a chapter, always a whole number. The server shares 25 questions out
+ * in each subject; `perPaper` is the exact average behind it, which is only there to sort and to draw with.
+ */
+export const questionsOf = ({ inPaper, perPaper }) => inPaper ?? Math.round(perPaper || 0);
+const sum = (chapters) => chapters.reduce((total, c) => total + questionsOf(c), 0);
 
-/** The share of the paper that the finished chapters had in JEE Main 2025, from 0 to 1. */
+/** The share of the paper that the finished chapters have, from 0 to 1. */
 export const finishedShare = (chapters) => sum(chapters.filter(isFinished)) / (sum(chapters) || 1);
 
-/** What the finished chapters are worth in a paper of 300 marks, and what one more chapter would add. */
+/** What a chapter, and all the finished ones, are worth in a paper of 300 marks. A right answer gives 4. */
 export const FULL_MARKS = 300;
-export const marksReady = (chapters) => Math.round(finishedShare(chapters) * FULL_MARKS);
-export const marksOf = (chapter, chapters) => Math.round(((chapter.perPaper || 0) / (sum(chapters) || 1)) * FULL_MARKS);
+export const marksOf = (chapter) => questionsOf(chapter) * 4;
+export const marksReady = (chapters) => sum(chapters.filter(isFinished)) * 4;
 
-/** "About 2.5 questions a paper", or less than one in words. `short` leaves out the words that a column already says. */
-export const weightText = (perPaper, short = false) => {
-  if (!perPaper) return "Asked now and then";
-  if (perPaper < 0.95) return short ? "Less than 1 a paper" : "Less than 1 question a paper";
-  const count = Math.round(perPaper * 10) / 10;
-  if (short) return `About ${count} a paper`;
-  return `About ${count} ${count === 1 ? "question" : "questions"} a paper`;
+/** "About 4 questions a paper". `short` leaves out the words that a column already says. */
+export const weightText = (chapter, short = false) => {
+  const count = questionsOf(chapter);
+  if (!count) return "Asked now and then";
+  return `About ${short ? count : plural(count, "question")} a paper`;
+};
+
+/** Is a chapter one to begin with now, or are there others to learn first? */
+export const canStart = ({ waitsFor = [] }) => waitsFor.length === 0;
+
+/** The chapters that are left, the most marks first. Those that build on something new come after the ones that can start now. */
+export const waysUp = (chapters) => {
+  const left = chapters.filter((c) => !isFinished(c) && marksOf(c));
+  return [...left.filter(canStart).sort((a, b) => b.perPaper - a.perPaper), ...left.filter((c) => !canStart(c)).sort((a, b) => a.place - b.place)];
 };
 
 export const examCountdown = ({ name, daysLeft }) => {

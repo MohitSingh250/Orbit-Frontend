@@ -68,7 +68,7 @@ export default function Chapter() {
   if (error) return <EmptyState title="This chapter did not open" text={error}><Link to="/syllabus" className="btn btn-primary">All chapters</Link></EmptyState>;
   if (!data) return <PageSkeleton />;
 
-  const { name, subject, focus, gap, needs, leadsTo, levels, rows, next, stage, perPaper, advanced } = data;
+  const { name, subject, focus, gap, needs, leadsTo, levels, rows, next, stage, advanced } = data;
   const { color, Icon } = subjectStyle(subject);
   const setStage = async (value) => {
     if (!requireLogin("Sign in to keep track of your chapters")) return;
@@ -100,7 +100,7 @@ export default function Chapter() {
         <p className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-muted">
           <span className="inline-flex items-center gap-2 font-medium text-ink"><Icon size={16} style={{ color }} /> {subject}</span>
           <span>{solved ? `${solved} of ${plural(rows.length, "question")} solved` : plural(rows.length, "question")}</span>
-          <span>JEE Main: {weightText(perPaper).toLowerCase()}</span>
+          <span>JEE Main: {weightText(data).toLowerCase()}</span>
           <span>JEE Advanced: {ADVANCED[advanced].toLowerCase()}</span>
         </p>
         <dl className="flex flex-wrap gap-x-8 gap-y-2.5">

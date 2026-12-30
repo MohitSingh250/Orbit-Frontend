@@ -8,6 +8,7 @@ import { PageSkeleton } from "../../components/ui/Skeleton";
 import useLoaded from "../../hooks/useLoaded";
 import { plural } from "../../utils/format";
 import { subjectStyle } from "../../utils/subjects";
+import { questionsOf } from "../../utils/syllabus";
 import AdminTable, { RowActions } from "./AdminTable";
 
 const SUBJECTS = ["", "Physics", "Chemistry", "Maths"];
@@ -48,7 +49,7 @@ export default function QuestionGaps() {
         {(all ? shown : shown.slice(0, FIRST)).map((c) => (
           <tr key={c.id}>
             <td><span className="flex items-center gap-2.5 font-medium"><span title={c.subject} className="w-2 h-2 shrink-0 rounded-full" style={{ backgroundColor: subjectStyle(c.subject).color }} /> {c.name}</span></td>
-            <td className="text-muted">{c.perPaper ? c.perPaper.toFixed(1) : "–"}</td>
+            <td className="text-muted">{questionsOf(c) || "–"}</td>
             <td className="w-[210px]"><span className="block mb-1.5 text-[13px]"><b className={`font-semibold ${count(c) ? "" : "text-danger"}`}>{count(c)}</b> <span className="text-faint">of {enough}{c.contest > 0 && `, ${c.contest} only in contests`}</span></span><Bar value={count(c) / enough} color={count(c) >= enough ? "var(--color-success)" : undefined} label={`${count(c)} of ${enough}`} /></td>
             <td className="text-muted tabular-nums whitespace-nowrap">{c.levels.join(", ")}</td>
             <td className="text-muted tabular-nums">{c.past}</td>

@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { levelName } from "../../utils/levels";
 import { subjectStyle } from "../../utils/subjects";
-import { shortName, weightText } from "../../utils/syllabus";
+import { marksOf, shortName, weightText } from "../../utils/syllabus";
 import LevelPath from "./LevelPath";
 import StageSelect from "./StageSelect";
 
@@ -27,9 +27,9 @@ function Ties({ label, chapters, none, onChoose }) {
 
 /** The chosen chapter as a book with its cover to the front. Its tabs are the six levels. `step` is the place of the learning path, when it is in this chapter. */
 export default function BookCover({ chapter, chapters, step, waiting, onChoose, onStage, onStart, busy }) {
-  const { id, name, subject, perPaper, questions, stage, tries, solved, accuracy, levels } = chapter;
+  const { id, name, subject, questions, stage, tries, solved, accuracy, levels } = chapter;
   const { color, Icon } = subjectStyle(subject);
-  const marks = Math.round((perPaper || 0) * 4);
+  const marks = marksOf(chapter);
   return (
     <section aria-label="Chosen chapter" className="sy-chosen" style={{ "--c": color }}>
       <div key={id} className="sy-room">
@@ -59,7 +59,7 @@ export default function BookCover({ chapter, chapters, step, waiting, onChoose, 
         {questions > 0 && <LevelPath levels={levels} className="sy-path" />}
         <p className="mt-1 text-sm text-muted text-pretty">
           {questions === 0 ? "No questions on Orbit yet. " : <><b className="font-semibold text-ink">{solved} of {questions} questions solved{tries > 0 && `, ${accuracy}% right`}.</b> </>}
-          {weightText(perPaper)}{waiting && ", so many marks are waiting here"}.
+          {weightText(chapter)}{waiting && ", and a good chapter to work on now"}.
           {step && <> Your next level is <b className="font-semibold text-brand-text">{levelName(step.level)}</b>.</>}
         </p>
       </div>

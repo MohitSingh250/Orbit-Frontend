@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
+import { weightText } from "../../utils/syllabus";
 import { chapterLink, problemsIn } from "./chapters";
 
 const QuestionFigure = lazy(() => import("../figures/QuestionFigure"));
@@ -16,7 +17,7 @@ export const Title = ({ name, count, chapters, stacked }) => (
   </>
 );
 
-const weight = ({ perPaper }) => (perPaper ? `${perPaper} ${perPaper === 1 ? "question" : "questions"} in an average JEE Main paper.` : "Asked now and then in JEE Main.");
+const weight = (chapter) => `${weightText(chapter).replace(" a paper", "")} in JEE Main.`;
 
 /** One question of the chapter, with its drawing. The drawing plays the answer, and its time can be dragged. It starts when it comes into view. */
 export function Drawing({ chapter, info, className = "" }) {

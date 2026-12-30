@@ -73,7 +73,7 @@ export default function ImportantChapters({ chapters, isMobileModal = false, onC
             <li key={chapter.id} style={{ top: Y - WAYS[i] - 11.5, width: X - 11 }}>
               <button
                 type="button" onClick={() => open(chapter)} onPointerEnter={() => setOver(chapter.id)} onFocus={() => setOver(chapter.id)} onBlur={() => setOver(null)}
-                aria-pressed={active === chapter.id} aria-label={`${chapter.name}. ${weightText(chapter.perPaper)}. ${progress(chapter)}`} data-on={focus?.id === chapter.id}
+                aria-pressed={active === chapter.id} aria-label={`${chapter.name}. ${weightText(chapter)}. ${progress(chapter)}`} data-on={focus?.id === chapter.id}
               >
                 {shortName(chapter)}
               </button>
@@ -85,7 +85,7 @@ export default function ImportantChapters({ chapters, isMobileModal = false, onC
       {focus && (
         <div aria-hidden="true" className="text-center">
           <p key={focus.id} className="animate-fade text-sm font-semibold truncate">{focus.name}</p>
-          <p className="mt-0.5 text-[13px] text-muted">{weightText(focus.perPaper)}</p>
+          <p className="mt-0.5 text-[13px] text-muted">{weightText(focus)}</p>
           <p className="text-[13px] text-faint tabular-nums">{progress(focus)}</p>
         </div>
       )}

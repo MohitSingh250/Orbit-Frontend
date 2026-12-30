@@ -22,8 +22,8 @@ export default function ChapterRow({ chapter, place, heaviest, color, onStage, o
         </div>
       </div>
       <div className="max-md:col-span-2">
-        <p className="mb-1.5 text-[13px] text-muted whitespace-nowrap">{weightText(perPaper, true)}</p>
-        <Bar value={(perPaper || 0) / heaviest} color={color} label={weightText(perPaper)} className="max-md:max-w-[240px]" />
+        <p className="mb-1.5 text-[13px] text-muted whitespace-nowrap">{weightText(chapter, true)}</p>
+        <Bar value={(perPaper || 0) / heaviest} color={color} label={weightText(chapter)} className="max-md:max-w-[240px]" />
       </div>
       <StageSelect name={name} stage={stage} onChange={(value) => onStage(id, value)} />
       <button type="button" disabled={busy || questions === 0} onClick={() => onPractise({ chapters: [id] })} className="btn btn-sm btn-secondary min-h-[40px]">Practise</button>

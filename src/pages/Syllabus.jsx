@@ -28,14 +28,14 @@ const WEIGHTS_FROM = "https://www.selfstudys.com/update/jee-main-2026-chapter-wi
 
 const reasonFor = (chapter) => {
   const state = chapter.stage === "todo" ? "you have not started it" : chapter.tries >= 5 && chapter.accuracy < 50 ? `only ${chapter.accuracy}% of your answers are right` : "you are still learning it";
-  return `${weightText(chapter.perPaper)}, and ${state}.`;
+  return `${weightText(chapter)}, and ${state}.`;
 };
 
-/** The chapters that bring the most marks now, each with a way to practise it. */
+/** The chapters that bring the most marks now and need nothing else first, each with a way to practise it. */
 function Waiting({ chapters, onStart, busy }) {
   return (
     <section aria-labelledby="waiting" className="min-w-0">
-      <h2 id="waiting" className="text-lg">Where most marks are waiting</h2>
+      <h2 id="waiting" className="text-lg">What to work on now</h2>
       <ol className="sy-waiting">
         {chapters.map((chapter) => {
           const { color, Icon } = subjectStyle(chapter.subject);
@@ -171,7 +171,7 @@ function Library({ data, setData, reload }) {
           {!layout?.stand && card}
         </div>
         <p className="sy-source">
-          Chapter weights are the average of all 19 JEE Main papers of 2025, <a href={WEIGHTS_FROM} target="_blank" rel="noopener noreferrer" className="underline underline-offset-3 hover:text-ink">counted by SelfStudys</a>. The next paper can differ, so use them to plan and not to leave chapters out.
+          Chapter weights come from all 19 JEE Main papers of 2025, shared out over the 25 questions of each subject, <a href={WEIGHTS_FROM} target="_blank" rel="noopener noreferrer" className="underline underline-offset-3 hover:text-ink">counted by SelfStudys</a>. The next paper can differ, so use them to plan and not to leave chapters out.
           {" "}<Link to="/rank-estimator" className="underline underline-offset-3 hover:text-ink">What rank do my marks give?</Link>
         </p>
       </div>

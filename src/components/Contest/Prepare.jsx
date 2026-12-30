@@ -20,7 +20,7 @@ export default function Prepare({ contest, signedIn }) {
       const chapters = (syllabus?.focus || []).slice(0, 2).map((id) => syllabus.chapters.find((c) => c.id === id)).filter(Boolean);
       setSteps([
         paper && { to: `/contest/${paper._id}/arena?mode=virtual`, Icon: FileClock, title: `Sit ${paper.title}`, text: `An earlier ${FORMATS[paper.format]?.label || "paper"} with the same clock. It does not change your rating.` },
-        ...chapters.map((c) => ({ to: `/syllabus/${c.id}`, Icon: BookOpen, title: `Work on ${c.name}`, text: weightText(c.perPaper) })),
+        ...chapters.map((c) => ({ to: `/syllabus/${c.id}`, Icon: BookOpen, title: `Work on ${c.name}`, text: weightText(c) })),
         cards?.due ? { to: "/cards/today", Icon: WalletCards, title: `Repeat ${plural(cards.due, "formula card")}`, text: "They are due today." } : { to: "/cards", Icon: WalletCards, title: "Look through the formula cards", text: "A few minutes for each chapter." },
       ].filter(Boolean));
     });

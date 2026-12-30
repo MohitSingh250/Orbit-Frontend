@@ -2,8 +2,9 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { arcOf, pointAt } from "../../utils/dial";
+import { plural } from "../../utils/format";
 import { subjectStyle } from "../../utils/subjects";
-import { finishedShare, FULL_MARKS, isFinished, marksOf, marksReady, shortName } from "../../utils/syllabus";
+import { canStart, finishedShare, FULL_MARKS, isFinished, marksOf, marksReady, shortName, waysUp } from "../../utils/syllabus";
 import Count from "../ui/Count";
 import Needle from "./Needle";
 import SmallDial from "./SmallDial";
@@ -37,9 +38,9 @@ export default function Readiness({ data }) {
   const { exam } = data;
   const chapters = SUBJECTS.flatMap((name) => data.chapters.filter((c) => c.subject === name).sort((a, b) => a.place - b.place));
   const marks = marksReady(chapters);
-  const ways = chapters.filter((c) => !isFinished(c) && c.perPaper && (!subject || c.subject === subject)).sort((a, b) => b.perPaper - a.perPaper).slice(0, 5);
+  const ways = waysUp(chapters.filter((c) => !subject || c.subject === subject)).slice(0, 5);
   const chapter = chapters.find((c) => c.id === chosen) || ways[0];
-  const worth = chapter ? marksOf(chapter, chapters) : 0;
+  const worth = chapter ? marksOf(chapter) : 0;
   const goal = chapter && !isFinished(chapter) ? Math.min(FULL_MARKS, marks + worth) : marks;
   const gauge = <path d={arcOf(262, LOW, HIGH)} pathLength={FULL_MARKS} strokeWidth="13" />;
   return (
@@ -74,11 +75,11 @@ export default function Readiness({ data }) {
           <Needle angle={angleOf(marks)} angles={[LOW, HIGH]} long={226} wide={9} />
           <circle r="25" fill="var(--hub)" stroke="var(--text-tertiary)" strokeOpacity=".5" strokeWidth="3" /><circle r="7" fill="var(--brand-orange)" />
           <text y="106" className="dial-marks">{marks}</text>
-          <text y="136" className="dial-unit">{marks === 1 ? "mark is ready" : "marks are ready"}</text>
+          <text y="136" className="dial-unit">marks are ready</text>
           {chapter && (
             <g>
               <text y="213" className="dial-chapter">{shortName(chapter)}</text>
-              <text y="236" className="dial-goal-text">{goal > marks ? `takes you to ${goal}` : `is worth ${worth} ${worth === 1 ? "mark" : "marks"}`}</text>
+              <text y="236" className="dial-goal-text">{goal > marks ? `takes you to ${goal}` : `is worth ${worth} marks`}</text>
             </g>
           )}
         </svg>
@@ -93,8 +94,8 @@ export default function Readiness({ data }) {
                 <li key={c.id}>
                   <button type="button" aria-pressed={c === chapter} onClick={() => setChosen(c.id)} onPointerEnter={() => setChosen(c.id)}>
                     <Icon size={18} aria-hidden="true" style={{ color }} className="shrink-0" />
-                    <span className="flex-1 min-w-0"><b>{shortName(c)}</b><small>{c.solved} of {c.questions} questions solved</small></span>
-                    <strong>+{marksOf(c, chapters)}</strong>
+                    <span className="flex-1 min-w-0"><b>{shortName(c)}</b><small>{canStart(c) ? `${c.solved} of ${plural(c.questions, "question")} solved` : `After ${shortName(chapters.find((other) => other.id === c.waitsFor[0]))}`}</small></span>
+                    <strong>+{marksOf(c)}</strong>
                   </button>
                 </li>
               );

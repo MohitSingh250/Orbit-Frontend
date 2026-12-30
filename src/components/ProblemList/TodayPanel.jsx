@@ -163,7 +163,7 @@ function ExamStrip({ syllabus, visitor }) {
       <span className="min-w-0">
         <span className="block text-[13px] text-muted">{visitor ? "A good chapter to start with" : "Next chapter"}</span>
         <span className="block font-semibold leading-snug truncate">{next.name}</span>
-        <span className="block text-[13px] text-muted">{weightText(next.perPaper)}</span>
+        <span className="block text-[13px] text-muted">{weightText(next)}</span>
       </span>
       <ChevronRight size={18} className="max-sm:hidden text-faint" />
     </Link>

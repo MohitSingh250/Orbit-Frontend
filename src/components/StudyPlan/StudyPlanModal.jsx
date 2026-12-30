@@ -7,7 +7,7 @@ import Pace from "./Pace";
 /** The pace of a plan. `pace` is what was chosen on the page before, and `total` how many problems the plan has. */
 export default function StudyPlanModal({ isOpen, onClose, onConfirm, planTitle, pace = 1, total = 0 }) {
   const [problemsPerDay, setProblemsPerDay] = useState(pace);
-  const [selectedDays, setSelectedDays] = useState(["MON", "TUE", "WED", "THU", "FRI"]);
+  const [selectedDays, setSelectedDays] = useState(WEEKDAYS.map(([id]) => id));
 
   const toggleDay = (id) => setSelectedDays((days) => (days.includes(id) ? days.filter((d) => d !== id) : [...days, id]));
   const { days, until } = planEnd(total, problemsPerDay, selectedDays);

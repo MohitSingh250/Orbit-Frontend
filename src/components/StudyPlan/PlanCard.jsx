@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
 import { plural } from "../../utils/format";
 import { KINDS, planArt, planEnd } from "../../utils/plans";
 import { topicStyle } from "../../utils/subjects";
@@ -28,21 +27,6 @@ export default function PlanCard({ plan, pace }) {
           </span>
         )}
       </span>
-    </Link>
-  );
-}
-
-/** The same plan as one line of a list. */
-export function PlanRow({ plan, pace }) {
-  const { days, until } = planEnd(plan.totalProblems, pace);
-  return (
-    <Link to={`/study-plan/${plan._id}`} state={{ pace }} className="plan-row group">
-      <img src={`/space/${planArt(plan)}.webp`} alt="" loading="lazy" className="w-9 h-9 object-contain" />
-      <span className="min-w-0"><h3 className="text-[15px] font-semibold leading-snug tracking-normal truncate group-hover:text-brand-text transition-colors">{plan.title}</h3><span className="block text-[13px] text-muted truncate">{plan.description}</span></span>
-      <span className="plan-row-kind text-[13px] text-muted">{KINDS[plan.category] || plan.category}</span>
-      <span className="plan-row-count text-[13px] text-muted tabular-nums">{plural(plan.totalProblems, "problem")}</span>
-      <span className="text-right text-[13px] text-faint whitespace-nowrap"><b className="block text-sm font-semibold text-ink tabular-nums">{plural(days, "day")}</b>until {until}</span>
-      <ArrowRight size={16} aria-hidden="true" className="text-faint transition-transform group-hover:translate-x-0.5 max-sm:hidden" />
     </Link>
   );
 }

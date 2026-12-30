@@ -7,10 +7,18 @@ export const STAGES = {
 };
 export const isFinished = ({ stage }) => stage === "done" || stage === "revised";
 
+/** The share of the questions of a chapter that are solved, from 0 to 1. */
+export const solvedShare = ({ solved, questions }) => solved / (questions || 1);
+
 const sum = (chapters) => chapters.reduce((total, c) => total + (c.perPaper || 0), 0);
 
 /** The share of the paper that the finished chapters had in JEE Main 2025, from 0 to 1. */
 export const finishedShare = (chapters) => sum(chapters.filter(isFinished)) / (sum(chapters) || 1);
+
+/** What the finished chapters are worth in a paper of 300 marks, and what one more chapter would add. */
+export const FULL_MARKS = 300;
+export const marksReady = (chapters) => Math.round(finishedShare(chapters) * FULL_MARKS);
+export const marksOf = (chapter, chapters) => Math.round(((chapter.perPaper || 0) / (sum(chapters) || 1)) * FULL_MARKS);
 
 /** "About 2.5 questions a paper", or less than one in words. `short` leaves out the words that a column already says. */
 export const weightText = (perPaper, short = false) => {

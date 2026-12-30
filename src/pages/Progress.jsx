@@ -6,16 +6,19 @@ import SolvedProblemsChart from "../components/Dashboard/SolvedProblemsChart";
 import TopicList from "../components/Dashboard/TopicList";
 import TopicTarget from "../components/Dashboard/TopicTarget";
 import EmptyState from "../components/EmptyState";
+import Readiness from "../components/Syllabus/Readiness";
 import Bar from "../components/ui/Bar";
 import Count from "../components/ui/Count";
 import Difficulty from "../components/ui/Difficulty";
 import Page from "../components/ui/Page";
-import { PageSkeleton } from "../components/ui/Skeleton";
+import Skeleton, { PageSkeleton } from "../components/ui/Skeleton";
+import useLoaded from "../hooks/useLoaded";
 import { errorMessage } from "../utils/errors";
 import { timeAgo } from "../utils/format";
 import { subjectName, subjectStyle } from "../utils/subjects";
 
 export default function Progress() {
+  const { data: syllabus, error: noSyllabus } = useLoaded("/syllabus");
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [subjectOf, setSubjectOf] = useState(null); // Topic name -> subject
@@ -67,8 +70,10 @@ export default function Progress() {
   };
 
   return (
-    <Page title="Progress" description="What you have solved, how often you are right, and what to practise next.">
-      <section aria-label="Solved problems" className="card p-5 grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-[auto_minmax(0,1fr)] desk:grid-cols-[auto_minmax(0,1.5fr)_minmax(0,1fr)] items-center justify-items-center">
+    <Page title="Progress" description="What you have solved, how often you are right, and what to practise next." width="full">
+      {syllabus ? <Readiness data={syllabus} /> : !noSyllabus && <Skeleton className="h-[640px] !rounded-card" />}
+
+      <section aria-label="Solved problems" className="card mt-10 p-5 grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-[auto_minmax(0,1fr)] desk:grid-cols-[auto_minmax(0,1.5fr)_minmax(0,1fr)] items-center justify-items-center">
         <SolvedProblemsChart
           active={level}
           easy={data.easySolved || 0} medium={data.mediumSolved || 0} hard={data.hardSolved || 0} total={data.totalSolved || 0}

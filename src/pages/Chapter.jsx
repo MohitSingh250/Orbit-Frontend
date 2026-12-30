@@ -41,10 +41,10 @@ function Ties({ label, chapters, empty }) {
 function Questions({ rows }) {
   if (!rows.length) return <p className="px-5 sm:px-6 py-6 text-sm text-muted">No questions here yet.</p>;
   return (
-    <ul className="stagger divide-y divide-line-soft">
+    <ul className="rows stagger p-2 sm:p-3">
       {rows.map((q) => (
         <li key={q._id}>
-          <Link to={`/problems/${q._id}`} className="group flex items-center gap-4 px-5 sm:px-6 py-3 hover:bg-fill/60 transition-colors">
+          <Link to={`/problems/${q._id}`} className="group flex items-center gap-4 px-3 py-2.5">
             <StatusRing status={q.status} />
             <span className="flex-1 min-w-0">
               <span className="block font-medium">{q.title}</span>
@@ -88,7 +88,7 @@ export default function Chapter() {
 
   return (
     <Page
-      title={name} description={focus} back={["Syllabus", "/syllabus"]}
+      title={name} description={focus} back={["Syllabus", "/syllabus"]} width="full"
       actions={(
         <>
           <StageSelect name={name} stage={stage} onChange={setStage} />
@@ -109,7 +109,7 @@ export default function Chapter() {
         </dl>
       </section>
 
-      <div className="grid grid-cols-1 items-start gap-4 desk:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="split">
         <div className="min-w-0 space-y-4">
           <section aria-label="Levels and questions" className="card overflow-hidden">
             <LevelClimb steps={steps} next={next?.level} open={open} onOpen={(value) => setChosen({ chapter: id, level: value })} />

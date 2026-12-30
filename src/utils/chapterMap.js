@@ -1,4 +1,20 @@
+import { shortName } from "./syllabus";
+
 const TURNS = 80; // Rounds in which every chapter moves towards the ones it is tied to
+
+/** About how wide a text is in the small letters of the map. */
+const textWidth = (text) => [...text].reduce((sum, letter) => sum + ("fijlrt- ".includes(letter) ? 4 : "mwMW".includes(letter) ? 11 : 7), 0);
+
+/** About how wide the name under a planet is, once it is broken into lines. */
+const nameWidth = (chapter, room) => {
+  const lines = [];
+  for (const word of shortName(chapter).split(" ")) {
+    const longer = lines.length ? `${lines.at(-1)} ${word}` : word;
+    if (lines.length && textWidth(longer) <= room) lines[lines.length - 1] = longer;
+    else lines.push(word);
+  }
+  return Math.max(...lines.map(textWidth));
+};
 
 /**
  * The places of the chapters of one subject on a map: what comes first is on the left, or at the top when the steps would be too close.
@@ -21,7 +37,7 @@ export function layoutChapters(chapters, width) {
 
   // Across the way every chapter goes where its neighbours are, and keeps its distance to the others of the same step.
   const along = (width - 92) / Math.max(1, steps.length - 1);
-  const upright = along < 88;
+  const upright = along < 62;
   const most = Math.max(...steps.map((step) => step.length));
   const gapOf = (step) => (upright ? Math.min(136, width / Math.max(3, step.length)) : 90);
   const reach = ((most - 1) * (upright ? Math.min(136, width / most) : 90)) / 2; // How far the longest step goes to each side
@@ -46,6 +62,18 @@ export function layoutChapters(chapters, width) {
     }
   }
 
+  // Names of two neighbouring steps that would touch go a little up and down.
+  const room = Math.min(118, upright ? 88 : Math.max(82, along - 6));
+  for (let turn = 0; turn < 3 && !upright; turn++) {
+    for (const [i, step] of steps.entries()) for (const a of step) for (const b of steps[i + 1] || []) {
+      const miss = 36 - Math.abs(a.at - b.at);
+      if (miss <= 0 || (nameWidth(a.chapter, room) + nameWidth(b.chapter, room)) / 2 + 6 < along) continue;
+      const push = ((a.at <= b.at ? -1 : 1) * miss) / 2;
+      a.at += push;
+      b.at -= push;
+    }
+  }
+
   const low = Math.min(...all.map((stop) => stop.at));
   const high = Math.max(...all.map((stop) => stop.at));
   let down = 34;
@@ -54,11 +82,11 @@ export function layoutChapters(chapters, width) {
     const zigzag = upright && gapOf(step) < 100;
     step.forEach((stop, k) => {
       if (upright) Object.assign(stop, { x: width / 2 + stop.at - (low + high) / 2, y: down + (zigzag && k % 2 ? 50 : 0) });
-      else Object.assign(stop, { x: 46 + i * along + (i && i < steps.length - 1 ? 9 * Math.sin((i + k) * 2.4) : 0), y: 30 + stop.at - low });
+      else Object.assign(stop, { x: 46 + i * along + (i && i < steps.length - 1 && along > 88 ? 9 * Math.sin((i + k) * 2.4) : 0), y: 30 + stop.at - low });
     });
     down += zigzag ? 146 : 98;
   }
-  return { stops: all, upright, room: Math.min(118, upright ? 88 : along - 6), height: Math.round(upright ? down - 22 : 30 + high - low + 66) };
+  return { stops: all, upright, room, height: Math.round(upright ? down - 22 : 30 + high - low + 66) };
 }
 
 /** The line from one chapter to another. */

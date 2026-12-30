@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
 import api from "../api";
@@ -9,6 +9,7 @@ import Coins from "../components/ui/Coins";
 import Page from "../components/ui/Page";
 import { PageSkeleton } from "../components/ui/Skeleton";
 import { AuthContext } from "../context/AuthContext";
+import { announceSolved } from "../utils/coins";
 import { istDay } from "../utils/day";
 import { errorMessage } from "../utils/errors";
 import { plural, shortDate } from "../utils/format";
@@ -25,9 +26,10 @@ export default function Points() {
   const tickets = user?.timeTravelTickets || 0;
   const yesterday = istDay(Date.now() - 24 * 60 * 60 * 1000);
 
+  const load = useCallback(() => api.get("/users/me/points").then((res) => setData({ ...res.data, at: Date.now() })), []);
   useEffect(() => {
-    api.get("/users/me/points").then((res) => setData({ ...res.data, at: Date.now() })).catch((err) => setError(errorMessage(err, "Could not load your coins")));
-  }, []);
+    load().catch((err) => setError(errorMessage(err, "Could not load your coins")));
+  }, [load]);
 
   const redeemTicket = async (e) => {
     e.preventDefault();
@@ -36,7 +38,9 @@ export default function Points() {
       const res = await api.post("/users/me/time-travel", { date: missedDay });
       toast.success(res.data.message);
       setMissedDay("");
+      announceSolved(res.data);
       refreshUser();
+      load().catch(() => {}); // the longer streak can bring coins
     } catch (err) {
       toast.error(errorMessage(err, "Could not use the ticket"));
     } finally {
@@ -50,7 +54,7 @@ export default function Points() {
   const rows = history.filter((tx) => view === "all" || (tx.type === "earn") === (view === "earn"));
 
   return (
-    <Page title="OrbitCoins" description="Coins come from solving problems, daily missions and contests." width="full">
+    <Page title="OrbitCoins" description="What you earned with problems, streaks, contests and contributions, and what you spent." width="full">
       <div className="split" data-side="left">
         <div className="space-y-7 [&>*+*]:pt-7 [&>*+*]:border-t [&>*+*]:border-line">
           <section>
@@ -66,8 +70,8 @@ export default function Points() {
               <h2 className="text-lg">Time travel</h2>
               <p className="text-sm text-muted">{plural(tickets, "ticket")}</p>
             </div>
-            <p className="mt-1 mb-4 text-sm text-muted text-pretty">Missed a daily problem? Choose the day, solve its problem, then use a ticket to mark the day as completed.</p>
-            <MissedDays value={missedDay} onChange={setMissedDay} />
+            <p className="mt-1 mb-4 text-sm text-muted text-pretty">Missed a day? Choose it, solve its problem, then use a ticket. The day counts as done, and a streak that broke on it goes on.</p>
+            <MissedDays key={tickets} value={missedDay} onChange={setMissedDay} />
             <form onSubmit={redeemTicket} className="mt-4 grid gap-2">
               <input type="date" required aria-label="Missed day" max={yesterday} value={missedDay} onChange={(e) => setMissedDay(e.target.value)} className="input" />
               {missedDay && <Link to={`/daily?date=${missedDay}`} className="btn btn-secondary animate-fade">Open that day&apos;s problem</Link>}
@@ -87,7 +91,7 @@ export default function Points() {
                 </div>
               )}
             </div>
-            {history.length === 0 && <EmptyState compact title="No coins yet" text="Solve today's problem to earn your first ones." />}
+            {history.length === 0 && <EmptyState compact title="No coins yet" text="Solve a problem to earn your first ones." />}
             {history.length > 0 && rows.length === 0 && <p className="py-6 text-sm text-muted">{view === "earn" ? "No coins earned yet." : "You have not spent any coins yet."}</p>}
             <ul key={view} className="rows stagger">
               {rows.map((tx, index) => (

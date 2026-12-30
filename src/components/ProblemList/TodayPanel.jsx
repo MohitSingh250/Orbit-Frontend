@@ -188,7 +188,7 @@ export function TodaySkeleton() {
 export default function TodayPanel({ user, syllabus, children }) {
   const visitor = !user;
   const streak = useLoaded(!visitor && "/users/me/streak");
-  const solvedToday = streak?.activeDays?.includes(istDay());
+  const solvedToday = Boolean(streak?.lastSolvedAt) && istDay(streak.lastSolvedAt) === istDay(); // A wrong answer alone does not count
   return (
     <>
       <header className="flex items-center justify-between gap-5 mb-6">

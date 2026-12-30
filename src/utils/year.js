@@ -30,12 +30,12 @@ export function layoutYear({ from, to, days, right = {}, daily = [] }) {
   return { days: list, months, columns: col + 1 };
 }
 
-/** The first and last day of the longest run without a gap. */
+/** The first and last day of the longest streak: days with a right answer, or with a problem of the day that a ticket brought back. */
 export function longestRun(days) {
   let best = null;
   let start = null;
   days.forEach((day, i) => {
-    if (!day.count) start = null;
+    if (!day.right && !day.daily) start = null;
     else {
       start ??= i;
       if (!best || i - start > best[1] - best[0]) best = [start, i];

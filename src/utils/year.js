@@ -2,9 +2,8 @@ export const utc = (key) => new Date(`${key}T00:00:00Z`);
 export const monthOf = (key) => key.slice(0, 7);
 
 /** The five steps of the activity map: the fewest answers of a day in each step. */
-export const STEPS = [0, 1, 3, 6, 10];
+const STEPS = [0, 1, 3, 6, 10];
 export const stepOf = (count) => STEPS.findLastIndex((from) => count >= from);
-export const stepText = (step) => (step === 0 ? "No answers" : step === STEPS.length - 1 ? `${STEPS[step]} or more answers` : `${STEPS[step]} to ${STEPS[step + 1] - 1} answers`);
 
 /**
  * Every day of the period in a calendar of weeks, Sunday on top. Each month starts in a column of its own, so the months stand apart.

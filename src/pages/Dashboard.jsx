@@ -8,16 +8,14 @@ import { errorMessage } from "../utils/errors";
 
 export default function Dashboard() {
   const [data, setData] = useState(null);
-  const [streak, setStreak] = useState(null);
   const [error, setError] = useState(null);
   const [showEdit, setShowEdit] = useState(false);
 
   const load = useCallback(async () => {
     setError(null);
     try {
-      const [dashboard, streakRes] = await Promise.all([api.get("/users/me/dashboard"), api.get("/users/me/streak")]);
-      setData(dashboard.data);
-      setStreak(streakRes.data);
+      const res = await api.get("/users/me/dashboard");
+      setData(res.data);
     } catch (err) {
       setError(errorMessage(err, "Could not load your dashboard"));
     }
@@ -40,7 +38,6 @@ export default function Dashboard() {
     <>
       <ProfileView
         data={data} mine
-        streak={streak}
         action={<button onClick={() => setShowEdit(true)} className="btn btn-secondary btn-sm">Edit profile</button>}
       />
       {showEdit && (

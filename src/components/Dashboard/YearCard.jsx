@@ -2,16 +2,13 @@ import { useEffect, useMemo, useState } from "react";
 import api from "../../api";
 import { istDay } from "../../utils/day";
 import { plural } from "../../utils/format";
-import { STEPS, layoutYear, longestRun, stepText, utc } from "../../utils/year";
-import Count from "../ui/Count";
-import StatRow from "../ui/StatRow";
+import { layoutYear, longestRun, utc } from "../../utils/year";
 import ActivityMap from "./ActivityMap";
-import CardHead from "./CardHead";
 
 const shortDay = (key) => utc(key).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
 
 /** What a student sent in on every India day: the past year, or one calendar year. */
-export default function YearCard({ userId, currentStreak }) {
+export default function YearCard({ userId }) {
   const [year, setYear] = useState("");
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -40,38 +37,26 @@ export default function YearCard({ userId, currentStreak }) {
   const run = useMemo(() => (layout ? longestRun(layout.days) : null), [layout]);
 
   if (failed && !data) return <p className="text-sm text-faint">Could not load the activity. Refresh the page to try again.</p>;
-  if (!data) return <div className="skeleton h-[262px]" role="status" aria-label="Loading activity" />;
+  if (!data) return <div className="skeleton h-[154px]" role="status" aria-label="Loading activity" />;
 
-  const best = layout.days.reduce((a, b) => (b.count > a.count ? b : a));
   const alone = run && { onPointerEnter: () => setShowRun(true), onPointerLeave: () => setShowRun(false), title: `${shortDay(run[0])} to ${shortDay(run[1])}` };
+  const [answers, word] = plural(data.submissions, "answer").split(" ");
   const period = year ? `in ${year}` : "in the past year";
   return (
     <section aria-label="Activity" className={`transition-opacity ${loading ? "opacity-60" : ""}`}>
-      <CardHead title="Activity">
-        <select value={year} onChange={(e) => setYear(e.target.value)} aria-label="Period" className="input !w-auto !min-h-8 !py-0.5 !text-[13px] !rounded-lg">
+      <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[13px] text-muted">
+        <h2 className="flex-1 min-w-0 text-[14.5px] font-normal text-muted tracking-normal"><b className="text-[17px] font-semibold text-ink">{answers}</b> {word} {period}</h2>
+        <div className="flex gap-5 max-sm:order-last max-sm:w-full">
+          <p>Active days <b className="ml-0.5 font-semibold text-ink">{data.activeDays}</b></p>
+          <p {...alone}>Longest streak <b className="ml-0.5 font-semibold text-ink">{data.maxStreak}</b></p>
+        </div>
+        <select value={year} onChange={(e) => setYear(e.target.value)} aria-label="Period" className="input !w-auto !min-h-[30px] !py-0 !text-[13px] !rounded-lg">
           <option value="">Past year</option>
           {data.years.map((y) => <option key={y} value={y}>{y}</option>)}
         </select>
-      </CardHead>
-      {failed && <p className="mb-3 text-[13px] text-danger">Could not load that year.</p>}
-      <StatRow
-        stats={[
-          ["Answers", <Count key="answers" value={data.submissions} from={0} />],
-          ["Active days", data.activeDays, `of ${layout.days.filter((d) => d.key <= istDay()).length}`],
-          ["Longest streak", data.maxStreak, data.maxStreak === 1 ? "day" : "days", alone],
-          currentStreak !== undefined && ["Current streak", currentStreak, currentStreak === 1 ? "day" : "days"],
-          best.count > 0 && ["Best day", best.count, shortDay(best.key)],
-        ]}
-      />
-      <div className="mt-6">
-        <ActivityMap {...layout} today={istDay()} run={showRun ? run : null} chosen={day} onChoose={setDay} label={`${plural(data.submissions, "answer")} on ${plural(data.activeDays, "day")} ${period}`} />
       </div>
-      <p className="mt-3 flex items-center justify-end gap-1.5 text-[12px] text-faint" aria-hidden="true">
-        <span className="mr-auto max-sm:hidden">One square is one day, midnight to midnight in India.</span>
-        Fewer
-        <svg width="66" height="12" className="activity-map">{STEPS.map((from, i) => <rect key={from} data-step={i} x={i * 13.5} width="11" height="11" rx="2.8"><title>{stepText(i)}</title></rect>)}</svg>
-        More
-      </p>
+      {failed && <p className="mb-3 text-[13px] text-danger">Could not load that year.</p>}
+      <ActivityMap {...layout} today={istDay()} run={showRun ? run : null} chosen={day} onChoose={setDay} label={`${plural(data.submissions, "answer")} on ${plural(data.activeDays, "day")} ${period}`} />
     </section>
   );
 }

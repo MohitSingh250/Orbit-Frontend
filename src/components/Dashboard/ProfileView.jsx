@@ -13,7 +13,7 @@ import TopicContents from "./TopicContents";
 import YearCard from "./YearCard";
 
 /** The page body shared by the dashboard (own data) and public profiles. `action` is the button beside the share button. */
-export default function ProfileView({ data, streak, action, mine }) {
+export default function ProfileView({ data, action, mine }) {
   const contests = data.ratingHistory?.length > 0;
   const topics = Object.entries(data.topicStats || {}).filter(([topic, s]) => topic !== "Unknown" && s.correct > 0).sort(([one, a], [two, b]) => b.correct - a.correct || a.attempts - b.attempts || one.localeCompare(two));
   const active = data.solvedProblems?.length > 0 || data.solutions > 0;
@@ -33,7 +33,7 @@ export default function ProfileView({ data, streak, action, mine }) {
             <SolvedCard data={data} mine={mine} />
             <section aria-label="Badges" className="card p-5 min-w-0 overflow-hidden @container flex flex-col"><BadgeCard badges={data.badges} upcoming={data.upcomingBadges} /></section>
           </div>
-          <div className="card p-5 sm:p-6 profile-wide order-4"><YearCard userId={data._id} currentStreak={streak?.currentStreak} /></div>
+          <div className="card px-4 py-3.5 sm:px-5 sm:py-4 profile-wide order-4"><YearCard userId={data._id} /></div>
           {contests && (
             <section aria-label="Last contests" className={`card min-w-0 pt-4 pb-1.5 overflow-hidden order-5 ${active ? "" : "profile-wide"}`}>
               <div className="px-5"><CardHead title="Last contests">{mine && <Link to="/contests?view=mine" className="btn btn-ghost btn-sm -mr-3">All contests <ArrowRight size={14} /></Link>}</CardHead></div>

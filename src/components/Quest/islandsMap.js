@@ -35,6 +35,10 @@ const ISLANDS = {
   "algebra-snow": { h: 891, cx: 506.2, cy: 347.9, k: 322.2 },
   "calculus-snow": { h: 843, cx: 481.2, cy: 395.6, k: 334.9 },
   "space-snow": { h: 982, cx: 481.2, cy: 429.1, k: 326.2 },
+  camp1: { h: 850, cx: 489.6, cy: 391.8, k: 317.7, trail: ROUND },
+  camp2: { h: 850, cx: 489.6, cy: 391.8, k: 317.7, trail: ROUND },
+  camp3: { h: 850, cx: 489.6, cy: 391.8, k: 317.7, trail: ROUND },
+  camp4: { h: 974, cx: 489.6, cy: 516.1, k: 317.7, trail: ROUND },
   week: { h: 1044, cx: 504.3, cy: 606.5, k: 322.3, trail: ROUND },
   plain: { h: 771, cx: 505.6, cy: 274.8, k: 320.3, trail: ROUND },
 };
@@ -48,6 +52,8 @@ const BY_CODE = {
   "organic-climb": ["structure", "groups"],
   "maths-path": ["tools", "algebra", "calculus", "space"],
   "main-75": WEEKS,
+  "advanced-60": ["camp1", "camp2", "camp3", "camp4"],
+  "calculus-climb": ["tools", "calculus", "space"],
   "physics-hard": ["mechanics-snow", "heat-snow", "electric-snow", "light-snow"],
   "chemistry-hard": ["atoms-snow", "balance-snow", "elements-snow", "carbon-snow"],
   "maths-hard": ["tools-snow", "algebra-snow", "calculus-snow", "space-snow"],
@@ -93,7 +99,7 @@ export const SCENE = { w: 944, h: 840 };
 export const BESIDE = 860; // From this width of the page on, it stands beside the list (the same number is in islands.css)
 export const UNIT = 0.748; // From picture pixels to the scene, for the near island
 export const NEAR = { x: 486, y: 474, w: 748 };
-const NEAR_TALL = { x: 486, y: 520, w: 684 }; // Its towers would hide the names of the others
+const NEAR_TALL = { x: 486, y: 520, w: 684 }; // Its tower or flag would hide the names of the others
 // `d` parts away from the near island: the coming ones go back to the right, the finished ones to the left.
 const SLOTS = {
   1: { x: 776, y: 262, w: 296 }, 2: { x: 500, y: 216, w: 218 }, 3: { x: 250, y: 186, w: 176 }, 4: { x: 78, y: 150, w: 124 },
@@ -109,7 +115,7 @@ const WIDE = { ...SLOTS, 2: { x: 566, y: 208, w: 200 }, 3: { x: 392, y: 174, w: 
 export function slotsOf(islands, focus) {
   const [left, right] = [focus, islands.length - 1 - focus];
   const slots = left > 1 && right > 1 ? SHARED : left && right && left + right > 3 ? WIDE : SLOTS;
-  return islands.map(({ cy }, i) => (i !== focus ? slots[Math.max(-4, Math.min(4, i - focus))] : cy > 550 ? NEAR_TALL : NEAR));
+  return islands.map(({ cy }, i) => (i !== focus ? slots[Math.max(-4, Math.min(4, i - focus))] : cy > 500 ? NEAR_TALL : NEAR));
 }
 
 /** The way through space from island `a` to the next one `b`. `d` is the place of `a` beside the near island. */

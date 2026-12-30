@@ -917,12 +917,10 @@ button:not(:disabled):is(:hover, :focus-visible) .medal-shine { transform: trans
 .pill[aria-pressed="true"] { background-color: var(--text-primary); color: var(--text-inverse); }
 
 /* The menu of a page in its plain column */
-.side-link { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 42px; padding: 6px 12px; border-radius: 11px; font-size: 14.5px; font-weight: 500; text-align: left; color: var(--text-secondary); transition: color 0.15s, background-color 0.15s; }
-.side-link:hover { background-color: var(--bg-tertiary); color: var(--text-primary); }
-.side-link:is([aria-selected="true"], [aria-pressed="true"], [data-state="chosen"]) { background-color: var(--bg-tertiary); color: var(--text-primary); }
-.side-link:has(:focus-visible) { outline: 2px solid var(--brand-orange); outline-offset: 2px; }
-.side-menu { @variant max-desk { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; } }
-.side-menu .side-link { @variant max-desk { width: auto; flex-shrink: 0; } }
+.plain-link { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 42px; padding: 6px 12px; border-radius: 11px; font-size: 14.5px; font-weight: 500; text-align: left; color: var(--text-secondary); transition: color 0.15s, background-color 0.15s; }
+.plain-link:hover { background-color: var(--bg-tertiary); color: var(--text-primary); }
+.plain-link:is([aria-selected="true"], [aria-pressed="true"], [data-state="chosen"]) { background-color: var(--bg-tertiary); color: var(--text-primary); }
+.plain-link:has(:focus-visible) { outline: 2px solid var(--brand-orange); outline-offset: 2px; }
 
 /* The profile fills the page beside the side panel: who it is without a card on the left, the cards on the right. On narrow screens the parts of both stand in one order. */
 .profile-page { max-width: 1720px; padding-top: 20px; }

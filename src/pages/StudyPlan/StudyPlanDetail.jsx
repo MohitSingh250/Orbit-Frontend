@@ -187,7 +187,7 @@ export default function StudyPlanDetail() {
           {plan.relatedPlans?.length > 0 && (
             <section>
               <h2 className="mb-2 text-base">Related plans</h2>
-              <ul className="-mx-3">{plan.relatedPlans.map((rp) => <li key={rp._id}><Link to={`/study-plan/${rp._id}`} className="side-link"><img src={`/space/${planArt(rp)}.webp`} alt="" className="w-7 h-7 object-contain" />{rp.title}</Link></li>)}</ul>
+              <ul className="-mx-3">{plan.relatedPlans.map((rp) => <li key={rp._id}><Link to={`/study-plan/${rp._id}`} className="plain-link"><img src={`/space/${planArt(rp)}.webp`} alt="" className="w-7 h-7 object-contain" />{rp.title}</Link></li>)}</ul>
             </section>
           )}
         </aside>

@@ -1,0 +1,218 @@
+/* The mistake log: a ring of stones for the marks, and beside it the list of reasons.
+   The page follows its own width: `mk` is the whole page, `mk-stage` the half with the ring. */
+.mk-log { --marks: 40px; --questions: 64px; --gap: 8px; container: mk / inline-size; }
+.mk-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+
+/* ---- the ring */
+.mk-stage { container: mk-stage / inline-size; min-width: 0; }
+.mk-stage header { position: relative; z-index: 2; pointer-events: none; }
+.mk-stage h1 { font-size: clamp(26px, 14px + 2.4cqi, 32px); line-height: 1.15; }
+.mk-stage header > p { margin-top: 8px; color: var(--text-secondary); text-wrap: pretty; }
+.mk-legend { display: flex; flex-wrap: wrap; gap: 4px clamp(10px, 3cqi, 18px); margin-top: 10px; font-size: 14px; font-weight: 550; }
+.mk-legend li { display: flex; align-items: center; gap: 7px; }
+
+/* --r is the radius of the ring, --top the place of its middle: the near side of it takes more room than the far one. */
+.mk-ring { --r: 31cqi; --top: calc(var(--r) * 1.02 + 36px); position: relative; height: calc(var(--r) * 2.36 + 74px); }
+.mk-ring:has(.mk-sentence .btn) { margin-bottom: 40px; }
+.mk-space { --mk-face: down; position: absolute; inset: 0 -16px; touch-action: pan-y; cursor: grab; }
+.mk-space[data-near] { cursor: pointer; }
+.mk-space:active { cursor: grabbing; }
+.mk-space canvas { display: block; width: 100%; height: 100%; }
+.mk-heart { position: absolute; left: calc(50% - var(--r) * 0.783); top: calc(var(--top) - var(--r) * 0.627); width: calc(var(--r) * 1.566); height: calc(var(--r) * 1.254); padding-top: calc(var(--r) * 0.12); display: grid; place-items: center; text-align: center; pointer-events: none; }
+.mk-heart :is(a, button) { pointer-events: auto; }
+
+.mk-sentence { font-size: 13px; line-height: 1.35; color: var(--text-secondary); }
+.mk-sentence p:first-child { font-size: 16px; font-weight: 600; letter-spacing: -0.02em; line-height: 1; color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
+.mk-sentence p:first-child b { font-size: 44px; font-weight: 700; letter-spacing: -0.045em; color: var(--text-primary); }
+.mk-sentence p:first-child.mk-first { font-size: 18px; line-height: 1.2; color: var(--text-primary); }
+.mk-sentence p + p { max-width: 146px; margin: 4px auto 0; text-wrap: balance; animation: fade-in 0.35s ease backwards; }
+.mk-sentence em { font-style: normal; font-weight: 550; color: var(--brand-text); }
+.mk-sentence .btn { position: absolute; left: 50%; top: calc(var(--r) * 1.97 + 58px); translate: -50% 0; }
+
+.mk-first ~ .btn { top: calc(var(--r) * 1.8 + 44px); }
+
+/* The names stand around the ring. On a phone only their signs do, the list right below has the names. */
+.mk-names { position: absolute; left: -16px; top: 0; z-index: 3; }
+.mk-names li { position: absolute; left: 0; top: 0; width: max-content; transition: opacity 0.25s; }
+.mk-names li[data-chosen] { opacity: 0; pointer-events: none; }
+.mk-names button { display: grid; justify-items: center; padding: 6px; border-radius: 10px; line-height: 1.25; color: var(--text-secondary); }
+.mk-names button:disabled { cursor: default; color: var(--text-tertiary); }
+.mk-names li[data-near] button:enabled { color: var(--brand-text); }
+.mk-names :is(b, span) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.mk-hint { display: none; position: absolute; right: 0; bottom: 0; font-size: 13px; color: var(--text-tertiary); pointer-events: none; }
+
+/* The drawing for browsers without 3D */
+.mk-drawn { position: absolute; left: calc(50% - var(--r) * 2); top: calc(var(--top) - var(--r) * 1.6); width: calc(var(--r) * 4); height: calc(var(--r) * 3.2); overflow: visible; pointer-events: none; }
+.mk-rail { fill: none; stroke: #7A6A5C; stroke-width: 0.03; }
+.mk-places path { fill: none; stroke: color-mix(in srgb, var(--text-tertiary) 35%, transparent); stroke-width: 0.006; }
+.mk-places .mk-joint { stroke: #8F7F70; stroke-width: 0.05; stroke-linecap: round; }
+.mk-stone { pointer-events: auto; cursor: pointer; fill: #A39A8F; stroke: #1B1816; stroke-width: 0.007; stroke-linejoin: round; transition: fill 0.2s; }
+.mk-stone .mk-stone-side { fill: color-mix(in srgb, #1B1816 45%, #A39A8F); }
+.mk-stone[data-dull] { fill: #5B544D; }
+.mk-stone[data-dull] .mk-stone-side { fill: #3A3530; }
+.mk-stone[data-near] { fill: #C9C0B4; }
+.mk-stone[data-hot] { fill: #FF8F3F; }
+.mk-stone[data-hot] .mk-stone-side { fill: #B54F12; }
+
+/* While the page loads */
+.mk-ghost { position: absolute; left: calc(50% - var(--r) * 1.2); top: calc(var(--top) - var(--r) * 0.96); width: calc(var(--r) * 2.4); height: calc(var(--r) * 1.92); border-radius: 50%; -webkit-mask: radial-gradient(closest-side, transparent 66%, #000 67%); mask: radial-gradient(closest-side, transparent 66%, #000 67%); }
+
+@container mk-stage (min-width: 540px) {
+  .mk-ring { --r: min(24.5cqi, 162px); --top: calc(var(--r) * 1.02 + 76px); height: calc(var(--r) * 2.36 + 144px); }
+  .mk-ring:has(.mk-sentence .btn) { margin-bottom: 0; }
+  .mk-sentence { font-size: 15px; }
+  .mk-sentence p:first-child { font-size: clamp(18px, 3.3cqi, 26px); }
+  .mk-sentence p:first-child b { font-size: clamp(48px, 9cqi, 74px); }
+  .mk-sentence p + p { max-width: clamp(170px, 28cqi, 226px); margin-top: 6px; }
+  .mk-sentence .btn { position: static; translate: none; margin-top: clamp(8px, 1.8cqi, 14px); padding-inline: 10px; }
+  .mk-names button { max-width: 128px; padding: 4px 8px; text-align: center; }
+  .mk-names svg { display: none; }
+  .mk-names :is(b, span) { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .mk-names b { font-size: clamp(14px, 2.2cqi, 15px); font-weight: 600; color: var(--text-primary); text-wrap: balance; }
+  .mk-names button:disabled b { font-weight: 500; color: var(--text-tertiary); }
+  .mk-names li[data-near] button:enabled b { color: var(--brand-text); }
+  .mk-names span { font-size: 13px; color: var(--text-tertiary); }
+  .mk-ring[data-sorting] .mk-names svg { display: block; margin-bottom: 2px; }
+  .mk-ring[data-sorting] .mk-names span { display: none; }
+  .mk-hint { display: block; }
+}
+
+/* ---- the list */
+.mk-side { min-width: 0; }
+.mk-head { display: flex; align-items: center; gap: 12px; min-height: 36px; margin-bottom: 6px; }
+.mk-head h2 { flex: 1; min-width: 0; font-size: 20px; line-height: 1.25; outline: none; }
+.mk-count { font-size: 14px; color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
+.mk-head .btn { margin-right: -12px; }
+
+.mk-lines > li { border-top: 1px solid var(--border-secondary); }
+.mk-lines > li[data-id="all"] { border-top-color: var(--text-tertiary); }
+.mk-line { position: relative; display: flex; align-items: center; gap: var(--gap); width: 100%; min-height: 48px; padding: 7px 0; text-align: left; font-weight: 400; letter-spacing: 0; }
+.mk-line > svg:first-child { flex-shrink: 0; color: var(--text-tertiary); transition: color 0.15s; }
+.mk-line:disabled { cursor: default; }
+.mk-line:disabled :is(b, span) { font-weight: 400; color: var(--text-tertiary); }
+.mk-line:disabled .mk-fold { visibility: hidden; }
+.mk-name { flex: 1; min-width: 0; line-height: 1.3; }
+.mk-name > span { display: flex; align-items: center; gap: var(--gap); }
+.mk-name i { flex: 1; height: 3px; background: radial-gradient(circle at 1px 50%, var(--text-tertiary) 0.8px, transparent 1.1px) 0 50% / 6px 3px repeat-x; opacity: 0.55; }
+.mk-name b { font-size: 15px; font-weight: 550; color: var(--text-primary); transition: color 0.15s; }
+.mk-name small { display: block; margin-top: 1px; font-size: 13px; color: var(--brand-text); }
+.mk-numbers { display: flex; align-items: baseline; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+.mk-numbers > * { width: var(--questions); text-align: right; }
+.mk-numbers > b { width: var(--marks); font-size: 16px; font-weight: 650; color: var(--text-primary); }
+.mk-line .mk-numbers > * { animation: fade-in 0.35s ease; }
+.mk-columns { margin-right: calc(16px + var(--gap)); font-size: 12px; color: var(--text-tertiary); }
+.mk-columns > span:first-child:not(:last-child) { width: var(--marks); }
+.mk-fold { flex-shrink: 0; color: var(--text-tertiary); transition: rotate 0.25s var(--ease); }
+[aria-expanded="true"] .mk-fold { rotate: 180deg; }
+.mk-lines > li[data-near] .mk-line:enabled :is(.mk-name b, svg:first-child), .mk-lines > li[data-open] .mk-line > svg:first-child { color: var(--brand-text); }
+
+.mk-unfold { display: grid; grid-template-rows: 1fr; animation: mk-unfold 0.3s var(--ease); }
+.mk-unfold[data-leaving] { animation: mk-fold 0.3s var(--ease) forwards; }
+.mk-unfold > div { min-height: 0; overflow: hidden; margin: 0 -6px; padding: 0 6px; }
+@keyframes mk-unfold { from { grid-template-rows: 0fr; opacity: 0; } }
+@keyframes mk-fold { to { grid-template-rows: 0fr; opacity: 0; } }
+.mk-panel { padding: 4px 0 10px calc(19px + var(--gap)); }
+.mk-tip { color: var(--text-secondary); text-wrap: pretty; }
+.mk-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.mk-solved { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 550; color: var(--color-success); }
+.mk-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+.mk-filter label { flex: 1 1 110px; max-width: 170px; }
+.mk-filter .input { min-height: 32px; padding-block: 3px; font-size: 13px; text-overflow: ellipsis; }
+.mk-filter .chip span { opacity: 0.8; }
+
+.mk-rows { margin-top: 10px; }
+.mk-row { position: relative; display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--border-secondary); }
+.mk-row a { flex: 1; min-width: 0; padding: 8px 0 9px; line-height: 1.35; }
+.mk-row a > span { display: flex; align-items: center; gap: 8px; color: var(--color-success); }
+.mk-row a svg { flex-shrink: 0; }
+.mk-row b { font-size: 14.5px; font-weight: 550; color: var(--text-primary); overflow-wrap: anywhere; transition: color 0.15s; }
+.mk-row a:hover b { color: var(--brand-text); }
+.mk-row small { display: block; margin-top: 2px; padding-left: 14px; font-size: 13px; color: var(--text-tertiary); text-wrap: pretty; }
+.mk-row small i { display: inline-block; width: 6px; height: 6px; margin: 0 8px 0 -14px; border-radius: 50%; vertical-align: 2px; }
+.mk-row time { flex-shrink: 0; font-size: 13px; color: var(--text-tertiary); transition: opacity 0.15s; }
+.mk-row label { position: relative; flex-shrink: 0; display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 8px 0 10px; border: 1px solid var(--border-primary); border-radius: 8px; background-color: var(--bg-primary); font-size: 13px; font-weight: 500; color: var(--text-secondary); transition: opacity 0.15s, border-color 0.15s, color 0.15s; }
+.mk-row label > svg { color: var(--text-tertiary); }
+.mk-row label:hover { border-color: var(--text-tertiary); color: var(--text-primary); }
+.mk-row label:has(:focus-visible) { outline: 2px solid var(--brand-orange); outline-offset: 2px; }
+.mk-row select { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; }
+.mk-row:not([data-mixed]) .mk-short { display: none; }
+@container mk (min-width: 540px) {
+  .mk-row:not([data-mixed]) .mk-when { display: none; }
+}
+@container mk (max-width: 539px) {
+  .mk-row time { display: none; }
+  .mk-head h2 { font-size: 18px; }
+}
+/* With a mouse the reason takes the place of the day when it is wanted. A finger always sees it. */
+@media (hover: hover) {
+  .mk-row:not([data-mixed]) label { position: absolute; right: 0; opacity: 0; }
+  .mk-row:not([data-mixed]) .mk-short { display: inline; }
+  .mk-row:is(:hover, :focus-within) label { opacity: 1; }
+  .mk-row:is(:hover, :focus-within) time { opacity: 0; }
+}
+.mk-more { width: 100%; padding: 12px 0 6px; border-top: 1px solid var(--border-secondary); font-size: 14px; font-weight: 600; color: var(--text-secondary); text-align: left; }
+.mk-more:hover { color: var(--text-primary); }
+.mk-none { padding: 18px 0; border-top: 1px solid var(--border-secondary); color: var(--text-tertiary); }
+
+.mk-helps li { display: grid; grid-template-columns: 19px minmax(0, 1fr); gap: 0 12px; padding: 11px 0 12px; border-top: 1px solid var(--border-secondary); }
+.mk-helps svg { margin-top: 2px; color: var(--text-tertiary); }
+.mk-helps h3 { font-size: 15px; font-weight: 600; letter-spacing: 0; }
+.mk-helps p { grid-column: 2; margin-top: 2px; font-size: 14px; color: var(--text-secondary); text-wrap: pretty; }
+
+/* ---- sorting the questions without a reason */
+/* Always the same height, so that the answers stay where they are from one question to the next */
+.mk-question { display: flex; flex-direction: column; height: 246px; margin-top: 4px; padding: 14px 16px; border: 1px solid var(--border-primary); border-radius: 14px; background-color: var(--bg-secondary); animation: pop-in 0.25s var(--ease) backwards; }
+.mk-about { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--text-secondary); }
+.mk-about svg { flex-shrink: 0; }
+.mk-about span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-about time { flex-shrink: 0; margin-left: auto; color: var(--text-tertiary); }
+.mk-question h3 { margin-top: 7px; font-size: 17px; line-height: 1.3; }
+.mk-question h3 svg { display: inline; margin-top: -3px; color: var(--text-tertiary); }
+.mk-question h3 a:hover { color: var(--brand-text); }
+.mk-words { flex: 1; min-height: 0; margin-top: 6px; overflow-y: auto; color: var(--text-secondary); }
+.mk-words > .skeleton { margin-top: 10px; }
+.mk-given { max-height: 66px; margin-top: 10px; overflow-y: auto; font-size: 14px; line-height: 1.45; color: var(--text-secondary); }
+.mk-given b { font-weight: 600; color: var(--color-error); }
+.mk-ask { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; margin: 12px 0 4px; font-size: 14px; color: var(--text-secondary); }
+.mk-ask .btn { margin-right: -12px; }
+.mk-lines[data-answers] .mk-line { min-height: 44px; }
+.mk-lines[data-answers] .mk-numbers { margin-right: 0; }
+/* Stays in sight below the answers, so that "Undo" is there on a phone too */
+.mk-after { position: sticky; bottom: var(--mobile-nav-h); z-index: 2; display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--border-secondary); background-color: var(--bg-primary); font-size: 14px; color: var(--text-secondary); }
+.mk-after:has(button) { padding: 12px 0; }
+.mk-advice { font-size: 14px; color: var(--text-secondary); text-wrap: pretty; }
+.mk-after p { flex: 1; text-wrap: pretty; }
+.mk-after p span { display: block; animation: rise 0.3s var(--ease) backwards; }
+.mk-after b { font-weight: 600; color: var(--text-primary); }
+
+/* Below the ring there is no room for both on a small screen: the question comes first. */
+@container mk (max-width: 899px) {
+  .mk-page:has(.mk-ring[data-sorting]) :is(.mk-ring, .mk-legend), .mk-beside { display: none; }
+}
+@container mk (min-width: 540px) and (max-width: 899px) {
+  .mk-question { height: 206px; }
+}
+@media (max-height: 700px) {
+  .mk-question { height: 200px; }
+}
+
+/* ---- side by side */
+@container mk (min-width: 900px) {
+  .mk-page { grid-template-columns: minmax(0, 1fr) clamp(372px, 35.5%, 452px); gap: 28px; align-items: start; }
+  .mk-ring { --r: min(26.6cqi, 224px); }
+  .mk-space { --mk-face: right; inset: 0 -30px; }
+  .mk-names { left: -30px; }
+  /* The ring stays in sight while the list is read */
+  .mk-stage { position: sticky; top: calc(var(--header-h) + 24px); }
+  .mk-side { padding-top: 2px; }
+}
+
+@container mk (min-width: 1040px) {
+  .mk-side { --marks: 48px; --questions: 68px; --gap: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-unfold, .mk-question, .mk-sentence p + p, .mk-after p span, .mk-line .mk-numbers > * { animation: none; }
+  .mk-fold, .mk-stone { transition: none; }
+}

@@ -9,7 +9,46 @@
 @media (max-width: 767px) { .premium-lines { display: none; } }
 .premium-lines i { display: block; height: 10px; border-radius: 5px; background-color: var(--bg-tertiary); }
 
-/* The cards of the Premium page */
+/* The Premium page: the golden key between the words and the ways to get it. Follows the width of the page (container `prem`). */
+.prem { container: prem / inline-size; }
+.prem-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.prem-words h1 { font-size: 36px; line-height: 1.04; letter-spacing: -0.045em; text-wrap: balance; }
+.prem-words p { margin: 16px 0 24px; max-width: 44ch; font-size: 17px; line-height: 1.55; text-wrap: pretty; color: var(--text-secondary); }
+.prem-key.turn-picture { justify-self: center; width: min(100%, 330px); height: auto; aspect-ratio: 1; background: radial-gradient(closest-side, color-mix(in srgb, var(--gold) 26%, transparent), transparent); }
+.prem-side { min-width: 0; }
+.prem-end, .prem-beside { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.prem-end { margin-top: 40px; gap: 28px; }
+.prem-table { width: 100%; margin-top: 16px; overflow: hidden; border-collapse: separate; border-spacing: 0; text-align: left; font-size: 15px; }
+.prem-table :is(th, td) { height: 52px; padding: 6px 10px; }
+.prem-table :is(th, td):first-child { padding-left: 16px; }
+.prem-table :is(th, td):not(:first-child) { width: 92px; text-align: center; }
+.prem-table thead th { font-size: 14px; font-weight: 600; border-bottom: 1px solid var(--border-primary); }
+.prem-table tbody th { font-weight: 550; text-wrap: pretty; }
+.prem-table tbody tr:nth-child(odd) > :not(.premium-column) { background-color: color-mix(in srgb, var(--bg-tertiary) 55%, transparent); }
+.prem-table tbody tr:nth-child(odd) > .premium-column { background-color: color-mix(in srgb, var(--gold) 14%, transparent); }
+.perks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@container prem (max-width: 619px) { .perks .perk-stage { flex-basis: 132px; } }
+@container prem (min-width: 620px) {
+  .prem-words h1 { font-size: 46px; }
+  .prem-table :is(th, td):first-child { padding-left: 24px; }
+  .prem-table :is(th, td):not(:first-child) { width: 190px; }
+  .perks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .perk-double { grid-column: span 2; }
+  .prem-hero { grid-template: "words key" auto "side side" auto / minmax(0, 1fr) 300px; gap: 20px 28px; align-items: center; }
+  .prem-words { grid-area: words; }
+  .prem-key { grid-area: key; }
+  .prem-side { grid-area: side; }
+}
+@container prem (min-width: 960px) {
+  .prem-hero { grid-template: "words key side" auto / minmax(0, 1fr) clamp(230px, 27cqw, 390px) clamp(350px, 32cqw, 400px); column-gap: 24px; min-height: 400px; }
+  .prem-key.turn-picture { width: 100%; }
+  .prem-words h1 { font-size: clamp(36px, 3.85cqw, 60px); }
+  .prem-end[data-beside] { grid-template-columns: minmax(0, 1fr) clamp(350px, 32cqw, 400px); }
+  .prem-end[data-beside] .prem-beside { margin-top: 46px; }
+}
+@container prem (min-width: 1080px) { .perks { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* What Premium opens, one card each */
 .perk { position: relative; display: flex; flex-direction: column; overflow: hidden; }
 .perk-stage { flex: 0 0 164px; display: grid; place-items: center; padding: 18px; background-color: color-mix(in srgb, var(--bg-tertiary) 60%, transparent); border-bottom: 1px solid var(--border-secondary); }
 .perk-sketches { display: grid; grid-template-columns: repeat(3, 1fr); padding: 0; place-items: stretch; }

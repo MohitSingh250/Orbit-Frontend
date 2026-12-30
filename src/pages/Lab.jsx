@@ -5,9 +5,9 @@ import EmptyState from "../components/EmptyState";
 import { EXPERIMENTS, GOALS, PREMIUM_EXPERIMENTS, STAR, isFree, isOpen, openThisWeek } from "../components/Lab/experiments";
 import Sketch from "../components/Lab/Sketch";
 import "../components/Lab/lab.css";
+import { KEY } from "../components/Premium/key";
 import PremiumTag from "../components/Premium/PremiumTag";
 import Bar from "../components/ui/Bar";
-import Glyph from "../components/ui/Glyph";
 import OrbitRing from "../components/ui/OrbitRing";
 import Page from "../components/ui/Page";
 import SearchBox from "../components/ui/SearchBox";
@@ -113,7 +113,7 @@ function Offer() {
   const free = EXPERIMENTS.length - PREMIUM_EXPERIMENTS.length;
   return (
     <section aria-label="Premium" className="premium-card card mt-3 p-4 sm:px-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-      <Glyph name="crown" size={38} />
+      <img src={KEY.still} alt="" width="56" height="56" className="-my-2" />
       <p className="flex-1 min-w-[240px] text-[15px] text-muted text-pretty"><b className="font-semibold text-ink">{free} experiments are free, {PREMIUM_EXPERIMENTS.length} more come with Premium.</b> Until Sunday, everybody can open <Link to={`/lab/${week.id}`} className="link">{week.name}</Link>.</p>
       <Link to="/premium" className="btn btn-secondary">See Premium</Link>
     </section>

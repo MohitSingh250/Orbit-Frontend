@@ -36,7 +36,7 @@ function Perk({ title, text, children, stage = "", className = "" }) {
   return (
     <li className={`perk card ${className}`}>
       <div className={`perk-stage ${stage}`}>{children}</div>
-      <div className="p-5">
+      <div className="p-4 sm:p-5">
         <h3 className="text-[17px] leading-snug">{title}</h3>
         <p className="mt-1.5 text-[15px] text-muted text-pretty">{text}</p>
       </div>
@@ -48,8 +48,8 @@ function Perk({ title, text, children, stage = "", className = "" }) {
 export default function Perks({ free, premium }) {
   const { user } = useContext(AuthContext);
   return (
-    <ul className="stagger grid gap-4 sm:grid-cols-2 desk:grid-cols-3">
-      <Perk title={`All ${EXPERIMENTS.length} experiments`} text={`${PREMIUM_EXPERIMENTS.length} more on top of the free ones, each with goals and questions to predict.`} stage="perk-sketches" className="sm:col-span-2">
+    <ul className="stagger perks">
+      <Perk title={`All ${EXPERIMENTS.length} experiments`} text={`${PREMIUM_EXPERIMENTS.length} more on top of the free ones, each with goals and questions to predict.`} stage="perk-sketches" className="perk-double">
         {SHOWN.map((id) => <Sketch key={id} live id={id} className="h-full" />)}
       </Perk>
       <Perk title="Advice after every contest" text="Which questions cost you marks, and in which order they would have brought more.">
@@ -64,7 +64,7 @@ export default function Perks({ free, premium }) {
       <Perk title="A ticket every month" text="A Time Travel ticket lets you solve a missed problem of the day later and keep your streak.">
         <span className="perk-ticket"><Ticket size={26} aria-hidden="true" /> Time Travel</span>
       </Perk>
-      <Perk title="A golden ring" text="Around your picture in the menu and on your profile." className="sm:col-span-2 desk:col-span-3 perk-wide">
+      <Perk title="A golden ring" text="Around your picture in the menu and on your profile." className="perk-double perk-wide">
         <span className="gold-ring perk-ring"><Avatar src={user?.avatar} alt="" className="w-[76px] h-[76px] rounded-full object-cover" /></span>
       </Perk>
     </ul>

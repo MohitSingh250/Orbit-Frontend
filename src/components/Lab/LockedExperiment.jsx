@@ -2,8 +2,8 @@ import { useContext } from "react";
 import { Link } from "react-router-dom";
 import { Lock, Pencil, Target, WandSparkles } from "lucide-react";
 import { AuthContext } from "../../context/AuthContext";
+import { KEY } from "../Premium/key";
 import WaysToPremium from "../Premium/WaysToPremium";
-import Glyph from "../ui/Glyph";
 import { EXPERIMENTS, GOALS, isFree, openThisWeek } from "./experiments";
 import Sketch from "./Sketch";
 
@@ -29,7 +29,7 @@ export default function LockedExperiment({ experiment }) {
         </ul>
       </section>
       <section aria-label="Open it" className="premium-card card p-5 sm:p-6">
-        <div className="flex items-center gap-4"><Glyph name="crown" size={44} /><div><h2 className="text-xl leading-tight">Open it with Premium</h2><p className="mt-1 text-[15px] text-muted">Together with all other experiments.</p></div></div>
+        <div className="flex items-center gap-4"><img src={KEY.still} alt="" width="64" height="64" className="-my-2 shrink-0" /><div><h2 className="text-xl leading-tight">Open it with Premium</h2><p className="mt-1 text-[15px] text-muted">Together with all other experiments.</p></div></div>
         <WaysToPremium className="mt-5 pt-5 border-t border-line-soft" />
         {!user && <p className="mt-4 text-sm text-muted">You already have Premium? <Link to="/login" state={{ from: `/lab/${experiment.id}` }} className="link">Sign in</Link></p>}
         <p className="mt-6 pt-5 border-t border-line-soft text-sm text-muted">Free in {experiment.subject}: {free.map((e, i) => <span key={e.id}>{i > 0 && ", "}<Link to={`/lab/${e.id}`} className="link">{e.name}</Link></span>)}</p>

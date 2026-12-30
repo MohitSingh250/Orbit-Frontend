@@ -4,12 +4,13 @@ import toast from "react-hot-toast";
 import api from "../api";
 import EmptyState from "../components/EmptyState";
 import { EXPERIMENTS, PREMIUM_EXPERIMENTS } from "../components/Lab/experiments";
+import { KEY } from "../components/Premium/key";
 import Membership from "../components/Premium/Membership";
 import Perks from "../components/Premium/Perks";
 import WaysToPremium from "../components/Premium/WaysToPremium";
-import Glyph from "../components/ui/Glyph";
 import Page from "../components/ui/Page";
 import Skeleton from "../components/ui/Skeleton";
+import TurnPicture from "../components/ui/TurnPicture";
 import { AuthContext } from "../context/AuthContext";
 import useLoginGuard from "../hooks/useLoginGuard";
 import usePlans from "../hooks/usePlans";
@@ -104,11 +105,13 @@ export default function Premium() {
   const chosen = plans.find((plan) => plan.id === chosenId) || plans[0];
   const month = plans.find((plan) => plan.id === "monthly");
   const member = hasPremium(user);
+  // Without payments the free ways are at the top already, but only for those who have no Premium
+  const beside = Boolean(data && (data.enabled || user?.isPremium));
   /** What a longer plan saves against paying every month. */
   const saving = ({ id, amount, days }) => (id === "yearly" && month ? Math.round((1 - amount / days / (month.amount / month.days)) * 100) : 0);
 
   const choice = (
-    <section aria-label="Plans" className="card relative overflow-hidden p-5 sm:p-7">
+    <section aria-label="Plans" className="premium-card card p-5 sm:p-6">
       <h2 className="mb-5 text-lg">{user?.isPremium ? "Keep Premium for longer" : "Choose a plan"}</h2>
       <div role="radiogroup" aria-label="Plan" className="space-y-2.5">
         {plans.map((plan) => (
@@ -128,66 +131,69 @@ export default function Premium() {
   );
 
   return (
-    <Page>
-      <div className="grid gap-10 desk:gap-16 desk:grid-cols-[minmax(0,1fr)_440px] items-center">
-        <div className="premium-hero">
-          <Glyph name="crown" size={72} />
-          <h1 className="mt-5 text-[34px] md:text-[46px] leading-[1.06]">Orbit Premium</h1>
-          <p className="mt-4 text-lg text-muted max-w-[46ch] text-pretty">More experiments, advice after every contest and longer practice sets. Problems, solutions and contests stay free for everybody.</p>
-          <a href="#compare" className="btn btn-secondary mt-7">Compare free and Premium</a>
+    <Page width="full" className="prem">
+      <div className="prem-hero">
+        <div className="prem-words">
+          <h1>{member ? "You hold the key to all of Orbit" : "Orbit Premium opens every door"}</h1>
+          <p>{member ? "Every experiment, advice after each contest and longer practice sets are open for you." : "More experiments, advice after every contest and longer practice sets. Problems, solutions and contests stay free for everybody."}</p>
+          {data && <a href="#compare" className="btn btn-secondary">Compare free and Premium</a>}
         </div>
-        {error ? <div className="card"><EmptyState compact title="Premium could not be loaded" text={error} /></div>
-          : !data || loading ? <Skeleton className="h-[330px] !rounded-xl" />
-            : member ? <Membership />
-              : data.enabled ? choice
-                : (
-                  <section aria-label="Get Premium" className="premium-card card p-5 sm:p-7">
-                    <h2 className="text-lg">Get it without paying</h2>
-                    <WaysToPremium plans={false} className="mt-5" />
-                    <p className="mt-6 pt-5 border-t border-line-soft text-sm text-muted text-pretty">Online payment is not available yet.{plans[0] && ` Plans will start at ${rupees(plans[0].amount)} ${spanOf(plans[0])}.`}</p>
-                  </section>
-                )}
+        <TurnPicture item={{ name: "the key" }} art={KEY} drag className="prem-key" />
+        <div className="prem-side">
+          {error ? <div className="card"><EmptyState compact title="Premium could not be loaded" text={error} /></div>
+            : !data || loading ? <Skeleton className="h-[330px] !rounded-xl" />
+              : member ? <Membership />
+                : data.enabled ? choice
+                  : (
+                    <section aria-label="Get Premium" className="premium-card card p-5 sm:p-6">
+                      <h2 className="text-lg">Get the key without paying</h2>
+                      <WaysToPremium plans={false} className="mt-5" />
+                      <p className="mt-6 pt-5 border-t border-line-soft text-sm text-muted text-pretty">Online payment is not available yet.{plans[0] && ` Plans will start at ${rupees(plans[0].amount)} ${spanOf(plans[0])}.`}</p>
+                    </section>
+                  )}
+        </div>
       </div>
 
       {data && !data.enabled && user?.roles?.includes("admin") && (
-        <p className="notice mt-10">Only admins see this: students cannot buy a plan yet, because the server has no Razorpay keys. Add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET to its settings and restart it, then the plans appear here. Until then, students get Premium with coins or by inviting a friend.</p>
+        <p className="notice mt-8">Only admins see this: students cannot buy a plan yet, because the server has no Razorpay keys. Add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET to its settings and restart it, then the plans appear here. Until then, students get Premium with coins or by inviting a friend.</p>
       )}
 
       {data && (
         <>
-          <section aria-label="What Premium opens" className="mt-16">
-            <h2 className="mb-5 text-xl">What Premium opens</h2>
+          <section aria-label="What Premium opens" className="mt-10">
+            <h2 className="mb-4 text-xl">What the key opens</h2>
             <Perks free={data.free} premium={data.premium} />
           </section>
 
-          {(data.enabled || user?.isPremium) && (
-            <div className={`mt-14 grid gap-4 items-start ${data.enabled && member ? "desk:grid-cols-2" : ""}`}>
-              {data.enabled && member && choice}
-              <section aria-label="Without paying" className="card p-5 sm:p-7"><h2 className="mb-5 text-lg">{member ? "More days without paying" : "Without paying"}</h2><WaysToPremium plans={false} /></section>
-            </div>
-          )}
-
-          <section id="compare" className="mt-14 scroll-mt-[calc(var(--header-h)+24px)]">
-            <h2 className="text-xl">Free and Premium</h2>
-            <table className="card mt-5 w-full overflow-hidden border-separate border-spacing-0 text-left">
-              <thead>
-                <tr className="text-sm [&>th]:py-3.5 [&>th]:font-semibold [&>th]:border-b [&>th]:border-line">
-                  <th scope="col" className="pl-4 sm:pl-7"><span className="sr-only">Part of Orbit</span></th>
-                  <th scope="col" className="w-[92px] sm:w-56 text-center text-muted">Free</th>
-                  <th scope="col" className="premium-column w-[92px] sm:w-44 text-center">Premium</th>
-                </tr>
-              </thead>
-              <tbody>
-                {compare(data).map(([name, free, paid]) => (
-                  <tr key={name} className="[&>*]:border-b [&>*]:border-line-soft last:[&>*]:border-0">
-                    <th scope="row" className="py-4 pl-4 sm:pl-7 pr-3 font-medium max-sm:text-[15px] text-pretty">{name}</th>
-                    <td className="px-2 text-center text-muted"><Cell value={free} /></td>
-                    <td className="premium-column px-2 text-center"><Cell value={paid} /></td>
+          <div className="prem-end" data-beside={beside || undefined}>
+            <section id="compare" className="min-w-0 scroll-mt-[calc(var(--header-h)+24px)]">
+              <h2 className="text-xl">Free and Premium</h2>
+              <table className="prem-table card">
+                <thead>
+                  <tr>
+                    <th scope="col"><span className="sr-only">Part of Orbit</span></th>
+                    <th scope="col">Free</th>
+                    <th scope="col" className="premium-column">Premium</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
+                </thead>
+                <tbody>
+                  {compare(data).map(([name, free, paid]) => (
+                    <tr key={name}>
+                      <th scope="row">{name}</th>
+                      <td><Cell value={free} /></td>
+                      <td className="premium-column"><Cell value={paid} /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+            {beside && (
+              <div className="prem-beside">
+                {data.enabled && member && choice}
+                <section aria-label="Without paying" className="card p-5 sm:p-6"><h2 className="mb-5 text-lg">{member ? "More days without paying" : "Without paying"}</h2><WaysToPremium plans={false} /></section>
+              </div>
+            )}
+          </div>
         </>
       )}
     </Page>

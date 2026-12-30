@@ -1,0 +1,33 @@
+/* The questions: one line each, every second one on a quiet ground */
+.problem-row { display: grid; grid-template-columns: 18px minmax(0, 1fr) 52px 92px 32px; align-items: center; column-gap: 18px; min-height: 45px; padding: 7px 20px; border-radius: 11px; transition: background-color 0.12s; }
+.problems li:nth-child(odd) .problem-row { background-color: color-mix(in srgb, var(--bg-tertiary) 55%, var(--bg-secondary)); }
+.problems li .problem-row:hover { background-color: var(--bg-hover); }
+.problem-title { transition: color 0.12s; }
+.problem-row:hover .problem-title { color: var(--brand-text); }
+
+[data-theme="light"] .problems li:nth-child(odd) .problem-row:not(:hover) { background-color: var(--bg-tertiary); }
+
+/* The chapter stands at its first question. At the others it comes with the pointer. */
+.problem-chapter { margin-left: auto; min-width: 0; flex-shrink: 4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--text-tertiary); transition: opacity 0.15s; }
+.problem-chapter[data-same] { opacity: 0; }
+.problem-row:is(:hover, :focus-visible) .problem-chapter { opacity: 1; }
+
+/* The topics as words, each with its number */
+.topic { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; min-height: 30px; font-size: 14.5px; white-space: nowrap; color: var(--text-primary); transition: color 0.15s; }
+.topic span { padding: 1px 8px; border-radius: 99px; background-color: var(--bg-tertiary); font-size: 12px; line-height: 17px; color: var(--text-tertiary); font-variant-numeric: tabular-nums; transition: color 0.15s, background-color 0.15s; }
+.topic:hover, .topic[aria-pressed="true"] { color: var(--brand-text); }
+.topic[aria-pressed="true"] { font-weight: 600; }
+.topic[aria-pressed="true"] span { background-color: var(--brand-orange); color: var(--brand-ink); }
+
+.subject-pill { display: inline-flex; align-items: center; gap: 9px; flex-shrink: 0; height: 40px; padding: 0 17px; border-radius: 99px; background-color: var(--bg-tertiary); font-size: 14.5px; font-weight: 500; white-space: nowrap; color: var(--text-secondary); transition: color 0.15s, background-color 0.15s; }
+.subject-pill:hover { background-color: var(--bg-hover); color: var(--text-primary); }
+.subject-pill[aria-pressed="true"] { background-color: var(--text-primary); color: var(--text-inverse); }
+
+.list-tool { position: relative; display: grid; place-items: center; flex-shrink: 0; width: 38px; height: 38px; border-radius: 50%; background-color: var(--bg-tertiary); color: var(--text-secondary); transition: color 0.15s, background-color 0.15s; }
+.list-tool:hover, .list-tool[aria-expanded="true"] { background-color: var(--bg-hover); color: var(--text-primary); }
+.list-field { height: 38px; min-height: 38px; padding-block: 0; border-color: transparent; border-radius: 99px; background-color: var(--bg-tertiary); }
+
+@media (max-width: 639px) {
+  .problem-row { grid-template-columns: 16px minmax(0, 1fr) auto; column-gap: 12px; min-height: 50px; padding-inline: 12px; }
+  .problem-chapter, .problem-right, .problem-lines { display: none; }
+}

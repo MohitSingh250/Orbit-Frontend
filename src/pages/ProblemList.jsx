@@ -14,7 +14,6 @@ import EmptyState from "../components/EmptyState";
 import Spinner from "../components/Spinner";
 import BackToTop from "../components/BackToTop";
 import Modal from "../components/ui/Modal";
-import OrbitRing from "../components/ui/OrbitRing";
 import { BookOpen, CalendarDays, PanelLeft } from "lucide-react";
 import useLoaded from "../hooks/useLoaded";
 import { useSidebar } from "../context/SidebarContext";
@@ -126,12 +125,6 @@ export default function ProblemList() {
           ) : (
             <TodayPanel key={userId || "visitor"} user={user} syllabus={syllabus}>
               {!user && <Link to="/signup" className="btn btn-secondary shrink-0 max-sm:hidden">Create free account</Link>}
-              {totalProblems > 0 && (
-                <div className="flex items-center gap-3 shrink-0">
-                  <OrbitRing value={totalSolved / totalProblems} size={46} stroke={4} color="var(--color-success)" label={`${totalSolved} of ${totalProblems} solved`} />
-                  <p className="text-sm leading-tight text-muted max-sm:hidden"><b className="block text-lg leading-tight text-ink tabular-nums">{totalSolved}</b> of {totalProblems} solved</p>
-                </div>
-              )}
             </TodayPanel>
           )}
 
@@ -144,7 +137,7 @@ export default function ProblemList() {
               <button onClick={() => setActiveMobileWidget("chapters")} className="btn btn-sm btn-secondary"><BookOpen size={15} /> Chapters</button>
             </div>
           </div>
-          <ProblemFilters filters={filters} setFilters={setFilters} chapterName={chapterName} />
+          <ProblemFilters filters={filters} setFilters={setFilters} chapterName={chapterName} solved={totalSolved} total={totalProblems} />
           <ProblemTable problems={loadedData} loading={loading && page === 1} searchQuery={filters.q} />
 
           {!loading && loadedData.length === 0 && (

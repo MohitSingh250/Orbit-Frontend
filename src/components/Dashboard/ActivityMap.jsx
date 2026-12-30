@@ -4,7 +4,7 @@ import { plural } from "../../utils/format";
 import { utc } from "../../utils/year";
 
 const [GAP, MONTH_GAP, LABELS] = [2.5, 5, 22]; // between days, extra between months, and the row with the names of the months
-const [LEAST, MOST, SCROLLED] = [10, 16, 13]; // How wide a column may be. Where a year does not fit, the columns are SCROLLED wide and the map can be scrolled.
+const [LEAST, MOST, SCROLLED] = [10, 21, 13]; // How wide a column may be. Where a year does not fit, the columns are SCROLLED wide and the map can be scrolled.
 const KEYS = { ArrowRight: 7, ArrowLeft: -7, ArrowDown: 1, ArrowUp: -1 };
 const read = (key, options) => utc(key).toLocaleDateString("en-IN", { ...options, timeZone: "UTC" });
 const longDay = (key) => read(key, { weekday: "short", day: "numeric", month: "short", year: "numeric" });

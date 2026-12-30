@@ -1,24 +1,22 @@
 import { useContext, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Star } from "lucide-react";
 import api from "../../api";
 import EmptyState from "../../components/EmptyState";
-import WorldPicker from "../../components/Quest/WorldPicker";
-import WorldStage from "../../components/Quest/WorldStage";
-import Count from "../../components/ui/Count";
+import QuestCard from "../../components/Quest/QuestCard";
+import QuestNow from "../../components/Quest/QuestNow";
+import QuestTreasure from "../../components/Quest/QuestTreasure";
 import Page from "../../components/ui/Page";
 import Skeleton from "../../components/ui/Skeleton";
 import { AuthContext } from "../../context/AuthContext";
 import { NO_PROGRESS, standing } from "../../utils/quests";
 import { byWorld } from "../../utils/worlds";
 
-const PANEL = "quest-world";
 const lastPlayed = (rows) => rows.filter((row) => row.done && row.next).sort((a, b) => new Date(b.playedAt || 0) - new Date(a.playedAt || 0))[0];
 
 export default function Quest() {
   const { user } = useContext(AuthContext);
   const userId = user?._id;
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
   const [quests, setQuests] = useState([]);
   const [progress, setProgress] = useState({}); // Quest id -> progress
   const [loading, setLoading] = useState(true);
@@ -50,27 +48,33 @@ export default function Quest() {
     const own = progress[quest._id];
     return { quest, ...standing(quest, own), stars: own?.stars || 0, playedAt: own?.updatedAt };
   });
-  const row = rows.find(({ quest }) => quest._id === params.get("world")) || lastPlayed(rows) || rows[0];
-  const choose = (id) => setParams({ world: id }, { replace: true, preventScrollReset: true });
-  const step = (by) => choose(rows[(rows.indexOf(row) + by + rows.length) % rows.length].quest._id);
-  const stars = rows.reduce((sum, r) => sum + r.stars, 0);
+  const now = rows.find(({ quest }) => quest._id === params.get("world")) || lastPlayed(rows) || rows.find((row) => row.next) || rows[0];
+  const others = rows.filter((row) => row !== now);
 
   return (
-    <Page
-      title="Quests" description="Choose a world and light it up, one level at a time."
-      actions={stars > 0 && <span className="inline-flex items-center gap-1.5 font-semibold"><Star size={17} className="fill-current text-(--gold)" /> <Count value={stars} /> {stars === 1 ? "star" : "stars"}</span>}
-    >
-      {loading && <div role="status"><span className="sr-only">Loading</span><Skeleton className="h-[640px] lg:h-[540px] !rounded-card" /></div>}
-      {!loading && !row && (
+    <Page title="Quests" description="Choose a world and light it up, one level at a time." width="full">
+      {loading && (
+        <div role="status">
+          <span className="sr-only">Loading</span><Skeleton className="h-[380px] !rounded-card" />
+          <div className="mt-8 quest-grid">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-[300px] !rounded-card" />)}</div>
+        </div>
+      )}
+      {!loading && !now && (
         <EmptyState compact title={failed ? "Could not load quests" : "No quests yet"} text={failed ? "Refresh the page to try again." : "New quests appear here."} />
       )}
-      {!loading && row && (
-        <div className="worlds card">
-          <div className="worlds-inner">
-            <WorldPicker rows={rows} chosen={row.quest._id} onChoose={choose} panel={PANEL} />
-            <WorldStage id={PANEL} row={row} onStep={step} />
-          </div>
-        </div>
+      {!loading && now && (
+        <>
+          <QuestNow row={now} />
+          {others.length > 0 && (
+            <section className="mt-8">
+              <h2 className="mb-3.5 text-lg">More quests</h2>
+              <ul className="quest-grid stagger">
+                {others.map((row) => <li key={row.quest._id}><QuestCard row={row} /></li>)}
+                {user && <li><QuestTreasure rows={rows} /></li>}
+              </ul>
+            </section>
+          )}
+        </>
       )}
     </Page>
   );

@@ -318,22 +318,6 @@
     background-repeat: no-repeat;
   }
   @media (max-width: 767px) { .input { font-size: 16px; } } /* Smaller text makes iOS zoom in */
-  /* A choice that reads like a heading */
-  .exam-select {
-    display: block;
-    max-width: 100%;
-    margin-block: 1px;
-    padding-right: 20px;
-    appearance: none;
-    font-size: 17px;
-    font-weight: 650;
-    letter-spacing: -0.01em;
-    text-overflow: ellipsis;
-    color: var(--text-primary);
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2396918A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") right center no-repeat;
-  }
-  .exam-select option { background-color: var(--bg-secondary); font-size: 14px; font-weight: 500; }
-
   /* An on/off setting. The knob is a small planet that crosses to the other side. */
   .switch {
     position: relative;
@@ -987,55 +971,6 @@ button:not(:disabled):is(:hover, :focus-visible) .medal-shine { transform: trans
   button:is(:hover, :focus-visible) > .badge-coin { transform: perspective(300px) rotateX(10deg) rotateY(-12deg) scale(1.06); }
   :is(button, li):hover > .badge-coin:not([data-far])::after { animation: medal-light 0.95s var(--ease); }
 }
-
-/* Small stars behind a map */
-.quest-sky { position: absolute; inset: -16px; width: calc(100% + 32px); height: calc(100% + 32px); fill: var(--text-tertiary); opacity: 0.38; pointer-events: none; }
-
-/* The chapters of a subject as a map. `--subject` is its colour. The way to the chapter in focus lights up and runs towards it. */
-.sky-map { position: relative; overflow: hidden; padding: 22px 14px 4px; }
-.sky-stop { position: absolute; z-index: 1; width: var(--size); height: var(--size); margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2); border-radius: 50%; transition: opacity 0.25s; animation: appear 0.45s var(--ease) backwards; }
-.sky-planet {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  background-color: var(--bg-tertiary);
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text-secondary);
-  transition: scale 0.25s var(--ease), background-color 0.25s, box-shadow 0.25s;
-}
-.sky-stop:hover .sky-planet, .sky-stop:focus-visible .sky-planet { scale: 1.1; }
-.sky-stop[data-state="before"] .sky-planet, .sky-stop[data-state="focus"] .sky-planet { background-color: color-mix(in srgb, var(--subject) 26%, var(--bg-secondary)); color: var(--text-primary); }
-.sky-stop[aria-pressed="true"] .sky-planet { box-shadow: 0 0 0 4px var(--bg-secondary), 0 0 0 6px var(--text-primary); }
-.sky-name {
-  position: absolute;
-  top: calc(100% + 7px);
-  left: 50%;
-  width: var(--room);
-  margin-left: calc(var(--room) / -2);
-  font-size: 12.5px;
-  font-weight: 500;
-  line-height: 1.2;
-  text-align: center;
-  text-wrap: balance;
-  text-shadow: 0 0 3px var(--bg-secondary), 0 0 3px var(--bg-secondary), 0 0 5px var(--bg-secondary); /* Lines behind a name stay quiet */
-  color: var(--text-secondary);
-  transition: color 0.2s;
-}
-.sky-stop[data-state="focus"] .sky-name { font-weight: 650; }
-.sky-stop:not([data-state="rest"]) .sky-name { color: var(--text-primary); }
-.sky-moon { position: absolute; inset: -9px; border-radius: 50%; animation: spin 5s linear infinite; }
-.sky-moon::before { content: ""; position: absolute; left: 50%; top: -5px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background-color: var(--brand-orange); }
-.sky-line { stroke: var(--subject); stroke-width: 2.5; stroke-linecap: round; }
-.sky-line[data-lit="before"] { stroke-dasharray: 9 7; animation: sky-run 0.9s linear infinite; }
-.sky-line[data-lit="after"] { opacity: 0.55; stroke-dasharray: 1 7; }
-@keyframes sky-run { to { stroke-dashoffset: -16; } }
-.sky-panel { position: sticky; top: var(--header-h); z-index: 2; padding: 14px 16px; border-bottom: 1px solid var(--border-secondary); background-color: var(--bg-secondary); }
-@media (min-width: 640px) { .sky-map { padding-inline: 22px; } .sky-panel { padding: 16px 22px; } }
-@media (max-width: 639px) { .sky-name { font-size: 11.5px; } }
 
 /* The topics of a student as shots on a target. They fly from the middle to their place, and move when a subject is chosen. */
 .target { display: block; width: 100%; max-width: 424px; margin: 12px auto; overflow: visible; }

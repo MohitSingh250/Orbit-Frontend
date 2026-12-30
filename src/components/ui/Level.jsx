@@ -1,17 +1,20 @@
-import { Compass, Crown, Leaf, Mountain, Sprout, Target } from "lucide-react";
-import { levelName } from "../../utils/levels";
+import { LEVELS, levelName } from "../../utils/levels";
 import Difficulty from "./Difficulty";
 
-const LOOKS = [[Sprout, "text-easy"], [Leaf, "text-easy"], [Compass, "text-medium"], [Target, "text-medium"], [Mountain, "text-hard"], [Crown, "text-hard"]];
+const COLORS = ["text-easy", "text-easy", "text-medium", "text-medium", "text-hard", "text-hard"];
 
-/** The step of a question as an icon and its name. Questions without a step show their difficulty. */
+/** The step of a question as a word in its colour. Questions without a step show their difficulty. */
 export default function Level({ problem, className = "" }) {
   const { level, difficulty } = problem;
   if (!level) return <Difficulty level={difficulty} className={className} />;
-  const [Icon, color] = LOOKS[level - 1];
+  return <span className={`inline-flex items-center text-[13px] font-medium whitespace-nowrap ${COLORS[level - 1]} ${className}`}>{levelName(level)}</span>;
+}
+
+/** The same step as six short lines. It belongs beside the word, so it says nothing to a screen reader. */
+export function LevelLines({ level, className = "" }) {
   return (
-    <span className={`inline-flex items-center gap-1.5 text-[13px] font-medium whitespace-nowrap ${color} ${className}`}>
-      <Icon size={15} strokeWidth={2.1} aria-hidden="true" className="shrink-0" /> {levelName(level)}
+    <span aria-hidden="true" className={`flex gap-[3px] ${level ? COLORS[level - 1] : ""} ${className}`}>
+      {level > 0 && LEVELS.map(({ id }) => <i key={id} className={`w-[2.5px] h-3 rounded-full ${id <= level ? "bg-current" : "bg-line"}`} />)}
     </span>
   );
 }

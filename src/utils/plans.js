@@ -1,4 +1,5 @@
 import { istDay } from "./day";
+import { topicSubject } from "./subjects";
 
 export const WEEKDAYS = [["SUN", "Sunday"], ["MON", "Monday"], ["TUE", "Tuesday"], ["WED", "Wednesday"], ["THU", "Thursday"], ["FRI", "Friday"], ["SAT", "Saturday"]];
 const DAY = 86400000;
@@ -42,3 +43,14 @@ export const splitTitle = (title = "") => {
   const [, label, name] = title.match(/^((?:Day|Week|Part|Step) \d+): (.+)$/) || [];
   return label ? [label, name] : ["", title];
 };
+
+export const KINDS = { Intro: "Start from zero", Challenge: "Challenge", "Deep Dive": "One topic in depth", Skills: "Exam skills" };
+
+const ART = {
+  "JEE Main sprint": "fp-rocket", "JEE Advanced climb": "lists-lava", "Physics from zero": "fp-physics", "Chemistry from zero": "fp-chemistry", "Maths from zero": "fp-maths",
+  "Calculus, start to finish": "groups-home-sand", "Organic chemistry, start to finish": "groups-home-violet", "Mechanics, start to finish": "groups-home-storm", "Electricity and magnetism": "lists-storm",
+  "Vectors and space": "lists-ringed", "Every question style": "groups-home-moon", "Experiments and lab work": "groups-home-teal",
+};
+const BY_SUBJECT = { physics: "fp-physics", chemistry: "fp-chemistry", maths: "fp-maths" };
+/** The picture of a plan, in /space. A plan without one of its own has the planet of its subject. */
+export const planArt = ({ title }) => ART[title] || BY_SUBJECT[topicSubject(title)] || "groups-home-ocean";

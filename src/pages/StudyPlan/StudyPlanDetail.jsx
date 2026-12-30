@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
-import { ArrowRight, ChevronLeft, ChevronRight, LogOut, Trophy } from "lucide-react";
+import { ArrowRight, Check, ChevronLeft, ChevronRight, LogOut, Trophy } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "../../api";
 import { AuthContext } from "../../context/AuthContext";
@@ -17,7 +17,9 @@ import useLoginGuard from "../../hooks/useLoginGuard";
 import confirmAction from "../../utils/confirm";
 import { errorMessage } from "../../utils/errors";
 import { plural } from "../../utils/format";
-import { splitTitle } from "../../utils/plans";
+import { planArt, splitTitle } from "../../utils/plans";
+
+const AFTER = 2; // So many parts after the open one are on the page too
 
 /** The name of the open part, how far it is, and the way to the parts beside it. */
 function PartHead({ part: { title, solved, total }, place, count, onOpen, children }) {
@@ -114,9 +116,24 @@ export default function StudyPlanDetail() {
   const parts = plan.modules.map((m) => ({ title: m.title, solved: m.problemIds.filter(isSolved).length, total: m.problemIds.length }));
   const problemLink = (problem) => `/problems/${problem._id}?studyPlanId=${id}`;
 
+  const row = (problem) => {
+    const now = problem === next && progress.started;
+    return (
+      <li key={problem._id} className={now ? "!bg-brand/12" : undefined}>
+        <Link to={problemLink(problem)} className="group flex items-center gap-3.5 px-3 py-2.5">
+          <StatusRing status={isSolved(problem) ? "solved" : undefined} />
+          <span className={`flex-1 min-w-0 truncate font-medium ${isSolved(problem) ? "text-muted" : ""}`}>{problem.title}</span>
+          {now && <span className="text-[13px] font-semibold text-brand-text">Next</span>}
+          <Level problem={problem} />
+          <ChevronRight size={16} className="shrink-0 text-faint transition-transform group-hover:translate-x-0.5 max-sm:hidden" />
+        </Link>
+      </li>
+    );
+  };
+
   return (
     <Page
-      title={plan.title} description={plan.description} back={["All study plans", "/study-plan"]}
+      title={plan.title} description={plan.description} back={["All study plans", "/study-plan"]} width="full"
       actions={progress.started ? (
         <>
           <button onClick={handleQuitPlan} className="btn btn-ghost"><LogOut size={16} /> Quit plan</button>
@@ -128,53 +145,53 @@ export default function StudyPlanDetail() {
     >
       {progress.isCompleted && <p className="notice notice-success mb-4 flex items-center gap-2.5 font-semibold"><Trophy size={18} /> You completed this plan</p>}
 
-      <section aria-label="About this plan" className="mb-5 flex flex-wrap items-center gap-x-8 gap-y-4">
-        <div className="flex items-center gap-4">
-          <OrbitRing value={total ? solved / total : 0} size={64} stroke={4.5} color="var(--color-success)" label={`${solved} of ${total} solved`}>
-            <span className="text-sm font-bold tabular-nums"><Count value={total ? Math.round((solved / total) * 100) : 0} from={0} />%</span>
-          </OrbitRing>
-          <p className="text-sm text-muted"><b className="block text-base text-ink">{solved} of {total} solved</b>{plural(plan.modules.length, "part")}</p>
-        </div>
-        {plan.summary?.length > 0 && <ul aria-label="What is inside" className="flex-1 basis-[320px] max-w-[64ch] space-y-0.5 text-sm text-muted list-disc pl-4 marker:text-faint">{plan.summary.map((item, i) => <li key={i}>{item}</li>)}</ul>}
-        {plan.relatedPlans?.length > 0 && (
-          <div className="text-sm">
-            <h2 className="mb-0.5 text-[13px] font-normal tracking-normal text-faint">Related plans</h2>
-            <ul>{plan.relatedPlans.map((rp) => <li key={rp._id}><Link to={`/study-plan/${rp._id}`} className="link">{rp.title}</Link></li>)}</ul>
+      <div className="split">
+        {part && (
+          <div className={`card overflow-hidden ${parts.length > 1 ? "plan-player" : ""}`}>
+            {parts.length > 1 && <PlanParts parts={parts} current={next ? current : -1} open={open} onOpen={setChosen} />}
+            <section id="plan-part" role={parts.length > 1 ? "tabpanel" : undefined} aria-labelledby={parts.length > 1 ? `part-${open}` : undefined} className="min-w-0">
+              <PartHead part={parts[open]} place={open} count={parts.length} onOpen={setChosen}>
+                {parts[open].solved > 0 && parts[open].solved < parts[open].total && <button type="button" aria-pressed={hideSolved} onClick={() => setHideSolved(!hideSolved)} className="chip">Only what is left</button>}
+              </PartHead>
+              <ul key={open} className="rows animate-fade p-2 sm:p-3">
+                {part.problemIds.filter((problem) => !hideSolved || !isSolved(problem) || parts[open].solved === parts[open].total).map(row)}
+              </ul>
+              {parts[open].solved === parts[open].total && open < parts.length - 1 && (
+                <p className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-4 border-t border-line-soft text-sm font-medium text-success">
+                  Everything here is solved. <button type="button" onClick={() => setChosen(open + 1)} className="btn btn-sm btn-secondary">Next part <ArrowRight size={15} /></button>
+                </p>
+              )}
+              {plan.modules.slice(open + 1, open + 1 + AFTER).map((module, i) => (
+                <div key={open + i} className="animate-fade px-2 sm:px-3 pb-3">
+                  <h3 className="flex items-baseline justify-between gap-4 px-3 pt-3 pb-2 border-t border-line-soft text-[14px] font-semibold tracking-normal text-muted"><span className="truncate">{module.title}</span><span className="shrink-0 text-[13px] font-normal text-faint">{parts[open + 1 + i].solved} of {parts[open + 1 + i].total} solved</span></h3>
+                  <ul className="rows">{module.problemIds.map(row)}</ul>
+                </div>
+              ))}
+            </section>
           </div>
         )}
-      </section>
-
-      {part && (
-        <div className={`card overflow-hidden ${parts.length > 1 ? "plan-player" : ""}`}>
-          {parts.length > 1 && <PlanParts parts={parts} current={next ? current : -1} open={open} onOpen={setChosen} />}
-          <section id="plan-part" role={parts.length > 1 ? "tabpanel" : undefined} aria-labelledby={parts.length > 1 ? `part-${open}` : undefined} className="min-w-0">
-            <PartHead part={parts[open]} place={open} count={parts.length} onOpen={setChosen}>
-              {parts[open].solved > 0 && parts[open].solved < parts[open].total && <button type="button" aria-pressed={hideSolved} onClick={() => setHideSolved(!hideSolved)} className="chip">Only what is left</button>}
-            </PartHead>
-            <ul key={open} className="animate-fade divide-y divide-line-soft">
-              {part.problemIds.filter((problem) => !hideSolved || !isSolved(problem) || parts[open].solved === parts[open].total).map((problem) => {
-                const now = problem === next && progress.started;
-                return (
-                  <li key={problem._id}>
-                    <Link to={problemLink(problem)} className={`group flex items-center gap-3.5 px-4 sm:px-6 py-3.5 transition-colors ${now ? "bg-brand/10 hover:bg-brand/15" : "hover:bg-fill/60"}`}>
-                      <StatusRing status={isSolved(problem) ? "solved" : undefined} />
-                      <span className={`flex-1 min-w-0 truncate font-medium ${isSolved(problem) ? "text-muted" : ""}`}>{problem.title}</span>
-                      {now && <span className="text-[13px] font-semibold text-brand-text">Next</span>}
-                      <Level problem={problem} />
-                      <ChevronRight size={16} className="shrink-0 text-faint transition-transform group-hover:translate-x-0.5 max-sm:hidden" />
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-            {parts[open].solved === parts[open].total && open < parts.length - 1 && (
-              <p className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-4 border-t border-line-soft text-sm font-medium text-success">
-                Everything here is solved. <button type="button" onClick={() => setChosen(open + 1)} className="btn btn-sm btn-secondary">Next part <ArrowRight size={15} /></button>
-              </p>
-            )}
-          </section>
-        </div>
-      )}
+        <aside aria-label="About this plan" className="space-y-7 [&>*+*]:pt-7 [&>*+*]:border-t [&>*+*]:border-line max-desk:order-first">
+          <div className="flex items-center gap-4">
+            <OrbitRing value={total ? solved / total : 0} size={84} stroke={5} color="var(--color-success)" label={`${solved} of ${total} solved`}>
+              <span className="text-lg font-bold tabular-nums"><Count value={total ? Math.round((solved / total) * 100) : 0} from={0} />%</span>
+            </OrbitRing>
+            <p className="flex-1 text-sm text-muted"><b className="block text-lg leading-snug text-ink">{solved} of {total}</b>solved, {plural(plan.modules.length, "part")}</p>
+            <img src={`/space/${planArt(plan)}.webp`} alt="" className="w-[72px] h-[72px] object-contain" />
+          </div>
+          {plan.summary?.length > 0 && (
+            <section>
+              <h2 className="mb-3 text-base">What is inside</h2>
+              <ul className="space-y-2.5 text-sm text-muted">{plan.summary.map((item, i) => <li key={i} className="flex gap-2.5"><Check size={16} strokeWidth={2.5} aria-hidden="true" className="mt-0.5 shrink-0 text-success" />{item}</li>)}</ul>
+            </section>
+          )}
+          {plan.relatedPlans?.length > 0 && (
+            <section>
+              <h2 className="mb-2 text-base">Related plans</h2>
+              <ul className="-mx-3">{plan.relatedPlans.map((rp) => <li key={rp._id}><Link to={`/study-plan/${rp._id}`} className="side-link"><img src={`/space/${planArt(rp)}.webp`} alt="" className="w-7 h-7 object-contain" />{rp.title}</Link></li>)}</ul>
+            </section>
+          )}
+        </aside>
+      </div>
 
       <StudyPlanModal isOpen={showModal} onClose={() => setShowModal(false)} onConfirm={handleJoinPlan} planTitle={plan.title} pace={state?.pace} total={total - solved} />
     </Page>

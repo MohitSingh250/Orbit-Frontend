@@ -4,72 +4,43 @@ import { ArrowRight } from "lucide-react";
 import api from "../../api";
 import EmptyState from "../../components/EmptyState";
 import Pace from "../../components/StudyPlan/Pace";
+import PlanCard, { PlanRow } from "../../components/StudyPlan/PlanCard";
 import OrbitRing from "../../components/ui/OrbitRing";
 import Page from "../../components/ui/Page";
 import { CardsSkeleton } from "../../components/ui/Skeleton";
 import { AuthContext } from "../../context/AuthContext";
 import { plural } from "../../utils/format";
-import { planEnd, planProgress } from "../../utils/plans";
-import { topicStyle, topicSubject } from "../../utils/subjects";
+import { KINDS, planProgress } from "../../utils/plans";
+import { topicSubject } from "../../utils/subjects";
 
-const KINDS = { Intro: "Start from zero", Challenge: "Challenge", "Deep Dive": "One topic in depth", Skills: "Exam skills" };
 const ORDER = Object.keys(KINDS);
 const SUBJECTS = [["physics", "Physics"], ["chemistry", "Chemistry"], ["maths", "Maths"], ["mixed", "All three subjects"]];
 const subjectOf = (plan) => topicSubject(plan.title) || "mixed";
-const WEEKS = 24; // The longest plan at one problem a day
 
 /** The plans a student is in the middle of. One click goes on with the next problem. */
 function Ongoing({ entries }) {
   return (
-    <section className="mb-7">
-      <h2 className="mb-3 text-lg">Go on with your plan</h2>
-      <ul className="stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+    <section aria-label="Go on with your plan" className="mb-7">
+      <ul className="stagger grid gap-3.5 grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))]">
         {entries.map((entry) => {
           const { solved, total, nextLink } = planProgress(entry);
           return (
             <li key={entry._id}>
-              <Link to={nextLink} className="group card card-link flex items-center gap-3.5 p-3.5">
-                <OrbitRing value={total ? solved / total : 0} size={48} color="var(--color-success)" label={`${solved} of ${total} solved`}>
+              <Link to={nextLink} className="group card card-link flex items-center gap-4 p-4">
+                <OrbitRing value={total ? solved / total : 0} size={54} color="var(--color-success)" label={`${solved} of ${total} solved`}>
                   <span className="text-[13px] font-bold tabular-nums">{total ? Math.round((solved / total) * 100) : 0}%</span>
                 </OrbitRing>
                 <span className="flex-1 min-w-0">
                   <span className="block font-semibold truncate">{entry.planId.title}</span>
                   <span className="block text-sm text-muted truncate">{solved ? `${solved} of ${plural(total, "problem")} solved` : "Solve the first problem"}</span>
                 </span>
-                <ArrowRight size={17} className="shrink-0 text-faint transition group-hover:translate-x-0.5 group-hover:text-ink" />
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-text">{solved ? "Continue" : "Start"} <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" /></span>
               </Link>
             </li>
           );
         })}
       </ul>
     </section>
-  );
-}
-
-/** One plan. The line has a short piece for every week that it takes at the chosen pace. */
-function PlanCard({ plan, pace }) {
-  const { color, Icon } = topicStyle(plan.title);
-  const { days, until } = planEnd(plan.totalProblems, pace);
-  return (
-    <Link to={`/study-plan/${plan._id}`} state={{ pace }} className="card card-link h-full flex flex-col p-4 sm:p-5">
-      <span className="flex items-start gap-3">
-        <Icon size={20} style={{ color }} className="mt-0.5 shrink-0" aria-hidden="true" />
-        <span className="min-w-0">
-          <h3 className="text-[17px] leading-snug">{plan.title}</h3>
-          <span className="block text-[13px] text-faint">{KINDS[plan.category] || plan.category}</span>
-        </span>
-      </span>
-      <span className="mt-2.5 mb-4 text-sm text-muted text-pretty line-clamp-2">{plan.description}</span>
-      {plan.totalProblems > 0 && (
-        <span className="mt-auto">
-          <span className="weeks" aria-hidden="true"><span style={{ width: `calc(${Math.min(1, Math.ceil(days / 7) / WEEKS) * 100}% - 3px)` }} /></span>
-          <span className="mt-2 flex flex-wrap justify-between gap-x-3 text-[13px] text-muted">
-            <span>{plural(plan.totalProblems, "problem")}</span>
-            <span><b className="font-semibold text-ink tabular-nums">{plural(days, "day")}</b>, until {until}</span>
-          </span>
-        </span>
-      )}
-    </Link>
   );
 }
 
@@ -107,34 +78,35 @@ export default function StudyPlan() {
   const subjects = SUBJECTS.filter(([id]) => plans.some((p) => subjectOf(p) === id));
   const shown = plans.filter((p) => !subject || subjectOf(p) === subject);
   const rest = shown.filter((p) => !p.isFeatured).sort((a, b) => ORDER.indexOf(a.category) - ORDER.indexOf(b.category));
-  const groups = [["Featured", shown.filter((p) => p.isFeatured)], [rest.length === shown.length ? "All plans" : "More plans", rest]].filter(([, list]) => list.length > 0);
+  const featured = shown.filter((p) => p.isFeatured);
 
   return (
     <Page
       title="Study plans" description="A fixed list of problems in a sensible order, at the pace you choose."
-      actions={<Link to="/study-plan/my" className="btn btn-secondary">My plans</Link>}
+      actions={<Link to="/study-plan/my" className="btn btn-secondary">My plans</Link>} width="full"
     >
-      {loading && <CardsSkeleton cards={6} height="h-[190px]" />}
+      {loading && <CardsSkeleton cards={6} height="h-[230px]" />}
       {!loading && plans.length === 0 && (
         <EmptyState compact title={failed ? "Could not load study plans" : "No study plans yet"} text={failed ? "Refresh the page to try again." : "New plans appear here."} />
       )}
       {mine.length > 0 && <Ongoing entries={mine} />}
       {plans.length > 0 && (
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-y border-line-soft py-3">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           {subjects.length > 1 && (
             <div role="group" aria-label="Subject" className="flex gap-2 overflow-x-auto no-scrollbar max-sm:-mx-4 max-sm:px-4">
-              {[["", "All plans"], ...subjects].map(([id, label]) => <button key={id} type="button" aria-pressed={subject === id} onClick={() => setSubject(id)} className="chip">{label}</button>)}
+              {[["", "All plans"], ...subjects].map(([id, label]) => <button key={id} type="button" aria-pressed={subject === id} onClick={() => setSubject(id)} className="pill">{label}</button>)}
             </div>
           )}
           <div className="flex items-center gap-3 text-sm text-muted">If I solve <Pace value={pace} onChange={setPace} /> problems a day</div>
         </div>
       )}
-      {groups.map(([title, list]) => (
-        <section key={`${title} ${subject}`} className="mb-8">
-          <h2 className="mb-3 text-lg">{title}</h2>
-          <ul className="stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{list.map((plan) => <li key={plan._id}><PlanCard plan={plan} pace={pace} /></li>)}</ul>
+      {featured.length > 0 && <ul key={`featured ${subject}`} aria-label="Featured" className="stagger grid gap-3.5 grid-cols-[repeat(auto-fill,minmax(min(100%,330px),1fr))]">{featured.map((plan) => <li key={plan._id}><PlanCard plan={plan} pace={pace} /></li>)}</ul>}
+      {rest.length > 0 && (
+        <section key={`more ${subject}`} className="mt-8">
+          {featured.length > 0 && <h2 className="mb-3 text-lg">More plans</h2>}
+          <ul className="rows stagger">{rest.map((plan) => <li key={plan._id}><PlanRow plan={plan} pace={pace} /></li>)}</ul>
         </section>
-      ))}
+      )}
     </Page>
   );
 }

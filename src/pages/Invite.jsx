@@ -32,7 +32,7 @@ export default function Invite() {
               <ShareLink label="Your link" url={siteUrl(`/signup?ref=${code}`)} message={`I practise for JEE on Orbit. Join with my link, solve ${solves} problems, and we both get ${days} days of Premium:`} />
             </div>
             <div className="invite-pass-stub">
-              <img src="/space/fp-rocket.webp" alt="" className="h-[150px] w-auto" />
+              <img src="/space/balloon.webp" alt="" className="h-[156px] w-auto" />
               <p className="text-center"><b className="block text-[22px] leading-tight font-bold">{days} days</b><span className="text-sm text-muted">of Premium for both</span></p>
             </div>
           </section>

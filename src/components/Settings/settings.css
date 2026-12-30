@@ -1,0 +1,58 @@
+/* The settings: a student card on a strap, and the form that writes on it. Follows the width of the page (container `set`).
+   The card is paper in both themes, so its inks are written here. */
+.set-frame { container: set / inline-size; }
+.set { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+
+.id-hang { --paper: #f5ecdd; --ink: #231d18; --ink-soft: #6b5e50; --ink-line: #d9cbb5; position: relative; display: grid; justify-items: center; width: 100%; max-width: 304px; margin-inline: auto; perspective: 1200px; transform-origin: 50% -120px; }
+.id-strap { display: flex; align-items: center; justify-content: flex-end; width: 30px; height: 66px; margin-top: -22px; padding-bottom: 11px; background: linear-gradient(90deg, #c9540d, #f3772a 22%, #f3772a 78%, #c9540d); font-size: 12px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; writing-mode: vertical-rl; color: #2a1303; -webkit-mask: linear-gradient(#0000, #000 22px); mask: linear-gradient(#0000, #000 22px); }
+.id-clip { position: relative; z-index: 2; width: 44px; height: 32px; margin: -2px 0 -17px; border-radius: 5px 5px 9px 9px; background: linear-gradient(90deg, #8d867e, #efebe6 32%, #b5aea5 60%, #7b746c); box-shadow: 0 2px 5px rgb(0 0 0 / 0.4); }
+.id-clip::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 9px; height: 9px; border-radius: 50%; translate: -50% 0; background: radial-gradient(circle at 35% 30%, #fff, #827a71 70%); }
+.id-card { position: relative; width: 100%; height: 434px; transform-style: preserve-3d; transition: transform 0.75s cubic-bezier(0.3, 0.9, 0.3, 1); }
+.id-card[data-back] { transform: rotateY(180deg); }
+.id-side { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 20px 20px 16px; border-radius: 20px; background: linear-gradient(155deg, rgb(255 255 255 / 0.5), #fff0 45%), var(--paper); box-shadow: var(--shadow-md), inset 0 0 0 1px rgb(255 255 255 / 0.35); color: var(--ink); text-align: center; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.id-side::before { content: ""; position: absolute; top: 9px; left: 50%; width: 50px; height: 9px; border-radius: 9px; translate: -50% 0; background-color: #1a1614; opacity: 0.85; }
+.id-card[data-gold] .id-side { box-shadow: var(--shadow-md), inset 0 0 0 3px #d2a44b, inset 0 0 0 4px #7d5a1f33; }
+.id-top { display: flex; align-items: center; gap: 8px; width: 100%; margin: 14px 0 16px; font-size: 18px; letter-spacing: -0.03em; }
+.id-top span { margin-left: auto; padding: 3px 10px; border-radius: 99px; background-color: var(--ink); font-size: 12.5px; font-weight: 600; letter-spacing: 0; color: var(--paper); }
+.id-side .photo-picker, .id-side .photo-picker > :is(img, .photo-picker-shade) { border-radius: 22px; }
+.id-side .photo-picker { box-shadow: 0 0 0 4px #fff, 0 4px 12px rgb(60 35 10 / 0.3); }
+.id-side .photo-picker-badge { right: -8px; bottom: -8px; border-color: var(--paper); background-color: var(--ink); color: var(--paper); }
+.id-name { margin-top: 15px; font-size: 25px; line-height: 1.1; font-weight: 800; letter-spacing: -0.04em; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.id-place { display: flex; align-items: center; gap: 5px; max-width: 100%; margin-top: 5px; font-size: 14px; font-weight: 500; color: var(--ink-soft); }
+.id-about { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 9px; font-size: 13px; line-height: 1.4; text-wrap: balance; color: var(--ink-soft); }
+.id-skills { display: flex; justify-content: center; gap: 5px; max-width: 100%; margin-top: 10px; }
+.id-skills span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 9px; border: 1px solid #c9b99f; border-radius: 99px; font-size: 12px; font-weight: 600; }
+.id-foot { display: flex; align-items: flex-end; justify-content: space-between; width: 100%; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--ink-line); font-size: 12px; text-align: left; color: var(--ink-soft); }
+.id-foot b { display: block; font-size: 14px; line-height: 1.2; color: var(--ink); }
+.id-bars { display: flex; height: 28px; }
+.id-bars i { background-color: var(--ink); }
+
+.id-back { transform: rotateY(180deg); align-items: stretch; text-align: left; }
+.id-magnet { height: 50px; margin: 26px -20px 14px; background: linear-gradient(#2b2522, #171311); }
+.id-back li { display: flex; align-items: center; gap: 13px; padding: 9px 0; border-top: 1px solid var(--ink-line); }
+.id-back li:first-child { border-top: 0; }
+.id-back li > span { min-width: 0; }
+.id-back small { display: block; font-size: 12.5px; color: var(--ink-soft); }
+.id-back b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 650; }
+.id-sign { margin-top: 12px; padding: 7px 12px 5px; border-radius: 6px; background: repeating-linear-gradient(-45deg, #fff 0 6px, #f3e8d7 6px 8px); }
+.id-sign b { font-size: 21px; line-height: 1.1; letter-spacing: 0.1em; }
+.id-note { margin-top: auto; font-size: 12px; text-align: center; color: var(--ink-soft); }
+
+.set-tabs { display: flex; gap: 6px; padding: 12px 12px 0; overflow-x: auto; scrollbar-width: none; }
+.set-tabs button { display: flex; align-items: center; gap: 9px; flex: 1 0 auto; justify-content: center; min-height: 46px; padding: 0 14px; border-radius: 12px; font-size: 15px; font-weight: 550; white-space: nowrap; color: var(--text-secondary); transition: color 0.15s, background-color 0.15s; }
+.set-tabs button:focus-visible { outline-offset: -2px; }
+.set-tabs button:hover { color: var(--text-primary); }
+.set-tabs button[aria-selected="true"] { background-color: var(--bg-tertiary); color: var(--text-primary); }
+.set-tabs button[aria-selected="true"] svg { color: var(--brand-text); }
+@container set (max-width: 859px) { .set-card { zoom: 0.84; } }
+@container set (max-width: 519px) { .set-tabs svg { display: none; } .set-tabs button { padding-inline: 11px; } }
+
+@container set (min-width: 860px) {
+  .set { grid-template-columns: 304px minmax(0, 1fr); gap: 36px; align-items: start; }
+  .set-card { position: sticky; top: calc(var(--header-h) + 22px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .id-hang { animation: id-swing 2.6s ease-in-out backwards; }
+  @keyframes id-swing { 0% { rotate: 5deg; translate: 0 -60px; opacity: 0; } 14% { opacity: 1; } 24% { rotate: -3.4deg; translate: 0 0; } 46% { rotate: 2deg; } 66% { rotate: -1deg; } 84% { rotate: 0.4deg; } }
+}
+@media (prefers-reduced-motion: reduce) { .id-card { transition: none; } }

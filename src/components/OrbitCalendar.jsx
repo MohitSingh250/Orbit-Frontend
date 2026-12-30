@@ -4,8 +4,10 @@ import toast from "react-hot-toast";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import api from "../api";
 import { AuthContext } from "../context/AuthContext";
+import useCoinRules from "../hooks/useCoinRules";
 import useDailyProblem from "../hooks/useDailyProblem";
 import useNow from "../hooks/useNow";
+import { announceSolved } from "../utils/coins";
 import { istDay, timeLeft } from "../utils/day";
 import { errorMessage } from "../utils/errors";
 import { hasPremium } from "../utils/premium";
@@ -16,7 +18,6 @@ import Medal from "./ui/Medal";
 
 const DAY = 864e5;
 const OPEN_DAYS = 60; // The server gives out the daily problems of the last 60 days
-const [REWARD, REWARD_PREMIUM] = [10, 20]; // OrbitCoins for the problem of the day, on its own day
 
 const addDays = (day, n) => new Date(Date.parse(day) + n * DAY).toISOString().slice(0, 10);
 const say = (day, options) => new Date(`${day}T00:00:00`).toLocaleDateString("en-IN", options);
@@ -31,6 +32,7 @@ function NextProblem() {
 export default function OrbitCalendar({ className = "" }) {
   const { user, refreshUser } = useContext(AuthContext);
   const userId = user?._id;
+  const rewards = useCoinRules()?.rewards;
   const today = istDay();
   const [day, setDay] = useState(today); // The chosen day; its month is on show
   const [history, setHistory] = useState([]); // Days with a solved daily problem
@@ -74,6 +76,7 @@ export default function OrbitCalendar({ className = "" }) {
       toast.success(res.data.message);
       const updated = await api.get("/users/me/streak");
       setHistory(updated.data.dailyHistory || []);
+      announceSolved(res.data);
       refreshUser().catch(() => {});
     } catch (err) {
       toast.error(errorMessage(err, "Could not use the ticket"));
@@ -119,12 +122,12 @@ export default function OrbitCalendar({ className = "" }) {
         </p>
         <p className="mt-0.5 min-h-5 text-[13px] text-muted">
           {isToday ? (
-            <>{user ? (solved ? "Solved. " : `${hasPremium(user) ? REWARD_PREMIUM : REWARD} coins today. `) : ""}<NextProblem /></>
+            <>{user ? (solved ? "Solved. " : `${rewards ? `${hasPremium(user) ? rewards.dailyPremium : rewards.daily} coins today. ` : ""}`) : ""}<NextProblem /></>
           ) : (
             <>
               {say(day, { day: "numeric", month: "short" })}, {!open ? `closed after ${OPEN_DAYS} days` : status.toLowerCase()}
               {user && open && !solved && (tickets > 0
-                ? <>. <button type="button" onClick={timeTravel} disabled={recovering} title="Solved it late? A ticket marks the day as done." className="link">Use a ticket</button> ({tickets})</>
+                ? <>. <button type="button" onClick={timeTravel} disabled={recovering} title="Solved it late? A ticket marks the day as done and mends your streak." className="link">Use a ticket</button> ({tickets})</>
                 : <>. <Link to="/store" className="link">Get a ticket</Link></>)}
               {open && <>. <button type="button" onClick={() => choose(today)} className="link">Go to today</button></>}
             </>

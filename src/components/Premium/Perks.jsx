@@ -58,7 +58,7 @@ export default function Perks({ free, premium }) {
       <Perk title={`Sets of up to ${premium.setSize} questions`} text={`Without Premium a set has up to ${free.setSize}, and you can make ${free.setsPerDay} a day. With it there are ${premium.setsPerDay} a day.`}>
         <Dots free={free.setSize} all={premium.setSize} />
       </Perk>
-      <Perk title="More coins every day" text={`The problem of the day brings ${premium.dailyCoins} coins instead of ${free.dailyCoins}, and ten solved problems in a week bring 35 more.`}>
+      <Perk title="More coins every day" text={`The problem of the day brings ${premium.dailyCoins} coins instead of ${free.dailyCoins}, and ${premium.weeklySolves} solved problems in a week bring ${premium.weeklyCoins} more.`}>
         <span className="flex items-baseline gap-4"><s className="text-xl text-faint">{free.dailyCoins}</s><Coins amount={premium.dailyCoins} sign="+" size={34} className="text-[40px] leading-none !font-bold" /></span>
       </Perk>
       <Perk title="A ticket every month" text="A Time Travel ticket lets you solve a missed problem of the day later and keep your streak.">

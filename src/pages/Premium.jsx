@@ -31,7 +31,7 @@ const compare = ({ free, premium, problems }) => [
   ["Questions in a practice set", `Up to ${free.setSize}`, `Up to ${premium.setSize}`],
   ["Practice sets in a day", String(free.setsPerDay), String(premium.setsPerDay)],
   ["Coins for the problem of the day", String(free.dailyCoins), String(premium.dailyCoins)],
-  ["Weekly mission for 35 coins", false, true],
+  [`Weekly mission for ${premium.weeklyCoins} coins`, false, true],
   ["Time Travel ticket every month", false, true],
   problems > 0 && [`${problems} problems marked Premium`, false, true],
 ].filter(Boolean);

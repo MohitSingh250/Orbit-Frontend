@@ -46,8 +46,8 @@ function Answers({ rows }) {
   );
 }
 
-/** One week of a student. The student and, through a link, their parents see the same page. `person` holds the words for the student. */
-export default function ReportView({ report, person, onWeek }) {
+/** One week of a student. The student and, through a link, their parents see the same page. `person` holds the words for the student, and `children` go under the key figures. */
+export default function ReportView({ report, person, onWeek, children }) {
   const { answered, accuracy, minutes, activeDays, before, days, subjects, chapters, contests, mistakes, syllabus, back, maxBack, current } = report;
   const compare = !current; // A week that is not over yet always has less than a full one
   const facts = [
@@ -59,67 +59,76 @@ export default function ReportView({ report, person, onWeek }) {
   const reasons = Object.entries(mistakes).filter(([id]) => REASONS[id]).sort((a, b) => b[1] - a[1]);
 
   return (
-    <div className="space-y-4">
-      <section aria-label="The week" className="card overflow-hidden">
-        <div className="p-5 sm:p-6">
+    <div className="split">
+      <div className="space-y-3.5">
+        <section aria-label="The week" className="card p-5 sm:p-7">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-lg">{current ? "This week" : weekName(report)}</h2>
+            <h2 className="text-xl">{current ? "This week" : weekName(report)}</h2>
             <div className="flex gap-1.5">
               <button type="button" onClick={() => onWeek(back + 1)} disabled={back >= maxBack} aria-label="The week before" title="The week before" className="icon-btn icon-btn-outline"><ChevronLeft size={18} /></button>
               <button type="button" onClick={() => onWeek(back - 1)} disabled={back === 0} aria-label="The week after" title="The week after" className="icon-btn icon-btn-outline"><ChevronRight size={18} /></button>
             </div>
           </div>
-          <div className="mt-1 max-w-[62ch] text-muted text-pretty"><Summary report={report} person={person} /></div>
-          <div className="mt-6"><WeekChart key={report.from} days={days} /></div>
-        </div>
-        <dl className="grid grid-cols-2 desk:grid-cols-4 gap-px bg-line-soft border-t border-line-soft">
-          {facts.map(([label, value, note]) => (
-            <div key={label} className="px-5 sm:px-6 py-4 bg-surface"><dt className="text-[13px] text-faint">{label}</dt><dd className="mt-0.5 text-xl font-bold tracking-[-0.02em]">{value}</dd>{note && <dd className="mt-0.5 text-[13px] text-muted">{note}</dd>}</div>
-          ))}
-        </dl>
-      </section>
-
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <section className="card p-5 sm:p-6">
-          <h2 className="mb-4 text-lg">What was practised</h2>
-          <Answers rows={subjects.map((s) => ({ ...s, key: s.name, color: subjectStyle(s.name).color }))} />
-          {chapters.length > 0 && (
-            <>
-              <h3 className="mt-6 mb-3 text-[13px] text-faint font-semibold">Chapters</h3>
-              <ul className="space-y-2 text-sm">
-                {chapters.slice(0, 6).map((c) => (
-                  <li key={c.id} className="flex items-center gap-2.5">
-                    <span aria-hidden="true" className="w-1.5 h-1.5 shrink-0 rounded-full" style={{ backgroundColor: subjectStyle(c.subject).color }} />
-                    <span className="flex-1 min-w-0 truncate">{c.name}</span>
-                    <span className="text-muted tabular-nums whitespace-nowrap">{c.correct} of {c.answered} right</span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
+          <div className="mt-1 max-w-[80ch] text-muted text-pretty"><Summary report={report} person={person} /></div>
+          <div className="mt-7"><WeekChart key={report.from} days={days} /></div>
         </section>
-        <section className="card p-5 sm:p-6">
-          <h2 className="mb-3 text-lg">Contests</h2>
-          {contests.length === 0 && <p className="text-sm text-muted">{person.subject} did not sit a contest paper in this week.</p>}
-          <ul className="divide-y divide-line-soft">
-            {contests.map((c) => (
-              <li key={c._id} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
-                <span className="min-w-0"><span className="block font-medium">{c.title}</span>{c.rank && <span className="block text-[13px] text-faint">Rank {c.rank} of {c.participants}</span>}</span>
-                <span className="text-lg font-semibold tabular-nums whitespace-nowrap">{minus(c.score)}<span className="text-sm font-normal text-faint"> / {c.maxScore}</span></span>
-              </li>
-            ))}
-          </ul>
-          <h2 className="mt-6 mb-1 text-lg">Syllabus and mistakes</h2>
-          <p className="text-sm text-muted">{plural(syllabus.finished, "chapter")} finished so far{syllabus.thisWeek > 0 && `, ${syllabus.thisWeek} of them in this week`}.</p>
-          {reasons.length > 0 && (
-            <ul className="mt-3 space-y-2 text-sm">
-              {reasons.map(([id, count]) => {
-                const { Icon, label } = REASONS[id];
-                return <li key={id} className="flex items-center gap-2.5"><Icon size={16} aria-hidden="true" className="shrink-0 text-faint" /><span className="flex-1">{label}</span><span className="text-muted tabular-nums">{plural(count, "time")}</span></li>;
+
+        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+          <section className="card p-5 sm:p-6">
+            <h2 className="mb-4 text-lg">What was practised</h2>
+            <Answers rows={subjects.map((s) => ({ ...s, key: s.name, color: subjectStyle(s.name).color }))} />
+            <h2 className="mt-7 mb-2 text-lg">Contests</h2>
+            {contests.length === 0 && <p className="text-sm text-muted">{person.subject} did not sit a contest paper in this week.</p>}
+            <ul className="divide-y divide-line-soft">
+              {contests.map((c) => (
+                <li key={c._id} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
+                  <span className="min-w-0"><span className="block font-medium">{c.title}</span>{c.rank && <span className="block text-[13px] text-faint">Rank {c.rank} of {c.participants}</span>}</span>
+                  <span className="text-lg font-semibold tabular-nums whitespace-nowrap">{minus(c.score)}<span className="text-sm font-normal text-faint"> / {c.maxScore}</span></span>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section className="card p-5 sm:p-6">
+            <h2 className="mb-1 text-lg">Syllabus and mistakes</h2>
+            <p className="text-sm text-muted">{plural(syllabus.finished, "chapter")} finished so far{syllabus.thisWeek > 0 && `, ${syllabus.thisWeek} of them in this week`}.</p>
+            {reasons.length > 0 && (
+              <ul className="mt-3 space-y-2 text-sm">
+                {reasons.map(([id, count]) => {
+                  const { Icon, label } = REASONS[id];
+                  return <li key={id} className="flex items-center gap-2.5"><Icon size={16} aria-hidden="true" className="shrink-0 text-faint" /><span className="flex-1">{label}</span><span className="text-muted tabular-nums">{plural(count, "time")}</span></li>;
+                })}
+              </ul>
+            )}
+          </section>
+        </div>
+
+        {chapters.length > 0 && (
+          <section className="!mt-8">
+            <h2 className="mb-3 text-lg">Chapters</h2>
+            <ul className="rows">
+              {chapters.slice(0, 8).map((c) => {
+                const { Icon, color } = subjectStyle(c.subject);
+                return (
+                  <li key={c.id} className="flex items-center gap-3.5 px-4 sm:px-5 min-h-[44px] py-2">
+                    <Icon size={17} aria-hidden="true" className="shrink-0" style={{ color }} />
+                    <span className="flex-1 min-w-0 truncate font-medium">{c.name}</span>
+                    <Bar value={c.accuracy / 100} color={color} label={`${c.accuracy}% right`} className="w-[120px] max-sm:hidden" />
+                    <span className="w-[104px] text-right text-[13.5px] text-muted tabular-nums whitespace-nowrap">{c.correct} of {c.answered} right</span>
+                  </li>
+                );
               })}
             </ul>
-          )}
-        </section>
+          </section>
+        )}
+      </div>
+
+      <div className="max-desk:contents desk:space-y-7 [&>*+*]:pt-7 [&>*+*]:border-t [&>*+*]:border-line">
+        <dl className="max-desk:order-first grid grid-cols-2 desk:grid-cols-1 gap-x-6 gap-y-5">
+          {facts.map(([label, value, note]) => (
+            <div key={label}><dt className="text-sm text-muted">{label}</dt><dd className="mt-0.5 text-[30px] leading-tight font-bold tracking-[-0.03em] tabular-nums">{value}</dd>{note && <dd className="mt-0.5 text-[13px] text-faint">{note}</dd>}</div>
+          ))}
+        </dl>
+        {children}
       </div>
     </div>
   );

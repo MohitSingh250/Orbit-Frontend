@@ -15,7 +15,7 @@ export default function SharedReport() {
   if (error) return <EmptyState title="This report did not open" text={`${error}. Ask the student for a new link.`} />;
   if (!report) return <PageSkeleton />;
   return (
-    <Page title={`${report.student}'s week`} width="medium" description={`${report.student} prepares for JEE on Orbit and shared this report with you. It counts the questions practised from Monday to Sunday.`}>
+    <Page title={`${report.student}'s week`} width="full" description={`${report.student} prepares for JEE on Orbit and shared this report with you. It counts the questions practised from Monday to Sunday.`}>
       <ReportView report={report} person={{ subject: report.student }} onWeek={(week) => setParams(week ? { back: week } : {})} />
     </Page>
   );

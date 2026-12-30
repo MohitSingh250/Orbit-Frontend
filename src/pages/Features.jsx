@@ -1,11 +1,7 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Activity, ArrowRight, Beaker, BookOpenCheck, CalendarCheck, CalendarRange, ChartColumn, ChartNoAxesColumn, CircleX, Crown, FileText, Gift, Lightbulb, Map, Medal, Orbit, Rewind, RotateCcw, Shuffle, Timer, Trophy, Users, WalletCards } from "lucide-react";
-import Hourglass from "../components/Practice/Hourglass";
-import RankCurve from "../components/RankCurve";
+import Stage from "../components/News/Stage";
 import Page from "../components/ui/Page";
-import { TIMES, questionsIn } from "../utils/practice";
-import { estimate, marksFor, percentileForRank, rankText } from "../utils/rank";
 
 const GROUPS = [
   ["Practise", [
@@ -34,45 +30,11 @@ const GROUPS = [
     [Activity, "New profile", "See your rating graph, where you stand among all players, your medals and every day of a year.", "/dashboard"],
     [Medal, "Level medals", "Six medals from Aspirant to Legend. Click one to see the day you won it, or how many points are missing.", "/dashboard"],
     [Users, "Study groups", "Make a group with friends, set a weekly goal and see who solves the most until Sunday.", "/groups"],
-    [ChartNoAxesColumn, "Weekly report", "Your week on one page. A link lets your parents see it without an account.", "/report"],
+    [ChartNoAxesColumn, "Weekly report", "Your week on one sheet, like a school report: subjects, days, chapters and mistakes. A link lets your parents read it without an account.", "/report"],
     [Gift, "Invite friends", "A friend joins with your link and solves 10 problems, and you both get 7 days of Premium.", "/invite"],
     [Crown, "Orbit Premium", "20 more experiments, advice after every contest, longer practice sets and a ticket every month. You can get it with OrbitCoins.", "/premium"],
   ]],
 ];
-
-const GOAL = 10000;
-
-function Demo({ title, text, to, action, className = "", children }) {
-  return (
-    <section className={`card p-5 sm:p-6 flex flex-col ${className}`}>
-      <h2 className="text-lg">{title}</h2>
-      <p className="mt-1 mb-4 text-sm text-muted">{text}</p>
-      <div className="flex-1 flex flex-col justify-center">{children}</div>
-      <Link to={to} className="btn btn-secondary self-start mt-4">{action} <ArrowRight size={15} /></Link>
-    </section>
-  );
-}
-
-/** Two parts of the site to try on this page. What was chosen goes along to the real one. */
-function Demos() {
-  const [marks, setMarks] = useState(150);
-  const [minutes, setMinutes] = useState(30);
-  const size = questionsIn(minutes);
-  const rank = rankText(estimate(marks));
-  return (
-    <div className="grid grid-cols-1 gap-3.5 desk:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-      <Demo title="Rank estimator" text={<>Pull the point. With <b className="font-semibold text-ink">{marks} marks</b> you would have been ranked <b className="font-semibold text-ink">{rank}</b> in JEE Main 2026.</>} to={`/rank-estimator?marks=${marks}`} action="See the rest">
-        <RankCurve marks={marks} goal={{ rank: GOAL, marks: marksFor(percentileForRank(GOAL)) }} text={`${marks} marks, rank ${rank}`} onChange={setMarks} />
-      </Demo>
-      <Demo title="Practice sets" text={<>Choose how much time you have. In <b className="font-semibold text-ink">{minutes} minutes</b> you can do <b className="font-semibold text-ink">{size} questions</b>.</>} to={`/practice?size=${size}`} action="Choose the chapters">
-        <Hourglass size={size} color="var(--brand-orange)" className="w-full h-[250px]" />
-        <div role="group" aria-label="Minutes" className="mt-3 flex flex-wrap justify-center gap-1.5">
-          {TIMES.map((time) => <button key={time} type="button" aria-pressed={time === minutes} onClick={() => setMinutes(time)} className="pill tabular-nums">{time}</button>)}
-        </div>
-      </Demo>
-    </div>
-  );
-}
 
 export default function Features() {
   return (
@@ -80,7 +42,7 @@ export default function Features() {
       title="What's new in Orbit"
       width="full" description={<>Missing something? <Link to="/contribute" className="link">Send us your idea</Link> or a question of your own.</>}
     >
-      <Demos />
+      <Stage />
       {GROUPS.map(([group, features]) => (
         <section key={group} className="news-group">
           <h2 className="text-lg">{group}</h2>

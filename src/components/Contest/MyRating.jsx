@@ -17,12 +17,12 @@ export default function MyRating() {
   const chart = useMemo(() => (history?.length ? ratingChart(history, 4) : null), [history]);
   if (!chart) return me || error ? null : <section aria-hidden="true" className="card min-h-[420px]" />;
   return (
-    <section aria-label="Your rating" className="card animate-fade flex flex-col p-5">
+    <section aria-label="Your rating" className="card @container animate-fade flex flex-col p-5">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-lg">Your rating</h2>
         <Link to="/dashboard" className="flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink transition-colors">Your profile <ArrowRight size={14} /></Link>
       </div>
-      <div className="mt-4 mb-4 grid grid-cols-1 sm:grid-cols-[auto_minmax(0,1fr)] items-center gap-x-8 gap-y-4">
+      <div className="mt-4 mb-4 grid grid-cols-1 @min-[470px]:grid-cols-[auto_minmax(0,1fr)] items-center gap-x-8 gap-y-4">
         <div className="flex items-center gap-3.5">
           <LevelMark rating={me.rating} size={60} />
           <div>

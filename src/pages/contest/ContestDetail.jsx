@@ -223,9 +223,9 @@ export default function ContestDetail() {
         {contest.resultsAt && me?.rank && <MyResult contest={contest} />}
         {!contest.finalizedAt && <section className="card p-5 sm:px-6"><Timeline contest={contest} now={now} /></section>}
       </div>
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] lg:grid-rows-[auto_1fr] gap-5 items-start">
+      <div className="grid grid-cols-1 desk:grid-cols-[minmax(0,1fr)_320px] desk:grid-rows-[auto_1fr] gap-5 items-start">
         {(card || finished.length > 0) && (
-          <div className="space-y-5 lg:col-start-2">
+          <div className="space-y-5 desk:col-start-2">
             {card && (
               <div>
                 <MyAdmitCard contest={contest} />
@@ -247,7 +247,7 @@ export default function ContestDetail() {
             )}
           </div>
         )}
-        <div className="space-y-5 min-w-0 lg:col-start-1 lg:row-start-1 lg:row-span-2">
+        <div className="space-y-5 min-w-0 desk:col-start-1 desk:row-start-1 desk:row-span-2">
           {phase === "upcoming" && <Prepare contest={contest} signedIn={Boolean(user)} />}
           {problems.length > 0 && <ContestQuestions problems={problems} />}
           <Section title="Paper">
@@ -264,7 +264,7 @@ export default function ContestDetail() {
             </Fold>
           </section>
         </div>
-        <Section title="Rewards" className="lg:col-start-2">
+        <Section title="Rewards" className="desk:col-start-2">
           <ul>
             {REWARDS.map(([place, label, coins]) => (
               <li key={label} className="flex items-center gap-3 min-h-[44px] text-sm border-b border-line-soft last:border-0">

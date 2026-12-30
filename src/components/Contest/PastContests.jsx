@@ -35,7 +35,7 @@ function Row({ contest }) {
         <span className="flex items-center gap-3.5">
           <DayTile date={contest.startTime} color={contestColor(contest)} />
           <span className="min-w-0">
-            <Link to={`/contest/${contest._id}`} className="line-clamp-2 sm:line-clamp-1 font-semibold leading-snug hover:text-brand-text transition-colors">{contest.title}</Link>
+            <Link to={`/contest/${contest._id}`} className="line-clamp-2 font-semibold leading-snug hover:text-brand-text transition-colors">{contest.title}</Link>
             <span className="block truncate text-[13px] text-faint">{[FORMATS[contest.format]?.label, ...contestFacts({ ...contest, participantCount: 0 })].filter(Boolean).join(", ")}</span>
             {marks !== undefined && (
               <span className="mt-0.5 block text-[13px] sm:hidden">
@@ -45,8 +45,8 @@ function Row({ contest }) {
           </span>
         </span>
       </td>
-      <td className={`${cell} max-lg:hidden`}>{crowd ? field.participants.toLocaleString("en-IN") : <Quiet>–</Quiet>}</td>
-      <td className={`${cell} max-lg:hidden`}>{crowd ? <>{minus(Math.round(field.average))}<Quiet> / {minus(field.best)}</Quiet></> : <Quiet>–</Quiet>}</td>
+      <td className={`${cell} max-desk:hidden`}>{crowd ? field.participants.toLocaleString("en-IN") : <Quiet>–</Quiet>}</td>
+      <td className={`${cell} max-desk:hidden`}>{crowd ? <>{minus(Math.round(field.average))}<Quiet> / {minus(field.best)}</Quiet></> : <Quiet>–</Quiet>}</td>
       <td className={`${cell} max-md:hidden`}>{done ? <RankMark rank={me.rank} /> : <Quiet>–</Quiet>}</td>
       <td className={`${cell} max-sm:hidden`}>
         {marks === undefined ? <Quiet>–</Quiet> : <><b className="font-semibold">{minus(marks)}</b>{most && <Quiet>/{most}</Quiet>}</>}
@@ -64,7 +64,7 @@ function Rows({ contests, head = true }) {
     <table className="table contest-table">
       <thead className={head ? "max-sm:sr-only" : "sr-only"}>
         <tr>
-          <th>Contest</th><th className={`${cell} max-lg:hidden`}>Students</th><th className={`${cell} max-lg:hidden`}>Average / best</th>
+          <th>Contest</th><th className={`${cell} max-desk:hidden`}>Students</th><th className={`${cell} max-desk:hidden`}>Average / best</th>
           <th className={`${cell} max-md:hidden`}>My rank</th><th className={`${cell} max-sm:hidden`}>My marks</th><th className={`${cell} max-md:hidden`}>Percentile</th><th className={`${cell} max-md:hidden`}>Rating</th><th><span className="sr-only">Open</span></th>
         </tr>
       </thead>

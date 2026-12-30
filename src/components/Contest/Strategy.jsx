@@ -40,7 +40,7 @@ const Gain = ({ gain }) => (
 function Advice({ replay, onOpen }) {
   const { tips, gain, rounds, byStudents, limit } = replay;
   return (
-    <div className="mt-8 grid gap-x-10 gap-y-8 lg:grid-cols-2">
+    <div className="mt-8 grid gap-x-10 gap-y-8 desk:grid-cols-2">
       <div>
         <h3 className="text-[15px]">What to do differently</h3>
         {gain && <div className="mt-3"><Gain gain={gain} /></div>}

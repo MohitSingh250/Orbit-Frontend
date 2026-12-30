@@ -14,12 +14,12 @@ export default function PaperSheet({ paper, length }) {
   const questions = subjects.reduce((sum, name) => sum + total(name), 0);
   return (
     <>
-      <div className="paper-sheet" style={{ "--subjects": subjects.length }}>
+      <div className="@container paper-sheet" style={{ "--subjects": subjects.length }}>
         <div className="paper-row max-sm:hidden">
           <span />
           {subjects.map((name) => {
             const { Icon, color } = subjectStyle(name);
-            return <span key={name} className="flex items-center gap-1.5 text-sm font-semibold"><Icon size={16} style={{ color }} className="shrink-0" /> {name} <span className="font-normal text-faint">{total(name)}</span></span>;
+            return <span key={name} className="flex items-center gap-1.5 text-sm font-semibold"><Icon size={16} style={{ color }} className="shrink-0" /> {name} <span className="font-normal text-faint @max-[540px]:hidden">{total(name)}</span></span>;
           })}
           <span className="text-right text-[13px] text-faint">Marks</span>
         </div>

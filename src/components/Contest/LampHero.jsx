@@ -34,11 +34,11 @@ export default function LampHero({ contest, now, heading, foot, children }) {
     <section data-theme="dark" className="relative isolate overflow-hidden bg-canvas text-ink border-b border-line">
       <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8 pt-7 pb-8 md:py-7 grid grid-cols-[minmax(0,1fr)_auto] md:grid-rows-[auto_1fr] items-start gap-x-4 md:gap-x-8">
         <div className="min-w-0 max-md:self-center">{heading}</div>
-        <div className={`relative md:row-span-2 self-center justify-self-end grid place-items-center w-[132px] h-[132px] sm:w-[220px] sm:h-[220px] md:w-[340px] lg:w-[410px] lg:mr-4 ${out ? "md:h-[290px]" : "md:h-[340px] lg:h-[410px]"}`}>
+        <div className={`relative md:row-span-2 self-center justify-self-end grid place-items-center w-[132px] h-[132px] sm:w-[220px] sm:h-[220px] md:w-[340px] desk:w-[410px] desk:mr-4 ${out ? "md:h-[290px]" : "md:h-[340px] desk:h-[410px]"}`}>
           {contest && !out && <Clock contest={contest} now={now} live={phase === "live"} />}
-          <Lamp phase={phase} className={`h-[104px] sm:h-[172px] ${out ? "md:h-[240px]" : "md:h-[258px] lg:h-[316px]"}`} />
+          <Lamp phase={phase} className={`h-[104px] sm:h-[172px] ${out ? "md:h-[240px]" : "md:h-[258px] desk:h-[316px]"}`} />
         </div>
-        <div className="min-w-0 max-md:col-span-2 max-md:mt-6">{children}</div>
+        <div className="@container min-w-0 max-md:col-span-2 max-md:mt-6">{children}</div>
         {foot && <div className="col-span-2 min-w-0 mt-7">{foot}</div>}
       </div>
     </section>

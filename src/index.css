@@ -700,7 +700,7 @@
   .admit-stamp { margin-block: -4px; padding: 3px 9px; border: 1.5px solid currentColor; border-radius: 6px; font-size: 12px; font-weight: 700; color: var(--color-success); transform: rotate(4deg); }
 
   /* The paper of a contest as an answer sheet */
-  .paper-row { display: grid; grid-template-columns: 150px repeat(var(--subjects), minmax(0, 1fr)) 64px; gap: 8px 16px; padding-block: 16px; }
+  .paper-row { display: grid; grid-template-columns: clamp(118px, 24%, 150px) repeat(var(--subjects), minmax(0, 1fr)) 48px; gap: 8px 16px; padding-block: 16px; }
   .paper-row:first-child { padding-top: 4px; }
   .paper-row:last-child { padding-bottom: 2px; }
   .paper-bubbles { display: flex; flex-wrap: wrap; gap: 5px; max-width: 185px; margin-top: 3px; }

@@ -11,9 +11,9 @@ export default function BigCountdown({ target, now, open }) {
       <span role="timer" className="flex items-start gap-2 sm:gap-3.5">
         {shown.map(([name, value], i) => (
           <Fragment key={name}>
-            {i > 0 && <span aria-hidden="true" className="text-[32px] sm:text-[46px] leading-[1.05] font-light text-faint">:</span>}
+            {i > 0 && <span aria-hidden="true" className="text-[32px] sm:text-[46px] sm:@max-[410px]:text-[36px] leading-[1.05] font-light text-faint">:</span>}
             <span>
-              <span className={`block text-[42px] sm:text-[60px] leading-none font-semibold tracking-[-0.03em] ${name === "seconds" ? "text-brand" : ""}`}><Digits>{value}</Digits></span>
+              <span className={`block whitespace-nowrap text-[42px] sm:text-[60px] sm:@max-[410px]:text-[47px] leading-none font-semibold tracking-[-0.03em] ${name === "seconds" ? "text-brand" : ""}`}><Digits>{value}</Digits></span>
               <span className="mt-2 block text-[13px] leading-none text-muted">{name}</span>
             </span>
           </Fragment>

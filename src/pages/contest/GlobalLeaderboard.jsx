@@ -95,7 +95,7 @@ export default function GlobalLeaderboard() {
       )}
 
       {podium && (
-        <div className={`mb-4 grid gap-4 ${me ? "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" : ""}`}>
+        <div className={`mb-4 grid gap-4 ${me ? "desk:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" : ""}`}>
           <section aria-label="The first three" className="card px-4 sm:px-8 pt-5 pb-4"><Podium users={rows.slice(0, 3).map((row) => ({ ...row, rating: points(row.rating) }))} /></section>
           {me && (
             <PlaceCard rank={me.rank} of={board.total} headline={`Rating ${points(me.rating)}, ${levelOf(me.rating).name}`} text={`${nextGoal(me, rows)} ${toNext(me.rating)}.`}>

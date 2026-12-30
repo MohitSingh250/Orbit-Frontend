@@ -7,12 +7,13 @@ export default function ConfirmHost() {
   const [question, setQuestion] = useState(null);
 
   useEffect(() => {
-    setConfirmHandler((options) => new Promise((resolve) => setQuestion({ ...options, resolve })));
+    setConfirmHandler((options) => new Promise((resolve) => setQuestion({ ...options, resolve, before: document.activeElement })));
     return () => setConfirmHandler(null);
   }, []);
 
   const answer = (value) => {
     question.resolve(value);
+    question.before?.focus?.();
     setQuestion(null);
   };
   if (!question) return null;

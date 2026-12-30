@@ -8,6 +8,7 @@ export default function useMenu() {
   useEffect(() => {
     if (!open) return undefined;
     const close = (e) => {
+      if (e.key === "Escape" && box.current?.contains(document.activeElement)) box.current.querySelector("[aria-expanded]")?.focus();
       if (e.key === "Escape" || (e.type === "pointerdown" && !box.current?.contains(e.target))) setOpen(false);
     };
     document.addEventListener("pointerdown", close);

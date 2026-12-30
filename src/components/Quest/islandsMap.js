@@ -27,9 +27,19 @@ const ISLANDS = {
   algebra: { h: 890, cx: 506.4, cy: 347.9, k: 322.1, trail: ROUND },
   calculus: { h: 844, cx: 480, cy: 396.4, k: 335.2, trail: ROUND },
   space: { h: 917, cx: 481.4, cy: 429.4, k: 326.5, trail: CLIFF },
+  "atoms-snow": { h: 843, cx: 499.1, cy: 421.2, k: 318.3 },
+  "balance-snow": { h: 1007, cx: 523.5, cy: 407.5, k: 343.4 },
+  "elements-snow": { h: 928, cx: 466.9, cy: 402.1, k: 318.3 },
+  "carbon-snow": { h: 1016, cx: 506.2, cy: 473.2, k: 322.2 },
+  "tools-snow": { h: 1001, cx: 502.3, cy: 451.6, k: 340.5 },
+  "algebra-snow": { h: 891, cx: 506.2, cy: 347.9, k: 322.2 },
+  "calculus-snow": { h: 843, cx: 481.2, cy: 395.6, k: 334.9 },
+  "space-snow": { h: 982, cx: 481.2, cy: 429.1, k: 326.2 },
   week: { h: 1044, cx: 504.3, cy: 606.5, k: 322.3, trail: ROUND },
   plain: { h: 771, cx: 505.6, cy: 274.8, k: 320.3, trail: ROUND },
 };
+// In winter the way over an island stays the same.
+for (const name of Object.keys(ISLANDS)) ISLANDS[name].trail ||= ISLANDS[name.replace("-snow", "")].trail;
 
 const WEEKS = ["week1", "week2", "week3", "week4", "week5"];
 const BY_CODE = {
@@ -39,6 +49,8 @@ const BY_CODE = {
   "maths-path": ["tools", "algebra", "calculus", "space"],
   "main-75": WEEKS,
   "physics-hard": ["mechanics-snow", "heat-snow", "electric-snow", "light-snow"],
+  "chemistry-hard": ["atoms-snow", "balance-snow", "elements-snow", "carbon-snow"],
+  "maths-hard": ["tools-snow", "algebra-snow", "calculus-snow", "space-snow"],
 };
 // For a part of a quest that has no island of its own
 const BY_WORD = [

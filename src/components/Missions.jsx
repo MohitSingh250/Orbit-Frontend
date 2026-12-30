@@ -104,7 +104,7 @@ export default function Missions() {
               <h2 className="text-lg">{group.title}</h2>
               <span className="text-[13px] text-faint tabular-nums">{missions.filter((m) => m.done).length} of {missions.length} done</span>
             </div>
-            <ul className={`stagger grid gap-3 ${missions.length === 3 ? "md:grid-cols-3" : "sm:grid-cols-2"}`}>{missions.map((mission) => <li key={mission.id}><Mission mission={mission} /></li>)}</ul>
+            <ul className={`stagger grid gap-3.5 ${missions.length % 3 === 0 ? "md:grid-cols-3" : "sm:grid-cols-2 xl:grid-cols-4"}`}>{missions.map((mission) => <li key={mission.id}><Mission mission={mission} /></li>)}</ul>
           </section>
         );
       })}

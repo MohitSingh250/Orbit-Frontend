@@ -15,7 +15,7 @@ export default function MissedDays({ value, onChange }) {
   const done = new Set(data.dailyHistory);
 
   return (
-    <ol aria-label="The last two weeks" className="grid grid-cols-7 sm:grid-cols-14 gap-y-3 max-sm:max-w-[320px]">
+    <ol aria-label="The last two weeks" className="grid grid-cols-7 gap-y-3 max-w-[340px]">
       {days.map((key) => {
         const name = say(key, { day: "numeric", month: "long" });
         return (

@@ -5,7 +5,7 @@ import Page from "../components/ui/Page";
 export default function EarnCoins() {
   return (
     <Page
-      title="Earn OrbitCoins" description="Complete missions to earn coins, then spend them in the store." width="medium"
+      title="Earn OrbitCoins" description="Complete missions to earn coins, then spend them in the store." width="full"
       actions={<Link to="/store" className="btn btn-secondary">Go to the store</Link>}
     >
       <Missions />

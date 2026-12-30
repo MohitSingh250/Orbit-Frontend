@@ -50,55 +50,58 @@ export default function Points() {
   const rows = history.filter((tx) => view === "all" || (tx.type === "earn") === (view === "earn"));
 
   return (
-    <Page title="OrbitCoins" description="Coins come from solving problems, daily missions and contests." width="medium">
-      <section className="card grid grid-cols-1 md:grid-cols-[auto_minmax(0,1fr)]">
-        <div className="p-5 sm:p-6 md:pr-10">
-          <p className="text-sm text-muted">Your balance</p>
-          <Coins amount={data.balance} from={0} spin size={30} className="mt-1 gap-3 text-[36px] leading-tight !font-bold tracking-tight" />
-          <div className="mt-5 flex flex-wrap gap-2">
-            <Link to="/store" className="btn btn-primary">Spend coins</Link>
-            <Link to="/earn" className="btn btn-secondary">Earn more</Link>
-          </div>
-        </div>
-        {history.length > 1 && <div className="p-5 sm:p-6 border-line-soft max-md:border-t md:border-l"><CoinPath balance={data.balance} history={history} now={data.at} /></div>}
-      </section>
-
-      <section className="card mt-4 p-5 sm:p-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-          <h2 className="text-lg">Time travel</h2>
-          <p className="text-sm text-muted">{plural(tickets, "ticket")}</p>
-        </div>
-        <p className="mt-1 mb-5 text-sm text-muted">Missed a daily problem? Choose the day, solve its problem, then use a ticket to mark the day as completed.</p>
-        <MissedDays value={missedDay} onChange={setMissedDay} />
-        <form onSubmit={redeemTicket} className="mt-5 flex flex-wrap items-center gap-2.5">
-          <input type="date" required aria-label="Missed day" max={yesterday} value={missedDay} onChange={(e) => setMissedDay(e.target.value)} className="input !w-auto" />
-          {missedDay && <Link to={`/daily?date=${missedDay}`} className="btn btn-secondary animate-fade">Open that day&apos;s problem</Link>}
-          {tickets > 0 ? <button disabled={recovering || !missedDay} className="btn btn-primary">{recovering ? "Using…" : "Use ticket"}</button> : <Link to="/store" className="link text-sm">Get a ticket in the store</Link>}
-        </form>
-      </section>
-
-      <section className="mt-7">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg">History</h2>
-          {history.length > 0 && (
-            <div role="group" aria-label="Show" className="flex gap-2">
-              {VIEWS.map(([id, label]) => <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)} className="chip">{label}</button>)}
+    <Page title="OrbitCoins" description="Coins come from solving problems, daily missions and contests." width="full">
+      <div className="split" data-side="left">
+        <div className="space-y-7 [&>*+*]:pt-7 [&>*+*]:border-t [&>*+*]:border-line">
+          <section>
+            <p className="text-sm text-muted">Your balance</p>
+            <Coins amount={data.balance} from={0} spin size={38} className="mt-1.5 gap-3.5 text-[46px] leading-tight !font-bold tracking-tight" />
+            <div className="mt-5 grid grid-cols-2 gap-2">
+              <Link to="/store" className="btn btn-primary">Spend coins</Link>
+              <Link to="/earn" className="btn btn-secondary">Earn more</Link>
             </div>
-          )}
+          </section>
+          <section>
+            <div className="flex items-baseline justify-between gap-4">
+              <h2 className="text-lg">Time travel</h2>
+              <p className="text-sm text-muted">{plural(tickets, "ticket")}</p>
+            </div>
+            <p className="mt-1 mb-4 text-sm text-muted text-pretty">Missed a daily problem? Choose the day, solve its problem, then use a ticket to mark the day as completed.</p>
+            <MissedDays value={missedDay} onChange={setMissedDay} />
+            <form onSubmit={redeemTicket} className="mt-4 grid gap-2">
+              <input type="date" required aria-label="Missed day" max={yesterday} value={missedDay} onChange={(e) => setMissedDay(e.target.value)} className="input" />
+              {missedDay && <Link to={`/daily?date=${missedDay}`} className="btn btn-secondary animate-fade">Open that day&apos;s problem</Link>}
+              {tickets > 0 ? <button disabled={recovering || !missedDay} className="btn btn-primary">{recovering ? "Using…" : "Use ticket"}</button> : <p className="mt-1 text-sm"><Link to="/store" className="link">Get a ticket in the store</Link></p>}
+            </form>
+          </section>
         </div>
-        <div className="card overflow-hidden">
-          {history.length === 0 && <EmptyState compact title="No coins yet" text="Solve today's problem to earn your first ones." />}
-          {history.length > 0 && rows.length === 0 && <p className="px-5 py-6 text-sm text-muted">{view === "earn" ? "No coins earned yet." : "You have not spent any coins yet."}</p>}
-          <ul key={view} className="stagger divide-y divide-line-soft">
-            {rows.map((tx, index) => (
-              <li key={tx._id || index} className="flex items-center justify-between gap-4 px-5 py-3">
-                <span className="min-w-0"><span className="block font-medium break-words">{tx.description}</span><span className="block text-[13px] text-faint">{tx.category} · {shortDate(tx.createdAt)}</span></span>
-                <Coins amount={tx.amount} sign={tx.type === "earn" ? "+" : "−"} className={tx.type === "earn" ? "text-success" : ""} />
-              </li>
-            ))}
-          </ul>
+
+        <div className="space-y-7">
+          {history.length > 1 && <section aria-label="Your balance over time" className="card p-5 sm:p-6"><CoinPath balance={data.balance} history={history} now={data.at} /></section>}
+          <section>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-lg">History</h2>
+              {history.length > 0 && (
+                <div role="group" aria-label="Show" className="flex gap-2">
+                  {VIEWS.map(([id, label]) => <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)} className="pill">{label}</button>)}
+                </div>
+              )}
+            </div>
+            {history.length === 0 && <EmptyState compact title="No coins yet" text="Solve today's problem to earn your first ones." />}
+            {history.length > 0 && rows.length === 0 && <p className="py-6 text-sm text-muted">{view === "earn" ? "No coins earned yet." : "You have not spent any coins yet."}</p>}
+            <ul key={view} className="rows stagger">
+              {rows.map((tx, index) => (
+                <li key={tx._id || index} className="grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1fr)_minmax(0,150px)_110px_110px] items-center gap-x-5 px-4 sm:px-5 py-2.5 min-h-[46px]">
+                  <span className="min-w-0 font-medium break-words">{tx.description}<span className="block text-[13px] font-normal text-faint sm:hidden">{shortDate(tx.createdAt)}</span></span>
+                  <span className="text-[13.5px] text-muted truncate max-sm:hidden">{tx.category}</span>
+                  <span className="text-[13.5px] text-faint max-sm:hidden">{shortDate(tx.createdAt)}</span>
+                  <Coins amount={tx.amount} sign={tx.type === "earn" ? "+" : "−"} className={`justify-self-end ${tx.type === "earn" ? "text-success" : ""}`} />
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
-      </section>
+      </div>
     </Page>
   );
 }

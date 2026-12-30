@@ -14,11 +14,14 @@ import QuestionBar from "../components/Workspace/QuestionBar";
 import QuestionClock from "../components/Workspace/QuestionClock";
 import Workspace from "../components/Workspace/Workspace";
 import useProblem from "../hooks/useProblem";
+import useTitle from "../hooks/useTitle";
 import { lastPlace } from "../utils/lastPlace";
 
-function Neighbor({ problem, label, Icon }) {
+const linkTo = (problem, plan) => `/problems/${problem._id}${plan ? `?studyPlanId=${plan}` : ""}`;
+
+function Neighbor({ problem, plan, label, Icon }) {
   if (!problem) return <span className="icon-btn opacity-35"><Icon size={18} /></span>;
-  return <Link to={`/problems/${problem._id}`} title={`${label}: ${problem.title}`} aria-label={`${label}: ${problem.title}`} className="icon-btn"><Icon size={18} /></Link>;
+  return <Link to={linkTo(problem, plan)} title={`${label}: ${problem.title}`} aria-label={`${label}: ${problem.title}`} className="icon-btn"><Icon size={18} /></Link>;
 }
 
 export default function ProblemDetail() {
@@ -27,16 +30,17 @@ export default function ProblemDetail() {
   const studyPlanId = searchParams.get("studyPlanId");
   const activeTab = searchParams.get("tab") || "description";
   const { problem, setProblem, error, answer, setAnswer, msg, submissions, submitting, submit, reveal, startedAt } = useProblem(id, searchParams.get("numbers"));
-  const [neighbors, setNeighbors] = useState({});
+  const [neighbors, setNeighbors] = useState({}); // In a study plan: the ones beside it there, and `open`, the next one to solve
+  useTitle(problem?.title);
 
   useEffect(() => {
     let current = true;
     setNeighbors({});
-    api.get(`/problems/${id}/neighbors`).then((res) => current && setNeighbors(res.data)).catch(() => {});
+    api.get(`/problems/${id}/neighbors`, { params: { studyPlanId: studyPlanId || undefined } }).then((res) => current && setNeighbors(res.data)).catch(() => {});
     return () => {
       current = false;
     };
-  }, [id]);
+  }, [id, studyPlanId]);
 
   const openTab = (tab) => {
     const next = new URLSearchParams(searchParams);
@@ -58,7 +62,9 @@ export default function ProblemDetail() {
   };
 
   const back = studyPlanId ? { to: `/study-plan/${studyPlanId}`, label: "Plan" } : lastPlace();
-  const next = !studyPlanId && neighbors.next ? { to: `/problems/${neighbors.next._id}`, label: "Next problem" } : { to: back.to, label: "Back to the list" };
+  const { plan } = neighbors; // { title, place, total }
+  const following = studyPlanId ? plan && neighbors.open : neighbors.next;
+  const next = following ? { to: linkTo(following, studyPlanId), label: "Next problem" } : { to: back.to, label: studyPlanId ? "Back to the plan" : "Back to the list" };
   const patch = (change) => setProblem((p) => ({ ...p, ...change }));
   const unlocked = Boolean(problem?.solutionsOpen || problem?.solved || problem?.revealed);
   const canReveal = Boolean(problem?.attempted && !unlocked);
@@ -74,10 +80,11 @@ export default function ProblemDetail() {
         back={back}
         active={activeTab}
         onChange={openTab}
-        steps={!studyPlanId && (
+        place={plan && `${plan.place} of ${plan.total}`}
+        steps={(plan || !studyPlanId) && (
           <div className="flex">
-            <Neighbor problem={neighbors.previous} label="Previous" Icon={ChevronLeft} />
-            <Neighbor problem={neighbors.next} label="Next" Icon={ChevronRight} />
+            <Neighbor problem={neighbors.previous} plan={studyPlanId} label="Previous" Icon={ChevronLeft} />
+            <Neighbor problem={neighbors.next} plan={studyPlanId} label="Next" Icon={ChevronRight} />
           </div>
         )}
         tabs={[

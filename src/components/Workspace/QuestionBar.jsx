@@ -27,7 +27,7 @@ export default function QuestionBar({ back, steps, place, tabs, active, onChange
             <Link to="/" aria-label="Orbit, home" className="group hidden sm:block shrink-0 mr-1.5 rounded-lg"><Mark /></Link>
             <Link to={back.to} className="btn btn-ghost btn-sm shrink-0 !pl-2 !pr-3 sm:border-line"><ChevronLeft size={17} /> {back.label}</Link>
             {steps}
-            {place && <p className="ml-1.5 pl-3.5 min-w-0 truncate border-l border-line text-sm font-semibold">{place}</p>}
+            {place && <p className="ml-1.5 pl-3.5 min-w-0 truncate max-sm:hidden border-l border-line text-sm font-semibold">{place}</p>}
           </div>
           {wide && row}
           <div className="flex items-center justify-end gap-0.5">

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { FileText, History } from "lucide-react";
 import api from "../../api/index";
-import { saveProgress } from "../../components/Quest/questProgress";
+import { loadProgress, saveProgress } from "../../components/Quest/questProgress";
 import ProblemEditor from "../../components/Workspace/ProblemEditor";
 import ProblemHelp from "../../components/Workspace/ProblemHelp";
 import ProblemSubmissions from "../../components/Workspace/ProblemSubmissions";
@@ -12,6 +12,7 @@ import QuestionClock from "../../components/Workspace/QuestionClock";
 import Workspace from "../../components/Workspace/Workspace";
 import EmptyState from "../../components/EmptyState";
 import useProblem from "../../hooks/useProblem";
+import useTitle from "../../hooks/useTitle";
 import { errorMessage } from "../../utils/errors";
 import toast from "react-hot-toast";
 import confetti from "canvas-confetti";
@@ -24,6 +25,8 @@ export default function QuestProblem() {
   const { problem, setProblem, error, answer, setAnswer, msg, submissions, submitting, submit, reveal, startedAt } = useProblem(id);
   const [activeTab, setActiveTab] = useState("description"); // 'description' | 'submissions'
   const [questNode, setQuestNode] = useState(null);
+  const [solved, setSolved] = useState([]); // The problems of this quest that are done
+  useTitle(problem?.title);
 
   useEffect(() => {
     if (!questId || !nodeId) return;
@@ -33,16 +36,19 @@ export default function QuestProblem() {
         setQuestNode(nodes.find((n) => String(n.id) === nodeId) || null);
       })
       .catch((err) => console.error("Could not load the quest:", err));
+    loadProgress(questId).then((progress) => setSolved(progress.solvedProblems.map(String))).catch((err) => console.error("Could not load your progress:", err));
   }, [questId, nodeId]);
 
   const problemIds = (questNode?.problemIds || []).map(String);
-  const nextProblemId = problemIds[problemIds.indexOf(id) + 1] || null;
+  const position = problemIds.indexOf(id);
+  const nextProblemId = [...problemIds.slice(position + 1), ...problemIds.slice(0, Math.max(0, position))].find((other) => !solved.includes(other)); // Also one that was skipped before
 
   const handleSubmit = async () => {
     const result = await submit();
     if (!result?.correct || !questId || !nodeId) return;
     try {
-      const { nodeComplete } = await saveProgress({ questId, nodeId: Number(nodeId), type: "node", problemId: id });
+      const { nodeComplete, solvedProblems } = await saveProgress({ questId, nodeId: Number(nodeId), type: "node", problemId: id });
+      setSolved(solvedProblems.map(String));
       if (nodeComplete) {
         toast.success("Level complete!");
         confetti({ particleCount: 300, spread: 160, origin: { y: 0.6 } });
@@ -56,7 +62,6 @@ export default function QuestProblem() {
 
   const back = { to: questId ? `/quest/${questId}${nodeId ? `?level=${nodeId}` : ""}` : "/quest", label: "Map" };
   const next = nextProblemId ? { to: `/quest/problem/${nextProblemId}?questId=${questId}&nodeId=${nodeId}`, label: "Next problem" } : { to: back.to, label: "Back to the map" };
-  const position = problemIds.indexOf(id);
   const patch = (change) => setProblem((p) => ({ ...p, ...change }));
 
   return (
@@ -73,7 +78,7 @@ export default function QuestProblem() {
       >
         {position >= 0 && (
           <div className="hidden sm:flex items-center gap-1.5 mr-2" role="img" aria-label={`Problem ${position + 1} of ${problemIds.length}`}>
-            {problemIds.map((pid, i) => <span key={pid + i} className={`w-2.5 h-2.5 rounded-full border-[1.5px] ${i === position ? "bg-brand border-brand" : i < position ? "bg-success border-success" : "border-faint"}`} />)}
+            {problemIds.map((pid, i) => <span key={pid + i} className={`w-2.5 h-2.5 rounded-full border-[1.5px] ${i === position ? "bg-brand border-brand" : solved.includes(pid) ? "bg-success border-success" : "border-faint"}`} />)}
           </div>
         )}
         {problem && !problem.locked && !problem.retired && <QuestionClock since={startedAt} running={!problem.justSolved} />}

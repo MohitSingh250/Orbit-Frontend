@@ -1,179 +1,244 @@
-import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, CalendarClock, Check, ChevronRight, RotateCcw, Shuffle, WalletCards, X, XCircle } from "lucide-react";
-import api from "../api";
-import EmptyState from "../components/EmptyState";
-import DayStrip from "../components/Revision/DayStrip";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight, X } from "lucide-react";
+import ComingUp from "../components/Revision/ComingUp";
+import FirstTime from "../components/Revision/FirstTime";
+import { comeBack, lastVisit, rememberVisit } from "../components/Revision/memory";
+import Pile, { Cleared } from "../components/Revision/Pile";
 import RoundPath from "../components/Revision/RoundPath";
-import Level from "../components/ui/Level";
+import { bySubject, comesBack, daysLeft, idOf, mostStrips, nextStrips, onDay, pileHeight, ROUND_DAYS, smallPlanet, STRIP, subjectOf } from "../components/Revision/rows";
+import Unsolved from "../components/Revision/Unsolved";
+import EmptyState from "../components/EmptyState";
+import Count from "../components/ui/Count";
 import Page from "../components/ui/Page";
-import { PageSkeleton } from "../components/ui/Skeleton";
-import Tabs from "../components/ui/Tabs";
+import { AuthContext } from "../context/AuthContext";
 import useLoaded from "../hooks/useLoaded";
-import { daysUntil, istDay } from "../utils/day";
-import { errorMessage } from "../utils/errors";
+import useMediaQuery from "../hooks/useMediaQuery";
+import useStartPractice from "../hooks/useStartPractice";
 import { plural } from "../utils/format";
-import { subjectName, subjectStyle } from "../utils/subjects";
+import { lessMotion } from "../utils/motion";
+import { subjectName } from "../utils/subjects";
+import "../components/Revision/revision.css";
 
-const TABS = [["due", "Due now", RotateCcw], ["upcoming", "Coming up", CalendarClock], ["mistakes", "Unsolved", XCircle]];
-const EMPTY = {
-  due: ["Nothing to revise right now", "Problems you get wrong come back here the next day."],
-  upcoming: ["No revision is planned yet", "Get one wrong and it is planned for you."],
-  mistakes: ["No unsolved mistakes", "Every problem you tried is solved. Well done!"],
-};
-const ROUND_DAYS = [1, 3, 7, 15, 30];
-const PAGE = 15;
+const AWAY_MS = 5000;
+const [READ_MS, NEXT_MS, FLY_MS] = [1100, 450, 750]; // what the first answered card says, the pause before each other one, and the way to its day
+const FLIGHTS = 4; // more answered cards than that go to their days at once
 
-const subjectOf = ({ problem }) => problem.subject || "Unknown";
-/** A problem that is due comes with other numbers if it can, so its old answer does not help. */
-const pathOf = ({ problem, variant }) => `/problems/${problem._id}${variant ? `?numbers=${variant}` : ""}`;
+const Head = ({ children, text }) => (
+  <header className="rv-head">
+    <div>
+      <h1 className="text-[26px] md:text-[32px] leading-[1.15]">Revision</h1>
+      {text || <p>A problem you get wrong comes back after 1, 3, 7, 15 and 30 days, often with new numbers. Answer it correctly each time and it leaves the list.</p>}
+    </div>
+    {children}
+  </header>
+);
 
-/** Filled bubbles are the rounds already passed. */
-function Rounds({ stage, stages }) {
+/** The formula cards of today: a second, smaller pile. New ones are shown when none is due. */
+function FormulaCards({ cards, alone }) {
+  const kind = cards.due > 0 ? "due" : "fresh";
+  const waiting = (cards.chapters || []).filter((chapter) => chapter[kind] > 0).sort((a, b) => b[kind] - a[kind]);
+  const count = cards[kind];
   return (
-    <span role="img" className="flex items-center gap-1" title={`${stage} of ${stages} rounds done`} aria-label={`${stage} of ${stages} rounds done`}>
-      {Array.from({ length: stages }, (_, i) => <i key={i} className={`w-2.5 h-2.5 rounded-full border-[1.5px] ${i < stage ? "bg-success border-success" : "border-faint"}`} />)}
-    </span>
+    <Link to="/cards/today" className="rv-cards">
+      <i aria-hidden="true" /><i aria-hidden="true" /><i aria-hidden="true" />
+      <span className="rv-cards-front">
+        <b>{count}</b>
+        {kind === "due" ? <span>{count === 1 ? "formula card is" : "formula cards are"} due{!alone && " too"}</span> : <span>new {count === 1 ? "formula card" : "formula cards"} for today</span>}
+        <ArrowRight size={16} aria-hidden="true" />
+        <span className="rv-cards-chapters" aria-hidden="true">{waiting.map((chapter) => <span key={chapter.id}><s style={{ backgroundImage: `url(${smallPlanet(chapter.subject)})` }} />{chapter.name}</span>)}</span>
+      </span>
+    </Link>
   );
 }
 
-function Row({ row, tab }) {
-  const { problem } = row;
+/** The card gets smaller on its way over the page, until it is the planet on its new day. */
+function fly(card, goal) {
+  const [from, to] = [card.getBoundingClientRect(), goal.getBoundingClientRect()];
+  const dx = to.x + to.width / 2 - from.x - from.width / 2;
+  const dy = to.y + to.height / 2 - from.y - from.height / 2;
+  const lift = Math.min(110, 40 + Math.abs(dx) * 0.15);
+  const frames = Array.from({ length: 13 }, (_, i) => {
+    const t = i / 12;
+    return { transform: `translate(${dx * t}px, ${dy * t - lift * 4 * t * (1 - t)}px) scale(${1 - 0.96 * (1 - (1 - t) ** 2)})`, opacity: t < 0.8 ? 1 : 1 - (t - 0.8) * 4 };
+  });
+  return card.animate(frames, { duration: FLY_MS, easing: "cubic-bezier(0.5, 0, 0.4, 1)", fill: "forwards" });
+}
+
+/** The problems of the next day that has any. */
+function soonest(upcoming) {
+  const days = upcoming.map(daysLeft);
+  const first = Math.min(...days);
+  return upcoming.filter((_, i) => days[i] === first);
+}
+
+/** What the page starts with: the order of the pile, and the cards that were answered since the last visit. */
+function begin(data, userId) {
+  const { order, answered: all } = comeBack(data, lastVisit(userId));
+  const answered = lessMotion() ? [] : all.slice(-FLIGHTS);
+  return {
+    data,
+    order: [...answered.map((a) => idOf(a.row)), ...order],
+    answered,
+    landed: all.slice(0, all.length - answered.length).map((a) => idOf(a.row)),
+    cards: data.due.length + answered.length,
+  };
+}
+
+function Board({ data, cards, userId, most }) {
+  const { due, upcoming, mistakes } = data;
+  const main = useRef(null);
+  const [state, setState] = useState(() => begin(data, userId));
+  const [round, setRound] = useState(null);
+  const [subject, setSubject] = useState("");
+  const { start, starting } = useStartPractice();
+  if (state.data !== data) setState(begin(data, userId));
+  const { order, answered, landed } = state;
+
+  useEffect(() => rememberVisit(userId, due, order), [userId, due, order]);
+
+  const land = useCallback((count) => setState((old) => {
+    const ids = old.answered.slice(0, count).map((a) => idOf(a.row));
+    return { ...old, answered: old.answered.slice(count), landed: [...old.landed, ...ids], order: old.order.filter((id) => !ids.includes(id)) };
+  }), []);
+  const flown = useRef(0);
+  useEffect(() => {
+    if (!answered.length) return undefined;
+    let flight;
+    const timer = setTimeout(() => {
+      flown.current++;
+      const { row, next } = answered[0];
+      const card = main.current.querySelector(`[data-id="${idOf(row)}"].rv-card`);
+      const goal = main.current.querySelector(next ? `[data-goal="${idOf(row)}"]` : "[data-goal=off]") || main.current.querySelector("[data-goal=later]");
+      if (!card || !goal) return land(1);
+      flight = fly(card, goal);
+      flight.onfinish = () => land(1);
+      return undefined;
+    }, flown.current ? NEXT_MS : READ_MS);
+    return () => {
+      clearTimeout(timer);
+      flight?.cancel();
+    };
+  }, [answered, land]);
+
+  const everything = [...answered.map((a) => a.row), ...due];
+  const coming = answered.filter((a) => a.next).map((a) => idOf(a.row));
+  const pick = (change) => {
+    land(answered.length);
+    setSubject("");
+    setRound(null);
+    change();
+  };
+  const pickRound = (next) => pick(() => setRound(next));
+  const allRounds = () => {
+    main.current.querySelector(".rv-rounds [aria-pressed=true]")?.focus(); // The button that was used goes away.
+    pickRound(null);
+  };
+  const inRound = (rows) => (round === null ? rows : rows.filter((row) => row.stage === round));
+  const [dueNow, later] = [inRound(everything), inRound(upcoming)];
+  const byId = new Map(dueNow.filter((row) => !subject || subjectOf(row) === subject).map((row) => [idOf(row), row]));
+  const pile = order.filter((id) => byId.has(id)).map((id) => byId.get(id));
+  const then = soonest(upcoming);
+  // The page has the same height before and after the cards fly away, also when that was the last one.
+  const height = pileHeight(due.length ? state.cards : Math.max(state.cards, 1 + nextStrips(then.length, most)), most);
+  const subjects = bySubject(everything.length ? everything : then).filter(([name]) => name !== "Unknown");
+  const next = soonest(later);
+  const reorder = (change) => setState((old) => ({ ...old, order: change(old.order) }));
+
   return (
-    <li>
-      <Link to={pathOf(row)} className="group flex flex-wrap sm:flex-nowrap items-center gap-x-5 gap-y-2 px-4 sm:px-5 py-3.5 hover:bg-fill/60 transition-colors">
-        <span className="w-full sm:w-auto sm:flex-1 min-w-0">
-          <span className="block font-medium truncate group-hover:text-brand-text transition-colors">{problem.title}</span>
-          <span className="mt-0.5 flex items-center gap-2 text-[13px] text-faint">
-            <span aria-hidden="true" className="w-1.5 h-1.5 shrink-0 rounded-full" style={{ backgroundColor: subjectStyle(problem.subject).color }} />
-            <span className="truncate">{[subjectName(subjectOf(row)), problem.topics?.[0], row.variant && "new numbers"].filter(Boolean).join(", ")}</span>
-          </span>
-        </span>
-        <Level problem={problem} className="sm:w-20" />
-        {tab === "mistakes" ? (
-          <span className="ml-auto text-right text-[13px] text-faint tabular-nums">{plural(row.attempts, "try", "tries")}</span>
-        ) : (
-          <>
-            <Rounds stage={row.stage} stages={row.stages} />
-            {tab === "upcoming" && <span className="ml-auto sm:w-20 text-right text-[13px] text-muted">{daysUntil(row.dueAt)}</span>}
-          </>
+    <div ref={main}>
+      <Head
+        text={round !== null && (
+          <p className="animate-fade"><b>Round {round + 1}</b>, after {plural(ROUND_DAYS[round], "day")}: {plural(dueNow.length, "problem")} due now, {later.length} coming up.
+            <button type="button" onClick={allRounds}><X size={14} aria-hidden="true" /> Show all rounds</button>
+          </p>
         )}
-      </Link>
-    </li>
+      >
+        <RoundPath rows={[...everything, ...upcoming.filter((row) => !coming.includes(idOf(row)))]} round={round} onPick={pickRound} />
+      </Head>
+      <div className="rv-main" style={{ "--h": `${height}px` }}>
+        <aside className="rv-left" aria-label="Today">
+          <p className="rv-today"><b><Count value={everything.length} /></b> left for today</p>
+          {!everything.length && subjects.length > 0 && <p className="rv-then">Then {onDay(daysLeft(then[0]), "short")}</p>}
+          {subjects.length > 0 && (
+            <ul>
+              {subjects.map(([name, rows]) => (
+                <li key={name}>
+                  <button type="button" disabled={!everything.length || subjects.length === 1} aria-pressed={subject === name} onClick={() => pick(() => setSubject(subject === name ? "" : name))}>
+                    <img src={smallPlanet(name)} alt="" width="20" height="20" /><span>{subjectName(name)}</span><i aria-hidden="true" /><b>{rows.length}</b>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {(cards?.due > 0 || cards?.fresh > 0) && <FormulaCards cards={cards} alone={!everything.length} />}
+        </aside>
+        {pile.length > 0 ? <Pile key={`${round} ${subject}`} rows={pile} height={height} most={most} answered={answered} onOrder={reorder} /> : (
+          <Cleared
+            next={next} height={height} most={most}
+            title={round !== null ? "None of this round today" : next.length ? "Nothing left for today" : "Nothing is planned"}
+            text={next.length ? comesBack(next) : "Get a problem wrong, and it comes back here the next day."}
+          >
+            {round !== null ? <button type="button" className="btn btn-secondary" onClick={allRounds}>Show all rounds</button>
+              : mistakes.length > 0 ? <button type="button" className="btn btn-primary" disabled={starting} onClick={() => start({ source: "mistakes" })}>Practise unsolved ones <ArrowRight size={16} /></button>
+                : <Link to="/problems" className="btn btn-primary">Solve a problem <ArrowRight size={16} /></Link>}
+          </Cleared>
+        )}
+        <ComingUp rows={later} height={height} coming={coming} landed={landed} front={round === null ? pile[0] : null} note={round === null ? "No revision is planned yet." : "None of this round is planned."} />
+      </div>
+      <Unsolved rows={mistakes} />
+      <p role="status" className="sr-only">{landed.map((id) => upcoming.find((row) => idOf(row) === id)).filter(Boolean).map((row) => `${row.problem.title} comes back ${onDay(daysLeft(row))}.`).join(" ")}</p>
+    </div>
   );
 }
 
-/** Nothing is due: when the next problems come back, with a look at them. */
-function NextUp({ rows, onAll }) {
-  const day = istDay(rows[0].dueAt);
-  const first = rows.filter((row) => istDay(row.dueAt) === day);
-  const shown = first.slice(0, 5);
-  const when = daysUntil(rows[0].dueAt);
+/** The page in grey, as high as it was the last time. */
+function Waiting({ userId, most }) {
+  const [cards] = useState(() => lastVisit(userId)?.due.length ?? 5);
+  const [height, strips] = [pileHeight(cards, most), Math.min(3, most)];
   return (
-    <section aria-label="Next revision" className="card animate-fade overflow-hidden">
-      <header className="flex items-center gap-4 px-4 sm:px-5 py-4 border-b border-line-soft">
-        <span className="shrink-0 w-10 h-10 grid place-items-center rounded-full border-[1.5px] border-success text-success"><Check size={19} strokeWidth={2.5} aria-hidden="true" /></span>
-        <span className="flex-1 min-w-0">
-          <h2 className="text-base">Nothing to revise right now</h2>
-          <p className="mt-0.5 text-sm text-muted">{plural(first.length, "problem")} {first.length === 1 ? "comes" : "come"} back {when === "Today" ? "later today" : when.toLowerCase()}.</p>
-        </span>
-        {rows.length > shown.length && <button type="button" onClick={onAll} className="btn btn-sm btn-ghost -mr-2">See all {rows.length}</button>}
-      </header>
-      <ul className="stagger divide-y divide-line-soft">
-        {shown.map((row) => <Row key={row.problem._id} row={row} tab="upcoming" />)}
-      </ul>
-    </section>
+    <div role="status">
+      <span className="sr-only">Loading</span>
+      <Head><RoundPath round={null} /></Head>
+      <div className="rv-main" style={{ "--h": `${height}px` }} aria-hidden="true">
+        <div className="rv-left rv-wait-left"><p className="skeleton" /><p className="skeleton" /><p className="skeleton" /><p className="skeleton" /><p className="rv-wait-cards" /></div>
+        <div className="rv-pile rv-wait">{[3, 2, 1, 0].map((k) => k <= strips && <span key={k} className="rv-card" style={{ "--k": k, "--strip": `${STRIP}px`, "--front": `${height - strips * STRIP}px` }} />)}</div>
+        <div className="rv-coming rv-wait-days" style={{ height }}>{Array.from({ length: 17 }, (_, i) => <span key={i} className="skeleton" />)}</div>
+      </div>
+    </div>
   );
 }
 
 export default function Revision() {
-  const navigate = useNavigate();
+  const { user } = useContext(AuthContext);
+  const { data, error, reload } = useLoaded("/users/me/reviews");
   const { data: cards } = useLoaded("/cards");
-  const [data, setData] = useState(null);
-  const [error, setError] = useState(null);
-  const [tab, setTab] = useState("due");
-  const [subject, setSubject] = useState("");
-  const [day, setDay] = useState(null);
-  const [round, setRound] = useState(null);
-  const [limit, setLimit] = useState(PAGE);
+  const most = mostStrips(useMediaQuery("(max-width: 639px)"));
 
+  // A problem may have been solved in another tab.
   useEffect(() => {
-    api.get("/users/me/reviews").then((res) => setData(res.data)).catch((err) => setError(errorMessage(err, "Could not load your revision list")));
-  }, []);
+    let since = Date.now();
+    const look = () => {
+      if (document.hidden) since = Date.now();
+      else if (Date.now() - since > AWAY_MS) reload();
+    };
+    document.addEventListener("visibilitychange", look);
+    return () => document.removeEventListener("visibilitychange", look);
+  }, [reload]);
 
-  if (error) return <EmptyState title="Revision unavailable" text={error} />;
-  if (!data) return <PageSkeleton />;
-
-  const show = (change) => {
-    setSubject("");
-    setDay(null);
-    setRound(null);
-    setLimit(PAGE);
-    change();
-  };
-  const all = data[tab];
-  const subjects = [...new Set(all.map(subjectOf))].sort();
-  const rows = all.filter((row) => (!subject || subjectOf(row) === subject) && (!day || istDay(row.dueAt) === day) && (round === null || row.stage === round));
-  const pickRound = (stage) => show(() => {
-    if (stage === round) return;
-    setRound(stage);
-    setTab(data.due.some((row) => row.stage === stage) ? "due" : "upcoming");
-  });
-  const inRound = round === null ? [] : [...data.due, ...data.upcoming].filter((row) => row.stage === round);
-  const openAny = () => navigate(`/problems/${rows[Math.floor(Math.random() * rows.length)].problem._id}`);
-
+  if (error) {
+    return (
+      <EmptyState title="Revision unavailable" text={error}>
+        <button type="button" onClick={reload} className="btn btn-secondary">Try again</button>
+      </EmptyState>
+    );
+  }
+  const first = data && !data.due.length && !data.upcoming.length && !data.mistakes.length;
   return (
-    <Page
-      title="Revision" width="medium"
-      description="A problem you get wrong comes back after 1, 3, 7, 15 and 30 days, often with new numbers. Answer it correctly each time and it leaves the list."
-      actions={data.due.length > 0 && <Link to={pathOf(data.due[0])} className="btn btn-primary">Start revision <ArrowRight size={16} /></Link>}
-    >
-      <RoundPath days={ROUND_DAYS} rows={[...data.due, ...data.upcoming]} round={round} onPick={pickRound} />
-      {cards?.due > 0 && (
-        <Link to="/cards/today" className="card card-link animate-fade mb-6 flex items-center gap-4 px-4 sm:px-5 py-3.5">
-          <WalletCards size={19} className="shrink-0 text-brand-text" />
-          <span className="flex-1 font-medium">{plural(cards.due, "formula card")} {cards.due === 1 ? "is" : "are"} due too</span>
-          <ChevronRight size={18} className="text-faint shrink-0" />
-        </Link>
-      )}
-
-      <Tabs tabs={TABS.map(([id, label, Icon]) => [id, label, Icon, data[id].length])} active={tab} onChange={(id) => show(() => setTab(id))} label="Revision" className="-mx-3 mb-4" />
-
-      {round !== null && (
-        <p className="animate-fade mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
-          <span><b className="font-semibold text-ink">Round {round + 1}</b>, after {plural(ROUND_DAYS[round], "day")}: {tab === "due" ? `${rows.length} due now` : `${rows.length} coming up`}{rows.length < inRound.length && tab === "due" && `, ${inRound.length - rows.length} coming up`}</span>
-          <button type="button" onClick={() => show(() => {})} className="btn btn-sm btn-ghost -my-1"><X size={14} /> Show all rounds</button>
-        </p>
-      )}
-      {tab === "upcoming" && all.length > 0 && round === null && <DayStrip rows={all} day={day} onChange={(key) => show(() => setDay(key))} />}
-      {tab === "mistakes" && all.length > 1 && (
-        <div className="mb-4 flex flex-wrap items-center gap-2">
-          {subjects.length > 1 && ["", ...subjects].map((name) => (
-            <button key={name} type="button" aria-pressed={subject === name} onClick={() => show(() => setSubject(name))} className="chip">
-              {name && <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: subjectStyle(name).color }} />}
-              {name ? subjectName(name) : "All"} <span className="opacity-80 tabular-nums">{name ? all.filter((row) => subjectOf(row) === name).length : all.length}</span>
-            </button>
-          ))}
-          <Link to="/mistakes" className="btn btn-sm btn-ghost sm:ml-auto">Why they went wrong</Link>
-          <button type="button" onClick={openAny} className="btn btn-sm btn-secondary"><Shuffle size={14} /> Pick one for me</button>
-        </div>
-      )}
-
-      {tab === "due" && all.length === 0 && data.upcoming.length > 0 ? (
-        <NextUp rows={data.upcoming} onAll={() => show(() => setTab("upcoming"))} />
-      ) : (
-        <div className="card overflow-hidden">
-          {rows.length === 0 && <EmptyState compact title={EMPTY[tab][0]} text={EMPTY[tab][1]} />}
-          <ul key={`${tab} ${subject} ${day} ${round}`} className="stagger divide-y divide-line-soft">
-            {rows.slice(0, limit).map((row) => <Row key={row.problem._id} row={row} tab={tab} />)}
-          </ul>
-          {rows.length > limit && (
-            <button type="button" onClick={() => setLimit(limit + 2 * PAGE)} className="w-full py-3.5 border-t border-line-soft text-sm font-semibold text-muted hover:text-ink hover:bg-fill/60 transition-colors">
-              Show more ({rows.length - limit} left)
-            </button>
-          )}
-        </div>
-      )}
+    <Page width="wide">
+      <div className="rv">
+        {!data ? <Waiting userId={user._id} most={most} /> : first ? <><Head /><FirstTime /></> : <Board data={data} cards={cards} userId={user._id} most={most} />}
+      </div>
     </Page>
   );
 }

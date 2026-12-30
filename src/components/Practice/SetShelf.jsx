@@ -9,12 +9,15 @@ import Skeleton from "../ui/Skeleton";
 import useLoaded from "../../hooks/useLoaded";
 import confirmAction from "../../utils/confirm";
 import { errorMessage } from "../../utils/errors";
-import { timeAgo } from "../../utils/format";
+import { plural, timeAgo } from "../../utils/format";
 
 const SHOWN = 3; // Sets on the shelf itself, the others are behind "All sets"
-const QUICK = [
-  [Target, "My weak chapters", "10 questions with the most marks to gain", { weak: true }],
-  [XCircle, "My mistakes", "10 questions you have not solved since", { source: "mistakes" }],
+const QUICK = 10; // Questions in a set that needs no choices
+/** `mistakes` is how many are not solved yet, when that is known, and `fresh` a student who has not answered anything. */
+const quickSets = (mistakes, fresh) => [
+  fresh ? [Target, "Where to start", `${QUICK} questions from the first chapters`, { weak: true }] : [Target, "My weak chapters", `${QUICK} questions with the most marks to gain`, { weak: true }],
+  mistakes === 0 ? [XCircle, "My mistakes", "None are waiting. A wrong answer comes here.", null]
+    : [XCircle, "My mistakes", `${plural(Number.isFinite(mistakes) ? Math.min(QUICK, mistakes) : QUICK, "question")} you have not solved since`, { source: "mistakes" }],
 ];
 
 /** A finished set shows what was right, one that is still open how far it is. */
@@ -78,11 +81,11 @@ function MySets() {
 }
 
 /** One line under the hourglass: two sets that need no choices, and the last sets of the student. */
-export default function SetShelf({ signedIn, disabled, onStart }) {
+export default function SetShelf({ signedIn, mistakes, fresh, disabled, onStart }) {
   return (
     <section aria-label="Sets to start at once" data-short={!signedIn || undefined} className="practice-shelf">
-      {QUICK.map(([Icon, title, text, choices]) => (
-        <button key={title} type="button" disabled={disabled} onClick={() => onStart(choices)} className="practice-quick">
+      {quickSets(mistakes, fresh).map(([Icon, title, text, choices]) => (
+        <button key={title} type="button" disabled={disabled || !choices} onClick={() => onStart(choices)} className="practice-quick">
           <Icon size={20} aria-hidden="true" className="shrink-0 text-brand-text" />
           <span className="min-w-0"><span className="block text-[15px] font-semibold leading-snug">{title}</span><span className="block text-[13px] leading-snug text-muted text-pretty">{text}</span></span>
         </button>

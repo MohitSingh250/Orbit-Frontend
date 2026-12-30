@@ -22,6 +22,10 @@ import "../components/Practice/practice.css";
 const STARS = scatter(120);
 const SUBJECTS = ["Physics", "Chemistry", "Maths"];
 const SOURCES = [["new", "New questions"], ["mistakes", "My unsolved mistakes"], ["favorites", "My favorites"], ["all", "Everything"]];
+const NOTHING = {
+  mistakes: "No unsolved mistakes here. Choose other chapters or new questions.",
+  favorites: "No favorites here yet. The star on a question adds one.",
+};
 
 function Choice({ label, options, value, onChange }) {
   return (
@@ -60,8 +64,15 @@ export default function Practice() {
   const all = syllabus?.chapters.filter((c) => c.questions > 0) || [];
   const groups = (subject ? [subject] : SUBJECTS).map((name) => [name, all.filter((c) => c.subject === name)]);
   const drawn = all.filter((c) => (chapters.length ? chapters.includes(c.id) : !subject || c.subject === subject));
-  const pool = drawn.reduce((sum, c) => sum + (level ? c.levels.find((l) => l.level === level)?.total || 0 : c.questions), 0);
-  const counted = syllabus && (source === "new" || source === "all"); // How many mistakes or favorites match is only known by the server
+  const own = source === "mistakes" || source === "favorites";
+  // How many questions of a chapter fit the choice. An older server only knows how many there are.
+  const matching = (c) => {
+    const part = level ? c.levels.find((l) => l.level === level) : c;
+    return own ? part?.[source] : part?.open ?? (level ? part?.total : c.questions) ?? 0;
+  };
+  const pool = drawn.reduce((sum, c) => sum + matching(c), 0);
+  const counted = syllabus && Number.isFinite(pool) && (user || !own); // The mistakes of a visitor are not known yet
+  const mistakes = user && syllabus ? all.reduce((sum, c) => sum + c.mistakes, 0) : undefined;
   const submit = (e) => {
     e.preventDefault();
     if (tooMany) return askPremium({ title: "Sets of up to 30 questions", text: `Without Premium a set has up to ${most} questions, and you can make ${plans.free.setsPerDay} a day.` });
@@ -97,17 +108,17 @@ export default function Practice() {
             <Choice label="Which questions" value={source} options={SOURCES} onChange={setSource} />
             <Choice label="Level" value={level} options={[[0, "Any"], ...LEVELS.map(({ id, name }) => [id, name])]} onChange={setLevel} />
             <div className="pt-1">
-              <button disabled={starting || (counted && pool === 0)} className="btn btn-primary btn-lg w-full">{tooMany ? "Get Premium" : starting ? "Choosing questions…" : <>Start {plural(counted ? Math.min(size, pool) : size, "question")} <ArrowRight size={18} /></>}</button>
+              <button disabled={starting || (counted && pool === 0)} className="btn btn-primary btn-lg w-full">{tooMany ? "Get Premium" : starting ? "Choosing questions…" : counted && !pool ? "Nothing to start with" : <>Start {plural(counted ? Math.min(size, pool) : size, "question")} <ArrowRight size={18} /></>}</button>
               <p className="mt-3 min-h-[44px] flex flex-wrap content-start justify-center gap-x-4 text-center text-[13px] text-muted">
-                <span aria-live="polite">{tooMany ? <PremiumTag>More than {most} questions with Premium</PremiumTag> : counted && (pool < size ? `Only ${plural(pool, "question")} ${pool === 1 ? "matches" : "match"}, so the set is shorter.` : `Drawn from ${plural(pool, "question")}`)}</span>
+                <span aria-live="polite">{tooMany ? <PremiumTag>More than {most} questions with Premium</PremiumTag> : counted && (!pool ? NOTHING[source] || "No questions match. Choose other chapters or another level." : pool < size ? `Only ${plural(pool, "question")} ${pool === 1 ? "matches" : "match"}, so the set is shorter.` : `Drawn from ${plural(pool, "question")}`)}</span>
                 {user && !hasPremium(user) && <SetsLeft />}
               </p>
             </div>
           </div>
         </form>
-        <SetShelf signedIn={Boolean(user)} disabled={starting} onStart={start} />
+        <SetShelf signedIn={Boolean(user)} mistakes={mistakes} fresh={Boolean(user && syllabus) && !all.some((c) => c.tries)} disabled={starting} onStart={start} />
       </div>
-      <ChapterPicker open={picking} onClose={() => setPicking(false)} groups={groups} chosen={chapters} onChange={setChapters} />
+      <ChapterPicker open={picking} onClose={() => setPicking(false)} groups={groups} countOf={counted ? matching : undefined} chosen={chapters} onChange={setChapters} />
     </main>
   );
 }

@@ -1239,43 +1239,6 @@ button:not(:disabled):is(:hover, :focus-visible) .medal-shine { transform: trans
   box-shadow: 0 0 0 4px var(--bg-secondary), 0 0 0 5.5px var(--brand-orange);
 }
 
-/* The notes of a student on one sheet, with the line of the margin */
-.notebook {
-  --margin: 28px;
-  position: relative;
-}
-.notebook::before {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  left: calc(var(--margin) - 12px);
-  width: 1px;
-  background: color-mix(in srgb, var(--brand-orange) 55%, transparent);
-}
-.notebook > li {
-  padding: 16px 18px 16px var(--margin);
-}
-.notebook > li + li {
-  border-top: 1px solid var(--border-secondary);
-}
-@media (min-width: 640px) {
-  .notebook {
-    --margin: 160px;
-  }
-  .notebook > li {
-    display: grid;
-    grid-template-columns: 112px minmax(0, 1fr);
-    column-gap: 28px;
-    padding: 18px 22px 18px 20px;
-  }
-  .notebook::before {
-    left: 146px;
-  }
-  .notebook-margin {
-    padding-top: 1px;
-  }
-}
-
 /* The six levels of a chapter as a climb */
 .climb {
   position: relative;

@@ -1,0 +1,261 @@
+/* The notebook: a drawn leather book with real text on its paper. All places are shares of the picture, so the book can have any width. */
+.nb { flex: 1; container: nb / inline-size; overflow: clip; padding-bottom: 44px; }
+.nb-book {
+  --wide: min(100cqw + 28px, 1500px);
+  --book: url(/space/notebook-wide.webp);
+  --lx: 0.0497; --ly: 0.08678; --rx: 0.5; --ry: 0.08127; --pw: 0.4503; --ph: 0.81707; --out: 0.90871;
+  --paper: #221e1c; --leather: #1b1716; --squares: rgb(255 237 216 / 0.075);
+  position: relative; width: var(--wide); height: clamp(var(--wide) * 0.555, 100svh - var(--header-h) - 34px, var(--wide) * 0.632);
+  margin: calc(var(--wide) * -0.019) 0 0 calc((100cqw - var(--wide)) / 2); outline: none; touch-action: pan-y pinch-zoom;
+}
+[data-theme="light"] .nb-book { --book: url(/space/notebook-wide-light.webp); --paper: #f1e9d9; --leather: #2c2624; --squares: rgb(120 82 40 / 0.16); }
+/* The leather and the paper as plain shapes: they are there before the picture is. */
+.nb-book::before { content: ""; position: absolute; inset: 6.6% 2.4% 5.2%; border-radius: 22px; background: linear-gradient(var(--paper), var(--paper)) 50% 38% / 95% 93% no-repeat var(--leather); }
+.nb-book::after { content: ""; position: absolute; inset: 0; background: var(--book) 0 0 / 100% 100% no-repeat; pointer-events: none; }
+.nb-book > * { z-index: 1; }
+
+.nb-page { position: absolute; width: calc(100% * var(--pw)); height: calc(100% * var(--ph)); }
+.nb-left { left: calc(100% * var(--lx)); top: calc(100% * var(--ly)); }
+.nb-right { left: calc(100% * var(--rx)); top: calc(100% * var(--ry)); }
+.nb-paper { container: nb-paper / inline-size; position: absolute; inset: 0; color: var(--text-primary); }
+/* Heights are read right after a change, so nothing here may change slowly. Less motion makes every change a very short transition. */
+.nb-ruler *, .nb-editor textarea { transition: none !important; }
+.nb-ruler { visibility: hidden; overflow: hidden; inset: calc(100% * var(--ry)) auto auto calc(100% * var(--rx)); }
+
+/* The left page */
+.nb-contents { display: flex; flex-direction: column; padding: 36px 0 12px; }
+.nb-contents > * { padding: 0 74px 0 46px; }
+.nb-contents header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 20px; margin-bottom: 18px; }
+.nb-contents h1 { font-size: 32px; line-height: 1.1; }
+.nb-contents header p { margin-top: 6px; font-size: 14px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.nb-search { position: relative; flex: 0 1 206px; color: var(--text-secondary); }
+.nb-search svg { position: absolute; left: 0; top: 9px; }
+.nb-search input { width: 100%; height: 32px; padding: 0 4px 0 24px; border-bottom: 1px solid color-mix(in srgb, var(--text-tertiary) 60%, transparent); border-radius: 0; background: none; font-size: 14px; color: var(--text-primary); outline: none; transition: border-color 0.15s; }
+.nb-search input::placeholder { color: var(--text-secondary); }
+.nb-search input:hover { border-color: var(--text-tertiary); }
+.nb-search input:focus { border-color: var(--brand-orange); }
+.nb-list { position: relative; flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; }
+.nb-list[data-moved] { overflow: hidden; }
+.nb-list[data-moved] > :first-child { margin-top: var(--moved); }
+.nb-list[data-up="true"] { -webkit-mask-image: linear-gradient(transparent, #000 44px); mask-image: linear-gradient(transparent, #000 44px); }
+.nb-list[data-down="true"] { -webkit-mask-image: linear-gradient(#000 calc(100% - 60px), transparent); mask-image: linear-gradient(#000 calc(100% - 60px), transparent); }
+.nb-list[data-up="true"][data-down="true"] { -webkit-mask-image: linear-gradient(transparent, #000 44px, #000 calc(100% - 60px), transparent); mask-image: linear-gradient(transparent, #000 44px, #000 calc(100% - 60px), transparent); }
+.nb-list section + section { margin-top: 20px; }
+.nb-list :is(h2, .nb-subject) { display: flex; align-items: center; gap: 10px; height: var(--row); font-size: 14px; font-weight: 600; }
+.nb-list h3 { height: var(--row); overflow: hidden; text-overflow: ellipsis; font-size: 13px; font-weight: 500; line-height: calc(var(--row) + 6px); letter-spacing: 0; white-space: nowrap; color: var(--text-secondary); }
+.nb-list li { height: var(--row); }
+.nb-list button { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; height: 100%; font-size: 15px; text-align: left; color: var(--text-secondary); transition: color 0.15s; }
+.nb-list button > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nb-list button > i { flex: 1; min-width: 24px; translate: 0 4px; border-bottom: 1.5px dotted color-mix(in srgb, var(--text-tertiary) 60%, transparent); }
+.nb-list button > b { flex: none; min-width: 14px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.nb-list button[data-open] { color: var(--text-primary); }
+.nb-list button:hover { color: var(--brand-text); }
+.nb-list button:focus-visible { outline-offset: 3px; border-radius: 2px; }
+.nb-list button::before { content: ""; position: absolute; left: -17px; top: calc(50% - 3px); width: 7px; height: 7px; border-radius: 50%; background: var(--brand-orange); opacity: 0; }
+.nb-list button[aria-current]::before { opacity: 1; }
+/* The point beside the chosen line is inside of the box that scrolls. */
+.nb-list section { margin-left: -20px; padding-left: 20px; }
+.nb-none { margin-top: 14px; color: var(--text-secondary); overflow-wrap: anywhere; }
+
+/* iPhones zoom into fields with smaller letters. */
+@media (hover: none) { .nb-search input { font-size: 16px; } }
+
+/* The right page. One line is 26px high, and every text stands on a line of the paper. */
+.nb-squares { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.35), #000 90px); mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.35), #000 90px); }
+.nb-squares path { fill: none; stroke: var(--squares); }
+.nb-line { --at: 128px; position: absolute; left: var(--at); top: 1px; bottom: 1px; width: 1.5px; background: var(--brand-orange); opacity: 0.6; }
+.nb-notes { position: absolute; inset: 39px 0 40px; padding: 0 34px 0 148px; overflow: hidden; }
+.nb-notes section { --pen: color-mix(in srgb, var(--subject) 78%, transparent); }
+.nb-notes section + section { margin-top: 26px; }
+.nb-head { display: flex; align-items: center; gap: 18px; height: 26px; }
+.nb-notes section:first-child .nb-head { translate: 0 -6px; }
+.nb-head h2 { flex: none; display: flex; align-items: center; gap: 8px; font-size: 13px; letter-spacing: 0; color: var(--subject); }
+.nb-head p { flex: 1; overflow: hidden; text-align: right; text-overflow: ellipsis; font-size: 13px; white-space: nowrap; color: var(--text-tertiary); }
+.nb-number, .nb-more { position: absolute; bottom: 14px; font-size: 13px; color: var(--text-secondary); }
+.nb-number { right: 34px; }
+.nb-more { left: 148px; padding: 2px 0; }
+.nb-more:hover { color: var(--brand-text); }
+
+.nb-note { position: relative; }
+.nb-note + .nb-note { margin-top: 26px; }
+.nb-margin { position: absolute; left: -132px; top: 4px; display: flex; flex-direction: column; align-items: flex-end; width: 98px; font-size: 13px; line-height: 26px; color: var(--text-secondary); }
+.nb-margin > span { gap: 4px; font-size: 12px; font-weight: 500; line-height: 26px; color: var(--text-secondary); }
+.nb-margin svg { width: 13px; color: var(--color-easy); }
+.nb-margin .text-medium svg { color: var(--color-medium); }
+.nb-margin .text-hard svg { color: var(--color-hard); }
+.nb-title { padding-right: 62px; }
+.nb-title :is(h2, h3) { position: relative; top: 4px; font-size: 18px; line-height: 26px; text-wrap: wrap; overflow-wrap: anywhere; }
+/* Underlined with a ruler, in the colour of the subject */
+.nb-title :is(h2, h3) > * { padding: 0 7px 1px 0; background: linear-gradient(var(--pen), var(--pen)) 0 100% / 100% 1.5px no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.nb-title a:hover { color: var(--brand-text); }
+.nb-tools { position: absolute; right: 0; top: 4px; display: flex; opacity: 0; transition: opacity 0.15s; }
+.nb-tools button { display: grid; place-items: center; width: 30px; height: 26px; border-radius: 6px; color: var(--text-secondary); }
+.nb-tools button:hover { color: var(--text-primary); }
+.nb-tools button[data-danger]:hover { color: var(--color-error); }
+:is(.nb-note:hover, .nb-note:focus-within, .nb-note[data-chosen]) .nb-tools { opacity: 1; }
+@media (hover: none) { .nb-tools { opacity: 1; } }
+/* A planet on the line of the margin marks the chosen note. */
+.nb-note::before { content: ""; position: absolute; left: -23.75px; top: 13px; width: 9px; height: 9px; border-radius: 50%; background: var(--brand-orange); box-shadow: 0 0 0 4px var(--paper); scale: 0; transition: scale 0.25s var(--ease); }
+.nb-note[data-chosen]::before { scale: 1; }
+
+/* The writing */
+.nb-text { display: flow-root; font-size: 16px; line-height: 26px; overflow-wrap: anywhere; }
+.nb-words > * { position: relative; top: 4px; }
+.nb-words :is(h1, h2, h3, h4, h5, h6) { font-size: 16px; line-height: 26px; letter-spacing: -0.01em; }
+.nb-words :is(ul, ol) { padding-left: 24px; }
+.nb-words ul { list-style: disc; }
+.nb-words ol { list-style: decimal; }
+.nb-words li::marker, .nb-say li::marker { font-variant-numeric: normal; color: var(--text-secondary); }
+.nb-words blockquote { padding-left: 14px; box-shadow: inset 1.5px 0 0 var(--pen); color: var(--text-secondary); }
+.nb-words hr { height: 26px; border: 0; background: linear-gradient(var(--pen), var(--pen)) 0 9px / 100% 1.5px no-repeat; }
+.nb-words a { color: var(--brand-text); text-decoration: underline; text-underline-offset: 3px; }
+.nb-words img { display: block; width: auto; max-width: 100%; height: 208px; object-fit: contain; object-position: 0 50%; }
+.nb-text code { font-size: 14px; line-height: 1; }
+.nb-words pre { overflow-x: auto; scrollbar-width: none; }
+.nb-words pre code { line-height: 26px; }
+.nb-text strong { font-weight: 650; }
+.nb-text mark, .nb-list mark, .nb-title mark, .nb-head mark { border-radius: 2px; background: color-mix(in srgb, var(--brand-orange) 42%, transparent); color: inherit; }
+
+/* A formula stands in one piece. It never changes the height of its line: what it needs above and below is given in whole lines. */
+.nb-formula { display: inline-block; line-height: 26px; white-space: nowrap; }
+.nb-formula .katex { font-size: 1.16em; }
+.nb-formula:not([data-wide]) .katex { display: inline-block; height: 0; margin-top: calc(var(--up) * -1em); line-height: 0; }
+.nb-formula[data-display] { display: block; width: fit-content; }
+.nb-formula[data-wide] { display: block; width: auto; overflow: auto hidden; scrollbar-width: none; white-space: normal; }
+.nb-formula[data-wide][data-tall] { line-height: 52px; }
+.nb-formula[data-wide] .katex { line-height: inherit; }
+.nb-formula[data-found] { border-radius: 2px; box-shadow: inset 0 0 0 100px color-mix(in srgb, var(--brand-orange) 24%, transparent); }
+
+.nb-table { margin-bottom: -6px; padding-bottom: 6px; overflow: auto hidden; scrollbar-width: none; }
+.nb-table table { border-spacing: 0; }
+.nb-table :is(th, td) { height: 26px; padding: 0 26px 0 0; text-align: left; vertical-align: top; font-weight: 450; overflow-wrap: normal; }
+.nb-table :is(th, td) > span { position: relative; top: 4px; }
+.nb-table [data-long] > span { display: block; min-width: 130px; }
+.nb-table th { font-weight: 600; box-shadow: inset 0 -1.5px 0 var(--pen); }
+.nb-table :is(td, th) + :is(td, th) { padding-left: 27.5px; background: linear-gradient(var(--pen), var(--pen)) 0 0 / 1.5px 100% no-repeat; }
+
+/* A piece of a note that is divided between two pages */
+.nb-part { display: flow-root; -webkit-clip-path: inset(3px -40px -4px); clip-path: inset(3px -40px -4px); }
+
+.nb-editor textarea { display: block; width: 100%; padding: 4px 0 0; resize: none; background: none; font-size: 16px; line-height: 26px; outline: none; caret-color: var(--brand-orange); scrollbar-width: thin; }
+.nb-editor > div { display: flex; align-items: center; gap: 8px; height: 52px; padding-top: 8px; }
+.nb-editor p { flex: 1; font-size: 13px; line-height: 1.25; color: var(--text-secondary); }
+
+/* A page without notes */
+.nb-blank h1 { margin-bottom: 26px; font-size: 32px; line-height: 52px; }
+.nb-blank .nb-note { --pen: color-mix(in srgb, var(--brand-orange) 78%, transparent); }
+.nb-blank .btn { margin-top: 32px; }
+.nb-blank .nb-say + .btn { margin-top: 6px; }
+.nb-blank :is(td, th) { white-space: nowrap; }
+.nb-say { position: relative; top: 4px; margin-bottom: 26px; font-size: 16px; line-height: 26px; }
+ol.nb-say { padding-left: 24px; list-style: decimal; }
+.nb-say b { font-weight: 600; white-space: nowrap; }
+.nb-say svg { display: inline; vertical-align: -2px; color: var(--brand-text); }
+.nb-free { height: var(--row); border-bottom: 1.5px dotted color-mix(in srgb, var(--text-tertiary) 50%, transparent); translate: 0 -9px; }
+
+.nb-bar { display: flex; align-items: center; height: 26px; }
+.nb .skeleton { --grey: color-mix(in srgb, var(--text-tertiary) 18%, transparent); background-image: linear-gradient(90deg, var(--grey) 30%, color-mix(in srgb, var(--text-tertiary) 30%, transparent) 50%, var(--grey) 70%); }
+.nb-contents .nb-bar { height: var(--row); }
+
+/* Pages that are not so wide */
+@container nb-paper (max-width: 575px) {
+  .nb-contents > * { padding: 0 62px 0 40px; }
+  .nb-line { --at: 118px; }
+  .nb-notes { padding: 0 28px 0 136px; }
+  .nb-more { left: 136px; }
+  .nb-number { right: 28px; }
+  .nb-margin { left: -130px; }
+  .nb-note::before { left: -21.75px; }
+}
+/* No room beside the text: the day and the level stand above the title. */
+@container nb-paper (max-width: 430px) {
+  .nb-contents { padding: 30px 0 14px; }
+  .nb-contents > * { padding: 0 40px 0 34px; }
+  .nb-contents header { gap: 6px 20px; margin-bottom: 14px; }
+  .nb-search { flex: 1 1 100%; }
+  .nb-line { --at: 26px; }
+  .nb-notes { inset: 26px 0 36px; padding: 0 20px 0 42px; }
+  .nb-notes section:first-child .nb-head { translate: 0 -2px; }
+  .nb-more { left: 42px; }
+  .nb-number { right: 20px; }
+  .nb-number, .nb-more { bottom: 10px; }
+  .nb-margin { position: relative; left: 0; flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; width: auto; height: 26px; padding-right: 72px; white-space: nowrap; }
+  .nb-table :is(td, th) { padding-right: 13px; }
+  .nb-table :is(td, th) + :is(td, th) { padding-left: 14.5px; }
+  .nb-title { padding-right: 0; }
+  .nb-tools { right: -6px; }
+  .nb-tools button { width: 36px; }
+  .nb-note::before { left: -20px; top: 39px; }
+  .nb-blank .nb-note::before { top: 13px; }
+}
+
+/* A page on its way. The light comes from the left, so its shadow falls to the right. */
+.nb-turning { position: absolute; inset: 0; z-index: 2; perspective: 3000px; perspective-origin: 50% 44%; pointer-events: none; }
+.nb-shadow, .nb-leaf { position: absolute; left: calc(100% * var(--rx)); top: calc(100% * var(--ry)); width: calc(100% * var(--pw)); height: calc(100% * var(--ph)); }
+.nb-shadow { overflow: hidden; border-radius: 0 19px 19px 0; }
+.nb-shadow i { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(0 0 0 / 0.62), rgb(0 0 0 / 0.5) calc(var(--edge) + var(--high) * 0.05), transparent calc(var(--edge) + var(--high) * 0.85 + 6px)); }
+.nb-shadow i + i { background: linear-gradient(90deg, rgb(0 0 0 / 0.3), transparent calc(var(--edge) + 14px)); }
+.nb-leaf { -webkit-transform-style: preserve-3d; transform-style: preserve-3d; }
+.nb-strip { position: absolute; left: 0; top: 0; height: 100%; transform-origin: 0 50%; -webkit-transform-style: preserve-3d; transform-style: preserve-3d; }
+.nb-face { position: absolute; inset: 0 -0.6px 0 0; overflow: hidden; background: var(--paper); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.nb-face > i { position: absolute; inset: 0; }
+.nb-back { transform: rotateY(180deg); }
+.nb-print { position: absolute; top: 0; height: 100%; }
+.nb-print::before { content: ""; position: absolute; width: calc(100% / var(--pw)); height: calc(100% / var(--ph)); background: var(--book) 0 0 / 100% 100% no-repeat; }
+.nb-print-right::before { left: calc(-100% * var(--rx) / var(--pw)); top: calc(-100% * var(--ry) / var(--ph)); }
+.nb-print-left::before { left: calc(-100% * var(--lx) / var(--pw)); top: calc(-100% * var(--ly) / var(--ph)); }
+.nb-strip[data-last] .nb-face { border-radius: 0 19px 19px 0; }
+.nb-strip[data-last] .nb-back { border-radius: 19px 0 0 19px; }
+.nb-edge { position: absolute; top: 7.5%; z-index: 3; width: 4.6%; height: 83%; cursor: grab; }
+.nb-edge:active { cursor: grabbing; }
+.nb-edge-right { right: 2.4%; }
+.nb-edge-left { left: 2.4%; }
+
+/* Below the book: satin ribbons that lie between the pages, and the way to the next page */
+.nb-below { position: absolute; left: 8.4%; right: 5%; top: calc(100% * var(--out)); display: flex; align-items: flex-start; justify-content: flex-end; gap: 26px; }
+.nb-private { display: flex; align-items: center; gap: 8px; margin: 45px auto 0 0; font-size: 13px; line-height: 24px; white-space: nowrap; color: var(--text-secondary); }
+.nb-ribbons { display: flex; gap: 16px; }
+.nb-ribbons > * { position: relative; display: flex; align-items: flex-end; height: 70px; padding-left: 52px; font-size: 14px; line-height: 24px; white-space: nowrap; color: var(--text-secondary); transition: color 0.15s; }
+.nb-ribbons b { margin-left: 3px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--text-tertiary); }
+.nb-ribbons button:is(:hover, [aria-current]) { color: var(--text-primary); }
+.nb-ribbon { position: absolute; left: 0; top: 0; width: 44px; height: 112px; -webkit-clip-path: inset(0 -20px -20px); clip-path: inset(0 -20px -20px); filter: drop-shadow(0 4px 3px rgb(0 0 0 / 0.55)); }
+.nb-ribbon i { --at: calc(-28px - 100px * var(--i)) 0 / 400px 160px no-repeat; position: absolute; inset: -47px 0 0; background: url(/space/notebook-ribbons.webp) var(--at), var(--subject); background-blend-mode: multiply; -webkit-mask: url(/space/notebook-ribbons.webp) var(--at); mask: url(/space/notebook-ribbons.webp) var(--at); transition: translate 0.35s var(--ease); }
+.nb-ribbons button:hover i { translate: 0 5px; }
+.nb-ribbons button[aria-current] i { translate: 0 12px; }
+.nb-pager { display: flex; align-items: center; gap: 4px; margin-top: 39px; font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+
+/* A book of another shape, so that its pages stay large enough */
+@container nb (max-width: 1079px) {
+  .nb-book {
+    --wide: min(100cqw + 16px, 1500px); --lx: 0.04894; --ly: 0.07718; --ry: 0.07088; --pw: 0.45106; --ph: 0.83492; --out: 0.91766;
+    --book: url(/space/notebook-narrow.webp); height: clamp(var(--wide) * 0.67, 100svh - var(--header-h) - 60px, var(--wide) * 0.82); margin-top: calc(var(--wide) * -0.016);
+  }
+  [data-theme="light"] .nb-book { --book: url(/space/notebook-narrow-light.webp); }
+}
+@container nb (max-width: 919px) {
+  .nb-book { margin-bottom: 40px; }
+  .nb-below { left: 5%; }
+  .nb-private { position: absolute; left: 14px; top: 122px; margin: 0; }
+}
+/* One page: the right half of the book, with the spine at the edge of the screen */
+@container nb (max-width: 719px) {
+  .nb-book {
+    --wide: 100cqw; --rx: 0.02427; --lx: -0.8568; --ry: 0.03186; --ly: 0.03186; --pw: 0.88107; --ph: 0.86561; --out: 0.91101;
+    --book: url(/space/notebook-page.webp); height: clamp(480px, 100svh - var(--header-h) - var(--mobile-nav-h) - 110px, 100cqw * 1.7); margin: 0 0 104px;
+  }
+  [data-theme="light"] .nb-book { --book: url(/space/notebook-page-light.webp); }
+  .nb-book::before { inset: 2.4% 2.6% 5% -30px; background-position: 0 38%; }
+  .nb-below { left: 16px; right: 12px; flex-wrap: wrap; justify-content: space-between; gap: 14px 0; }
+  .nb-ribbons { flex: 1 0 100%; gap: 12px; }
+  .nb-ribbons > * { height: 64px; padding-left: 36px; }
+  .nb-ribbon { scale: 0.72; transform-origin: 0 0; }
+  .nb-private { position: static; order: 1; margin: 0 0 0 4px; }
+  .nb-pager { flex: 1 0 100%; justify-content: flex-end; margin: 0; }
+  .nb-home { margin: 0 auto 0 -10px; }
+}
+@container nb (max-width: 419px) {
+  .nb-ribbons { gap: 8px; }
+  .nb-ribbons > * { padding-left: 34px; font-size: 13px; }
+  .nb-below[data-many] b { display: none; }
+}
+@container nb (max-width: 349px) { .nb-ribbons b { display: none; } }

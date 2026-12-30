@@ -6,7 +6,6 @@ import { lessMotion } from "../../utils/motion";
 import { chance, makeWorld } from "../../utils/worlds";
 
 const SHADES = 7;
-const RING = 1.4; // The ring of levels, measured in worlds
 const near = (value, target, step) => value + (target - value) * Math.min(1, step);
 const smooth = (x) => x * x * (3 - 2 * x);
 const hex = (text) => [1, 3, 5].map((at) => parseInt(text.trim().slice(at, at + 2), 16));
@@ -47,10 +46,11 @@ function createView(canvas, count, assembled) {
   };
 
   const drawRing = (levels, front, time, cx, cy, size) => {
+    const { ring } = world;
     const see = viewer(turn.yaw * 0.3, 0.3 + turn.lean * 0.4, 0.2);
     const place = (angle) => {
-      const [x, y, z] = see(RING * Math.cos(angle), 0, RING * Math.sin(angle));
-      return [cx + x * size, cy - y * size, z / RING];
+      const [x, y, z] = see(ring * Math.cos(angle), 0, ring * Math.sin(angle));
+      return [cx + x * size, cy - y * size, z / ring];
     };
     paint.strokeStyle = colour.line;
     paint.globalAlpha = front ? 0.4 : 0.2;
@@ -129,7 +129,7 @@ function createView(canvas, count, assembled) {
       turn.lean = near(turn.lean, 0, passed * 1.4);
     }
 
-    const size = Math.min(width / (levels ? 3.1 : 2.3), height / (levels ? 2.45 : 2.3));
+    const size = Math.min(width / (levels ? world.ring * 2.21 : 2.3), height / (levels ? 2.45 : 2.3));
     const [cx, cy] = [width / 2, height / 2];
     paint.setTransform(sharp, 0, 0, sharp, 0, 0);
     paint.clearRect(0, 0, width, height);
@@ -138,7 +138,7 @@ function createView(canvas, count, assembled) {
     const see = viewer(turn.yaw, turn.tilt[0] + turn.lean, turn.tilt[1]);
     const reach = size * 0.42;
     for (let i = 0; i < count; i++) {
-      let [x, y, z] = world.at(i, time);
+      let [x, y, z] = world.at(i, time, share);
       const k = Math.min(1, Math.max(0, (morph - chance(i, 3) * 0.45) / 0.95));
       if (k < 1) {
         const s = smooth(k);

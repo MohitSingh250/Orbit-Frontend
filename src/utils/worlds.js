@@ -29,7 +29,8 @@ function carbonBall() {
 /*
  * Every world is a cloud of `count` dots inside a ball of radius 1. `at(i, time)` is the place of a dot, `size` how big it is,
  * and `order` (0 to 1) when it lights up while the quest is being solved; below 0 it always shines. `tilt` is [towards the viewer, to the side].
- * With `bend`, light from behind goes round the middle. The first `facing` dots do not turn with the world.
+ * With `bend`, light from behind goes round the middle. The first `facing` dots do not turn with the world. `ring` is the radius of the ring
+ * of levels, and `at` also gets the share that is lit, for a world that changes with it.
  */
 const WORLDS = {
   /** The field of a magnet: dots run along the lines, and one line after the other lights up. */
@@ -227,13 +228,62 @@ const WORLDS = {
       },
     };
   },
+  /** An hourglass. The share is the sand in its upper half: with more of it grains rise through the neck, with less they fall. */
+  hourglass(count) {
+    const END = 0.82;
+    const LINES = 12;
+    const wall = (h) => 0.045 + 0.47 * Math.sin((Math.min(1, h * 1.12) * Math.PI) / 2) ** 1.5 * (h > 0.92 ? 1 - (h - 0.92) * 3.4 : 1); // How wide the glass is, from the neck (0) to its end (1)
+    const [posts, plates, glass] = [0.08, 0.24, 0.52].map((part) => Math.round(count * part)); // Where each part ends, and the sand is the rest
+    const sand = count - glass;
+    const round = (r, y, angle) => [r * Math.cos(angle), y, r * Math.sin(angle)];
+    const grain = (i, time, share) => {
+      const k = i - glass;
+      const angle = k * GOLDEN;
+      if (k % 20 === 0) return round(0.012, 0.1 - 0.7 * ((chance(i) + time * 0.45) % 1), angle); // Always on its way down
+      const q = (k + 0.5) / sand;
+      const way = Math.min(1, Math.max(0, (share * 1.1 - q) / 0.1)); // From the lower half (0) through the neck to the upper one (1)
+      if (way > 0.5) {
+        const top = 0.86 * share ** 0.42;
+        const h = k % 3 ? 0.86 * q ** 0.42 : top; // Every third grain lies on the sand, the others at the glass
+        const deep = k % 3 ? 1 : Math.sqrt(chance(i, 1));
+        const t = way * 2 - 1;
+        return round((wall(h) - 0.03) * deep * t * t, (h * END - (k % 3 ? 0 : 0.13 * (1 - deep))) * t, angle);
+      }
+      const pile = Math.cbrt(1 - share * 0.98); // It keeps its shape while it grows
+      const v = 1 - Math.sqrt(Math.min(1, (1 - q) / (1 - share + 0.001)));
+      const t = 1 - way * 2;
+      return round(0.47 * pile * (1 - v) * t * t, (0.56 * pile * v - 0.79) * t, angle);
+    };
+    return {
+      tilt: [0.18, 0.07],
+      ring: 1.12,
+      size: (i) => (i < posts ? 1.1 : i < plates ? 0.85 : i < glass ? 0.8 : 1.08),
+      order: (i) => (i < glass ? 2 : -1),
+      at(i, time, share) {
+        if (i < posts) return round(0.62, 1.8 * ((i / posts) * 3 - Math.floor((i / posts) * 3)) - 0.9, (Math.floor((i / posts) * 3) / 3) * TAU);
+        if (i < plates) {
+          const k = i - posts;
+          const RINGS = 4; // On each plate, and all dots have the same distance
+          const u = ((Math.floor(k / 2) + 0.5) / Math.ceil((plates - posts) / 2)) * RINGS * (RINGS + 1) * 0.5;
+          const ring = Math.ceil((Math.sqrt(1 + 8 * u) - 1) / 2);
+          return round((0.68 * ring) / RINGS, k % 2 ? 0.9 : -0.9, ((u - (ring * (ring - 1)) / 2) / ring) * TAU);
+        }
+        if (i < glass) {
+          const k = i - plates;
+          const y = 1 - (2 * (Math.floor(k / LINES) + 0.5)) / Math.ceil((glass - plates) / LINES);
+          return round(wall(Math.abs(y)), y * END, ((k % LINES) / LINES) * TAU);
+        }
+        return grain(i, time, share);
+      },
+    };
+  },
 };
 
 /** A world as arrays that are quick to read. The places of its dots still change with time. */
 export function makeWorld(kind, count) {
-  const { tilt, bend = 0, facing = 0, size, order, at } = WORLDS[kind](count);
+  const { tilt, bend = 0, facing = 0, ring = 1.4, size, order, at } = WORLDS[kind](count);
   const each = (f) => Float32Array.from({ length: count }, (_, i) => f(i));
-  return { tilt, bend, facing, at, size: each(size), order: each(order) };
+  return { tilt, bend, facing, ring, at, size: each(size), order: each(order) };
 }
 
 const BY_CODE = {

@@ -1,85 +1,110 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { ChevronRight, Plus } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import toast from "react-hot-toast";
+import { Plus } from "lucide-react";
 import api from "../api";
-import Avatar from "../components/Avatar";
 import EmptyState from "../components/EmptyState";
 import GroupForm from "../components/Groups/GroupForm";
-import GroupRace from "../components/Groups/GroupRace";
-import OrbitRing from "../components/ui/OrbitRing";
+import GroupSkeleton, { SwitchSkeleton } from "../components/Groups/GroupSkeleton";
+import GroupSwitch from "../components/Groups/GroupSwitch";
+import GroupTools from "../components/Groups/GroupTools";
+import { homeOf, homesOf } from "../components/Groups/groups";
+import JoinForm from "../components/Groups/JoinForm";
+import NoGroup from "../components/Groups/NoGroup";
+import Race from "../components/Groups/Race";
+import Standings from "../components/Groups/Standings";
+import useGroups from "../components/Groups/useGroups";
 import Page from "../components/ui/Page";
-import { CardsSkeleton } from "../components/ui/Skeleton";
-import useLoaded from "../hooks/useLoaded";
-import { plural } from "../utils/format";
+import confirmAction from "../utils/confirm";
+import { errorMessage } from "../utils/errors";
+import "../components/Groups/groups.css";
 
-// The picture for someone without a group: five runners without names
-const RUNNERS = [26, 30, 11, 19, 7].map((solved, i) => ({ _id: i, solved, me: i === 0 }));
-
-function GroupCard({ group: { _id, name, members, top, solved, weeklyGoal, rank } }) {
-  return (
-    <Link to={`/groups/${_id}`} className="card card-link group flex items-center gap-5 p-5">
-      <OrbitRing value={solved / weeklyGoal} size={76} stroke={4.5} color={solved >= weeklyGoal ? "var(--color-success)" : undefined} label={`${solved} of ${weeklyGoal} this week`}>
-        <b className="block text-xl leading-none font-bold tabular-nums">{solved}</b><span className="text-xs text-faint tabular-nums">of {weeklyGoal}</span>
-      </OrbitRing>
-      <span className="flex-1 min-w-0">
-        <span className="block text-lg font-semibold leading-snug break-words line-clamp-2">{name}</span>
-        <span className="block text-sm text-muted">{solved > 0 ? `You are number ${rank} this week` : "Solve one to join the race"}</span>
-        <span className="mt-2 flex items-center gap-2 text-[13px] text-faint">
-          <span className="flex -space-x-1.5">{top.map((m) => <Avatar key={m.username} src={m.avatar} alt="" title={m.username} className="w-6 h-6 rounded-full object-cover border-2 border-surface" />)}</span>
-          {plural(members, "member")}
-        </span>
-      </span>
-      <ChevronRight size={18} className="shrink-0 text-faint transition-transform group-hover:translate-x-0.5" />
-    </Link>
-  );
-}
-
+/** The study groups of a student: a switch between them and the race of the open one. /groups shows the first group. */
 export default function Groups() {
+  const { id } = useParams();
   const navigate = useNavigate();
-  const { data: groups, error } = useLoaded("/groups");
-  const [creating, setCreating] = useState(false);
-  const [code, setCode] = useState("");
+  const { groups, open, group, listError, error, reload, keepBoard, forget } = useGroups(id);
+  const [form, setForm] = useState(null); // "new", or "edit" for the open group
+  const [near, setNear] = useState(null); // the member someone points at, on the track or in the list
+  const homes = useMemo(() => homesOf(groups || []), [groups]);
+  const home = homes[open] || (open && homeOf(open));
+  const empty = groups?.length === 0 && (!id || error?.gone); // with an id, the first group was joined or made just now
+  const listed = groups?.find((g) => g._id === open);
+  const known = groups?.length > 0 || (groups && error);
 
-  const create = async (fields) => {
-    const { data } = await api.post("/groups", fields);
-    navigate(`/groups/${data._id}`);
+  const act = async (question, request, after) => {
+    if (!(await confirmAction({ danger: true, ...question }))) return;
+    try {
+      after(await request());
+    } catch (err) {
+      toast.error(errorMessage(err, "That did not work"));
+    }
   };
-  const join = (e) => {
-    e.preventDefault();
-    // People paste the whole link as often as the code.
-    const typed = code.trim().split("/").filter(Boolean).pop();
-    if (typed) navigate(`/join/${encodeURIComponent(typed)}`);
+  const left = () => {
+    forget(group._id);
+    navigate("/groups", { replace: true });
   };
-  const joinForm = (
-    <form onSubmit={join} className="flex flex-wrap items-end gap-2">
-      <label className="flex-1 min-w-[180px] max-w-[320px]"><span className="label">Got a link or a code from a friend?</span><input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Paste it here" autoComplete="off" className="input" /></label>
-      <button disabled={!code.trim()} className="btn btn-secondary min-h-[40px]">Join</button>
-    </form>
+  const leave = () => act(
+    {
+      title: `Leave ${group.name}?`, action: "Leave",
+      text: group.members.length === 1 ? "You are the last member, so the group is deleted." : group.mine ? "The student who has been here longest takes over the group." : "You can come back with the link.",
+    },
+    () => api.delete(`/groups/${group._id}/members/me`), left
   );
-  const newButton = <button type="button" onClick={() => setCreating(true)} className="btn btn-primary"><Plus size={17} /> New group</button>;
+  const remove = () => act({ title: `Delete ${group.name}?`, text: "It is gone for every member. Nobody loses solved problems.", action: "Delete" }, () => api.delete(`/groups/${group._id}`), left);
+  const removeMember = (member) => act(
+    { title: `Remove ${member.username}?`, text: "The group gets a new link, because the old one would let them back in.", action: "Remove" },
+    () => api.delete(`/groups/${group._id}/members/${member._id}`), reload
+  );
+  const newCode = () => act(
+    { title: "Make a new link and code?", text: "The old ones stop working. Everyone who is in the group stays.", action: "Make new ones", danger: false },
+    () => api.put(`/groups/${group._id}`, { newCode: true }),
+    ({ data }) => {
+      keepBoard(data);
+      toast.success("The group has a new link");
+    }
+  );
+  const save = async (fields) => {
+    if (form === "edit") keepBoard((await api.put(`/groups/${group._id}`, fields)).data);
+    else {
+      const { data } = await api.post("/groups", fields);
+      reload();
+      navigate(`/groups/${data._id}`);
+    }
+    setForm(null);
+  };
 
-  if (error) return <EmptyState title="Your groups did not load" text={error} />;
   return (
-    <Page title="Study groups" description="Practise with friends. Everyone sees who solved how many new problems this week, and it starts again on Monday." actions={groups?.length > 0 && newButton}>
-      {!groups && <CardsSkeleton cards={2} className="grid grid-cols-1 gap-4 sm:grid-cols-2" />}
-      {groups?.length === 0 && (
-        <section className="card grid grid-cols-1 gap-x-10 gap-y-6 p-6 sm:grid-cols-[minmax(0,280px)_minmax(0,1fr)] items-center">
-          <GroupRace members={RUNNERS} goal={30} className="max-w-[260px]" />
-          <div>
-            <h2 className="text-xl">You are not in a group yet</h2>
-            <p className="mt-1.5 mb-5 max-w-[46ch] text-muted">Make one, then send the link to your friends from school, coaching or the hostel. Everyone gets an orbit, and once around is the goal of the week.</p>
-            {newButton}
-            <div className="mt-6 pt-5 border-t border-line-soft">{joinForm}</div>
+    <Page width="wide" className="md:!pt-7">
+      <div className="gr" onClick={(e) => !e.target.closest(".gr-row, .gr-runner") && setNear(null)}>
+        <header className="gr-head">
+          <h1>Study groups</h1>
+          {!empty && <JoinForm />}
+          {!empty && <button type="button" onClick={() => setForm("new")} className="btn btn-primary"><Plus size={17} /> New group</button>}
+        </header>
+        {!empty && !listError && (
+          <div className="gr-bar">
+            {known ? <GroupSwitch groups={groups} homes={homes} open={open} /> : <SwitchSkeleton />}
+            {(group || (listed && !error)) && <GroupTools mine={(group || listed).mine} disabled={!group} onEdit={() => setForm("edit")} onDelete={remove} onLeave={leave} />}
           </div>
-        </section>
-      )}
-      {groups?.length > 0 && (
-        <>
-          <div className="stagger grid grid-cols-1 gap-4 lg:grid-cols-2">{groups.map((group) => <GroupCard key={group._id} group={group} />)}</div>
-          <div className="mt-6">{joinForm}</div>
-        </>
-      )}
-      {creating && <GroupForm onSave={create} onClose={() => setCreating(false)} />}
+        )}
+        {listError && !group ? (
+          <EmptyState compact title="Your groups did not load" text={listError}><button type="button" onClick={reload} className="btn btn-primary">Try again</button></EmptyState>
+        ) : error && !empty ? (
+          <EmptyState compact title={error.gone ? "You are not in this group" : "This group did not load"} text={error.gone ? "It was deleted, or you are not a member any more. A link from a friend brings you back." : error.text}>
+            {error.gone ? groups?.length > 0 && <Link to="/groups" className="btn btn-secondary">Open {groups[0].name}</Link> : <button type="button" onClick={reload} className="btn btn-primary">Try again</button>}
+          </EmptyState>
+        ) : group ? (
+          <div className="gr-main">
+            <Race group={group} home={home} near={near} onNear={setNear} onOver={reload} />
+            <Standings key={group._id} group={group} near={near} onNear={setNear} onRemove={removeMember} onNewCode={newCode} />
+          </div>
+        ) : !empty && <GroupSkeleton home={home} rows={listed?.members} />}
+        {empty && error?.gone && <p role="status" className="notice mt-5">This group was deleted, or you are not a member any more.</p>}
+        {empty && <NoGroup onNew={() => setForm("new")} />}
+        {group && <p className="gr-note">Each problem counts once, when you solve it for the first time. On time is where you would be with the same number every day and {group.weeklyGoal} on Sunday night.</p>}
+      </div>
+      {form && <GroupForm group={form === "edit" ? group : undefined} onSave={save} onClose={() => setForm(null)} />}
     </Page>
   );
 }

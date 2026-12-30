@@ -44,7 +44,6 @@ const PracticeSet = lazy(() => import("./pages/PracticeSet"));
 const Mistakes = lazy(() => import("./pages/Mistakes"));
 const RankEstimator = lazy(() => import("./pages/RankEstimator"));
 const Groups = lazy(() => import("./pages/Groups"));
-const GroupDetail = lazy(() => import("./pages/GroupDetail"));
 const JoinGroup = lazy(() => import("./pages/JoinGroup"));
 const Report = lazy(() => import("./pages/Report"));
 const SharedReport = lazy(() => import("./pages/SharedReport"));
@@ -182,8 +181,7 @@ export default function App() {
               <Route path="/study-plan/my" element={<MyStudyPlan />} />
               <Route path="/revision" element={<Revision />} />
               <Route path="/mistakes" element={<Mistakes />} />
-              <Route path="/groups" element={<Groups />} />
-              <Route path="/groups/:id" element={<GroupDetail />} />
+              <Route path="/groups/:id?" element={<Groups />} />
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/notebook" element={<Notebook />} />
               <Route path="/progress" element={<Progress />} />

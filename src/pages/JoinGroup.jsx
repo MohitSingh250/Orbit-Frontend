@@ -1,31 +1,41 @@
-import { useState } from "react";
+import { useContext, useMemo, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import api from "../api";
 import EmptyState from "../components/EmptyState";
-import GroupRace from "../components/Groups/GroupRace";
+import { homeOf } from "../components/Groups/groups";
+import Track from "../components/Groups/Track";
 import Page from "../components/ui/Page";
-import { PageSkeleton } from "../components/ui/Skeleton";
+import Skeleton from "../components/ui/Skeleton";
+import { AuthContext } from "../context/AuthContext";
 import useLoaded from "../hooks/useLoaded";
 import useLoginGuard from "../hooks/useLoginGuard";
 import { errorMessage } from "../utils/errors";
 import { plural } from "../utils/format";
+import "../components/Groups/groups.css";
 
-/** The race with an empty place for the one who was invited. It is only a picture: nobody is named and no numbers are given away. */
-const START = [0.72, 0.46, 0.88, 0.24];
-const runners = (members) => [{ _id: "you", solved: 0, me: true }, ...START.slice(0, members).map((solved, i) => ({ _id: i, solved }))];
+/** The members at the start, with a free lane for the one who was invited. Nobody is named and no numbers are given away. */
+const atStart = (id, members) => [{ _id: "you", username: "You", solved: 0, me: true }, ...Array.from({ length: Math.min(6, members) }, (_, i) => ({ _id: `${id}-${i * 5}`, username: "", solved: 0 }))];
 
 /** Where the link of a study group leads, also for someone without an account. */
 export default function JoinGroup() {
   const { code } = useParams();
   const navigate = useNavigate();
   const requireLogin = useLoginGuard();
-  const { data: group, error } = useLoaded(`/groups/invitation/${encodeURIComponent(code)}`);
+  const { user } = useContext(AuthContext);
+  const { data: group, error, reload } = useLoaded(`/groups/invitation/${encodeURIComponent(code)}`);
   const [joining, setJoining] = useState(false);
+  const members = useMemo(() => (group ? atStart(group._id, group.members) : []), [group]);
 
-  if (error) return <EmptyState title="This link does not open a group" text={error}><Link to="/groups" className="btn btn-primary">My groups</Link></EmptyState>;
-  if (!group) return <PageSkeleton />;
-  if (group.joined) return <Navigate to={`/groups/${group._id}`} replace />;
+  if (error) {
+    return (
+      <EmptyState title="This link does not open a group" text={error}>
+        <Link to="/groups" className="btn btn-primary">{user ? "My groups" : "About study groups"}</Link>
+        <button type="button" onClick={reload} className="btn btn-secondary">Try again</button>
+      </EmptyState>
+    );
+  }
+  if (group?.joined) return <Navigate to={`/groups/${group._id}`} replace />;
 
   const join = async () => {
     if (!requireLogin("Sign in or make a free account, then you can join")) return;
@@ -40,13 +50,25 @@ export default function JoinGroup() {
   };
 
   return (
-    <Page width="narrow">
-      <div className="card px-6 py-9 text-center">
-        <div aria-hidden="true"><GroupRace members={runners(group.members)} goal={1} className="mx-auto max-w-[230px] mb-5" /></div>
-        <p className="text-muted">{group.owner ? `${group.owner} invites you to` : "You are invited to"}</p>
-        <h1 className="mt-1 text-[28px] leading-tight break-words">{group.name}</h1>
-        <p className="mt-3 mx-auto max-w-[44ch] text-muted">A JEE study group with {plural(group.members, "member")}. Everyone tries to solve {plural(group.weeklyGoal, "new problem")} a week, and sees how the others are doing.</p>
-        <button type="button" onClick={join} disabled={joining} className="btn btn-primary btn-lg mt-6">{joining ? "Joining…" : "Join the group"}</button>
+    <Page>
+      <div className="gr">
+        <div className="gr-main gr-invited">
+          <div className="gr-scene"><Track home={group && homeOf(group._id)} members={members} goal={1} texts="invitation" lit bare /></div>
+          {group ? (
+            <section className="gr-start">
+              <p className="gr-from">{group.owner ? `${group.owner} invites you to` : "You are invited to"}</p>
+              <h1>{group.name}</h1>
+              <p>A JEE study group with {plural(group.members, "member")}. Everyone tries to solve {plural(group.weeklyGoal, "new problem")} a week, and sees how the others are doing.</p>
+              <button type="button" onClick={join} disabled={joining} className="btn btn-primary btn-lg">{joining ? "Joining…" : "Join the group"}</button>
+              {!user && <p className="gr-small">You need a free account for this. After signing in you come back here.</p>}
+            </section>
+          ) : (
+            <div role="status" className="gr-start">
+              <span className="sr-only">Loading</span>
+              <Skeleton className="h-4 w-40 mb-4" /><Skeleton className="h-8 w-64 max-w-full mb-5" /><Skeleton className="h-4 w-full mb-2.5" /><Skeleton className="h-4 w-3/4 mb-6" /><Skeleton className="h-12 w-40 !rounded-[12px]" />
+            </div>
+          )}
+        </div>
       </div>
     </Page>
   );

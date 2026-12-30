@@ -1172,31 +1172,6 @@ button:not(:disabled):is(:hover, :focus-visible) .medal-shine { transform: trans
   .plan-part-words { display: block; flex: 1; min-width: 0; }
 }
 
-/* The week of a study group as a race. Every lane turns as a whole, so its runner flies along the orbit. */
-.race { position: relative; overflow: clip; width: 100%; max-width: 332px; aspect-ratio: 1; margin-inline: auto; }
-.race-lane { position: absolute; inset: 0; pointer-events: none; transition: transform 1.2s var(--ease), opacity 0.2s; }
-.race-way { transition: stroke-dasharray 1.2s var(--ease); }
-.race-runner { position: absolute; left: 50%; width: 0; height: 0; }
-.race-token {
-  position: absolute;
-  left: -13px;
-  top: -13px;
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--bg-hover) center / cover;
-  box-shadow: 0 0 0 2.5px var(--bg-secondary);
-  font-size: 10.5px;
-  font-weight: 700;
-  color: var(--text-primary);
-  pointer-events: auto;
-  transition: transform 1.2s var(--ease);
-}
-.race-token[data-me] { z-index: 1; background-color: var(--brand-orange); color: var(--brand-ink); }
-.race-token[data-done] { background-color: var(--color-success); color: var(--bg-primary); }
-
 /* The six levels of a chapter as a climb */
 .climb {
   position: relative;

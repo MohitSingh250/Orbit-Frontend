@@ -17,8 +17,8 @@ const GROUPS = [
     [Lightbulb, "Student solutions", "After you solve a problem, read how others solved it and share your own method.", "/problems"],
   ]],
   ["Plan and remember", [
-    [BookOpenCheck, "Syllabus tracker", "Every JEE chapter with how often it is asked. Mark what you have finished, see how much of the paper you are ready for, and what to study next.", "/syllabus"],
-    [CalendarRange, "Study plans at your pace", "Say how many problems a day you want to solve, and see the day on which you finish.", "/study-plan"],
+    [BookOpenCheck, "The syllabus as a library", "Every JEE chapter is a book, thick when it is asked often. Mark what you have finished, and a speedometer shows how many of the 300 marks are ready.", "/syllabus"],
+    [CalendarRange, "Study plans at your pace", "Choose the day on which you want to finish. A calendar shows it for every pace, with the exams beside it.", "/study-plan"],
     [Map, "Quests as journeys", "One topic from the first idea to the end, stop by stop, with a chest at the end of each world.", "/quest"],
     [WalletCards, "Formula cards", "A deck for every chapter. Say the formula, turn the card, and each one comes back just before you would forget it.", "/cards"],
     [RotateCcw, "Revision list", "A problem you get wrong comes back after 1, 3, 7, 15 and 30 days, until you know it.", "/revision"],

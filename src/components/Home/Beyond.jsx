@@ -112,7 +112,7 @@ export default function Beyond() {
   return (
     <section aria-labelledby="route" className={`${WIDE} pt-4 pb-6`}>
       <Quests />
-      <div className={`mt-8 pt-7 border-t border-line grid gap-x-14 gap-y-10 md:grid-cols-2 ${talk ? "lg:grid-cols-[1fr_1fr_1.02fr]" : ""}`}>
+      <div className={`mt-8 pt-7 border-t border-line grid grid-cols-[minmax(0,1fr)] gap-x-14 gap-y-10 md:grid-cols-2 ${talk ? "lg:max-xl:gap-x-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.32fr)_minmax(0,1fr)]" : ""}`}>
         <Plans />
         {talk && <Talk threads={threads} />}
         <Goods className={talk ? "md:max-lg:col-span-2" : ""} />

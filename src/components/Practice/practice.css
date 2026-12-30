@@ -1,0 +1,70 @@
+/* The practice page: time on the left, an hourglass in the middle, the other choices on the right, and all sets in one line below.
+   Everything follows the width of the page (container `practice`). The glow has the colour of the subject. */
+@property --glow { syntax: "<color>"; inherits: true; initial-value: transparent; }
+.practice { container: practice / inline-size; display: flex; flex-direction: column; flex: 1; width: 100%; overflow-x: clip; }
+.practice-page { position: relative; isolation: isolate; flex: 1; display: flex; flex-direction: column; --glow: color-mix(in srgb, var(--subject) 19%, transparent); background: radial-gradient(90% 320px at 50% 300px, var(--glow), transparent); transition: --glow 0.7s; }
+.practice-sky { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; fill: var(--text-tertiary); opacity: 0.5; pointer-events: none; }
+
+.practice-form { flex: 1; display: grid; grid-template: "head" "glass" "time" "choices" / minmax(0, 1fr); padding: 24px 16px 32px; }
+.practice-head { grid-area: head; }
+.practice-head h1 { font-size: 32px; line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance; }
+.practice-glass { grid-area: glass; width: 100%; height: 330px; margin: 6px 0 10px; }
+.practice-time { grid-area: time; min-width: 0; }
+.practice-choices { grid-area: choices; min-width: 0; margin-top: 28px; }
+
+.practice-chapters { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 0 14px; border: 1px solid var(--border-primary); border-radius: 13px; background-color: color-mix(in srgb, var(--bg-secondary) 70%, transparent); font-size: 14px; font-weight: 500; text-align: left; transition: border-color 0.15s; }
+.practice-chapters:hover:not(:disabled) { border-color: var(--text-tertiary); }
+
+/* The times: five buttons in a row, and a list with large numbers beside the hourglass */
+.practice-times { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.practice-times button { display: flex; flex-direction: column; align-items: center; padding: 10px 2px 9px; border-radius: 14px; background-color: var(--bg-tertiary); color: var(--text-secondary); transition: color 0.15s, background-color 0.15s; }
+.practice-times b { font-size: 23px; line-height: 1.1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.practice-times span:not(.premium-tag) { font-size: 12.5px; }
+.practice-times small { display: none; font-size: 14px; }
+.practice-times button[aria-pressed="true"] { background-color: var(--text-primary); color: var(--text-inverse); }
+@media (hover: hover) { .practice-times button:not([aria-pressed="true"]):hover { background-color: var(--bg-hover); color: var(--text-primary); } }
+
+.practice-shelf { display: grid; margin: 0 16px 24px; border: 1px solid var(--border-primary); border-radius: 18px; background-color: var(--bg-secondary); overflow: hidden; }
+.practice-shelf > * + * { border-top: 1px solid var(--border-secondary); }
+.practice-quick, .practice-set { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 72px; padding: 10px 18px; text-align: left; transition: background-color 0.15s; }
+.practice-all { min-height: 50px; padding: 10px 18px; font-size: 14px; font-weight: 600; color: var(--text-secondary); transition: color 0.15s, background-color 0.15s; }
+.practice-note { align-self: center; padding: 16px 20px; font-size: 14px; color: var(--text-secondary); text-wrap: pretty; }
+.practice-quick:disabled { opacity: 0.55; }
+.practice-shelf > :is(a, button):focus-visible { outline-offset: -3px; border-radius: 16px; }
+@media (hover: hover) { .practice-shelf > :is(a, button):not(:disabled):hover { background-color: var(--bg-tertiary); color: var(--text-primary); } }
+
+@container practice (min-width: 660px) {
+  .practice-form { grid-template: "head glass" auto "time glass" 1fr "choices choices" auto / minmax(0, 300px) minmax(0, 1fr); column-gap: 24px; padding: 32px 32px 36px; }
+  .practice-glass { height: 100%; min-height: 440px; margin: 0; }
+  .practice-head h1 { font-size: 36px; }
+  .practice-times { grid-template-columns: minmax(0, 1fr); gap: 0; margin: 18px 0 0 -16px; }
+  .practice-times button { flex-direction: row; align-items: baseline; gap: 12px; height: 56px; padding: 0 16px; border-radius: 13px; background-color: transparent; color: var(--text-tertiary); line-height: 56px; text-align: left; }
+  .practice-times b { width: 50px; font-size: 33px; line-height: inherit; }
+  .practice-times span:not(.premium-tag) { font-size: 15px; }
+  .practice-times small { display: block; margin-left: auto; }
+  .practice-times button[aria-pressed="true"] { background-color: var(--bg-tertiary); color: var(--text-primary); }
+  .practice-shelf { grid-template-columns: repeat(6, minmax(0, 1fr)); margin: 0 28px 24px; border-radius: 20px; }
+  .practice-shelf > * + * { border-top: 0; }
+  .practice-shelf > * { border-right: 1px solid var(--border-secondary); }
+  .practice-quick { grid-column: span 3; }
+  .practice-set, .practice-note, .practice-all { border-top: 1px solid var(--border-secondary) !important; }
+  .practice-set { grid-column: span 2; }
+  .practice-note, .practice-all { grid-column: 1 / -1; }
+}
+@container practice (min-width: 1040px) {
+  .practice-page { min-height: max(640px, calc(100dvh - var(--header-h))); background: radial-gradient(36% 56% at 49% 42%, var(--glow), transparent); }
+  .practice-form { grid-template: "head glass choices" auto "time glass choices" auto / 300px minmax(0, 1fr) 372px; align-content: center; column-gap: 20px; padding-block: 28px; }
+  .practice-head { align-self: end; }
+  .practice-head h1 { font-size: 38px; }
+  .practice-glass { height: min(620px, 100%); min-height: 540px; align-self: center; }
+  .practice-choices { align-self: center; margin-top: 0; }
+  .practice-shelf { grid-template-columns: repeat(2, minmax(0, 1.3fr)) repeat(3, minmax(0, 1fr)) 92px; }
+  .practice-shelf > * { grid-column: auto !important; border-top: 0 !important; }
+  .practice-shelf > :last-child { border-right: 0; }
+  .practice-shelf > .practice-note { grid-column: span 4 !important; }
+  .practice-shelf[data-short] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container practice (min-width: 1320px) {
+  .practice-form { grid-template-columns: 330px minmax(0, 1fr) 400px; column-gap: 40px; padding-inline: 44px; }
+  .practice-head h1 { font-size: 42px; }
+}

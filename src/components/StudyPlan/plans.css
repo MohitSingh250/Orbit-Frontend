@@ -1,0 +1,97 @@
+/* The study plans: possible last days on the left, a tear-off calendar in the middle, the plans on the right, and the way to the exams below.
+   Everything follows the width of the page (container `finish`). The glow has the colour of the subject. */
+@property --glow { syntax: "<color>"; inherits: true; initial-value: transparent; }
+.finish { container: finish / inline-size; display: flex; flex-direction: column; flex: 1; width: 100%; overflow-x: clip; }
+.finish-page { position: relative; isolation: isolate; flex: 1; display: flex; flex-direction: column; padding-bottom: 24px; --glow: color-mix(in srgb, var(--subject) 19%, transparent); background: radial-gradient(90% 340px at 50% 360px, var(--glow), transparent); transition: --glow 0.7s; }
+.finish-main { flex: 1; display: grid; grid-template: "head" "plans" "calendar" "dates" "result" / minmax(0, 1fr); padding: 24px 16px 28px; }
+.finish-left, .finish-right { display: contents; }
+.finish-head { grid-area: head; font-size: 32px; line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance; }
+.finish-choice { grid-area: dates; min-width: 0; }
+.finish-plans { grid-area: plans; min-width: 0; margin-top: 18px; }
+.finish-result { grid-area: result; min-width: 0; margin-top: 26px; }
+
+/* The calendar. Its front page is written here and laid on the picture. */
+.finish-calendar { grid-area: calendar; justify-self: center; width: min(100%, 420px); }
+.finish-stand { position: relative; aspect-ratio: 1; margin: -9% -14% -7%; }
+.finish-stand::before { content: ""; position: absolute; left: 10%; right: 8%; bottom: 7%; height: 10%; border-radius: 50%; background: radial-gradient(closest-side, #000c, transparent); }
+[data-theme="light"] .finish-stand::before { background: radial-gradient(closest-side, #0005, transparent); }
+.finish-stand img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.finish-front { position: absolute; left: 0; top: 0; width: 400px; height: 440px; transform-origin: 0 0; }
+.finish-sheet { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; color: #2a211a; }
+.finish-sheet b { margin-top: 8px; font-size: 222px; line-height: 0.86; font-weight: 700; letter-spacing: -0.06em; font-variant-numeric: tabular-nums; }
+.finish-month { margin-top: 26px; font-size: 30px; font-weight: 700; letter-spacing: -0.01em; color: #b5480a; }
+.finish-weekday { margin-top: 16px; font-size: 27px; font-weight: 600; }
+.finish-note { max-width: 360px; margin-top: 10px; font-size: 18px; white-space: nowrap; color: #6d5c4b; }
+.finish-sheet[data-torn] { border-radius: 2px; background: linear-gradient(#f4e2cb, #f6e8d2 70%, #eadbc4); transform-origin: 50% 0; animation: finish-tear 0.5s cubic-bezier(0.5, 0, 0.75, 0.4) forwards; }
+@keyframes finish-tear { 55% { opacity: 1; } to { transform: perspective(900px) translateY(-26px) rotateX(84deg); opacity: 0; } }
+
+/* The last days: five buttons in a row, and a list with large numbers beside the calendar */
+.finish-dates { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.finish-dates button { display: flex; flex-direction: column; align-items: center; padding: 10px 2px 9px; border-radius: 14px; background-color: var(--bg-tertiary); color: var(--text-secondary); transition: color 0.15s, background-color 0.15s; }
+.finish-dates b { font-size: 23px; line-height: 1.1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.finish-dates span { font-size: 0; }
+.finish-dates span::after { content: attr(data-short); font-size: 12.5px; }
+.finish-dates small { font-size: 12px; opacity: 0.85; }
+.finish-dates button[aria-pressed="true"] { background-color: var(--text-primary); color: var(--text-inverse); }
+@media (hover: hover) { .finish-dates button:not([aria-pressed="true"]):hover { background-color: var(--bg-hover); color: var(--text-primary); } }
+.finish-pace { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 18px; }
+
+/* The plans: a line to swipe, and a list beside the calendar */
+.finish-list { display: flex; gap: 7px; margin-inline: -16px; padding-inline: 16px; overflow-x: auto; }
+.finish-list button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 5px 14px; border: 1px solid var(--border-primary); border-radius: 13px; text-align: left; white-space: nowrap; color: var(--text-secondary); transition: color 0.15s, background-color 0.15s; }
+.finish-list b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 15px; font-weight: 600; }
+.finish-list span { font-size: 13px; font-variant-numeric: tabular-nums; }
+.finish-list button[aria-pressed="true"] { background-color: var(--bg-tertiary); color: var(--text-primary); }
+@media (hover: hover) { .finish-list button:hover { color: var(--text-primary); } }
+
+/* The way to the exams */
+.finish-runway { margin: 0 16px; padding: 14px 18px 12px; border: 1px solid var(--border-primary); border-radius: 18px; background-color: var(--bg-secondary); }
+.finish-line { position: relative; height: 82px; }
+.finish-line::before, .finish-way { content: ""; position: absolute; left: 0; top: 48px; width: 100%; height: 6px; border-radius: 3px; background-color: var(--bg-hover); }
+.finish-way { background-color: var(--subject); transition: width 0.7s var(--ease), background-color 0.7s; }
+.finish-exam { position: absolute; top: 40px; width: 3px; height: 22px; margin-left: -1.5px; border-radius: 2px; background-color: var(--text-tertiary); }
+.finish-exam[data-done] { background-color: var(--text-primary); }
+.finish-exam > span { position: absolute; bottom: calc(100% + 5px); left: 50%; transform: translateX(calc(var(--back) * -1)); text-align: center; white-space: nowrap; font-size: 12.5px; line-height: 1.3; color: var(--text-secondary); }
+.finish-exam b { display: block; font-weight: 600; color: var(--text-primary); }
+.finish-exam i { display: none; font-style: normal; }
+.finish-end { position: absolute; z-index: 1; top: 41px; width: 20px; height: 20px; margin-left: -10px; border: 5px solid var(--subject); border-radius: 50%; background-color: var(--bg-secondary); transition: left 0.7s var(--ease), border-color 0.7s; }
+.finish-end span { position: absolute; top: calc(100% + 9px); left: 50%; transform: translateX(calc(var(--back) * -1)); white-space: nowrap; font-size: 13px; line-height: 1; font-weight: 600; transition: transform 0.7s var(--ease); }
+
+@container finish (min-width: 660px) {
+  .finish-page { background: radial-gradient(50% 420px at 70% 320px, var(--glow), transparent); }
+  .finish-main { grid-template: "left calendar" auto "right right" auto / minmax(0, 290px) minmax(0, 1fr); gap: 26px 28px; padding: 28px 32px 30px; }
+  .finish-left { grid-area: left; display: block; align-self: center; }
+  .finish-right { grid-area: right; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+  .finish-head { font-size: 38px; }
+  .finish-calendar { width: min(100%, 520px); }
+  .finish-plans, .finish-result { grid-area: auto; margin-top: 0; }
+  .finish-dates { grid-template-columns: minmax(0, 1fr); gap: 0; margin: 20px -16px 0; }
+  .finish-dates button { flex-direction: row; align-items: baseline; gap: 14px; padding: 9px 16px; border-radius: 13px; background-color: transparent; color: var(--text-tertiary); text-align: left; }
+  .finish-dates b { width: 44px; font-size: 32px; line-height: 1.12; }
+  .finish-dates span { font-size: 15px; }
+  .finish-dates span::after { content: none; }
+  .finish-dates small { margin-left: auto; font-size: 14px; }
+  .finish-dates button[aria-pressed="true"] { background-color: var(--bg-tertiary); color: var(--text-primary); }
+  .finish-pace { justify-content: flex-start; }
+  .finish-list { display: block; max-height: 300px; margin-inline: -14px; padding: 0 0 34px; overflow-x: visible; overflow-y: auto; -webkit-mask-image: linear-gradient(#000 calc(100% - 46px), transparent); mask-image: linear-gradient(#000 calc(100% - 46px), transparent); }
+  .finish-list button { border-color: transparent; }
+  .finish-runway { margin: 0 28px; padding-inline: 26px; border-radius: 20px; }
+  .finish-exam > span { font-size: 14px; }
+  .finish-exam b { display: inline; }
+}
+@container finish (min-width: 900px) { .finish-exam i { display: inline; } .finish-line { height: 72px; } .finish-line::before, .finish-way { top: 36px; } .finish-exam { top: 28px; } .finish-end { top: 29px; } }
+@container finish (min-width: 1040px) {
+  .finish-page { min-height: max(700px, calc(100dvh - var(--header-h))); background: radial-gradient(34% 56% at 47% 43%, var(--glow), transparent); }
+  .finish-main { grid-template: "left calendar right" minmax(0, 1fr) / 264px minmax(0, 1fr) 334px; align-items: center; column-gap: 18px; padding: 20px 28px; }
+  .finish-right { display: block; }
+  .finish-calendar { width: min(98%, 560px, calc(100dvh - var(--header-h) - 210px)); min-width: 330px; }
+  .finish-list { max-height: clamp(236px, calc(100dvh - var(--header-h) - 470px), 588px); }
+  .finish-result { margin-top: 6px; }
+}
+@container finish (min-width: 1200px) { .finish-main { grid-template-columns: 286px minmax(0, 1fr) 352px; } }
+@container finish (min-width: 1320px) {
+  .finish-main { grid-template-columns: 310px minmax(0, 1fr) 390px; padding-inline: 44px; }
+  .finish-head { font-size: 42px; }
+  .finish-calendar { width: min(100%, 680px, calc(100dvh - var(--header-h) - 190px)); }
+}
+@media (prefers-reduced-motion: reduce) { .finish-sheet[data-torn] { display: none; } }

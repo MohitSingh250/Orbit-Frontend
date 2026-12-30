@@ -8,8 +8,8 @@ const DAY = 86400000;
 export const todayName = () => WEEKDAYS[new Date(istDay()).getUTCDay()][0];
 
 /**
- * When a plan is done at this pace: how many days it takes from today, and the last one in words. `weekdays` are the days
- * with problems, and none means all of them.
+ * When a plan is done at this pace: how many days it takes from today, and the `last` one as a date (in UTC) and in words.
+ * `weekdays` are the days with problems, and none means all of them.
  */
 export function planEnd(left, perDay, weekdays = []) {
   let sittings = Math.ceil(left / Math.max(1, perDay));
@@ -20,7 +20,7 @@ export function planEnd(left, perDay, weekdays = []) {
     days += 1;
   }
   const last = new Date(first + Math.max(0, days - 1) * DAY);
-  return { days, until: last.toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC", ...(days > 300 && { year: "numeric" }) }) };
+  return { days, last, until: last.toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC", ...(days > 300 && { year: "numeric" }) }) };
 }
 
 /**

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { FileText, History } from "lucide-react";
 import api from "../../api/index";
+import { saveProgress } from "../../components/Quest/questProgress";
 import ProblemEditor from "../../components/Workspace/ProblemEditor";
 import ProblemHelp from "../../components/Workspace/ProblemHelp";
 import ProblemSubmissions from "../../components/Workspace/ProblemSubmissions";
@@ -41,8 +42,8 @@ export default function QuestProblem() {
     const result = await submit();
     if (!result?.correct || !questId || !nodeId) return;
     try {
-      const { data } = await api.post("/quests/progress", { questId, nodeId: Number(nodeId), type: "node", problemId: id });
-      if (data.nodeComplete) {
+      const { nodeComplete } = await saveProgress({ questId, nodeId: Number(nodeId), type: "node", problemId: id });
+      if (nodeComplete) {
         toast.success("Level complete!");
         confetti({ particleCount: 300, spread: 160, origin: { y: 0.6 } });
       } else {
@@ -53,7 +54,7 @@ export default function QuestProblem() {
     }
   };
 
-  const back = { to: questId ? `/quest/${questId}` : "/quest", label: "Map" };
+  const back = { to: questId ? `/quest/${questId}${nodeId ? `?level=${nodeId}` : ""}` : "/quest", label: "Map" };
   const next = nextProblemId ? { to: `/quest/problem/${nextProblemId}?questId=${questId}&nodeId=${nodeId}`, label: "Next problem" } : { to: back.to, label: "Back to the map" };
   const position = problemIds.indexOf(id);
   const patch = (change) => setProblem((p) => ({ ...p, ...change }));

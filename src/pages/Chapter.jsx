@@ -109,7 +109,7 @@ export default function Chapter() {
         </dl>
       </section>
 
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid grid-cols-1 items-start gap-4 desk:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-4">
           <section aria-label="Levels and questions" className="card overflow-hidden">
             <LevelClimb steps={steps} next={next?.level} open={open} onOpen={(value) => setChosen({ chapter: id, level: value })} />

@@ -83,7 +83,7 @@ export default function Store() {
 
   return (
     <Page title="Store" description="Spend the OrbitCoins you earn on study material and Orbit items.">
-      <div className="mb-7 grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="mb-7 grid gap-4 desk:grid-cols-[minmax(0,1fr)_340px]">
         {shown.length > 0 ? <StoreStage items={shown} onOpen={setSelectedItem} /> : <div className={`h-[400px] rounded-card ${error ? "card" : "skeleton"}`} />}
         <Wallet user={user} balance={balance} goal={goal} onEarn={() => setActiveTab("earn")} onOpen={() => setSelectedItem(goal)} code={code} onCode={setCode} onSendCode={handleCode} sendingCode={sendingCode} />
       </div>
@@ -98,11 +98,11 @@ export default function Store() {
             </div>
           )}
           {error && <EmptyState compact title="Store unavailable" text={error} />}
-          {!items && !error && <CardsSkeleton cards={8} className="grid gap-3 sm:gap-4 grid-cols-2 md:grid-cols-3 lg:grid-cols-4" height="h-[340px]" />}
+          {!items && !error && <CardsSkeleton cards={8} className="grid gap-3 sm:gap-4 grid-cols-2 md:grid-cols-3 desk:grid-cols-4" height="h-[340px]" />}
           {items && filteredItems.length === 0 && (
             <EmptyState compact title="Nothing here for your coins yet" text="Complete a few missions and look again."><button type="button" onClick={() => setActiveTab("earn")} className="btn btn-secondary">Earn coins</button></EmptyState>
           )}
-          <div key={`${activeCategory} ${inReach}`} className="stagger grid gap-3 sm:gap-4 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+          <div key={`${activeCategory} ${inReach}`} className="stagger grid gap-3 sm:gap-4 grid-cols-2 md:grid-cols-3 desk:grid-cols-4">
             {filteredItems.map((item) => <ItemCard key={item.id} item={item} balance={user ? balance : null} onOpen={() => setSelectedItem(item)} />)}
           </div>
         </div>

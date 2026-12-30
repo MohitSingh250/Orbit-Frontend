@@ -85,7 +85,7 @@ export default function Discuss() {
 
   return (
     <Page title="Discuss" description="Ask a doubt, share a method, or talk about how you prepare." >
-      <div className="grid gap-8 lg:gap-12 lg:grid-cols-[minmax(0,1fr)_280px]">
+      <div className="grid gap-8 desk:gap-12 desk:grid-cols-[minmax(0,1fr)_280px]">
         <section className="min-w-0">
           <div className="card mb-5 p-3 sm:p-4 flex items-center gap-3">
             {user && <Avatar src={user.avatar} alt="" className="w-10 h-10 shrink-0 rounded-full object-cover max-sm:hidden" />}
@@ -125,7 +125,7 @@ export default function Discuss() {
           )}
         </section>
 
-        <aside className="space-y-9 lg:pt-3">
+        <aside className="space-y-9 desk:pt-3">
           <section>
             <h2 className="mb-3 text-base">Popular tags</h2>
             <div className="flex flex-wrap gap-2">

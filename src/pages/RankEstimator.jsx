@@ -42,11 +42,11 @@ export default function RankEstimator() {
 
   return (
     <Page title="Rank estimator" description="Pull the point to your marks and see roughly which rank they would have brought in JEE Main 2026.">
-      <section aria-label="Marks and rank" className="card grid grid-cols-1 lg:grid-cols-[288px_minmax(0,1fr)]">
-        <div className="flex flex-col p-5 sm:p-6 max-lg:border-b lg:border-r border-line-soft">
+      <section aria-label="Marks and rank" className="card grid grid-cols-1 desk:grid-cols-[288px_minmax(0,1fr)]">
+        <div className="flex flex-col p-5 sm:p-6 max-desk:border-b desk:border-r border-line-soft">
           <label htmlFor="marks" className="label">Your marks out of {MAX_MARKS}</label>
           <input id="marks" type="number" inputMode="numeric" min="0" max={MAX_MARKS} value={typed} onChange={(e) => setTyped(e.target.value)} className="input !w-32 !min-h-[56px] !text-[26px] font-bold text-center tabular-nums" />
-          <dl aria-live="polite" className="mt-5 grid grid-cols-2 lg:grid-cols-1 gap-x-6 gap-y-4">
+          <dl aria-live="polite" className="mt-5 grid grid-cols-2 desk:grid-cols-1 gap-x-6 gap-y-4">
             <div><dt className="text-[13px] text-faint">All-India rank</dt><dd className="mt-0.5 text-xl sm:text-2xl leading-tight font-bold tracking-[-0.02em]">{rankText(result)}</dd></div>
             <div><dt className="text-[13px] text-faint">Percentile</dt><dd className="mt-0.5 text-xl sm:text-2xl leading-tight font-bold tracking-[-0.02em]">{percentileText(result)}</dd></div>
           </dl>

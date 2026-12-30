@@ -24,7 +24,7 @@ export function RowsSkeleton({ rows = 8, className = "" }) {
   );
 }
 
-export function CardsSkeleton({ cards = 6, className = "grid gap-4 sm:grid-cols-2 lg:grid-cols-3", height = "h-40" }) {
+export function CardsSkeleton({ cards = 6, className = "grid gap-4 sm:grid-cols-2 desk:grid-cols-3", height = "h-40" }) {
   return (
     <Wrap className={className}>
       {Array.from({ length: cards }, (_, i) => <Skeleton key={i} className={`${height} !rounded-card`} />)}

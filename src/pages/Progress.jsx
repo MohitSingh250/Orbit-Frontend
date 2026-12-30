@@ -68,7 +68,7 @@ export default function Progress() {
 
   return (
     <Page title="Progress" description="What you have solved, how often you are right, and what to practise next.">
-      <section aria-label="Solved problems" className="card p-5 grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-[auto_minmax(0,1fr)] lg:grid-cols-[auto_minmax(0,1.5fr)_minmax(0,1fr)] items-center justify-items-center">
+      <section aria-label="Solved problems" className="card p-5 grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-[auto_minmax(0,1fr)] desk:grid-cols-[auto_minmax(0,1.5fr)_minmax(0,1fr)] items-center justify-items-center">
         <SolvedProblemsChart
           active={level}
           easy={data.easySolved || 0} medium={data.mediumSolved || 0} hard={data.hardSolved || 0} total={data.totalSolved || 0}
@@ -91,12 +91,12 @@ export default function Progress() {
             </li>
           ))}
         </ul>
-        <dl className="w-full sm:col-span-2 lg:col-span-1 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-x-5 gap-y-5 lg:pl-8 lg:border-l max-lg:pt-5 max-lg:border-t border-line-soft">
+        <dl className="w-full sm:col-span-2 desk:col-span-1 grid grid-cols-2 sm:grid-cols-4 desk:grid-cols-2 gap-x-5 gap-y-5 desk:pl-8 desk:border-l max-desk:pt-5 max-desk:border-t border-line-soft">
           {facts.map(([label, value]) => <div key={label}><dt className="text-[13px] text-faint">{label}</dt><dd className="mt-0.5 font-semibold">{value}</dd></div>)}
         </dl>
       </section>
 
-      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2 items-start">
+      <div className="mt-4 grid grid-cols-1 gap-4 desk:grid-cols-2 items-start">
         <section aria-labelledby="target" className="card min-w-0 p-5">
           <div className="flex items-start justify-between gap-5">
             <div className="min-w-0">

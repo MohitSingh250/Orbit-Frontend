@@ -940,11 +940,9 @@ button:not(:disabled):is(:hover, :focus-visible) .medal-shine { transform: trans
   .profile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .profile-wide { grid-column: 1 / -1; }
 }
-@media (min-width: 1024px) {
-  .profile-grid { grid-template-columns: 288px minmax(0, 1fr); }
-  .profile-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-  .profile-main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 12px; min-width: 0; }
-}
+.profile-grid { @variant desk { grid-template-columns: 288px minmax(0, 1fr); } }
+.profile-side { @variant desk { display: flex; flex-direction: column; gap: 12px; min-width: 0; } }
+.profile-main { @variant desk { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 12px; min-width: 0; } }
 
 /* Metal: how it looks without its light, and the light that runs over it. */
 :root { --medal-off: grayscale(1) brightness(0.62) contrast(0.85); }

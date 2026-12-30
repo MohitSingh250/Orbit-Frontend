@@ -129,7 +129,7 @@ export default function Premium() {
 
   return (
     <Page>
-      <div className="grid gap-10 lg:gap-16 lg:grid-cols-[minmax(0,1fr)_440px] items-center">
+      <div className="grid gap-10 desk:gap-16 desk:grid-cols-[minmax(0,1fr)_440px] items-center">
         <div className="premium-hero">
           <Glyph name="crown" size={72} />
           <h1 className="mt-5 text-[34px] md:text-[46px] leading-[1.06]">Orbit Premium</h1>
@@ -161,7 +161,7 @@ export default function Premium() {
           </section>
 
           {(data.enabled || user?.isPremium) && (
-            <div className={`mt-14 grid gap-4 items-start ${data.enabled && member ? "lg:grid-cols-2" : ""}`}>
+            <div className={`mt-14 grid gap-4 items-start ${data.enabled && member ? "desk:grid-cols-2" : ""}`}>
               {data.enabled && member && choice}
               <section aria-label="Without paying" className="card p-5 sm:p-7"><h2 className="mb-5 text-lg">{member ? "More days without paying" : "Without paying"}</h2><WaysToPremium plans={false} /></section>
             </div>

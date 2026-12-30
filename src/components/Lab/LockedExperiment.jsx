@@ -18,7 +18,7 @@ export default function LockedExperiment({ experiment }) {
   const { user } = useContext(AuthContext);
   const free = EXPERIMENTS.filter((e) => e.subject === experiment.subject && (isFree(e.id) || e.id === openThisWeek())).slice(0, 3);
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] items-start">
+    <div className="grid grid-cols-1 gap-4 desk:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] items-start">
       <section aria-label="Preview" className="card overflow-hidden">
         <div className="relative">
           <Sketch live id={experiment.id} className="h-[240px] sm:h-[330px] border-b border-line-soft" />

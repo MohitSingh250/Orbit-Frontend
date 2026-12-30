@@ -2,7 +2,7 @@
 .lab-bench { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
 .lab-side { display: grid; gap: 16px; min-width: 0; }
 @media (min-width: 1024px) {
-  .lab-bench { grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto 1fr; }
+  .lab-bench { grid-template-columns: minmax(0, 1fr) clamp(288px, 36%, 340px); grid-template-rows: auto 1fr; }
   .lab-side { grid-area: 1 / 2 / span 2 / auto; }
   .lab-more { grid-area: 2 / 1; }
 }

@@ -132,7 +132,7 @@ export default function Practice() {
         <QuickCard Icon={XCircle} title="My mistakes" text="10 questions you got wrong and have not solved since" disabled={starting} onClick={() => start({ source: "mistakes" })} />
       </div>
 
-      <form onSubmit={submit} className="card mt-4 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_336px]">
+      <form onSubmit={submit} className="card mt-4 grid grid-cols-1 desk:grid-cols-[minmax(0,1fr)_336px]">
         <div className="p-5 sm:p-6 space-y-5">
           <h2 className="text-lg">Build your own</h2>
           <Choice
@@ -159,7 +159,7 @@ export default function Practice() {
           <Choice label="Questions" value={source} options={SOURCES} onChange={setSource} />
           <Choice label="Level" value={level} options={[[0, "Any"], ...LEVELS.map(({ id, name }) => [id, name])]} onChange={setLevel} />
         </div>
-        <div className="flex flex-col justify-center gap-4 p-5 sm:p-6 max-lg:border-t lg:border-l border-line-soft">
+        <div className="flex flex-col justify-center gap-4 p-5 sm:p-6 max-desk:border-t desk:border-l border-line-soft">
           <SetDial size={size} mix={mix.length ? mix : [["var(--brand-orange)", 1]]} free={most} onChange={setSize} />
           <p aria-live="polite" className="min-h-[21px] text-center text-sm text-muted">
             {tooMany ? <PremiumTag>More than {most} questions with Premium</PremiumTag> : counted && (pool < size ? `Only ${plural(pool, "question")} ${pool === 1 ? "matches" : "match"}, so the set is shorter.` : `Drawn from ${plural(pool, "question")}`)}

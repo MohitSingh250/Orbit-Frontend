@@ -52,7 +52,7 @@ function Demos() {
   const [size, setSize] = useState(12);
   const rank = rankText(estimate(marks));
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-4 desk:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
       <Demo title="Rank estimator" text={<>Pull the point. With <b className="font-semibold text-ink">{marks} marks</b> you would have been ranked <b className="font-semibold text-ink">{rank}</b> in JEE Main 2026.</>} to={`/rank-estimator?marks=${marks}`} action="See the rest">
         <RankCurve marks={marks} goal={{ rank: GOAL, marks: marksFor(percentileForRank(GOAL)) }} text={`${marks} marks, rank ${rank}`} onChange={setMarks} />
       </Demo>
@@ -71,7 +71,7 @@ export default function Features() {
     >
       <Demos />
       <h2 className="mt-8 mb-3 text-lg">More that is new</h2>
-      <ul className="stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="stagger grid gap-3 sm:grid-cols-2 desk:grid-cols-3">
         {FEATURES.map(([Icon, title, text, to, action]) => (
           <li key={title}>
             <Link to={to} className="group card card-link h-full flex gap-3.5 p-4">

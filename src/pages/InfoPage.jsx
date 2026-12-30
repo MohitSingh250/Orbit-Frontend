@@ -109,8 +109,8 @@ function Questions({ sections }) {
 /** A longer text with its headings beside it. */
 function Article({ sections }) {
   return (
-    <div className="grid gap-x-14 lg:grid-cols-[220px_minmax(0,1fr)] items-start">
-      <nav aria-label="On this page" className="max-lg:hidden sticky top-[calc(var(--header-h)+24px)]">
+    <div className="grid gap-x-14 desk:grid-cols-[220px_minmax(0,1fr)] items-start">
+      <nav aria-label="On this page" className="max-desk:hidden sticky top-[calc(var(--header-h)+24px)]">
         <ol className="space-y-1 border-l border-line">
           {sections.map(([heading]) => <li key={heading}><a href={`#${idOf(heading)}`} className="block -ml-px pl-4 py-1 border-l border-transparent text-sm text-muted hover:text-ink hover:border-brand transition-colors">{heading}</a></li>)}
         </ol>

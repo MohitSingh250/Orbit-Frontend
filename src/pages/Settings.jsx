@@ -37,8 +37,8 @@ export default function Settings() {
 
   return (
     <Page title="Settings" width="medium">
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[272px_minmax(0,1fr)] items-start">
-        <aside aria-label="How others see you" className={`lg:sticky lg:top-[calc(var(--header-h)+20px)] max-lg:order-last ${tab === "profile" ? "" : "max-lg:hidden"}`}>
+      <div className="grid grid-cols-1 gap-5 desk:grid-cols-[272px_minmax(0,1fr)] items-start">
+        <aside aria-label="How others see you" className={`desk:sticky desk:top-[calc(var(--header-h)+20px)] max-desk:order-last ${tab === "profile" ? "" : "max-desk:hidden"}`}>
           <Pass as="h2" data={{ ...numbers, ...user, ...profile, username: form.username || "Your name" }} />
         </aside>
 

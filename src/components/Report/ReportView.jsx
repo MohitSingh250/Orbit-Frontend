@@ -72,7 +72,7 @@ export default function ReportView({ report, person, onWeek }) {
           <div className="mt-1 max-w-[62ch] text-muted text-pretty"><Summary report={report} person={person} /></div>
           <div className="mt-6"><WeekChart key={report.from} days={days} /></div>
         </div>
-        <dl className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-line-soft border-t border-line-soft">
+        <dl className="grid grid-cols-2 desk:grid-cols-4 gap-px bg-line-soft border-t border-line-soft">
           {facts.map(([label, value, note]) => (
             <div key={label} className="px-5 sm:px-6 py-4 bg-surface"><dt className="text-[13px] text-faint">{label}</dt><dd className="mt-0.5 text-xl font-bold tracking-[-0.02em]">{value}</dd>{note && <dd className="mt-0.5 text-[13px] text-muted">{note}</dd>}</div>
           ))}

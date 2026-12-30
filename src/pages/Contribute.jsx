@@ -55,10 +55,10 @@ export default function Contribute() {
   const written = Boolean(form.title.trim() || form.content.trim());
   return (
     <Page title="Contribute" description="Send a question, a solution or a report. An admin reads it, and you get the coins if it is approved.">
-      <form onSubmit={submit} className="card grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
+      <form onSubmit={submit} className="card grid grid-cols-1 desk:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
         <fieldset className="col-span-full p-4 sm:p-5 border-b border-line-soft">
           <legend className="sr-only">What are you sending?</legend>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+          <div className="grid grid-cols-2 desk:grid-cols-4 gap-2">
             {Object.entries(TYPES).map(([id, { Icon, label, reward }]) => (
               <label key={id} className="option !p-3.5 !gap-3" data-state={type === id ? "chosen" : undefined}>
                 <input type="radio" name="type" checked={type === id} onChange={() => setParams({ type: id }, { replace: true })} className="sr-only" />
@@ -73,7 +73,7 @@ export default function Contribute() {
           <Field label="Details" as="textarea" name="content" required maxLength={10000} rows={8} hint={`${TYPES[type].hint} Write maths between dollar signs: $x^2$.`} value={form.content} onChange={set} />
           <Field label="Link (optional)" name="link" maxLength={500} placeholder="https://" value={form.link} onChange={set} />
         </div>
-        <section aria-label="Preview" className={`p-4 sm:p-5 border-line-soft max-lg:border-t lg:border-l flex flex-col min-w-0 ${written ? "" : "max-lg:hidden"}`}>
+        <section aria-label="Preview" className={`p-4 sm:p-5 border-line-soft max-desk:border-t desk:border-l flex flex-col min-w-0 ${written ? "" : "max-desk:hidden"}`}>
           <p className="text-[13px] text-faint">This is what the admin reads</p>
           {written ? (
             <div className="mt-3 min-w-0 break-words">

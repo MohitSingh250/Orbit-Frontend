@@ -70,7 +70,7 @@ function Summary({ goals, right, premium }) {
   const stars = mine.filter((e) => right[e.id] >= STAR).length;
   const all = mine.length * GOALS;
   return (
-    <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+    <div className="grid gap-3 desk:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
       <section aria-label="Your progress" className="card p-5 sm:p-6 flex flex-col justify-center gap-5">
         <div className="flex items-center gap-5">
           <OrbitRing value={count(mine) / all} size={86} stroke={5} label={`${count(mine)} of ${all} goals`}><span className="text-xl font-semibold">{count(mine)}</span></OrbitRing>
@@ -140,7 +140,7 @@ export default function Lab() {
   });
   return (
     <Page title="Experiments" description="Take hold of the orange points and change one thing at a time. Reach three goals in each experiment, then predict what will happen before you look.">
-      {unknown ? <Skeleton className="h-[540px] lg:h-[240px] !rounded-xl" /> : <Summary goals={goals} right={right} premium={premium} />}
+      {unknown ? <Skeleton className="h-[540px] desk:h-[240px] !rounded-xl" /> : <Summary goals={goals} right={right} premium={premium} />}
       {!premium && <Offer />}
       {!user?.isPremium && user?.roles?.includes("admin") && <p className="notice mt-3">You are an admin, so everything is open for you. Students without Premium can use {EXPERIMENTS.length - PREMIUM_EXPERIMENTS.length} experiments, and one more each week. The crown marks the others.</p>}
       <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -148,7 +148,7 @@ export default function Lab() {
         <div role="group" aria-label="Subject" className="flex flex-wrap gap-1.5">
           {["", ...SUBJECTS].map((s) => <button key={s} type="button" aria-pressed={subject === s} onClick={() => set("subject", s)} className="chip">{s || "All subjects"}</button>)}
         </div>
-        <div role="group" aria-label="What to show" className="flex flex-wrap gap-1.5 lg:ml-auto">
+        <div role="group" aria-label="What to show" className="flex flex-wrap gap-1.5 desk:ml-auto">
           {(premium ? SHOW : [...SHOW, ["free", "Free"]]).map(([key, label]) => <button key={key} type="button" aria-pressed={show === key} onClick={() => set("show", key)} className="chip">{label}</button>)}
         </div>
       </div>

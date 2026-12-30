@@ -60,7 +60,7 @@ export default function TopicContents({ topics }) {
   }, [topics, list]);
 
   return (
-    <section aria-label="Topics" className="profile-wide order-6 px-1.5 pt-3 lg:pt-5">
+    <section aria-label="Topics" className="profile-wide order-6 px-1.5 pt-3 desk:pt-5">
       <h2 className="text-[16px]">Topics<span className="ml-1.5 font-medium text-faint">{topics.length}</span></h2>
       {(list || error) && (
         <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-x-6 gap-y-6 animate-fade">

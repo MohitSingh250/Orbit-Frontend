@@ -48,7 +48,7 @@ function Perk({ title, text, children, stage = "", className = "" }) {
 export default function Perks({ free, premium }) {
   const { user } = useContext(AuthContext);
   return (
-    <ul className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="stagger grid gap-4 sm:grid-cols-2 desk:grid-cols-3">
       <Perk title={`All ${EXPERIMENTS.length} experiments`} text={`${PREMIUM_EXPERIMENTS.length} more on top of the free ones, each with goals and questions to predict.`} stage="perk-sketches" className="sm:col-span-2">
         {SHOWN.map((id) => <Sketch key={id} live id={id} className="h-full" />)}
       </Perk>
@@ -64,7 +64,7 @@ export default function Perks({ free, premium }) {
       <Perk title="A ticket every month" text="A Time Travel ticket lets you solve a missed problem of the day later and keep your streak.">
         <span className="perk-ticket"><Ticket size={26} aria-hidden="true" /> Time Travel</span>
       </Perk>
-      <Perk title="A golden ring" text="Around your picture in the menu and on your profile." className="sm:col-span-2 lg:col-span-3 perk-wide">
+      <Perk title="A golden ring" text="Around your picture in the menu and on your profile." className="sm:col-span-2 desk:col-span-3 perk-wide">
         <span className="gold-ring perk-ring"><Avatar src={user?.avatar} alt="" className="w-[76px] h-[76px] rounded-full object-cover" /></span>
       </Perk>
     </ul>

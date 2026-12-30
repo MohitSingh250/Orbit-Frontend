@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Activity, ArrowRight, Beaker, BookOpenCheck, CalendarCheck, CalendarRange, ChartColumn, ChartNoAxesColumn, CircleX, Crown, FileText, Gift, Lightbulb, Map, Medal, Orbit, Rewind, RotateCcw, Shuffle, Timer, Trophy, Users, WalletCards } from "lucide-react";
-import SetDial from "../components/Practice/SetDial";
+import Hourglass from "../components/Practice/Hourglass";
 import RankCurve from "../components/RankCurve";
 import Page from "../components/ui/Page";
+import { TIMES, questionsIn } from "../utils/practice";
 import { estimate, marksFor, percentileForRank, rankText } from "../utils/rank";
-import { subjectStyle } from "../utils/subjects";
 
 const GROUPS = [
   ["Practise", [
@@ -41,7 +41,6 @@ const GROUPS = [
 ];
 
 const GOAL = 10000;
-const MIX = ["Physics", "Chemistry", "Maths"].map((name) => [subjectStyle(name).color, 1]);
 
 function Demo({ title, text, to, action, className = "", children }) {
   return (
@@ -57,15 +56,19 @@ function Demo({ title, text, to, action, className = "", children }) {
 /** Two parts of the site to try on this page. What was chosen goes along to the real one. */
 function Demos() {
   const [marks, setMarks] = useState(150);
-  const [size, setSize] = useState(12);
+  const [minutes, setMinutes] = useState(30);
+  const size = questionsIn(minutes);
   const rank = rankText(estimate(marks));
   return (
     <div className="grid grid-cols-1 gap-3.5 desk:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
       <Demo title="Rank estimator" text={<>Pull the point. With <b className="font-semibold text-ink">{marks} marks</b> you would have been ranked <b className="font-semibold text-ink">{rank}</b> in JEE Main 2026.</>} to={`/rank-estimator?marks=${marks}`} action="See the rest">
         <RankCurve marks={marks} goal={{ rank: GOAL, marks: marksFor(percentileForRank(GOAL)) }} text={`${marks} marks, rank ${rank}`} onChange={setMarks} />
       </Demo>
-      <Demo title="Practice sets" text="Turn the planet to choose how many questions you want. The solution comes right after each answer." to={`/practice?size=${size}`} action="Choose the chapters">
-        <SetDial size={size} mix={MIX} onChange={setSize} />
+      <Demo title="Practice sets" text={<>Choose how much time you have. In <b className="font-semibold text-ink">{minutes} minutes</b> you can do <b className="font-semibold text-ink">{size} questions</b>.</>} to={`/practice?size=${size}`} action="Choose the chapters">
+        <Hourglass size={size} color="var(--brand-orange)" className="w-full h-[250px]" />
+        <div role="group" aria-label="Minutes" className="mt-3 flex flex-wrap justify-center gap-1.5">
+          {TIMES.map((time) => <button key={time} type="button" aria-pressed={time === minutes} onClick={() => setMinutes(time)} className="pill tabular-nums">{time}</button>)}
+        </div>
       </Demo>
     </div>
   );

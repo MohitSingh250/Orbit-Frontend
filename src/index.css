@@ -927,14 +927,6 @@ button:not(:disabled):is(:hover, :focus-visible) .medal-shine { transform: trans
 .rows > li:hover { background-color: var(--bg-hover); }
 [data-theme="light"] .rows > li:nth-child(odd):not(:hover) { background-color: var(--bg-tertiary); }
 
-/* A subject to choose, with its planet */
-.planet-pick { position: relative; display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 10px 14px; border: 1px solid var(--border-primary); border-radius: 14px; text-align: left; overflow: hidden; transition: border-color 0.18s, background-color 0.18s; }
-.planet-pick img { width: 44px; height: 44px; flex-shrink: 0; transition: transform 0.6s var(--ease); }
-@media (max-width: 639px) { .planet-pick { gap: 9px; min-height: 64px; padding: 8px 10px; } .planet-pick img { width: 32px; height: 32px; } }
-.planet-pick:hover { border-color: var(--text-tertiary); }
-.planet-pick:hover img { transform: rotate(24deg) scale(1.05); }
-.planet-pick[aria-pressed="true"] { border-color: var(--text-primary); background-color: var(--bg-tertiary); }
-
 /* Round buttons for one choice of a few */
 .pill { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; min-height: 36px; padding: 0 16px; border-radius: 99px; background-color: var(--bg-tertiary); font-size: 14px; font-weight: 500; white-space: nowrap; color: var(--text-secondary); transition: color 0.15s, background-color 0.15s; }
 .pill:hover { background-color: var(--bg-hover); color: var(--text-primary); }
@@ -1053,12 +1045,6 @@ button:not(:disabled):is(:hover, :focus-visible) .medal-shine { transform: trans
 .target-dot[data-quiet] { opacity: 0.4; }
 .target-dot circle + circle { transform-box: fill-box; transform-origin: center; transition: scale 0.2s var(--ease); animation: appear 0.5s var(--ease) backwards; }
 .target-dot[data-on] circle + circle { scale: 1.25; }
-
-/* The dial for the size of a practice set. Only its ring takes the finger, so the page still scrolls beside it. */
-.set-dial { width: 100%; height: 100%; border-radius: 50%; overflow: visible; }
-.set-dot { transition: r 0.25s var(--ease), fill 0.3s; }
-.set-grip { cursor: grab; pointer-events: stroke; touch-action: none; }
-.set-grip:active { cursor: grabbing; }
 
 /* A study plan: its parts on one line, and the open part beside it. On small screens the line runs over the problems. */
 .plan-parts { position: relative; display: flex; overflow-x: auto; padding: 12px 10px; border-bottom: 1px solid var(--border-secondary); scrollbar-width: none; }

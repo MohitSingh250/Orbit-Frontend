@@ -41,7 +41,7 @@ function Face({ row, answered, alone, onLater }) {
       <p className="rv-topic" title={topic}>{Icon && <Icon size={16} style={{ color }} aria-hidden="true" />}<span>{topic}</span></p>
       <h2 data-long={problem.title.length > 34 || undefined} title={problem.title.length > 60 ? problem.title : undefined}>{problem.title}</h2>
       <p className="rv-facts">
-        <Level problem={problem} />
+        <Level problem={problem} full />
         {variant && <span>New numbers</span>}
         {days < 0 && <span>Since {days === -1 ? "yesterday" : dateText(days, { day: "numeric", month: "short" })}</span>}
       </p>

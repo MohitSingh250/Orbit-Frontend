@@ -129,7 +129,7 @@ export default function PracticeSet() {
             <article key={questionId} className="animate-fade">
               <div className="mt-6 flex flex-wrap items-center gap-2">
                 <span className="question-fact !border-transparent !bg-fill !text-ink font-semibold">Question {current + 1} of {questions.length}</span>
-                <span className="question-fact"><Level problem={question} /></span>
+                <span className="question-fact"><Level problem={question} full /></span>
                 {facts.map((fact) => <span key={fact} className="question-fact">{fact}</span>)}
               </div>
               <Markdown className="mt-5 text-[17px] lg:text-[19px] leading-[1.65]">{question.statement}</Markdown>

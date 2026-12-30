@@ -11,7 +11,7 @@ export default function QuestionHead({ problem, writing, onWrite }) {
     <header>
       <div className="flex items-start gap-3">
         <div className="min-h-9 flex-1 flex flex-wrap items-center gap-2">
-          <span className="question-fact"><Level problem={problem} /></span>
+          <span className="question-fact"><Level problem={problem} full /></span>
           {chapter && <Link to={`/syllabus/${chapter.id}`} title="Open this chapter" className={link}>{chapter.name}</Link>}
           {topics.filter((topic) => topic.replace("&", "and") !== chapter?.name).map((topic) => <span key={topic} className="question-fact">{topic}</span>)}
           {exam && (

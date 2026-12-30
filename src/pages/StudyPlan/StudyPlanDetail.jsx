@@ -17,7 +17,7 @@ import useLoginGuard from "../../hooks/useLoginGuard";
 import confirmAction from "../../utils/confirm";
 import { errorMessage } from "../../utils/errors";
 import { plural } from "../../utils/format";
-import { planArt, splitTitle } from "../../utils/plans";
+import { paceOf, planArt, splitTitle } from "../../utils/plans";
 
 const AFTER = 2; // So many parts after the open one are on the page too
 
@@ -86,10 +86,10 @@ export default function StudyPlanDetail() {
   };
 
   const handleQuitPlan = async () => {
-    if (!(await confirmAction({ title: "Quit this plan?", text: "Your progress in it will be lost.", action: "Quit plan", danger: true }))) return;
+    if (!(await confirmAction({ title: "Quit this plan?", text: "It leaves your list. The problems you solved stay solved.", action: "Quit plan", danger: true }))) return;
     try {
       await api.post('/study-plans/quit', { planId: id });
-      setProgress(prev => ({ ...prev, started: false, solvedProblems: [] }));
+      setProgress(prev => ({ ...prev, started: false }));
       toast.success("You left the plan");
     } catch (err) {
       toast.error(errorMessage(err, "Failed to quit plan"));
@@ -193,7 +193,7 @@ export default function StudyPlanDetail() {
         </aside>
       </div>
 
-      <StudyPlanModal isOpen={showModal} onClose={() => setShowModal(false)} onConfirm={handleJoinPlan} planTitle={plan.title} pace={state?.pace} total={total - solved} />
+      <StudyPlanModal isOpen={showModal} onClose={() => setShowModal(false)} onConfirm={handleJoinPlan} planTitle={plan.title} pace={state?.pace ?? paceOf({ days: plan.modules.every((m) => splitTitle(m.title)[0].startsWith("Day")) && plan.modules.length, totalProblems: total })} total={total - solved} />
     </Page>
   );
 }

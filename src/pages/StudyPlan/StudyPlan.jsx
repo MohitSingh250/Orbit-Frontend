@@ -15,11 +15,17 @@ import useLoaded from "../../hooks/useLoaded";
 import useLoginGuard from "../../hooks/useLoginGuard";
 import { errorMessage } from "../../utils/errors";
 import { plural } from "../../utils/format";
-import { KINDS, planEnd, planProgress } from "../../utils/plans";
+import { KINDS, paceOf, planEnd, planProgress } from "../../utils/plans";
 import { topicStyle, topicSubject } from "../../utils/subjects";
 import "../../components/StudyPlan/plans.css";
 
 const PACES = [2, 3, 5, 8, 10];
+/** Five paces to choose from, with the one the plan starts with in place of the nearest. */
+const pacesWith = (own) => {
+  if (PACES.includes(own)) return PACES;
+  const nearest = [...PACES].sort((a, b) => Math.abs(a - own) - Math.abs(b - own))[0];
+  return PACES.map((n) => (n === nearest ? own : n));
+};
 const ORDER = Object.keys(KINDS);
 const say = (date, options) => date.toLocaleDateString("en-IN", { timeZone: "UTC", ...options });
 
@@ -80,7 +86,8 @@ export default function StudyPlan() {
   const own = row?.state === "going";
   const weekdays = (own && row.schedule?.daysOfWeek) || [];
   const left = row && (own ? row.total - row.solved : row.total);
-  const perDay = pace ?? ((own && row.schedule?.problemsPerDay) || 3);
+  const usual = row ? (own && row.schedule?.problemsPerDay) || paceOf(row.plan) : PACES[0];
+  const perDay = pace ?? usual;
   const end = row && planEnd(left, perDay, weekdays);
   const exams = (syllabus?.exams || []).filter((e) => e.daysLeft > 0).sort((a, b) => a.daysLeft - b.daysLeft);
 
@@ -103,7 +110,7 @@ export default function StudyPlan() {
             <section aria-label="Your last day" className="finish-choice">
               <div className="finish-dates">
                 {!row && PACES.map((n) => <Skeleton key={n} className="h-[56px] !rounded-xl" />)}
-                {row && PACES.map((n) => {
+                {row && pacesWith(usual).map((n) => {
                   const { last } = planEnd(left, n, weekdays);
                   return (
                     <button key={n} type="button" aria-pressed={n === perDay} onClick={() => setPace(n)}>

@@ -38,6 +38,10 @@ export function planProgress({ planId: plan, solvedProblems }) {
   };
 }
 
+const USUAL = 3; // problems a day
+/** The pace a plan is made for. One that is made of days takes as many problems a day as it needs to be done in them. */
+export const paceOf = ({ days, totalProblems }) => (days ? Math.min(10, Math.max(1, Math.ceil(totalProblems / days))) : USUAL);
+
 /** "Day 2: Kinematics" as its label and its name. A title without a label is only a name. */
 export const splitTitle = (title = "") => {
   const [, label, name] = title.match(/^((?:Day|Week|Part|Step) \d+): (.+)$/) || [];

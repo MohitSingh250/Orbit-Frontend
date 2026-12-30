@@ -9,7 +9,7 @@ import Page from "../../components/ui/Page";
 import { CardsSkeleton } from "../../components/ui/Skeleton";
 import useLoaded from "../../hooks/useLoaded";
 import { plural } from "../../utils/format";
-import { planArt, planEnd, planProgress, todayName, WEEKDAYS } from "../../utils/plans";
+import { paceOf, planArt, planEnd, planProgress, todayName, WEEKDAYS } from "../../utils/plans";
 
 const GRID = "grid gap-3.5 grid-cols-[repeat(auto-fill,minmax(min(100%,360px),1fr))]";
 
@@ -63,7 +63,7 @@ function Suggestions({ taken = [], children }) {
   return (
     <>
       {children}
-      <ul aria-label="Featured plans" className={`stagger ${GRID}`}>{shown.map((plan) => <li key={plan._id}><PlanCard plan={plan} pace={3} /></li>)}</ul>
+      <ul aria-label="Featured plans" className={`stagger ${GRID}`}>{shown.map((plan) => <li key={plan._id}><PlanCard plan={plan} pace={paceOf(plan)} /></li>)}</ul>
     </>
   );
 }

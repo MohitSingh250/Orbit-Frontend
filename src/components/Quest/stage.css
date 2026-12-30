@@ -1,0 +1,73 @@
+/* The first page of the quests: one large world of dots over the page, and all quests in a row below it. On small screens the row comes first.
+   Everything follows the width of the page (container `quests`). */
+@property --glow { syntax: "<color>"; inherits: true; initial-value: transparent; }
+.quests { container: quests / inline-size; position: relative; display: flex; flex-direction: column; flex: 1; width: 100%; overflow-x: clip; }
+.quests-page { position: relative; isolation: isolate; flex: 1; display: flex; flex-direction: column; --glow: color-mix(in srgb, var(--quest) 17%, transparent); background: radial-gradient(90% 300px at 50% 330px, var(--glow), transparent); transition: --glow 0.7s; }
+.quests-sky { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; fill: var(--text-tertiary); opacity: 0.5; pointer-events: none; }
+
+.quest-totals { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 16px 16px 0; font-size: 13px; color: var(--text-secondary); }
+.quest-totals li { display: inline-flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
+.quest-totals b { font-weight: 650; color: var(--text-primary); }
+
+@container quests (max-width: 439.98px) { .quest-totals [data-fact="chests"] { display: none; } }
+
+/* The row of quests */
+.quest-strip { position: relative; flex-shrink: 0; display: flex; margin: 14px 16px 0; border: 1px solid var(--border-primary); border-radius: 18px; background-color: var(--bg-secondary); overflow-x: auto; overscroll-behavior-x: contain; }
+.quest-tab { position: relative; flex: 1 0 100px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 7px 13px; text-align: center; transition: background-color 0.15s; }
+.quest-tab + .quest-tab { border-left: 1px solid var(--border-secondary); }
+.quest-tab[aria-selected="true"] { background-color: color-mix(in srgb, var(--subject) 15%, transparent); }
+.quest-tab:focus-visible { outline-offset: -3px; border-radius: 18px; }
+.quest-tab-world { flex-shrink: 0; width: 60px; height: 60px; transition: scale 0.3s var(--ease); }
+.quest-tab b { flex: 1; display: grid; place-items: center; font-size: 13px; line-height: 1.22; font-weight: 600; color: var(--text-secondary); text-wrap: balance; transition: color 0.15s; }
+.quest-tab[aria-selected="true"] b { color: var(--text-primary); }
+.quest-tab > i { position: absolute; left: 0; bottom: 0; height: 3px; background-color: var(--subject); transition: width 0.6s var(--ease); }
+@media (hover: hover) {
+  .quest-tab:hover b { color: var(--text-primary); }
+  .quest-tab:not([aria-selected="true"]):hover { background-color: var(--bg-tertiary); }
+  .quest-tab:hover .quest-tab-world { scale: 1.08; }
+}
+
+/* The chosen quest */
+.quest-stage { position: relative; }
+.quest-stage-world { display: block; height: clamp(250px, 76cqw, 400px); }
+.quest-stage-world canvas { cursor: pointer; }
+.quest-stage-world canvas:active { cursor: grabbing; }
+.quest-stage-words { position: relative; padding: 0 16px 32px; }
+.quest-stage-title { margin-top: 10px; font-size: 32px; line-height: 1.04; letter-spacing: -0.03em; text-wrap: balance; overflow-wrap: break-word; }
+.quest-islands { display: flex; gap: 6px; margin: 20px -6px 0; }
+.quest-islands > li { flex: 1 1 0; min-width: 0; max-width: 100px; }
+.quest-island { display: flex; flex-direction: column; align-items: center; height: 100%; padding: 6px 4px 8px; border-radius: 12px; text-align: center; transition: background-color 0.15s; }
+.quest-island img { width: 100%; height: 56px; object-fit: contain; transition: translate 0.3s var(--ease), filter 0.3s; }
+.quest-island[data-far] img { filter: grayscale(0.75) brightness(0.55); }
+.quest-island > span:not(.sr-only) { flex: 1; display: grid; place-items: center; margin-top: 5px; font-size: 12.5px; line-height: 1.2; font-weight: 550; color: var(--text-secondary); text-wrap: balance; }
+.quest-island > i { width: 70%; height: 3px; margin-top: 7px; border-radius: 3px; background-color: var(--bg-hover); overflow: hidden; }
+.quest-island > i > i { display: block; height: 100%; border-radius: 3px; background-color: var(--quest); }
+@media (hover: hover) {
+  .quest-island:hover { background-color: var(--bg-tertiary); }
+  .quest-island:hover img { translate: 0 -3px; }
+  .quest-island[data-far]:hover img { filter: grayscale(0.35) brightness(0.75); }
+}
+
+@container quests (min-width: 600px) {
+  .quest-totals { padding-inline: 32px; }
+  .quest-strip { margin-inline: 32px; }
+  .quest-stage-words { padding-inline: 32px; }
+  .quest-stage-title { font-size: 40px; }
+}
+@container quests (min-width: 600px) and (max-width: 859.98px) {
+  .quest-stage-words { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+  .quest-islands { grid-area: 1 / 2 / span 4; align-self: center; margin-top: 0; }
+}
+@container quests (min-width: 860px) {
+  .quests-page { min-height: max(620px, calc(100dvh - var(--header-h))); background: radial-gradient(44% 58% at 67% 42%, var(--glow), transparent); }
+  .quest-totals { position: absolute; z-index: 1; top: 0; right: 0; padding: 24px 32px 0 0; }
+  .quest-strip { order: 1; margin: 0 28px 24px; border-radius: 20px; }
+  .quest-tab { flex-basis: 108px; min-height: 128px; padding: 12px 8px 14px; }
+  .quest-tab-world { width: 70px; height: 70px; }
+  .quest-stage { flex: 1; display: flex; align-items: center; }
+  .quest-stage-world { position: absolute; inset: 0 0 0 auto; width: 60%; height: auto; }
+  .quest-stage-words { width: 40%; min-width: 390px; max-width: 620px; padding: 32px 0 28px 32px; pointer-events: none; }
+  .quest-stage-words a { pointer-events: auto; }
+  .quest-stage-title { font-size: clamp(38px, 3.9cqw, 60px); }
+}
+@container quests (min-width: 1100px) { .quest-stage-world { width: 66%; } }

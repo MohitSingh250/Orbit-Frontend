@@ -2,21 +2,39 @@ import { useContext, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import api from "../../api";
 import EmptyState from "../../components/EmptyState";
-import QuestCard from "../../components/Quest/QuestCard";
-import QuestNow from "../../components/Quest/QuestNow";
-import QuestTreasure from "../../components/Quest/QuestTreasure";
+import QuestStage from "../../components/Quest/QuestStage";
+import QuestStrip from "../../components/Quest/QuestStrip";
+import QuestTotals from "../../components/Quest/QuestTotals";
 import Page from "../../components/ui/Page";
 import Skeleton from "../../components/ui/Skeleton";
 import { AuthContext } from "../../context/AuthContext";
 import { NO_PROGRESS, standing } from "../../utils/quests";
+import { scatter } from "../../utils/stars";
+import { subjectStyle } from "../../utils/subjects";
 import { byWorld } from "../../utils/worlds";
+import "../../components/Quest/stage.css";
 
+const STARS = scatter(120);
 const lastPlayed = (rows) => rows.filter((row) => row.done && row.next).sort((a, b) => new Date(b.playedAt || 0) - new Date(a.playedAt || 0))[0];
+
+/** The page before anything is loaded: the row of quests, a world and the words beside it. */
+function Loading() {
+  return (
+    <div role="status" className="contents">
+      <span className="sr-only">Loading</span>
+      <div className="quest-strip">{Array.from({ length: 10 }, (_, i) => <span key={i} className="quest-tab"><Skeleton className="quest-tab-world !rounded-full" /><Skeleton className="mt-2 h-3 w-16" /></span>)}</div>
+      <div className="quest-stage">
+        <div className="quest-stage-world"><Skeleton className="h-[62%] aspect-square mx-auto translate-y-[30%] !rounded-full opacity-50" /></div>
+        <div className="quest-stage-words"><Skeleton className="h-4 w-40" /><Skeleton className="mt-4 h-11 w-4/5" /><Skeleton className="mt-5 h-4 w-full max-w-[380px]" /><Skeleton className="mt-7 h-20 w-full max-w-[380px]" /><Skeleton className="mt-7 h-12 w-48" /></div>
+      </div>
+    </div>
+  );
+}
 
 export default function Quest() {
   const { user } = useContext(AuthContext);
   const userId = user?._id;
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const [quests, setQuests] = useState([]);
   const [progress, setProgress] = useState({}); // Quest id -> progress
   const [loading, setLoading] = useState(true);
@@ -49,33 +67,28 @@ export default function Quest() {
     return { quest, ...standing(quest, own), stars: own?.stars || 0, playedAt: own?.updatedAt };
   });
   const now = rows.find(({ quest }) => quest._id === params.get("world")) || lastPlayed(rows) || rows.find((row) => row.next) || rows[0];
-  const others = rows.filter((row) => row !== now);
 
-  return (
-    <Page title="Quests" description="Choose a world and light it up, one level at a time." width="full">
-      {loading && (
-        <div role="status">
-          <span className="sr-only">Loading</span><Skeleton className="h-[380px] !rounded-card" />
-          <div className="mt-8 quest-grid">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-[300px] !rounded-card" />)}</div>
-        </div>
-      )}
-      {!loading && !now && (
+  if (!loading && !now) {
+    return (
+      <Page title="Quests" description="Choose a world and light it up, one level at a time." width="full">
         <EmptyState compact title={failed ? "Could not load quests" : "No quests yet"} text={failed ? "Refresh the page to try again." : "New quests appear here."} />
-      )}
-      {!loading && now && (
-        <>
-          <QuestNow row={now} />
-          {others.length > 0 && (
-            <section className="mt-8">
-              <h2 className="mb-3.5 text-lg">More quests</h2>
-              <ul className="quest-grid stagger">
-                {others.map((row) => <li key={row.quest._id}><QuestCard row={row} /></li>)}
-                {user && <li><QuestTreasure rows={rows} /></li>}
-              </ul>
-            </section>
-          )}
-        </>
-      )}
-    </Page>
+      </Page>
+    );
+  }
+  return (
+    <main className="quests">
+      <div className="quests-page" style={{ "--quest": now ? subjectStyle(now.quest.category).color : "transparent" }}>
+        <svg aria-hidden="true" className="quests-sky">{STARS.map(([x, y, r]) => <circle key={x} cx={`${x * 100}%`} cy={`${y * 100}%`} r={r} />)}</svg>
+        <h1 className="sr-only">Quests</h1>
+        {loading ? <Loading /> : (
+          <>
+            {user && <QuestTotals rows={rows} />}
+            {/* The address remembers the chosen quest, for the way back from its islands. */}
+            <QuestStrip rows={rows} now={now} onChoose={({ quest }) => setParams({ world: quest._id }, { replace: true })} />
+            <QuestStage row={now} />
+          </>
+        )}
+      </div>
+    </main>
   );
 }

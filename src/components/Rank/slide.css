@@ -1,0 +1,37 @@
+/* The slide rule. It is a real thing of wood, bone and brass, so its colours are the same in both themes. */
+.slide { min-width: 0; }
+.slide svg { display: block; overflow: visible; clip-path: inset(-20px 0); cursor: ew-resize; touch-action: pan-y; outline: none; user-select: none; }
+.slide-goal { transition: transform 0.5s var(--ease); }
+.slide svg:focus-visible .slide-rail { stroke: var(--text-primary); stroke-width: 2; }
+
+/* The page around it. It follows its own width (container `rank`). */
+.rank-frame { container: rank / inline-size; }
+.rank-result { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px 24px; align-items: end; margin-bottom: 18px; }
+.rank-result dt, .rank-result label { display: block; font-size: 14px; font-weight: 500; color: var(--text-secondary); }
+.rank-result dd { font-weight: 750; letter-spacing: -0.04em; line-height: 1.05; }
+.rank-result input { width: 108px; height: 60px; margin-top: 5px; padding: 0 8px; border: 1px solid var(--border-primary); border-radius: 14px; background-color: var(--bg-secondary); font-size: 34px; font-weight: 750; letter-spacing: -0.03em; text-align: center; font-variant-numeric: tabular-nums; appearance: textfield; color: var(--text-primary); }
+.rank-result input::-webkit-inner-spin-button { display: none; }
+.rank-result input:focus { outline: none; border-color: var(--brand-orange); }
+.rank-place { grid-column: 1 / -1; order: -1; }
+.rank-place dd { margin-top: 3px; font-size: clamp(38px, 11.5cqi, 76px); }
+.rank-share dd { margin-top: 8px; font-size: 30px; padding-bottom: 14px; white-space: nowrap; }
+.rank-goal { display: grid; gap: 14px 28px; margin-top: 16px; }
+.rank-more { display: grid; gap: 14px; margin-top: 26px; }
+.rank-lines li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 16px; padding: 11px 0; border-top: 1px solid var(--border-secondary); }
+.rank-lines li:first-child { border-top: 0; }
+.rank-table { height: 330px; overflow-y: auto; border-top: 1px solid var(--border-secondary); }
+.rank-table td:first-child { white-space: nowrap; }
+.rank-table :is(th, td):first-child { padding-left: 24px; }
+.rank-table :is(th, td):last-child { padding-right: 24px; }
+.rank-table thead th { position: sticky; top: 0; z-index: 1; background-color: var(--bg-secondary); }
+@container rank (min-width: 860px) {
+  .rank-result { grid-template-columns: auto minmax(0, 1fr) auto; gap: 40px; margin-bottom: 22px; }
+  .rank-place { grid-column: auto; order: 0; text-align: center; }
+  .rank-share { text-align: right; }
+  .rank-share dd { font-size: 36px; padding-bottom: 12px; }
+  .rank-goal { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+  .rank-more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rank-more > :last-child { display: flex; flex-direction: column; }
+  .rank-table { flex: 1 0 330px; height: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .slide-goal { transition: none; } }

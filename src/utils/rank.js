@@ -27,7 +27,7 @@ const rough = (rank) => {
 /** The curve through all bands, as [marks, best rank, worst rank] in the middle of each band. */
 export const bandCurve = () => BANDS.map(([from, to, low, high]) => [(from + to) / 2, rankAt(high), rankAt(low)]).reverse();
 
-/** A rank between the best and the worst one for some marks, without steps between the bands. For the picture only. */
+/** A rank between the best and the worst one for some marks, without steps between the bands. For pictures only. */
 export const rankAtMarks = (marks) => {
   const points = bandCurve().map(([value, best, worst]) => [value, Math.log10(Math.sqrt(best * worst))]);
   const next = points.findIndex(([value]) => value >= marks);
@@ -35,6 +35,17 @@ export const rankAtMarks = (marks) => {
   if (next === -1) return 10 ** points.at(-1)[1];
   const [[fromX, from], [toX, to]] = [points[next - 1], points[next]];
   return 10 ** (from + ((marks - fromX) / (toX - fromX)) * (to - from));
+};
+
+/** The other way round: the marks for a rank, for pictures only. */
+export const marksAtRank = (rank) => {
+  let [low, high] = [0, MAX_MARKS];
+  for (let i = 0; i < 24; i++) {
+    const middle = (low + high) / 2;
+    if (rankAtMarks(middle) > rank) low = middle;
+    else high = middle;
+  }
+  return (low + high) / 2;
 };
 
 /** What some marks out of 300 were worth in 2026: a range of percentiles and of ranks. */

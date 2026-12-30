@@ -10,7 +10,7 @@ export default function ContestRows({ history, count = 6, mine, slim }) {
   return (
     <div className="@container">
       <table data-slim={slim || undefined} className="table contest-rows">
-        <thead><tr><th>Contest</th>{!slim && <th className="text-right max-sm:hidden">Marks</th>}<th className={`text-right ${slim ? "@max-[390px]:hidden" : "max-sm:hidden"}`}>Percentile</th><th className="text-right">Rating</th></tr></thead>
+        <thead><tr><th>Contest</th>{!slim && <th className="text-right max-sm:hidden">Marks</th>}<th className={`text-right ${slim ? "@max-[450px]:hidden" : "max-sm:hidden"}`}>Percentile</th><th className="text-right">Rating</th></tr></thead>
         <tbody>
           {rows.map((c) => (
             <tr key={c.contestId}>
@@ -22,7 +22,7 @@ export default function ContestRows({ history, count = 6, mine, slim }) {
                 </span>
               </td>
               {!slim && <td className="text-right whitespace-nowrap max-sm:hidden">{Number.isFinite(c.score) ? <>{minus(c.score)}{c.maxScore && <span className="text-faint">/{Math.round(c.maxScore)}</span>}</> : "–"}</td>}
-              <td className={`text-right ${slim ? "@max-[390px]:hidden" : "max-sm:hidden"}`}>{percentileOf(c.percentile) ?? "–"}</td>
+              <td className={`text-right ${slim ? "@max-[450px]:hidden" : "max-sm:hidden"}`}>{percentileOf(c.percentile) ?? "–"}</td>
               <td className="text-right whitespace-nowrap"><b className="font-semibold">{points(c.rating)}</b><Change value={c.change} className="ml-2 inline-block min-w-[30px] text-[13px] font-medium" /></td>
             </tr>
           ))}

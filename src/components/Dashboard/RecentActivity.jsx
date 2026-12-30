@@ -12,10 +12,10 @@ const TABS = [["solved", "Recently solved", CheckCircle2], ["solutions", "Soluti
 function Rows({ rows, empty, short = false }) {
   if (rows.length === 0) return <p className="py-12 text-center text-sm text-muted">{empty}</p>;
   return (
-    <ul className="divide-y divide-line-soft">
+    <ul className="p-2">
       {rows.map(({ key, to, title, note, date, votes }) => (
-        <li key={key} className={short ? "max-sm:[&:nth-child(n+6)]:hidden" : ""}>
-          <Link to={to} className="flex items-center justify-between gap-4 px-5 py-2.5 hover:bg-fill/60 transition-colors">
+        <li key={key} className={`rounded-[10px] odd:bg-fill/60 ${short ? "max-sm:[&:nth-child(n+6)]:hidden" : ""}`}>
+          <Link to={to} className="flex items-center justify-between gap-4 px-3 py-2.5 rounded-[10px] hover:bg-fill-hover transition-colors">
             <span className="min-w-0">
               <span className="block text-sm font-medium truncate">{title}</span>
               {note && <span className="block text-[13px] text-faint truncate">{note}</span>}

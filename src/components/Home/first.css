@@ -1,0 +1,200 @@
+/* The first page: a flight past the planets of the three subjects */
+.fp-page { overflow-x: clip; }
+.fp-world { position: relative; z-index: 1; pointer-events: none; }
+.fp-world :is(a, button, input, h2, p, .fp-drawing) { pointer-events: auto; }
+@media (prefers-reduced-motion: no-preference) { html:has(.fp-page) { scroll-behavior: smooth; } }
+
+/* The end of the hero: name and number stand on both sides of the orbit, and lean with it */
+.fp-route { height: 128px; }
+.fp-route svg { position: absolute; inset: 0; width: 100%; height: 120px; overflow: visible; color: color-mix(in srgb, var(--text-tertiary) 60%, transparent); }
+.fp-route path { stroke-width: 1.25; }
+.fp-stop { position: absolute; display: flex; align-items: center; gap: 16px; border-radius: 40px; white-space: nowrap; transform: rotate(var(--lean)); transform-origin: 33px 33px; }
+.fp-stop img { width: 66px; height: 66px; transition: transform 0.6s var(--ease); }
+.fp-stop :is(b, small) { display: block; line-height: 20px; }
+.fp-stop b { padding-bottom: 5px; font-size: 17px; font-weight: 600; letter-spacing: -0.015em; color: var(--text-primary); }
+.fp-stop small { padding-top: 5px; font-size: 13.5px; color: var(--text-secondary); }
+.fp-stop:hover img { transform: scale(1.12); }
+
+/* A large planet. It comes in from its edge of the window while one scrolls. */
+.fp-planet { position: absolute; pointer-events: none; }
+.fp-planet > img, .fp-planet canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.fp-planet[data-turns] > img { visibility: hidden; }
+.fp-hand { position: absolute; inset: 2.4%; border-radius: 50%; }
+.fp-planet[data-turns] > .fp-hand { pointer-events: auto; cursor: grab; touch-action: pan-y; }
+.fp-planet[data-turns] > .fp-hand:active { cursor: grabbing; }
+.fp-from-right, .fp-from-left { will-change: transform; transform: translate3d(calc((1 - var(--in, 1)) * var(--from)), calc((1 - var(--in, 1)) * 70px), 0) rotate(calc((1 - var(--in, 1)) * var(--lean))); }
+.fp-from-right { --from: 300px; --lean: -9deg; }
+.fp-from-left { --from: -300px; --lean: 9deg; }
+
+/* The lines of the chapters go on as lines of the same latitude */
+.fp-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.fp-lines path { stroke-width: 0.0023; opacity: 0.34; transition: opacity 0.25s, stroke-width 0.25s; }
+.fp-lines path[data-on] { opacity: 1; stroke-width: 0.0058; }
+.fp-satellite { position: absolute; inset: 0; transform: rotate(var(--turn)); transition: transform 0.7s var(--ease); }
+.fp-satellite img { position: absolute; left: calc(50% / 1.05 * 0.05); top: 50%; width: 30px; height: 30px; margin: -15px; transform: rotate(calc(-1 * var(--turn))); transition: transform 0.7s var(--ease); filter: drop-shadow(0 0 10px rgb(0 0 0 / 0.6)); }
+
+/* A line of a contents page: name, dots, number */
+.fp-entry { display: flex; align-items: baseline; gap: 10px; height: 36px; font-size: 15px; line-height: 27px; white-space: nowrap; color: var(--text-secondary); transition: color 0.15s; }
+.fp-entry i { flex: 1; min-width: 8px; height: 3px; transform: translateY(-3px); background: radial-gradient(circle, var(--text-tertiary) 0.75px, transparent 1.1px) 0 50% / 7px 3px repeat-x; opacity: 0.55; transition: opacity 0.2s; }
+.fp-entry b { min-width: 2ch; text-align: right; font-weight: 550; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+.fp-entry:hover, .fp-entry[data-on] { color: var(--text-primary); }
+.fp-entry[data-on] { font-weight: 600; }
+.fp-entry[data-on] i { opacity: 1; background: linear-gradient(var(--tone), var(--tone)) 0 50% / 100% 1.5px no-repeat; }
+
+/* A question with its moving drawing */
+.fp-drawing { --stage: var(--bg-primary); }
+.fp-stage { min-height: 206px; display: flex; align-items: flex-end; }
+.fp-stage .figure-stage { padding: 0; }
+.fp-stage .figure-stage > .relative { margin-top: 4px; margin-left: -8px; }
+.fp-words { margin-top: 12px; }
+@media (min-width: 1024px) {
+  /* The words stand beside the drawing, so that the names on the ring pass above it */
+  .fp-beside { display: grid; grid-template-columns: minmax(0, 1fr) 348px; column-gap: 28px; align-items: end; }
+  .fp-beside .fp-stage { order: 2; }
+  .fp-beside .fp-words { margin: 0 0 4px; text-align: right; text-wrap: balance; }
+  /* The drawing of chemistry begins a little before its column, but its words do not */
+  .fp-early { margin-left: -36px; }
+  .fp-early .fp-words { padding-left: 36px; }
+}
+
+/* The atom of chemistry */
+.fp-shells { position: absolute; left: 0; top: 0; overflow: visible; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent); }
+.fp-shells circle { stroke: var(--border-primary); stroke-width: 1.25; transition: stroke 0.3s; }
+.fp-shells circle[data-on] { stroke: color-mix(in srgb, var(--accent-purple) 55%, transparent); }
+.fp-shells .fp-electron { fill: var(--accent-purple); stroke: none; animation: fp-run linear infinite; }
+@keyframes fp-run { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+.fp-shell-name { position: absolute; top: -4px; padding-left: 12px; font-size: 13px; color: var(--text-tertiary); }
+.fp-moon { position: absolute; display: flex; align-items: center; height: 38px; margin-top: -19px; color: var(--text-secondary); }
+.fp-moon img { position: absolute; left: 0; width: var(--size); height: var(--size); max-width: none; translate: -50% 0; rotate: var(--spin); transition: width 0.4s var(--ease), height 0.4s var(--ease); }
+.fp-moon span { min-height: 37px; margin-left: 21px; font-size: 13px; line-height: 1.32; white-space: nowrap; color: var(--text-tertiary); }
+.fp-moon b { display: block; font-size: 15px; font-weight: 550; letter-spacing: -0.005em; color: var(--text-primary); }
+.fp-moon::before { content: ""; position: absolute; left: 0; width: calc(var(--size) + 14px); height: calc(var(--size) + 14px); translate: -50% 0; border: 1.5px solid var(--accent-purple); border-radius: 50%; opacity: 0; scale: 0.6; transition: opacity 0.2s, scale 0.35s var(--ease); }
+.fp-moon:hover::before, .fp-moon[data-on]::before { opacity: 1; scale: 1; }
+.fp-moon:hover b, .fp-moon[data-on] b { color: var(--accent-purple); }
+
+/* The ring of maths */
+.fp-ring { position: absolute; left: 50%; width: 0; height: 0; -webkit-user-select: none; user-select: none; }
+.fp-ring-line { position: absolute; left: -560px; top: -260px; pointer-events: none; }
+.fp-ring-line :is(ellipse, path) { stroke: var(--border-primary); stroke-width: 1.4; }
+.fp-globe { z-index: 1; scale: calc(0.8 + 0.2 * var(--in, 1)); }
+.fp-orbiter { position: absolute; left: 0; top: 0; width: 0; height: 0; cursor: grab; }
+.fp-orbiter:active { cursor: grabbing; }
+:is(.fp-moon, .fp-orbiter):focus-visible { outline: none; }
+:is(.fp-moon, .fp-orbiter):focus-visible > span { outline: 2px solid var(--brand-orange); outline-offset: 3px; border-radius: 6px; }
+.fp-orbiter > img { position: absolute; left: 0; top: 0; width: var(--size); height: var(--size); max-width: none; translate: -50% -50%; rotate: var(--spin); scale: var(--scale, 1); filter: brightness(var(--near, 1)); }
+.fp-orbiter::before { content: ""; position: absolute; width: calc(var(--size) + 22px); height: calc(var(--size) + 22px); translate: -50% -50%; border-radius: 50%; border: 1.5px solid transparent; transition: border-color 0.2s; }
+.fp-orbiter:is(:hover, [data-on])::before { border-color: var(--brand-orange); }
+.fp-orbiter-name { position: absolute; left: 0; top: 0; padding: 0 2px; font-size: 13px; line-height: 1.25; text-align: center; white-space: nowrap; color: var(--text-secondary); text-shadow: 0 0 6px var(--bg-primary), 0 0 3px var(--bg-primary); }
+.fp-orbiter-name b { display: block; font-size: 15px; font-weight: 550; color: var(--text-primary); }
+.fp-orbiter-name > span { display: block; min-height: 16px; }
+.fp-orbiter[data-on] .fp-orbiter-name b { color: var(--brand-text); }
+[data-theme="light"] .fp-orbiter-name { padding: 2px 8px; border-radius: 8px; text-shadow: none; transition: background-color 0.3s, box-shadow 0.3s; }
+[data-theme="light"] .fp-orbiter-name[data-over] { background-color: var(--bg-secondary); box-shadow: 0 1px 8px rgb(26 24 22 / 0.2); }
+
+/* The lamp on its moon */
+.fp-paper { position: relative; --lamp-light: 900px; color: var(--text-primary); }
+[data-theme="light"] .fp-paper { overflow: hidden; padding-bottom: 28px; background-color: var(--bg-primary); }
+.fp-ground { position: absolute; width: 1520px; height: 304px; max-width: none; -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 99%), linear-gradient(to right, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(to bottom, #000 62%, transparent 99%), linear-gradient(to right, transparent, #000 12%, #000 88%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.fp-bubble { position: absolute; translate: -50% -50%; width: 26px !important; height: 26px !important; font-size: 12px !important; font-weight: 550 !important; opacity: var(--lit); cursor: pointer; }
+.fp-bubble:is([data-state="new"], [data-state="skipped"], [data-state="marked"]) { background-color: color-mix(in srgb, var(--bg-primary) 74%, transparent); }
+.fp-bubble[data-state="new"] { color: var(--text-secondary); border-color: color-mix(in srgb, var(--text-tertiary) 55%, transparent); }
+.fp-bubble:is(:hover, :focus-visible) { opacity: 1; scale: 1.18; z-index: 2; }
+@media (min-width: 1024px) { .fp-clock { width: 400px; } }
+@media (min-width: 1160px) { .fp-clock { width: 432px; } }
+
+/* The way of a mistake */
+.fp-orbits { position: relative; height: 280px; }
+.fp-orbits svg { position: absolute; inset: 0; overflow: visible; }
+.fp-orbits ellipse { stroke: var(--border-primary); stroke-width: 1.4; transition: stroke 0.4s; }
+.fp-orbits ellipse[data-is="past"] { stroke: color-mix(in srgb, var(--color-success) 55%, transparent); }
+.fp-orbits ellipse[data-is="later"] { stroke-dasharray: 2 6; }
+.fp-trail { stroke: var(--brand-orange); stroke-width: 2.4; stroke-linecap: round; }
+.fp-home { position: absolute; left: var(--left); top: 50%; width: var(--ball); height: var(--ball); translate: -50% -50%; }
+.fp-rock { position: absolute; left: var(--left); top: 50%; width: 0; height: 0; transition: opacity 0.4s; }
+.fp-rock img { width: 26px; height: 26px; max-width: none; translate: -50% -50%; filter: brightness(1.5); }
+.fp-orbits[data-gone] :is(.fp-rock, .fp-trail) { opacity: 0; }
+.fp-day { position: absolute; top: 50%; translate: calc(-100% - 14px) -50%; text-align: right; white-space: nowrap; line-height: 1.2; color: var(--text-tertiary); transition: color 0.4s; }
+.fp-day b { font-size: 25px; font-weight: 650; letter-spacing: -0.03em; }
+.fp-day span { display: block; font-size: 14px; }
+.fp-day small { font-size: 13px; }
+.fp-day[data-is="now"] { color: var(--text-secondary); }
+.fp-day[data-is="now"] b { color: var(--brand-text); }
+.fp-day[data-is="past"] b { color: var(--color-success); }
+
+/* The sentence that finds a problem */
+.fp-sentence { font-size: clamp(26px, 6.6vw, 36px); line-height: 1.28; font-weight: 650; letter-spacing: -0.03em; }
+.fp-word { position: relative; display: inline-flex; align-items: center; gap: 6px; line-height: 1.12; white-space: nowrap; color: var(--brand-text); border-bottom: 2px solid color-mix(in srgb, var(--brand-orange) 45%, transparent); transition: border-color 0.2s; }
+.fp-word:hover { border-color: var(--brand-orange); }
+.fp-word:has(:focus-visible) { outline: 2px solid var(--brand-orange); outline-offset: 4px; border-radius: 4px; }
+.fp-word select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; font-weight: 500; letter-spacing: 0; cursor: pointer; }
+.fp-word :is(option, optgroup) { color: var(--text-primary); background-color: var(--bg-secondary); }
+.fp-ladder .fp-entry { align-items: center; }
+.fp-ladder i { transform: translateY(5px); }
+
+/* The islands */
+.fp-islands { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.fp-islands svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fp-islands svg path { stroke: var(--text-tertiary); stroke-width: 1.5; stroke-dasharray: 1 7; stroke-linecap: round; }
+.fp-island { position: relative; text-align: center; font-size: 13px; line-height: 1.4; color: var(--text-secondary); }
+.fp-island:nth-of-type(odd) { padding-top: 34px; }
+.fp-island img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; transition: transform 0.6s var(--ease); }
+.fp-island:nth-of-type(even) img { transition-delay: 70ms; }
+.fp-islands:has(a:hover) img { transform: translateY(-8px); }
+.fp-island b { display: block; margin-top: 2px; font-size: 15px; font-weight: 600; color: var(--text-primary); }
+.fp-island span { display: block; min-height: 18px; }
+
+/* The start */
+.fp-liftoff { position: relative; isolation: isolate; height: 500px; overflow: hidden; background-color: var(--bg-primary); color: var(--text-primary); }
+.fp-horizon { position: absolute; z-index: -1; left: 50%; bottom: -350px; width: 1980px; height: auto; aspect-ratio: 1900 / 636; max-width: none; margin-left: -700px; transform: translateY(calc((1 - var(--in, 1)) * 120px)); -webkit-mask-image: linear-gradient(to bottom, transparent 1%, #000 9%); mask-image: linear-gradient(to bottom, transparent 1%, #000 9%); }
+.fp-liftoff::after { content: ""; position: absolute; z-index: -1; inset: 34% 0 0; background: linear-gradient(to top, #6d4128, #fff 92%); mix-blend-mode: multiply; pointer-events: none; }
+.fp-climb { position: absolute; right: 32px; top: 0; width: 1096px; height: 500px; }
+.fp-climb path { stroke: #fff; stroke-width: 1.6; stroke-dasharray: 1 8; stroke-linecap: round; opacity: 0.75; }
+.fp-ship { position: absolute; right: 70px; top: 40px; width: 210px; height: auto; transform: translate(calc((1 - var(--in, 1)) * -200px), calc((1 - var(--in, 1)) * 220px)); }
+
+@media (max-width: 1023px) {
+  .fp-stage { min-height: 0; }
+  .fp-route { height: auto; padding-bottom: 28px; }
+  .fp-route svg { display: none; }
+  .fp-route > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .fp-stop { position: static; transform: none; gap: 7px; }
+  .fp-stop img { width: 32px; height: 32px; }
+  .fp-stop b { padding: 0; font-size: 15px; }
+  .fp-stop small { padding: 0; font-size: 12px; line-height: 16px; }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .fp-drawing { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); column-gap: 32px; align-items: end; }
+}
+@media (max-width: 767px) {
+  .fp-entry { gap: 5px; font-size: 14px; }
+  .fp-entry span { overflow: hidden; text-overflow: ellipsis; }
+  .fp-entry i { min-width: 0; }
+  .fp-islands { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 24px; }
+  .fp-islands svg { display: none; }
+  .fp-island:nth-of-type(odd) { padding-top: 0; }
+  .fp-orbits { height: 222px; margin-top: -12px; }
+  .fp-orbits svg { top: -29px; }
+  .fp-day { top: calc(50% + 58px); translate: calc(-100% + 6px) 0; }
+  .fp-day b { font-size: 19px; }
+  .fp-day small { font-size: 12px; }
+  .fp-rock img { width: 18px; height: 18px; }
+  .fp-liftoff { height: 640px; }
+  .fp-horizon { width: 1120px; margin-left: -430px; bottom: -130px; }
+  .fp-ship { width: 118px; right: 26px; top: auto; bottom: 62px; }
+  .fp-climb { display: none; }
+}
+@media (max-width: 479px) {
+  .fp-route > div { gap: 2px; }
+  .fp-stop { gap: 6px; }
+  .fp-stop img { width: 28px; height: 28px; }
+}
+@media (max-width: 379px) {
+  .fp-entry { font-size: 13px; }
+  .fp-stop img { width: 20px; height: 20px; }
+}
+@media (max-width: 358px) {
+  .fp-stop img, .fp-day small { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fp-electron { animation: none !important; }
+  .fp-satellite, .fp-satellite img { transition: none; }
+}

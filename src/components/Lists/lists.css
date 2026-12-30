@@ -1,0 +1,167 @@
+/* My lists: the lists are books on a shelf. The open one turns to its cover, and its contents stand below.
+   Everything here follows the width of the page (container `ls`), because the side panel can be big or small. */
+.ls-page { container: ls / inline-size; }
+.ls-top { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 24px; }
+@container ls (min-width: 930px) { .ls-top { grid-template-columns: clamp(312px, calc(41cqw - 131px), 400px) minmax(0, 1fr); } }
+
+/* The board runs under the words and the books: its top, seen from a little above, and its front. */
+.ls-board { grid-column: 1 / -1; position: relative; height: 45px; margin-top: -21px; border-radius: 2px 2px 4px 4px; background: linear-gradient(rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.12) 27px, rgb(255 236 214 / 0.34) 27px, rgb(255 236 214 / 0.05) 29px, rgb(0 0 0 / 0.26) 30px, rgb(0 0 0 / 0.55) 100%), url("/space/lists-grain.webp") 0 0 / 1400px 88px, #6a4a35; background-blend-mode: normal, soft-light, normal; box-shadow: 0 20px 26px -10px rgb(0 0 0 / 0.6); }
+[data-theme="light"] .ls-board { box-shadow: 0 18px 24px -14px rgb(58 38 24 / 0.5); }
+
+/* The words */
+.ls-words { position: relative; z-index: 3; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; min-width: 0; padding: 4px 0 8px; }
+/* Between a phone and a full page the progress stands beside the buttons. */
+@container ls (min-width: 560px) and (max-width: 929.98px) {
+  .ls-words { flex-flow: row wrap; align-items: center; }
+  .ls-name { flex: 1 0 100%; }
+  .ls-words > :last-child { order: -1; }
+  .ls-words > .ls-name { order: -2; }
+}
+@container ls (min-width: 930px) { .ls-words { padding: 38px 0 40px; } }
+.ls-name h1 { font-size: 30px; line-height: 1.1; overflow-wrap: anywhere; }
+.ls-name h1[data-long] { font-size: 26px; line-height: 1.16; }
+.ls-name h1[data-long="very"] { font-size: 22px; line-height: 1.22; }
+.ls-name p { margin-top: 8px; color: var(--text-secondary); line-height: 1.45; overflow-wrap: anywhere; }
+.ls-name .ls-facts { display: flex; align-items: center; gap: 6px; margin-top: 7px; font-size: 13.5px; color: var(--text-tertiary); }
+.ls-facts svg { flex: none; }
+.ls-tool { width: 38px; height: 38px; }
+@container ls (min-width: 560px) {
+  .ls-name h1 { font-size: 36px; }
+  .ls-name h1[data-long] { font-size: 30px; }
+  .ls-name h1[data-long="very"] { font-size: 24px; }
+}
+@container ls (min-width: 1110px) { .ls-name h1 { font-size: 40px; } }
+
+/* The books */
+.ls-stand { position: relative; z-index: 1; display: flex; align-items: flex-end; min-width: 0; margin: 0 -10px; }
+.ls-shelf { --l: 0px; --r: 0px; flex: 1; display: flex; align-items: flex-end; gap: 3px; min-width: 0; padding: 40px 10px 0; overflow: auto hidden; overscroll-behavior-x: contain; scroll-padding-inline: 60px; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--l), #000 calc(100% - var(--r)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--l), #000 calc(100% - var(--r)), transparent); }
+.ls-shelf::-webkit-scrollbar { display: none; }
+.ls-shelf[data-before] { --l: 64px; }
+.ls-shelf[data-after] { --r: 64px; }
+.ls-arrow { position: absolute; bottom: 138px; display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--border-primary); border-radius: 50%; background-color: var(--bg-secondary); color: var(--text-primary); box-shadow: var(--shadow-md); transition: opacity 0.2s, background-color 0.15s; }
+.ls-arrow:hover { background-color: var(--bg-hover); }
+.ls-arrow:disabled { opacity: 0; pointer-events: none; }
+.ls-arrow-left { left: 6px; }
+.ls-arrow-right { right: 6px; }
+
+.ls-book { --w: 214px; position: relative; flex: 0 0 var(--t); width: var(--t); height: var(--h); perspective: 1300px; perspective-origin: 50% -34%; color: var(--ink); text-align: left; transition: flex-basis 0.6s var(--ease), margin 0.6s var(--ease); }
+.ls-book[data-open] { flex-basis: calc(var(--t) * 0.42 + var(--w) * 0.9); margin-inline: 14px 12px; z-index: 2; }
+.ls-book:first-child[data-open] { margin-left: 0; }
+/* The book of somebody else stands apart from the own ones. */
+.ls-book[data-guest] { margin-right: 44px; }
+.ls-book:focus-visible { outline-offset: 4px; border-radius: 4px; }
+.ls-solid { position: absolute; left: 0; bottom: 0; width: var(--t); height: 100%; -webkit-transform-style: preserve-3d; transform-style: preserve-3d; transform-origin: 100% 50%; transition: transform 0.6s var(--ease); }
+.ls-book[data-open] .ls-solid { transform: translateX(calc(var(--t) * -0.58)) rotateY(-65deg); }
+.ls-book:not([data-open]):is(:hover, :focus-visible) .ls-solid { transform: translateY(-14px); }
+.ls-spine, .ls-front { position: absolute; top: 0; height: 100%; background-color: var(--cloth); }
+.ls-spine::before, .ls-front::before { content: ""; position: absolute; inset: 0; background: url("/space/lists-cloth.webp") 0 0 / 120px; mix-blend-mode: overlay; opacity: 0.75; border-radius: inherit; }
+.ls-spine { left: 0; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 13px; padding: 20px 0 17px; border-radius: 4px 4px 2px 2px; box-shadow: inset 6px 0 8px -4px rgb(0 0 0 / 0.5), inset -8px 0 11px -4px rgb(0 0 0 / 0.58), inset 13px 0 12px -9px rgb(255 255 255 / 0.3), inset 0 1.5px 1px rgb(255 255 255 / 0.22); }
+/* Two printed lines at the head and at the foot */
+.ls-spine::after { content: ""; position: absolute; inset: 9px 0 auto; height: calc(100% - 18px); border-block: 1px solid var(--ink); opacity: 0.5; }
+.ls-spine > * { position: relative; }
+.ls-spine img { flex: none; width: 28px; height: 28px; }
+.ls-spine img[data-wide] { width: 40px; height: 23px; margin-block: 3px 2px; }
+/* The name is an ordinary text of two lines at most, turned by a quarter. */
+.ls-spine b { flex: 1; min-height: 0; width: 100%; container-type: size; font-weight: 650; letter-spacing: -0.005em; line-height: 1.14; }
+.ls-spine b > span { position: absolute; left: 50%; top: 0; width: 100cqh; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; transform: rotate(90deg) translateY(-50%); transform-origin: 0 0; }
+[data-done] .ls-spine { gap: 9px; }
+.ls-spine small { font-size: 12.5px; font-weight: 600; line-height: 1.2; white-space: nowrap; transition: opacity 0.3s; }
+.ls-book[data-open] .ls-spine :is(small, .ls-seal) { opacity: 0; } /* too narrow to be read; the words and the cover say it */
+.ls-seal { flex: none; transition: opacity 0.3s; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background-color: #54c487; color: #121212; box-shadow: 0 1px 3px rgb(0 0 0 / 0.5); }
+.ls-front { left: 100%; width: var(--w); padding: 24px 18px 0 28px; overflow: hidden; border-radius: 0 4px 4px 0; transform: rotateY(90deg); transform-origin: 0 50%; -webkit-backface-visibility: hidden; backface-visibility: hidden; box-shadow: inset 13px 0 8px -8px rgb(0 0 0 / 0.5), inset 17px 0 4px -4px rgb(255 255 255 / 0.2), inset 0 1.5px 0 rgb(255 255 255 / 0.22), inset -1px 0 0 rgb(0 0 0 / 0.2); }
+.ls-front > * { position: relative; }
+.ls-front b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; padding-bottom: 0.12em; font-weight: 700; line-height: 1.06; letter-spacing: -0.022em; overflow-wrap: anywhere; }
+.ls-front > svg { position: absolute; left: 13px; top: 70px; width: 216px; height: 216px; fill: none; stroke: var(--ink); stroke-width: 1; opacity: 0.32; overflow: visible; }
+.ls-front img { position: absolute; left: 63px; top: 120px; width: 116px; height: 116px; filter: drop-shadow(4px 7px 6px rgb(0 0 0 / 0.35)); }
+.ls-front img[data-wide] { left: 42px; top: 131px; width: 158px; height: 88px; }
+.ls-front small { position: absolute; left: 28px; right: 18px; bottom: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; }
+.ls-front .ls-seal { position: absolute; right: 16px; bottom: 13px; }
+[data-done] .ls-front small { right: 48px; }
+/* The top of the pages between the two covers, gilded when everything is solved, and the bookmark */
+.ls-paper { position: absolute; left: 0; top: 0; width: 100%; height: var(--w); transform: rotateX(-90deg); transform-origin: 50% 0; background: linear-gradient(90deg, var(--cloth) 3px, transparent 3px calc(100% - 3px), var(--cloth) calc(100% - 3px)), linear-gradient(90deg, rgb(0 0 0 / 0.4) 3px, transparent 8px calc(100% - 8px), rgb(0 0 0 / 0.4) calc(100% - 3px)), repeating-linear-gradient(90deg, #efe6d5 0 1.5px, #cdc1aa 1.5px 2.5px); }
+[data-done] .ls-paper { background: linear-gradient(90deg, var(--cloth) 3px, transparent 3px calc(100% - 3px), var(--cloth) calc(100% - 3px)), repeating-linear-gradient(90deg, #f3d48b 0 1.5px, #c5923a 1.5px 2.5px); }
+.ls-mark { position: absolute; left: calc(8px + (100% - 16px) * var(--at)); bottom: calc(100% - 4px); width: 11px; height: 26px; margin-left: -5.5px; background: linear-gradient(90deg, rgb(0 0 0 / 0.18), transparent 40%) var(--brand-orange); transform: translateZ(calc(var(--w) * -0.42)); transform-origin: 50% 100%; clip-path: polygon(0 0, 50% 20%, 100% 0, 100% 100%, 0 100%); transition: transform 0.6s var(--ease); }
+.ls-book[data-open] .ls-mark { transform: translateZ(calc(var(--w) * -0.42)) rotateY(65deg); }
+
+/* The free place at the end */
+.ls-new { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; flex: 0 0 48px; height: 270px; margin-left: 9px; border: 1.5px dashed var(--border-primary); border-radius: 5px 5px 2px 2px; font-size: 14px; font-weight: 550; color: var(--text-secondary); transition: color 0.15s, border-color 0.15s; }
+.ls-new span { writing-mode: vertical-rl; }
+.ls-new:hover { color: var(--text-primary); border-color: var(--text-tertiary); }
+.ls-new:focus-visible { outline-offset: -3px; }
+.ls-new:disabled { opacity: 0.5; }
+.ls-again { color: var(--color-error); }
+.ls-end { flex: 1 1 0; min-width: 0; container-type: inline-size; }
+.ls-moon { position: relative; display: none; width: min(128px, 100cqw - 30px); margin: 0 14px 0 auto; }
+@container (min-width: 122px) { .ls-moon { display: block; } }
+.ls-moon img { position: relative; display: block; width: 100%; height: auto; }
+/* Where a thing touches the board */
+.ls-moon::before, .ls-book::before { content: ""; position: absolute; left: 0; right: -7px; bottom: -1px; height: 13px; border-radius: 3px; background: linear-gradient(90deg, rgb(0 0 0 / 0.75), rgb(0 0 0 / 0.6) 80%, transparent); filter: blur(4px); }
+.ls-moon::before { left: 24px; right: 14px; height: 12px; border-radius: 50%; background: rgb(0 0 0 / 0.8); }
+.ls-waiting { flex: none; border-radius: 4px 4px 2px 2px; background: linear-gradient(90deg, rgb(0 0 0 / 0.22), transparent 12px calc(100% - 14px), rgb(0 0 0 / 0.26)), var(--bg-hover); }
+
+/* The contents */
+.ls-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; min-height: 40px; margin-top: 26px; }
+.ls-filters { --pad: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ls-search { display: flex; align-items: center; gap: 8px; width: 288px; }
+@container ls (max-width: 929.98px) { .ls-search { width: 248px; } }
+@container ls (max-width: 699.98px) {
+  .ls-filters, .ls-search { width: 100%; }
+  .ls-filters .ls-level:first-child { margin-left: calc(var(--pad) * -1); }
+}
+.ls-level { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 var(--pad); border-radius: 10px; font-size: 13.5px; font-weight: 550; color: var(--text-secondary); transition: background-color 0.15s, color 0.15s; }
+.ls-level b { font-weight: 550; color: var(--text-tertiary); }
+.ls-level:hover, .ls-level[aria-pressed="true"] { background-color: var(--bg-tertiary); color: var(--text-primary); }
+.ls-level:disabled { opacity: 0.45; background: none; }
+.ls-dots { flex: none; display: inline-flex; gap: 3px; }
+.ls-dots i { width: 5px; height: 5px; border-radius: 50%; background-color: currentColor; }
+.ls-dots i[data-off] { opacity: 0.25; }
+.ls-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 clamp(44px, 5.4cqw, 72px); }
+@container ls (min-width: 900px) { .ls-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ls-part { margin-top: 12px; }
+.ls-part h3 { display: flex; align-items: center; gap: 9px; height: 34px; font-size: 15px; }
+.ls-part h3 span { font-weight: 500; color: var(--text-tertiary); }
+.ls-line { position: relative; display: flex; align-items: center; gap: 11px; height: 36px; }
+.ls-title { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; height: 100%; }
+.ls-title b { flex: none; max-width: 82%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 550; transition: color 0.15s; }
+.ls-title span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--text-tertiary); }
+.ls-title i { flex: 1 0 14px; translate: 0 5px; border-bottom: 1.5px dotted var(--border-primary); }
+.ls-lock { flex: none; margin-left: -3px; color: var(--gold-text); }
+.ls-title:hover b, .ls-line[data-next] b { color: var(--brand-text); }
+.ls-line[data-next]::before, .ls-more[data-next]::before { content: ""; position: absolute; left: -22px; top: 6px; width: 10px; height: 24px; background-color: var(--brand-orange); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%); }
+.ls-remove { position: absolute; right: -6px; flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; color: var(--text-secondary); opacity: 0; }
+.ls-remove:hover { color: var(--color-error); }
+@media (hover: hover) {
+  .ls-line:is(:hover, :has(:focus-visible)) .ls-remove { opacity: 1; }
+  .ls-line:is(:hover, :has(:focus-visible)):has(.ls-remove) .ls-dots { opacity: 0; }
+}
+@media (hover: none) { .ls-remove { position: static; margin-right: -8px; opacity: 1; } }
+.ls-more { position: relative; display: inline-flex; align-items: center; gap: 11px; height: 38px; font-size: 13.5px; font-weight: 550; color: var(--text-secondary); transition: color 0.15s; }
+.ls-more:hover { color: var(--text-primary); }
+.ls-blank { margin-top: 14px; color: var(--text-secondary); }
+.ls-blank ol { counter-reset: step; display: grid; gap: 10px; padding-top: 6px; }
+.ls-blank ol li { counter-increment: step; position: relative; padding-left: 30px; }
+.ls-blank ol li::before { content: counter(step); position: absolute; left: 0; font-weight: 650; color: var(--brand-text); }
+.ls-blank ol svg { display: inline; margin: -3px 1px 0; vertical-align: middle; }
+.ls-blank p { margin-top: 6px; }
+.ls-blank ol + p { margin-top: 18px; }
+.ls-blank ul li { display: flex; align-items: center; gap: 11px; height: 36px; }
+.ls-blank ul li:nth-child(2) { opacity: 0.75; }
+.ls-blank ul li:nth-child(3) { opacity: 0.45; }
+.ls-blank ul li:nth-child(4) { opacity: 0.2; }
+.ls-blank ul i { flex: 1; translate: 0 5px; border-bottom: 1.5px dotted var(--border-primary); }
+
+@media (max-width: 639px) {
+  .ls-board { margin-inline: -16px; border-radius: 0; }
+  .ls-stand { margin-inline: -16px; }
+  .ls-shelf { padding-inline: 16px; }
+  .ls-arrow { display: none; }
+  .ls-filters { --pad: 9px; }
+  .ls-line { height: 50px; }
+  .ls-title { flex-wrap: wrap; align-content: center; gap: 0 7px; line-height: 1.32; }
+  .ls-title b { max-width: calc(100% - 20px); }
+  .ls-title span { flex: 1 1 100%; }
+  .ls-title i { display: none; }
+  .ls-line[data-next]::before, .ls-more[data-next]::before { left: -13px; width: 8px; }
+  .ls-line[data-next]::before { top: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { .ls-book, .ls-solid, .ls-mark { transition: none; } }

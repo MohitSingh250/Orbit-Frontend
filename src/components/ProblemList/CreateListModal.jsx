@@ -15,7 +15,7 @@ export default function CreateListModal({ isOpen, onClose, onCreate, initialData
     if (!name.trim()) return;
     setLoading(true);
     try {
-      await onCreate({ name, description, isPrivate });
+      await onCreate({ name: name.trim(), description: description.trim(), isPrivate });
       onClose();
     } catch (err) {
       console.error("Error creating list:", err);

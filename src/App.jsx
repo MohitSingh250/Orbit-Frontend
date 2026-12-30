@@ -179,7 +179,6 @@ export default function App() {
 
             <Route element={<PrivateRoute />}>
               <Route path="/list" element={<Navigate to="/list/favorites" replace />} />
-              <Route path="/list/favorites" element={<MyLists />} />
               <Route path="/study-plan/my" element={<MyStudyPlan />} />
               <Route path="/revision" element={<Revision />} />
               <Route path="/mistakes" element={<Mistakes />} />

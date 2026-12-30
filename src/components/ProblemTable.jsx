@@ -1,8 +1,5 @@
-import { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Lock, Trash2 } from "lucide-react";
-import api from "../api";
-import { AuthContext } from "../context/AuthContext";
+import { Lock } from "lucide-react";
 import Level from "./ui/Level";
 import { RowsSkeleton } from "./ui/Skeleton";
 import StatusRing from "./ui/StatusRing";
@@ -17,19 +14,7 @@ const HighlightText = ({ text, query }) => {
   );
 };
 
-export default function ProblemTable({ problems, loading, searchQuery, onRemove }) {
-  const { user } = useContext(AuthContext);
-  const [solvedIds, setSolvedIds] = useState(new Set());
-
-  // The library sends a status with every row; saved lists do not.
-  const needsSolved = Boolean(user?._id) && problems.some((p) => p.status === undefined);
-  useEffect(() => {
-    if (!needsSolved) return;
-    api.get("/users/me/solved")
-      .then((res) => setSolvedIds(new Set(res.data.map(String))))
-      .catch((err) => console.error("Failed to fetch solved problems", err));
-  }, [needsSolved]);
-
+export default function ProblemTable({ problems, loading, searchQuery }) {
   if (loading) return <div className="card overflow-hidden"><RowsSkeleton rows={10} /></div>;
   if (!problems.length) return null;
 
@@ -42,13 +27,12 @@ export default function ProblemTable({ problems, loading, searchQuery, onRemove 
             <th>Title</th>
             <th className="hidden sm:table-cell w-28 text-right">Acceptance</th>
             <th className="w-36 max-sm:w-32">Level</th>
-            {onRemove && <th className="w-12"><span className="sr-only">Remove</span></th>}
           </tr>
         </thead>
         <tbody>
           {problems.map((problem) => (
             <tr key={problem._id} className="group">
-              <td className="!pr-0"><span className="flex"><StatusRing status={problem.status === "solved" || solvedIds.has(problem._id) ? "solved" : problem.status} /></span></td>
+              <td className="!pr-0"><span className="flex"><StatusRing status={problem.status} /></span></td>
               <td className="!p-0">
                 <Link to={`/problems/${problem._id}`} className="block px-3.5 py-2">
                   <span className="flex items-center gap-2 font-semibold">
@@ -66,11 +50,6 @@ export default function ProblemTable({ problems, loading, searchQuery, onRemove 
               </td>
               <td className="hidden sm:table-cell text-right !normal-nums text-muted">{problem.acceptance == null ? "–" : `${problem.acceptance}%`}</td>
               <td><Level problem={problem} /></td>
-              {onRemove && (
-                <td className="!p-0 text-center">
-                  <button onClick={() => onRemove(problem)} aria-label={`Remove ${problem.title} from this list`} className="icon-btn hover:!text-danger"><Trash2 size={16} /></button>
-                </td>
-              )}
             </tr>
           ))}
         </tbody>

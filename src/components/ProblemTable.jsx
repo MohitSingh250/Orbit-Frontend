@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Check, Lock } from "lucide-react";
-import Level, { LevelLines } from "./ui/Level";
+import Level from "./ui/Level";
 import Skeleton from "./ui/Skeleton";
 import StatusRing from "./ui/StatusRing";
 import { subjectName } from "../utils/subjects";
@@ -34,7 +34,7 @@ export default function ProblemTable({ problems, loading, searchQuery }) {
   return (
     <ul className="problems">
       {problems.map((problem, i) => {
-        const { _id, title, status, isPremium, exam, examYear, acceptance, level } = problem;
+        const { _id, title, status, isPremium, exam, examYear, acceptance } = problem;
         const chapter = chapterOf(problem);
         return (
           <li key={_id}>
@@ -50,8 +50,7 @@ export default function ProblemTable({ problems, loading, searchQuery }) {
                 {chapter && <span className="problem-chapter" data-same={(i > 0 && chapterOf(problems[i - 1]) === chapter) || undefined}>{chapter}</span>}
               </span>
               <span className="problem-right text-right text-sm text-muted" title="How many answers were correct">{acceptance != null && `${acceptance}%`}</span>
-              <Level problem={problem} className="!text-sm" />
-              <LevelLines level={level} className="problem-lines" />
+              <Level problem={problem} className="!text-sm text-right" />
             </Link>
           </li>
         );

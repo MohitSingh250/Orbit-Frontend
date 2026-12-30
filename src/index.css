@@ -534,6 +534,11 @@
   .math-mark { font-family: var(--font-sans); font-size: 0.826em; }
 
   /* One fact about a question: its level, chapter or paper */
+  /* The level of a question as a word, everywhere on the site */
+  .level { flex-shrink: 0; font-size: 13px; font-weight: 500; white-space: nowrap; color: var(--color-easy); }
+  .level[data-kind="medium"] { color: var(--color-medium); }
+  .level[data-kind="hard"] { color: var(--color-hard); }
+
   .question-fact { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 11px; border: 1px solid var(--border-primary); border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--text-secondary); }
 
   /* A number is typed, so its field needs no small arrows. */

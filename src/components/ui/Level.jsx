@@ -1,20 +1,15 @@
-import { LEVELS, levelName } from "../../utils/levels";
-import Difficulty from "./Difficulty";
+import { LEVELS } from "../../utils/levels";
 
-const COLORS = ["text-easy", "text-easy", "text-medium", "text-medium", "text-hard", "text-hard"];
+const DIFFICULTY = { easy: { name: "Easy", short: "Easy", kind: "easy" }, medium: { name: "Medium", short: "Med.", kind: "medium" }, hard: { name: "Hard", short: "Hard", kind: "hard" } };
 
-/** The step of a question as a word in its colour. Questions without a step show their difficulty. */
-export default function Level({ problem, className = "" }) {
-  const { level, difficulty } = problem;
-  if (!level) return <Difficulty level={difficulty} className={className} />;
-  return <span className={`inline-flex items-center text-[13px] font-medium whitespace-nowrap ${COLORS[level - 1]} ${className}`}>{levelName(level)}</span>;
-}
-
-/** The same step as six short lines. It belongs beside the word, so it says nothing to a screen reader. */
-export function LevelLines({ level, className = "" }) {
+/** The level of a question as one short word in teal, yellow or red. `full` writes the whole name. Questions without a level show their difficulty. */
+export default function Level({ problem, full = false, className = "" }) {
+  const level = LEVELS.find(({ id }) => id === Number(problem.level));
+  const { name, short, kind } = level || DIFFICULTY[problem.difficulty?.toLowerCase()] || {};
+  if (!name) return null;
   return (
-    <span aria-hidden="true" className={`flex gap-[3px] ${level ? COLORS[level - 1] : ""} ${className}`}>
-      {level > 0 && LEVELS.map(({ id }) => <i key={id} className={`w-[2.5px] h-3 rounded-full ${id <= level ? "bg-current" : "bg-line"}`} />)}
+    <span data-kind={kind} title={level ? `${name}: ${level.about}` : undefined} className={`level ${className}`}>
+      {full || name === short ? name : <><span aria-hidden="true">{short}</span><span className="sr-only">{name}</span></>}
     </span>
   );
 }

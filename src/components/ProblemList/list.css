@@ -1,5 +1,5 @@
 /* The questions: one line each, every second one on a quiet ground */
-.problem-row { display: grid; grid-template-columns: 18px minmax(0, 1fr) 52px 92px 32px; align-items: center; column-gap: 18px; min-height: 45px; padding: 7px 20px; border-radius: 11px; transition: background-color 0.12s; }
+.problem-row { display: grid; grid-template-columns: 18px minmax(0, 1fr) 52px 52px; align-items: center; column-gap: 18px; min-height: 45px; padding: 7px 20px; border-radius: 11px; transition: background-color 0.12s; }
 .problems li:nth-child(odd) .problem-row { background-color: color-mix(in srgb, var(--bg-tertiary) 55%, var(--bg-secondary)); }
 .problems li .problem-row:hover { background-color: var(--bg-hover); }
 .problem-title { transition: color 0.12s; }
@@ -29,5 +29,5 @@
 
 @media (max-width: 639px) {
   .problem-row { grid-template-columns: 16px minmax(0, 1fr) auto; column-gap: 12px; min-height: 50px; padding-inline: 12px; }
-  .problem-chapter, .problem-right, .problem-lines { display: none; }
+  .problem-chapter, .problem-right { display: none; }
 }

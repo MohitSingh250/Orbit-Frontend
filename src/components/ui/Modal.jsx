@@ -20,6 +20,7 @@ export default function Modal({ open, onClose, title, description, size = "md", 
     if (!panel.current.contains(document.activeElement)) ((!calm && panel.current.querySelector("[autofocus], input, textarea, select")) || panel.current).focus();
 
     const onKey = (e) => {
+      if ([...document.querySelectorAll('[aria-modal="true"]')].at(-1) !== panel.current) return; // Another dialog lies on top of this one
       if (e.key === "Escape") {
         e.stopPropagation();
         close.current?.();

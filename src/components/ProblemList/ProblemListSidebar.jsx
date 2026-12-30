@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { Beaker, BookOpenCheck, ChevronDown, ChevronLeft, CircleX, Crown, Globe, GraduationCap, ListChecks, ListMusic, Lock, Map, NotebookPen, Plus, RotateCcw, SquareLibrary, Star, Users, WalletCards, X } from "lucide-react";
 import api from "../../api";
@@ -76,9 +76,7 @@ function SideContent({ small, due, onNavigate }) {
   const { collections, openCreateModal } = useContext(CollectionContext);
   const [more, toggleMore] = useFold("more", false);
   const [lists, toggleLists] = useFold("lists", true);
-  const box = useRef(null);
   const glide = useRef(null);
-  const planet = useRef(null);
 
   const isOpen = ([to]) => pathname === to || pathname.startsWith(`${to}/`);
   const openList = pathname.startsWith("/list") ? listId || "favorites" : null;
@@ -86,27 +84,6 @@ function SideContent({ small, due, onNavigate }) {
   const folded = more ? [] : extra.filter((page) => !isOpen(page));
   const waiting = folded.reduce((sum, [to]) => sum + (due[to] || 0), 0);
   const myLists = [{ _id: "favorites", name: "Favorites", isPrivate: true }, ...collections].filter((list) => lists || list._id === openList);
-
-  // The planet on the edge of the panel flies to the page that is open. While the panel changes its size, it stays beside the entry.
-  const placePlanet = useCallback((resizing) => {
-    const link = box.current.querySelector("[aria-current]");
-    const { style, dataset } = planet.current;
-    if (!link) {
-      delete dataset.on;
-      return;
-    }
-    const y = String(link.offsetTop + link.offsetHeight / 2);
-    if (dataset.on === y) return;
-    style.transition = dataset.on && resizing !== true ? "" : "opacity 0.2s";
-    style.translate = `0 ${y}px`;
-    dataset.on = y;
-  }, []);
-  useLayoutEffect(placePlanet);
-  useLayoutEffect(() => {
-    const watch = new ResizeObserver(() => placePlanet(true));
-    watch.observe(box.current);
-    return () => watch.disconnect();
-  }, [placePlanet]);
 
   // A quiet light follows the pointer from entry to entry. It is not there while the next page is loading.
   const follow = (e) => {
@@ -127,9 +104,8 @@ function SideContent({ small, due, onNavigate }) {
   };
 
   return (
-    <div ref={box} className="side-content" onPointerOver={follow} onPointerLeave={() => delete glide.current?.dataset.on}>
+    <div className="side-content" onPointerOver={follow} onPointerLeave={() => delete glide.current?.dataset.on}>
       <span ref={glide} aria-hidden="true" className="side-glide" />
-      <span ref={planet} aria-hidden="true" className="side-planet" />
       <nav aria-label="Practice">
         {PAGES.map(entry)}
         {extra.filter((page) => !folded.includes(page)).map(entry)}

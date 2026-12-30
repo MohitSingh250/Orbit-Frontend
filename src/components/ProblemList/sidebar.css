@@ -1,7 +1,6 @@
-/* The panel on the left of the pages: plain signs in the colour of the text. Only Premium, the planet and the arrow have a colour. */
+/* The panel on the left of the pages: plain signs in the colour of the text. Only Premium and the arrow have a colour. */
 .side { flex-direction: column; flex-shrink: 0; align-self: flex-start; position: sticky; top: var(--header-h); z-index: 30; width: 240px; height: calc(100dvh - var(--header-h)); border-right: 1px solid var(--border-primary); transition: width 0.3s var(--ease); }
-/* Reaches over the edge of the panel, so that the planet can fly on it. */
-.side-scroll { flex: 1; min-height: 0; margin-right: -5px; padding: 14px 17px 12px 12px; overflow: hidden auto; scrollbar-width: none; mask-image: linear-gradient(to top, transparent, #000 18px); }
+.side-scroll { flex: 1; min-height: 0; padding: 14px 12px 12px; overflow: hidden auto; scrollbar-width: none; mask-image: linear-gradient(to top, transparent, #000 18px); }
 .side-content { position: relative; }
 
 /* Sign, name and number have fixed places in an entry, so that they glide to the new ones when the panel changes its size. */
@@ -23,11 +22,6 @@
 
 .side-glide { position: absolute; inset: 0 0 auto; border-radius: 10px; background-color: var(--bg-tertiary); opacity: 0; transition: translate 0.22s var(--ease), height 0.22s var(--ease), opacity 0.15s; }
 .side-glide[data-on] { opacity: 1; }
-.side-planet { display: none; }
-.side .side-planet, .side-foot .side-link[aria-current]::after { display: block; position: absolute; top: -4px; right: -17px; width: 9px; height: 9px; border-radius: 50%; background-color: var(--brand-orange); box-shadow: 0 0 0 3px var(--bg-primary); }
-.side .side-planet { opacity: 0; transition: translate 0.5s var(--ease), opacity 0.2s; }
-.side .side-planet[data-on] { opacity: 1; }
-.side-foot .side-link[aria-current]::after { content: ""; top: calc(50% - 4.5px); }
 
 .side-lists { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-primary); animation: side-show-big 0.25s ease 0.1s backwards; }
 .side-head { display: flex; align-items: center; justify-content: space-between; min-height: 38px; padding: 0 6px 0 12px; }
@@ -42,7 +36,7 @@
 
 /* Small: every name stands below its sign. */
 .side[data-small] { width: 96px; }
-[data-small] .side-scroll { padding: 10px 13px 12px 8px; }
+[data-small] .side-scroll { padding: 10px 8px 12px; }
 [data-small] .side-link { height: 62px; margin-bottom: 2px; border-radius: 12px; font-size: 12px; line-height: 1.2; }
 [data-small] .side-sign { top: 23px; left: 50%; scale: 1.1; }
 [data-small] .side-name, [data-small] .side-link:has(.side-count) .side-name { top: 46px; left: 50%; translate: -50% -50%; max-width: none; }
@@ -51,7 +45,6 @@
 [data-small] .side-more .side-name { top: 50%; opacity: 0; }
 [data-small] .side-count { top: 14px; right: auto; left: calc(50% + 5px); min-width: 17px; height: 17px; padding: 0 4px; background-color: var(--text-primary); box-shadow: 0 0 0 2px var(--bg-primary); font-size: 10.5px; font-weight: 700; color: var(--bg-primary); animation-name: side-show-small; }
 [data-small] .side-glide { border-radius: 12px; }
-[data-small] .side-planet, [data-small] .side-foot .side-link[aria-current]::after { right: -13px; }
 [data-small] .side-foot { padding: 0; margin: 0 8px; padding: 8px 0 6px; border-top: 1px solid var(--border-primary); }
 
 /* The arrow on the line. */
@@ -75,7 +68,7 @@
   .side-link[data-move="turn"] { --move: side-turn; }
   .side-link[data-move="shake"] { --move: side-shake; }
 }
-@media (prefers-reduced-motion: reduce) { .side, .side-glide, .side .side-planet, .side-fold, .side-arrow { transition: none !important; } .side-count, .side-lists { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .side, .side-glide, .side-fold, .side-arrow { transition: none !important; } .side-count, .side-lists { animation: none; } }
 @keyframes side-show-big { from { opacity: 0; } }
 @keyframes side-show-small { from { opacity: 0; } }
 @keyframes side-hop { 40% { translate: 0 -4px; } 70% { translate: 0 1px; } }

@@ -146,6 +146,87 @@ const WORLDS = {
       },
     };
   },
+  /** A knot: one long cable that goes round itself three times and ends where it began. */
+  knot(count) {
+    const strands = count > 700 ? 8 : 5;
+    const steps = Math.ceil(count / strands);
+    return {
+      tilt: [0.9, 0.2],
+      size: (i) => (i % strands ? 0.85 : 1.5),
+      order: (i) => Math.floor(i / strands) / steps,
+      at(i, time) {
+        const t = ((Math.floor(i / strands) + 0.5) / steps) * TAU;
+        const round = ((i % strands) / strands) * TAU + t * 5 + time * 0.5;
+        const thick = count > 700 ? 0.13 : 0.11;
+        const out = 0.6 + 0.25 * Math.cos(3 * t) + thick * Math.cos(round);
+        return [out * Math.cos(2 * t), 0.36 * Math.sin(3 * t) + thick * Math.sin(round), out * Math.sin(2 * t)];
+      },
+    };
+  },
+
+  /** A saddle, drawn with the lines of its slope in both directions. */
+  saddle(count) {
+    const lines = count > 700 ? 34 : 20;
+    const steps = Math.ceil(count / lines);
+    return {
+      tilt: [0.52, 0.12],
+      size: (i) => (Math.floor(i / steps) % (lines / 2) === Math.floor(lines / 4) ? 1.35 : 0.95),
+      order: (i) => Math.floor(i / steps) / lines,
+      at(i, time) {
+        const line = Math.floor(i / steps);
+        const half = lines / 2;
+        const across = (((line % half) + 0.5) / half) * 2 - 1;
+        const reach = Math.sqrt(1.04 - across * across);
+        const along = (((i % steps) + 0.5) / steps * 2 - 1) * reach;
+        const [x, z] = line < half ? [along, across] : [across, along];
+        return [x * 0.98, (x * x - z * z) * 0.62 * (1 + 0.12 * Math.sin(time * 0.9)), z * 0.98];
+      },
+    };
+  },
+
+  /** The place of an electron in an atom: two drops, and a ring between them. */
+  orbital(count) {
+    const ring = Math.round(count * 0.28);
+    const lines = count > 700 ? 7 : 4;
+    return {
+      tilt: [0.34, 0.4],
+      size: (i) => (i < ring ? 0.95 : (i - ring) % 5 ? 1 : 1.3),
+      order: (i) => (i < ring ? (i / ring) * 0.4 : 0.4 + 0.6 * ((i - ring) / (count - ring))),
+      at(i, time) {
+        if (i < ring) {
+          const angle = (Math.floor(i / lines) / Math.floor(ring / lines)) * TAU + time * 0.14;
+          const tube = ((i % lines) / lines) * TAU + time * 0.4;
+          const r = 0.56 + 0.1 * Math.cos(tube);
+          return [r * Math.cos(angle), 0.075 * Math.sin(tube), r * Math.sin(angle)];
+        }
+        // Every fifth dot is deep inside a drop
+        const own = Math.floor((i - ring) / 2);
+        const [x, y, z] = onBall(own, Math.ceil((count - ring) / 2));
+        const deep = (i - ring) % 5 ? 1 : 0.5;
+        const high = 0.54 + y * 0.44 * deep;
+        const wide = 0.4 * deep * Math.min(1, 0.36 + high * 0.8) * (1 + 0.03 * Math.sin(time * 1.2 + y * 3));
+        return [x * wide, (i % 2 ? 1 : -1) * high, z * wide];
+      },
+    };
+  },
+
+  /** A band with one half turn: it has a single side. */
+  band(count) {
+    const across = 9;
+    const steps = Math.ceil(count / across);
+    return {
+      tilt: [0.62, 0.2],
+      size: (i) => (i % across === 0 || i % across === across - 1 ? 1.5 : 0.85),
+      order: (i) => Math.floor(i / across) / steps,
+      at(i, time) {
+        const t = ((Math.floor(i / across) + 0.5) / steps) * TAU;
+        const wide = ((i % across) / (across - 1) - 0.5) * 0.66;
+        const turn = t / 2 + time * 0.16;
+        const r = 0.78 + wide * Math.cos(turn);
+        return [r * Math.cos(t), wide * Math.sin(turn), r * Math.sin(t)];
+      },
+    };
+  },
 };
 
 /** A world as arrays that are quick to read. The places of its dots still change with time. */
@@ -155,7 +236,10 @@ export function makeWorld(kind, count) {
   return { tilt, bend, facing, at, size: each(size), order: each(order) };
 }
 
-const BY_CODE = { "physics-path": "field", "chemistry-path": "carbon", "maths-path": "wave", "main-75": "weeks", "organic-climb": "helix", "physics-hard": "hole" };
+const BY_CODE = {
+  "physics-path": "field", "chemistry-path": "carbon", "maths-path": "wave", "main-75": "weeks", "advanced-60": "knot",
+  "organic-climb": "helix", "calculus-climb": "saddle", "physics-hard": "hole", "chemistry-hard": "orbital", "maths-hard": "band",
+};
 const BY_SUBJECT = { physics: "field", chemistry: "carbon", maths: "wave" };
 const CODES = Object.keys(BY_CODE);
 /** The three subjects first, then the shorter and the harder ones. */

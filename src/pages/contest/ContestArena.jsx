@@ -11,6 +11,7 @@ import StartCard from "../../components/Contest/StartCard";
 import Spinner from "../../components/Spinner";
 import Page from "../../components/ui/Page";
 import useNow from "../../hooks/useNow";
+import useTitle from "../../hooks/useTitle";
 import { contestPhase, withLocalClock } from "../../utils/contest";
 import { formatDuration } from "../../utils/day";
 import { errorMessage } from "../../utils/errors";
@@ -51,6 +52,7 @@ export default function ContestArena() {
   const sessionKey = `contest-session:${contestId}:${virtual ? "virtual" : "live"}`;
 
   const [contest, setContest] = useState(null);
+  useTitle(contest?.title);
   const [paper, setPaper] = useState(null);
   const [error, setError] = useState(null);
   const [fair, setFair] = useState(false);

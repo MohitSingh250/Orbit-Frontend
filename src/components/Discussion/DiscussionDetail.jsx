@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import api, { uploadImage } from "../../api";
 import { AuthContext } from "../../context/AuthContext";
 import useLoginGuard from "../../hooks/useLoginGuard";
+import useTitle from "../../hooks/useTitle";
 import confirmAction from "../../utils/confirm";
 import { errorMessage } from "../../utils/errors";
 import { plural, shortDate } from "../../utils/format";
@@ -21,6 +22,7 @@ export default function DiscussionDetail({ discussionId, onBack, inPage = false 
   const { user } = useContext(AuthContext);
   const requireLogin = useLoginGuard();
   const [discussion, setDiscussion] = useState(null);
+  useTitle(!inPage && discussion?.title);
   const [error, setError] = useState(null);
   const [comments, setComments] = useState([]);
   const [commentSort, setCommentSort] = useState("best");

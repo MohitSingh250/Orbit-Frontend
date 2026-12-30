@@ -11,12 +11,14 @@ import useShelf from "../components/Lists/useShelf";
 import AddQuestionsModal from "../components/ProblemList/AddQuestionsModal";
 import { AuthContext } from "../context/AuthContext";
 import { CollectionContext } from "../context/CollectionContext";
+import useTitle from "../hooks/useTitle";
 
 /** The lists of a student as books on a shelf. The open one turns to its cover, and its contents stand below. */
 function Lists({ listId }) {
   const navigate = useNavigate();
   const { lists, addProblems, removeProblem } = useContext(CollectionContext);
   const { books, list, isOwner, solvedIds, loading, trouble, retry } = useShelf(listId);
+  useTitle(list?.name);
   const [addingTo, setAddingTo] = useState(null); // its id, because the page can turn to another list meanwhile
 
   if (loading) return <ListsSkeleton />;

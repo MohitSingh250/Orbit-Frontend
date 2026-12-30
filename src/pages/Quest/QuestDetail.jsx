@@ -16,6 +16,7 @@ import BackLink from "../../components/ui/BackLink";
 import Count from "../../components/ui/Count";
 import { AuthContext } from "../../context/AuthContext";
 import useLoginGuard from "../../hooks/useLoginGuard";
+import useTitle from "../../hooks/useTitle";
 import { errorMessage } from "../../utils/errors";
 import { plural } from "../../utils/format";
 import { lessMotion } from "../../utils/motion";
@@ -179,6 +180,7 @@ export default function QuestDetail() {
   }, [id, userId, loading, attempt]);
 
   const { quest, progress, error, gone } = loaded;
+  useTitle(quest?.title);
   if (error) {
     return (
       <EmptyState title="Quest unavailable" text={error}>

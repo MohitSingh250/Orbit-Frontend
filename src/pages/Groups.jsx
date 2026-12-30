@@ -18,9 +18,11 @@ import Page from "../components/ui/Page";
 import confirmAction from "../utils/confirm";
 import { errorMessage } from "../utils/errors";
 import "../components/Groups/groups.css";
+import useTitle from "../hooks/useTitle";
 
 /** The study groups of a student: a switch between them and the race of the open one. /groups shows the first group. */
 export default function Groups() {
+  useTitle("Study groups"); // Also while one of them is open
   const { id } = useParams();
   const navigate = useNavigate();
   const { groups, open, group, listError, error, reload, keepBoard, forget } = useGroups(id);

@@ -24,6 +24,7 @@ import { AuthContext } from "../../context/AuthContext";
 import useLoginGuard from "../../hooks/useLoginGuard";
 import useNow from "../../hooks/useNow";
 import usePush from "../../hooks/usePush";
+import useTitle from "../../hooks/useTitle";
 import { FORMATS, calendarUrl, contestPhase, contestTime, minus, percentileOf, withLocalClock } from "../../utils/contest";
 import confirmAction from "../../utils/confirm";
 import { formatDuration } from "../../utils/day";
@@ -95,6 +96,7 @@ export default function ContestDetail() {
   const now = useNow();
   const push = usePush();
   const [contest, setContest] = useState(null);
+  useTitle(contest?.title);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
 

@@ -1,3 +1,4 @@
+import useTitle from "../../hooks/useTitle";
 import BackLink from "./BackLink";
 
 const WIDTHS = { narrow: "max-w-[760px]", medium: "max-w-[960px]", default: "max-w-[1160px]", wide: "max-w-[1360px]", full: "page-full" };
@@ -7,6 +8,7 @@ const WIDTHS = { narrow: "max-w-[760px]", medium: "max-w-[960px]", default: "max
  * `hero` is a full-width section above the frame; the page heading is then inside the hero.
  */
 export default function Page({ title, description, actions, back, hero, width = "default", className = "", children }) {
+  useTitle(typeof title === "string" ? title : null);
   const Frame = hero ? "div" : "main";
   const frame = (
     <Frame className={`animate-page mx-auto w-full flex-1 px-4 sm:px-6 lg:px-8 pt-6 md:pt-10 pb-16 ${WIDTHS[width]} ${className}`}>

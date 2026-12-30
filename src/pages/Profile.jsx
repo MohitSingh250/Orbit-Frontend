@@ -5,6 +5,7 @@ import EmptyState from "../components/EmptyState";
 import { PageSkeleton } from "../components/ui/Skeleton";
 import ProfileView from "../components/Dashboard/ProfileView";
 import { AuthContext } from "../context/AuthContext";
+import useTitle from "../hooks/useTitle";
 import { errorMessage } from "../utils/errors";
 
 export default function Profile() {
@@ -12,6 +13,7 @@ export default function Profile() {
   const { user, loading } = useContext(AuthContext);
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
+  useTitle(data?.username);
 
   useEffect(() => {
     let current = true;

@@ -10,6 +10,7 @@ import EmptyState from "../components/EmptyState";
 import QuestionBar from "../components/Workspace/QuestionBar";
 import { AuthContext } from "../context/AuthContext";
 import useLoaded from "../hooks/useLoaded";
+import useTitle from "../hooks/useTitle";
 import { comesBack } from "../utils/cards";
 import "../components/Cards/cards.css";
 
@@ -140,6 +141,7 @@ function CardRound() {
   const subject = data?.chapter?.subject;
   const back = { to: subject ? `/cards?subject=${subject.toLowerCase()}` : "/cards", label: "Cards" };
   const place = data && (data.chapter?.name || "Today");
+  useTitle(data && `${data.chapter?.name || "Today"}, formula cards`);
   const bar = (left) => <QuestionBar back={back} place={place}>{left && <span className="px-2 text-sm text-muted tabular-nums">{left}</span>}</QuestionBar>;
   const all = (look) => <Link to="/cards" className={`btn ${look}`}>All cards</Link>;
 

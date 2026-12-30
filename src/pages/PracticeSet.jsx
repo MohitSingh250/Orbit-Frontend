@@ -16,6 +16,7 @@ import QuestionSkeleton from "../components/Workspace/QuestionSkeleton";
 import QuestionClock from "../components/Workspace/QuestionClock";
 import Level from "../components/ui/Level";
 import useLoaded from "../hooks/useLoaded";
+import useTitle from "../hooks/useTitle";
 import { TYPE_LABEL } from "../utils/contest";
 import { shortTime } from "../utils/day";
 import { errorMessage } from "../utils/errors";
@@ -43,6 +44,7 @@ function Solution({ question }) {
 export default function PracticeSet() {
   const { id } = useParams();
   const { data: set, error, setData, reload } = useLoaded(`/practice-sets/${id}`);
+  useTitle(set?.title);
   const [index, setIndex] = useState(null); // null: the first open question, or the summary when there is none
   const [drafts, setDrafts] = useState({});
   const [sending, setSending] = useState(false);

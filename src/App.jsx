@@ -1,4 +1,4 @@
-import React, { lazy, useContext, useEffect } from "react";
+import React, { lazy, useContext, useEffect, useLayoutEffect } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 
@@ -20,6 +20,7 @@ import SidebarLayout from "./layouts/SidebarLayout";
 import { AuthContext } from "./context/AuthContext";
 import { CollectionContext } from "./context/CollectionContext";
 import { rememberPlace } from "./utils/lastPlace";
+import { pageName, setTitle } from "./utils/titles";
 
 const Home = lazy(() => import("./pages/Home"));
 const Login = lazy(() => import("./pages/Login"));
@@ -120,6 +121,8 @@ export default function App() {
     window.scrollTo(0, 0);
   }, [pathname]);
   useEffect(() => rememberPlace(location), [location]);
+  // Before the effects of the page itself, which may have a better name
+  useLayoutEffect(() => setTitle(pageName(pathname)), [pathname]);
 
   // A page with a question brings its own bar.
   const fullScreen = pathname.endsWith("/arena") || pathname === "/daily" || /^\/(problems|practice|cards|quest\/problem)\/./.test(pathname);

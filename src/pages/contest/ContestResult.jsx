@@ -10,6 +10,7 @@ import BackLink from "../../components/ui/BackLink";
 import Page from "../../components/ui/Page";
 import { PageSkeleton } from "../../components/ui/Skeleton";
 import useNow from "../../hooks/useNow";
+import useTitle from "../../hooks/useTitle";
 import { withLocalClock } from "../../utils/contest";
 import { errorMessage } from "../../utils/errors";
 
@@ -50,6 +51,7 @@ export default function ContestResult() {
   const [params] = useSearchParams();
   const attempt = params.get("attempt");
   const [result, setResult] = useState(null);
+  useTitle(result && `Result, ${result.contest.title}`);
   const [error, setError] = useState(null);
 
   const load = useCallback(

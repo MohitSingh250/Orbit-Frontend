@@ -27,7 +27,7 @@ export default function TopicList({ topics, usual, subject, near, onNear }) {
         <Tabs tabs={TABS} active={view} onChange={setView} label="Topics" className="-mx-3" />
       </div>
       {rows.length === 0 ? (
-        <p className="px-5 sm:px-6 pt-2 pb-6 text-sm text-muted">{weak ? "Nothing here: no topic is below your usual accuracy." : "Solve a few problems to see your best topics here."}</p>
+        <p className="px-5 sm:px-6 pt-2 pb-6 text-sm text-muted">{weak && topics.length > 0 ? "Nothing here: no topic is below your usual accuracy." : weak ? "Topics that go wrong often show up here once you have answered a few problems." : "Solve a few problems to see your best topics here."}</p>
       ) : (
         <>
           <p className="px-5 sm:px-6 pb-3 text-[13px] text-faint">The line on each bar is your usual accuracy, {Math.round(usual)}%.</p>

@@ -175,7 +175,7 @@ export default function ContestDetail() {
     contest.questionCount > 0 && ["Questions", contest.questionCount],
     paper.maxScore > 0 && ["Marks", paper.maxScore],
     ...(contest.field?.participants > 0
-      ? [["Took part", contest.field.participants.toLocaleString("en-IN")], ["Average", minus(contest.field.average)], ["Best", minus(contest.field.best)]]
+      ? [["Took part", contest.field.participants.toLocaleString("en-IN")], ["Average", minus(Math.round(contest.field.average))], ["Best", minus(contest.field.best)]]
       : [["Registered", contest.participantCount]]),
   ].filter(Boolean);
   const finished = attempts.filter((a) => a.submittedAt);

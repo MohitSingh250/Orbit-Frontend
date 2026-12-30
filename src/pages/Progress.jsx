@@ -53,11 +53,12 @@ export default function Progress() {
 
   const subjects = Object.entries(data.subjectStats || {}).sort(([, a], [, b]) => b.accuracy - a.accuracy);
   const hasTopics = (name) => topics.some(([topic]) => subjectOf?.get(topic) === name);
-  const usual = data.accuracy || 0;
+  const answered = topics.length > 0 || subjects.some(([, own]) => own.attempts);
+  const usual = answered ? data.accuracy || 0 : null; // Nobody is right 0% of the time before the first answer
   const levels = [["easy", data.easySolved, data.totalEasy], ["medium", data.mediumSolved, data.totalMedium], ["hard", data.hardSolved, data.totalHard]];
   const facts = [
     ["Global rank", data.globalRank ? `#${data.globalRank.toLocaleString("en-IN")}` : "Not rated yet"],
-    ["Among rated players", data.topPercent ? `Top ${data.topPercent}%` : "–"],
+    ["Among rated players", data.topPercent ? `Top ${Math.max(1, Math.ceil(data.topPercent))}%` : "–"],
     ["Reputation", <Count key="reputation" value={data.reputation || 0} from={0} />],
     ["Last solved", data.solvedProblems?.[0] ? timeAgo(data.solvedProblems[0].solvedAt) : "Nothing yet"],
   ];
@@ -108,7 +109,7 @@ export default function Progress() {
               <h2 id="target" className="text-lg">How sure you are</h2>
               <p className="mt-0.5 text-[13px] text-faint text-pretty">Closer to the middle: more answers right. Bigger: more tries. Only a ring: under your usual accuracy.</p>
             </div>
-            <p className="shrink-0 text-right leading-tight"><b className="block text-[28px] leading-none font-bold tabular-nums"><Count value={Math.round(usual)} from={0} />%</b><span className="text-[13px] text-brand-text">usual accuracy</span></p>
+            <p className="shrink-0 text-right leading-tight"><b className="block text-[28px] leading-none font-bold tabular-nums">{answered ? <><Count value={Math.round(usual)} from={0} />%</> : "–"}</b><span className="text-[13px] text-brand-text">{answered ? "usual accuracy" : "no answers yet"}</span></p>
           </div>
           <div role="group" aria-label="Subject" className="mt-3 flex flex-wrap gap-1.5">
             {subjects.map(([id, own]) => {

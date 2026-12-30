@@ -38,7 +38,7 @@ export default function MarkedSheet({ subjects, fields, questions, onOpen }) {
               ))}
             </div>
             <p className="mt-3 text-[13px] text-muted">{facts}</p>
-            {Number.isFinite(row.percentile) && <p className="mt-1 text-[13px] text-muted"><b className="font-semibold text-ink">{percentileOf(row.percentile)} percentile</b>{field && `, average ${minus(field.average)}`}</p>}
+            {Number.isFinite(row.percentile) && <p className="mt-1 text-[13px] text-muted"><b className="font-semibold text-ink">{percentileOf(row.percentile)} percentile</b>{field && `, average ${minus(Math.round(field.average))}`}</p>}
           </li>
         );
       })}

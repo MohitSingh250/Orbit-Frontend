@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { plural } from "../../utils/format";
 import { subjectStyle } from "../../utils/subjects";
 import { borders, distanceOf, EDGE, layoutTarget } from "../../utils/target";
 
@@ -13,7 +14,7 @@ export default function TopicTarget({ groups, usual, near, onNear, onChoose }) {
   const lines = useMemo(() => borders(groups), [groups]);
   const marked = dots.find((dot) => dot.name === near);
   return (
-    <svg viewBox="-200 -186 400 372" fill="none" role="img" aria-label={`${dots.length} topics. Your usual accuracy is ${Math.round(usual)}%.`} className="target">
+    <svg viewBox="-200 -186 400 372" fill="none" role="img" aria-label={usual === null ? "No topics yet" : `${plural(dots.length, "topic")}. Your usual accuracy is ${Math.round(usual)}%.`} className="target">
       {RINGS.map((share) => (
         <g key={share}>
           <circle r={distanceOf(share)} stroke="var(--border-primary)" strokeWidth={share ? 1 : 1.5} />

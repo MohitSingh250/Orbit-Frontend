@@ -74,7 +74,7 @@ export default function MarksSpread({ marks, score, rank: ownRank, percentile: o
               {[["Average", average], ["Best", best]].map(([name, value]) => (
                 <g key={name}>
                   <path d={`M${xOf(value)} ${HEIGHT - BASE - 3}v7`} stroke="var(--text-secondary)" strokeWidth="1.5" />
-                  <text x={Math.min(width - 34, Math.max(34, xOf(value)))} y={HEIGHT - 3} textAnchor="middle" fontSize="12" fill="var(--text-secondary)">{name} {minus(value)}</text>
+                  <text x={Math.min(width - 34, Math.max(34, xOf(value)))} y={HEIGHT - 3} textAnchor="middle" fontSize="12" fill="var(--text-secondary)">{name} {minus(Math.round(value))}</text>
                 </g>
               ))}
               {at !== null && <path d={`M${xOf(score)} ${TOP}V${HEIGHT - BASE}`} stroke="var(--text-tertiary)" strokeDasharray="2 4" />}

@@ -7,29 +7,37 @@ import Page from "../components/ui/Page";
 import { estimate, marksFor, percentileForRank, rankText } from "../utils/rank";
 import { subjectStyle } from "../utils/subjects";
 
-const FEATURES = [
-  [Beaker, "Experiments", "34 drawings that you can move, 14 of them free. Predict a result, try it out, measure, and plot your own points.", "/lab", "Try one"],
-  [Shuffle, "Same question, new numbers", "Try a number question again with other values. The method stays, the answer changes. Revision uses it too.", "/problems", "Open a question"],
-  [Medal, "Level medals", "Six medals from Aspirant to Legend. Click one to see the day you won it, or how many points are missing.", "/dashboard", "See my medals"],
-  [Crown, "Orbit Premium", "20 more experiments, advice after every contest, longer practice sets and a ticket every month. You can get it with OrbitCoins.", "/premium", "See Premium"],
-  [ChartColumn, "Your place among all students", "After a contest, see how the marks were spread, your percentile in each subject, and the rank that a few more marks would have brought.", "/contests", "See contests"],
-  [CalendarCheck, "Registered for every contest", "One switch registers you for each JEE Main or JEE Advanced contest from now on. A study group gets its own ranking.", "/contests", "Open contests"],
-  [Rewind, "Exam strategy replay", "After a contest, watch your paper minute by minute, and see where time and marks went.", "/contests", "See contests"],
-  [Orbit, "Questions with drawings that move", "Many questions show their experiment. After your answer the drawing plays what really happens.", "/problems", "Open a question"],
-  [Timer, "Stopwatch and timer", "Both sit over every question. Choose the one you like, or hide it.", "/problems", "Open a question"],
-  [Map, "Quests as journeys", "One topic from the first idea to the end, stop by stop, with a chest at the end of each world.", "/quest", "See the quests"],
-  [CalendarRange, "Study plans at your pace", "Say how many problems a day you want to solve, and see the day on which you finish.", "/study-plan", "Choose a plan"],
-  [WalletCards, "Formula cards", "A deck for every chapter. Say the formula, turn the card, and each one comes back just before you would forget it.", "/cards", "Open the cards"],
-  [BookOpenCheck, "Syllabus tracker", "Every JEE chapter with how often it is asked. Mark what you have finished, see how much of the paper you are ready for, and what to study next.", "/syllabus", "Open the syllabus"],
-  [CircleX, "Mistake log", "Say why an answer went wrong, and see which kind of mistake costs you the most marks.", "/mistakes", "See my mistakes"],
-  [Users, "Study groups", "Make a group with friends, set a weekly goal and see who solves the most until Sunday.", "/groups", "Open groups"],
-  [ChartNoAxesColumn, "Weekly report", "Your week on one page. A link lets your parents see it without an account.", "/report", "See my week"],
-  [Gift, "Invite friends", "A friend joins with your link and solves 10 problems, and you both get 7 days of Premium.", "/invite", "Get my link"],
-  [Trophy, "JEE contests", "A full JEE Main paper every Sunday at 9 AM and a JEE Advanced paper every second Saturday at 8 PM, with a rank, a rating and every solution. Past contests can be taken in virtual mode.", "/contests", "See contests"],
-  [RotateCcw, "Revision list", "A problem you get wrong comes back after 1, 3, 7, 15 and 30 days, until you know it.", "/revision", "Open revision"],
-  [FileText, "Six levels in every chapter", "From the first idea to JEE Advanced. Filter questions by chapter, level, kind or status.", "/problems", "Browse problems"],
-  [Lightbulb, "Student solutions", "After you solve a problem, read how others solved it and share your own method.", "/problems", "Solve a problem"],
-  [Activity, "New profile", "See your rating graph, where you stand among all players, your medals and every day of a year.", "/dashboard", "See my profile"],
+const GROUPS = [
+  ["Practise", [
+    [Beaker, "Experiments", "34 drawings that you can move, 14 of them free. Predict a result, try it out, measure, and plot your own points.", "/lab"],
+    [Shuffle, "Same question, new numbers", "Try a number question again with other values. The method stays, the answer changes. Revision uses it too.", "/problems"],
+    [Orbit, "Questions with drawings that move", "Many questions show their experiment. After your answer the drawing plays what really happens.", "/problems"],
+    [Timer, "Stopwatch and timer", "Both sit over every question. Choose the one you like, or hide it.", "/problems"],
+    [FileText, "Six levels in every chapter", "From the first idea to JEE Advanced. Filter questions by chapter, level, kind or status.", "/problems"],
+    [Lightbulb, "Student solutions", "After you solve a problem, read how others solved it and share your own method.", "/problems"],
+  ]],
+  ["Plan and remember", [
+    [BookOpenCheck, "Syllabus tracker", "Every JEE chapter with how often it is asked. Mark what you have finished, see how much of the paper you are ready for, and what to study next.", "/syllabus"],
+    [CalendarRange, "Study plans at your pace", "Say how many problems a day you want to solve, and see the day on which you finish.", "/study-plan"],
+    [Map, "Quests as journeys", "One topic from the first idea to the end, stop by stop, with a chest at the end of each world.", "/quest"],
+    [WalletCards, "Formula cards", "A deck for every chapter. Say the formula, turn the card, and each one comes back just before you would forget it.", "/cards"],
+    [RotateCcw, "Revision list", "A problem you get wrong comes back after 1, 3, 7, 15 and 30 days, until you know it.", "/revision"],
+    [CircleX, "Mistake log", "Say why an answer went wrong, and see which kind of mistake costs you the most marks.", "/mistakes"],
+  ]],
+  ["Contests", [
+    [Trophy, "JEE contests", "A full JEE Main paper every Sunday at 9 AM and a JEE Advanced paper every second Saturday at 8 PM, with a rank, a rating and every solution. Past contests can be taken in virtual mode.", "/contests"],
+    [CalendarCheck, "Registered for every contest", "One switch registers you for each JEE Main or JEE Advanced contest from now on. A study group gets its own ranking.", "/contests"],
+    [ChartColumn, "Your place among all students", "After a contest, see how the marks were spread, your percentile in each subject, and the rank that a few more marks would have brought.", "/contests"],
+    [Rewind, "Exam strategy replay", "After a contest, watch your paper minute by minute, and see where time and marks went.", "/contests"],
+  ]],
+  ["You and your friends", [
+    [Activity, "New profile", "See your rating graph, where you stand among all players, your medals and every day of a year.", "/dashboard"],
+    [Medal, "Level medals", "Six medals from Aspirant to Legend. Click one to see the day you won it, or how many points are missing.", "/dashboard"],
+    [Users, "Study groups", "Make a group with friends, set a weekly goal and see who solves the most until Sunday.", "/groups"],
+    [ChartNoAxesColumn, "Weekly report", "Your week on one page. A link lets your parents see it without an account.", "/report"],
+    [Gift, "Invite friends", "A friend joins with your link and solves 10 problems, and you both get 7 days of Premium.", "/invite"],
+    [Crown, "Orbit Premium", "20 more experiments, advice after every contest, longer practice sets and a ticket every month. You can get it with OrbitCoins.", "/premium"],
+  ]],
 ];
 
 const GOAL = 10000;
@@ -52,7 +60,7 @@ function Demos() {
   const [size, setSize] = useState(12);
   const rank = rankText(estimate(marks));
   return (
-    <div className="grid grid-cols-1 gap-4 desk:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-3.5 desk:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
       <Demo title="Rank estimator" text={<>Pull the point. With <b className="font-semibold text-ink">{marks} marks</b> you would have been ranked <b className="font-semibold text-ink">{rank}</b> in JEE Main 2026.</>} to={`/rank-estimator?marks=${marks}`} action="See the rest">
         <RankCurve marks={marks} goal={{ rank: GOAL, marks: marksFor(percentileForRank(GOAL)) }} text={`${marks} marks, rank ${rank}`} onChange={setMarks} />
       </Demo>
@@ -67,24 +75,27 @@ export default function Features() {
   return (
     <Page
       title="What's new in Orbit"
-      description={<>Missing something? <Link to="/contribute" className="link">Send us your idea</Link> or a question of your own.</>}
+      width="full" description={<>Missing something? <Link to="/contribute" className="link">Send us your idea</Link> or a question of your own.</>}
     >
       <Demos />
-      <h2 className="mt-8 mb-3 text-lg">More that is new</h2>
-      <ul className="stagger grid gap-3 sm:grid-cols-2 desk:grid-cols-3">
-        {FEATURES.map(([Icon, title, text, to, action]) => (
-          <li key={title}>
-            <Link to={to} className="group card card-link h-full flex gap-3.5 p-4">
-              <Icon size={20} className="mt-0.5 shrink-0 text-brand-text" aria-hidden="true" />
-              <span className="min-w-0 flex-1 flex flex-col">
-                <h3 className="text-base leading-snug">{title}</h3>
-                <span className="mt-1 text-sm text-muted text-pretty">{text}</span>
-                <span className="mt-auto pt-3 inline-flex items-center gap-1.5 text-sm font-semibold group-hover:text-brand-text transition-colors">{action} <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" /></span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {GROUPS.map(([group, features]) => (
+        <section key={group} className="news-group">
+          <h2 className="text-lg">{group}</h2>
+          <ul>
+            {features.map(([Icon, title, text, to]) => (
+              <li key={title}>
+                <Link to={to} className="news-item group">
+                  <Icon size={20} className="mt-0.5 shrink-0 text-brand-text" aria-hidden="true" />
+                  <span className="min-w-0">
+                    <h3 className="text-[15.5px] leading-snug">{title} <ArrowRight size={14} aria-hidden="true" className="inline -mt-0.5 ml-0.5 text-faint transition-transform group-hover:translate-x-0.5 group-hover:text-ink" /></h3>
+                    <span className="mt-1 block text-sm text-muted text-pretty">{text}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </Page>
   );
 }

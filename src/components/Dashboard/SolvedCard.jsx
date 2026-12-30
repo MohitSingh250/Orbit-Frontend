@@ -35,7 +35,7 @@ export default function SolvedCard({ data, mine }) {
   const Picture = WEEK[today];
   const pointAt = (id) => ({ onPointerEnter: () => setFocus(id), onPointerLeave: () => setFocus(null), onFocus: () => setFocus(id), onBlur: () => setFocus(null) });
   return (
-    <section ref={card} aria-label="Solved problems" className="card @container min-w-0 p-5 sm:p-6 profile-wide order-2">
+    <section ref={card} aria-label="Solved problems" className="card @container min-w-0 p-5 flex flex-col [&>:first-child]:flex-1">
       <Suspense fallback={<div className="min-h-[340px]" />}>
         <Picture
           total={data.totalSolved || 0} accuracy={data.accuracy || 0} levels={solvedLevels(data)} subjects={solvedSubjects(data)} mine={mine}

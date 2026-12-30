@@ -900,20 +900,9 @@
 .medal-shine { transform: translateX(-20px); }
 button:not(:disabled):is(:hover, :focus-visible) .medal-shine { transform: translateX(170px); transition: transform 0.9s ease-out; }
 
-/* The profile: the pass leans to the mouse, and its engraving turns. */
+/* The profile: the engraving behind the picture turns. */
 [data-theme="dark"] { --year-ray: var(--brand-orange); }
 [data-theme="light"] { --year-ray: #D96A18; }
-.pass { transform: perspective(900px) rotateX(var(--lean-x, 0deg)) rotateY(var(--lean-y, 0deg)); transition: transform 0.35s ease-out; }
-.pass::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(circle at var(--x, 50%) var(--y, 0%), color-mix(in srgb, var(--gold) 20%, transparent), transparent 46%);
-  opacity: 0;
-  transition: opacity 0.35s;
-}
-.pass:hover::after { opacity: 1; }
 .engraving {
   -webkit-mask: radial-gradient(closest-side, #000 60%, transparent 92%), linear-gradient(#000 58%, transparent 72%);
   mask: radial-gradient(closest-side, #000 60%, transparent 92%), linear-gradient(#000 58%, transparent 72%);
@@ -923,17 +912,22 @@ button:not(:disabled):is(:hover, :focus-visible) .medal-shine { transform: trans
 .engraving path { transform-origin: 100px 100px; opacity: 0.6; animation: spin 140s linear infinite; }
 .engraving .engraving-back { opacity: 0.4; animation-direction: reverse; animation-duration: 190s; }
 
-/* Two columns. On narrow screens the cards of both stand in one order. */
-.profile-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+/* The profile fills the page beside the side panel: who it is without a card on the left, the cards on the right. On narrow screens the parts of both stand in one order. */
+.profile-page { max-width: 1720px; padding-top: 20px; }
+@media (min-width: 1024px) { .profile-page { padding-inline: 28px; padding-top: 26px; } }
+.profile-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .profile-side, .profile-main { display: contents; }
 .profile-wide { min-width: 0; }
+.profile-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 @media (min-width: 768px) {
   .profile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .profile-wide { grid-column: 1 / -1; }
 }
-.profile-grid { @variant desk { grid-template-columns: 288px minmax(0, 1fr); } }
-.profile-side { @variant desk { display: flex; flex-direction: column; gap: 12px; min-width: 0; } }
-.profile-main { @variant desk { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 12px; min-width: 0; } }
+.profile-grid { @variant desk { grid-template-columns: clamp(256px, 18.6vw, 300px) minmax(0, 1fr); column-gap: 28px; } }
+.profile-side { @variant desk { display: flex; flex-direction: column; gap: 24px; min-width: 0; } }
+.profile-main { @variant desk { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 14px; min-width: 0; container: profile-main / inline-size; } }
+/* Solved and badges stand side by side as soon as both have room. */
+@container profile-main (min-width: 838px) { .profile-pair { grid-template-columns: minmax(0, 1fr) clamp(270px, calc(36% - 34px), 380px); } }
 
 /* Metal: how it looks without its light, and the light that runs over it. */
 :root { --medal-off: grayscale(1) brightness(0.62) contrast(0.85); }

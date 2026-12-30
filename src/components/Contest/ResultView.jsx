@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ListOrdered } from "lucide-react";
+import useCoinRules from "../../hooks/useCoinRules";
+import Earned from "../ui/Earned";
 import OrbitRing from "../ui/OrbitRing";
 import SectionNav from "../ui/SectionNav";
 import "../Rating/rating.css";
@@ -45,6 +47,15 @@ function RealExam({ score, maxScore }) {
       <Link to={`/rank-estimator?marks=${marks}`} className="link">Open the rank estimator</Link>
     </p>
   );
+}
+
+/** The coins of this contest once they are out, or why there are none. Until then the rating card says when they come. */
+function ContestCoins({ result }) {
+  const { coins, contest, attempted, questionCount, disqualified } = result;
+  const needed = useCoinRules()?.limits.contestAnswers;
+  if (!coins || disqualified) return null;
+  if (coins.length) return <Earned coins={coins.map((c) => ({ ...c, description: c.description.replace(` in ${contest.title}`, "") }))} className="mt-5 !text-sm" />;
+  return needed && attempted < Math.min(needed, questionCount) ? <p className="mt-5 text-sm text-muted">No coins this time: they need at least {needed} answers.</p> : null;
 }
 
 /** The report of one paper: score and place, the marked answer sheet, and every question with its answer and solution. */
@@ -100,6 +111,7 @@ export default function ResultView({ result }) {
             <dl className="mt-4 grid grid-cols-2 sm:flex sm:flex-wrap gap-x-9 gap-y-4">
               {facts.map(([label, value]) => <div key={label}><dt className="text-[13px] text-muted">{label}</dt><dd className="mt-0.5 text-[21px] leading-tight font-semibold">{value}</dd></div>)}
             </dl>
+            <ContestCoins result={result} />
             {result.previous && ranked && <SinceLast result={result} previous={result.previous} />}
             <div className="mt-6 flex flex-wrap gap-2">
               <Link to={`/contest/${contest._id}/leaderboard`} className="btn btn-primary max-sm:w-full"><ListOrdered size={16} /> See the ranking</Link>

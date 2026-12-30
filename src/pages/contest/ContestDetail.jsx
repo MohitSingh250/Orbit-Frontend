@@ -11,12 +11,11 @@ import MyAdmitCard from "../../components/Contest/MyAdmitCard";
 import PaperSheet from "../../components/Contest/PaperSheet";
 import Prepare from "../../components/Contest/Prepare";
 import PhaseLabel from "../../components/Contest/PhaseLabel";
-import RankMark from "../../components/Contest/RankMark";
 import RegularSwitch from "../../components/Contest/RegularSwitch";
+import Rewards from "../../components/Contest/Rewards";
 import Change from "../../components/Rating/Change";
 import Timeline from "../../components/Contest/Timeline";
 import BackLink from "../../components/ui/BackLink";
-import Coins from "../../components/ui/Coins";
 import OrbitRing from "../../components/ui/OrbitRing";
 import Page from "../../components/ui/Page";
 import { PageSkeleton } from "../../components/ui/Skeleton";
@@ -30,7 +29,6 @@ import confirmAction from "../../utils/confirm";
 import { formatDuration } from "../../utils/day";
 import { errorMessage } from "../../utils/errors";
 
-const REWARDS = [[1, "1st place", 5000], [2, "2nd place", 2500], [3, "3rd place", 1000], [null, "4th to 50th place", 300], [null, "Taking part", 5]];
 const RULES = [
   "Register any time before the end. Whoever starts late gets less time.",
   "Everyone gets the same questions, in a different order.",
@@ -267,15 +265,7 @@ export default function ContestDetail() {
           </section>
         </div>
         <Section title="Rewards" className="desk:col-start-2">
-          <ul>
-            {REWARDS.map(([place, label, coins]) => (
-              <li key={label} className="flex items-center gap-3 min-h-[44px] text-sm border-b border-line-soft last:border-0">
-                {place ? <RankMark rank={place} /> : <span aria-hidden="true" className="w-7 grid place-items-center"><span className="w-1.5 h-1.5 rounded-full bg-line" /></span>}
-                <span className={place ? "font-semibold" : ""}>{label}</span> <Coins amount={coins} className="ml-auto" />
-              </li>
-            ))}
-          </ul>
-          <p className="mt-3 hint">The top three also get a badge. Your score has to be above zero for a place reward.</p>
+          <Rewards rated={contest.rated !== false} />
         </Section>
       </div>
     </Page>

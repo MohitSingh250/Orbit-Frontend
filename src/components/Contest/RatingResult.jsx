@@ -50,7 +50,7 @@ export default function RatingResult({ result }) {
       <p className="pt-4 text-sm text-muted text-pretty">
         {risen && <b className="font-semibold text-ink">{final ? `You are ${article(now.name)} now. ` : `That would make you ${article(now.name)}. `}</b>}
         In this contest, rank {rank} counts as a rating of {points(performance)}, and your rating moves a part of the way there.
-        {!final && ` It becomes final at ${clockTime(contest.closesAt + RATING_AFTER)}, when unusual papers have been checked.`}
+        {!final && ` It becomes final at ${clockTime(contest.closesAt + RATING_AFTER)}, when unusual papers have been checked. Your coins come with it.`}
       </p>
     </section>
   );

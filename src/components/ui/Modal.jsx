@@ -5,8 +5,8 @@ import { X } from "lucide-react";
 const SIZES = { sm: "sm:max-w-[420px]", md: "sm:max-w-[540px]", lg: "sm:max-w-[760px]" };
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex="0"]';
 
-/** A dialog in the middle of the screen, or a sheet from the bottom on phones. Escape and the backdrop close it. */
-export default function Modal({ open, onClose, title, description, size = "md", footer, children, bodyClassName = "p-5 sm:p-6", ...rest }) {
+/** A dialog in the middle of the screen, or a sheet from the bottom on phones. Escape and the backdrop close it. A `calm` one does not start in its first field. */
+export default function Modal({ open, onClose, title, description, size = "md", footer, children, bodyClassName = "p-5 sm:p-6", calm = false, ...rest }) {
   const panel = useRef(null);
   const close = useRef(onClose);
   const id = useId();
@@ -17,7 +17,7 @@ export default function Modal({ open, onClose, title, description, size = "md", 
     const before = document.activeElement;
     const { overflow } = document.body.style;
     document.body.style.overflow = "hidden";
-    if (!panel.current.contains(document.activeElement)) (panel.current.querySelector("[autofocus], input, textarea, select") || panel.current).focus();
+    if (!panel.current.contains(document.activeElement)) ((!calm && panel.current.querySelector("[autofocus], input, textarea, select")) || panel.current).focus();
 
     const onKey = (e) => {
       if (e.key === "Escape") {
@@ -38,7 +38,7 @@ export default function Modal({ open, onClose, title, description, size = "md", 
       document.body.style.overflow = overflow;
       before?.focus?.();
     };
-  }, [open]);
+  }, [open, calm]);
 
   if (!open) return null;
   return createPortal(

@@ -46,8 +46,8 @@ export default function SolarSystem({ total, levels, subjects, accuracy, grown, 
   return (
     <>
       <div className="relative">
-        <Total total={total} levels={levels} accuracy={accuracy} className="@lg:!flex [&>:last-child]:!mt-0 [&>:last-child]:!text-right @max-[740px]:mb-4 @min-[740px]:!items-start @min-[740px]:absolute @min-[740px]:inset-x-0 @min-[740px]:top-0" />
-        <div className="relative" style={{ aspectRatio: `${WIDTH} / ${HEIGHT}` }}>
+        <Total total={total} levels={levels} accuracy={accuracy} className="@lg:!flex [&>:last-child]:!mt-0 [&>:last-child]:!text-right @max-[740px]:mb-4 @max-[740px]:relative @max-[740px]:z-10 @min-[740px]:!items-start @min-[740px]:absolute @min-[740px]:inset-x-0 @min-[740px]:top-0" />
+        <div className="relative @lg:-mt-9 @min-[740px]:mt-0" style={{ aspectRatio: `${WIDTH} / ${HEIGHT}` }}>
           <span aria-hidden="true" className="sun-shine" style={{ ...place(0, 0), width: `${(236 / WIDTH) * 100}%` }} />
           {half(false)}
           <img src={planet("sun")} alt="" className="absolute -translate-1/2" style={{ ...place(0, 0), width: `${(SUN / WIDTH) * 100}%` }} />

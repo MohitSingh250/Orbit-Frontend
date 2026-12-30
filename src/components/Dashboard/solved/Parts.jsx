@@ -10,12 +10,12 @@ import Difficulty from "../../ui/Difficulty";
 export function Total({ total, levels, accuracy, className = "" }) {
   const all = levels.reduce((sum, l) => sum + l.all, 0);
   return (
-    <div className={`flex items-end justify-between gap-4 @lg:block ${className}`}>
+    <div className={`flex items-end justify-between gap-4 @md:block ${className}`}>
       <div>
         <h2 className="text-[15px]">Solved</h2>
         <p className="mt-2 text-[44px] @2xl:text-[52px] leading-none font-bold tracking-[-0.04em]"><Count value={total} from={0} /></p>
       </div>
-      <div className="text-sm text-muted text-right @lg:mt-2 @lg:text-left">
+      <div className="text-sm text-muted text-right @md:mt-2 @md:text-left">
         <p>of {all.toLocaleString("en-IN")} problems</p>
         {accuracy > 0 && <p className="mt-1"><b className="font-semibold text-ink">{Math.round(accuracy)}%</b> right</p>}
       </div>
@@ -42,22 +42,22 @@ export function Levels({ levels, pointAt, className = "" }) {
 /** The usual order of a card: the total, the picture, the levels. */
 export function Beside({ total, levels, accuracy, pointAt, children }) {
   return (
-    <div className="grid grid-cols-1 items-center gap-x-3 gap-y-5 @lg:grid-cols-[118px_minmax(0,1fr)_112px] @2xl:grid-cols-[124px_minmax(0,1fr)_126px]">
+    <div className="grid grid-cols-1 items-center gap-x-3 gap-y-5 @md:grid-cols-[106px_minmax(0,1fr)_92px] @xl:grid-cols-[118px_minmax(0,1fr)_112px] @2xl:grid-cols-[124px_minmax(0,1fr)_126px]">
       <Total total={total} levels={levels} accuracy={accuracy} />
       <div className="w-full max-w-[440px] mx-auto">{children}</div>
-      <Levels levels={levels} pointAt={pointAt} className="grid grid-cols-3 gap-3 @lg:grid-cols-1 @lg:gap-3.5 @lg:pl-2" />
+      <Levels levels={levels} pointAt={pointAt} className="grid grid-cols-3 gap-3 @md:grid-cols-1 @md:gap-3.5" />
     </div>
   );
 }
 
 const PLANETS = { physics: "physics", chemistry: "chemistry", maths: "maths", mathematics: "maths" };
 const picture = (subject) => planet(PLANETS[subject.toLowerCase()] || "other");
-const ROW = "mt-5 pt-5 border-t border-line-soft grid grid-cols-2 gap-x-4 gap-y-4 @lg:grid-cols-[repeat(var(--few),minmax(0,1fr))] @2xl:grid-cols-[repeat(var(--count),minmax(0,1fr))] @2xl:gap-x-6";
+const ROW = "mt-5 pt-5 border-t border-line-soft grid grid-cols-2 gap-x-4 gap-y-4 @md:grid-cols-[repeat(var(--few),minmax(0,1fr))] @2xl:grid-cols-[repeat(var(--count),minmax(0,1fr))] @2xl:gap-x-6";
 
 /** Before the first answer: where to begin. */
 function Begin() {
   return (
-    <ul className="mt-5 pt-5 border-t border-line-soft grid grid-cols-1 gap-x-6 gap-y-3 @lg:grid-cols-3">
+    <ul className="mt-5 pt-5 border-t border-line-soft grid grid-cols-1 gap-x-6 gap-y-3 @md:grid-cols-3">
       {["Physics", "Chemistry", "Maths"].map((name) => (
         <li key={name}>
           <Link to={`/problems?subject=${name}`} className="group flex items-center gap-3">

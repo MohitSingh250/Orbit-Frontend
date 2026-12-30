@@ -43,7 +43,7 @@ export default function BadgeCard({ badges = [], upcoming = [] }) {
       </CardHead>
       {told ? (
         <>
-          <ul className="mx-auto max-w-[270px] grid grid-cols-3 gap-2.5 @xl:flex @xl:max-w-none @xl:justify-center @xl:gap-4" onPointerLeave={() => setPointed(null)}>
+          <ul className="mt-auto mx-auto w-full max-w-[270px] grid grid-cols-3 gap-2.5 @xl:flex @xl:max-w-none @xl:justify-center @xl:gap-4" onPointerLeave={() => setPointed(null)}>
             {shown.map((badge) => (
               <li key={badge.id} className="@xl:w-24">
                 <button type="button" onClick={() => setOpen(true)} onPointerEnter={() => setPointed(badge.id)} onFocus={() => setPointed(badge.id)} onBlur={() => setPointed(null)} aria-label={`${badge.name}, ${noteOf(badge)}`} className="block w-full rounded-full">
@@ -52,7 +52,7 @@ export default function BadgeCard({ badges = [], upcoming = [] }) {
               </li>
             ))}
           </ul>
-          <p className="mt-3.5 text-center leading-tight"><span className="block truncate text-sm font-semibold">{told.name}</span><span className="mt-1 block text-xs text-faint">{noteOf(told)}</span></p>
+          <p className="mt-3.5 mb-auto text-center leading-tight"><span className="block truncate text-sm font-semibold">{told.name}</span><span className="mt-1 block text-xs text-faint">{noteOf(told)}</span></p>
         </>
       ) : <p className="py-10 text-center text-sm text-muted">No badges yet</p>}
       {next && badges.length > 0 && (

@@ -7,8 +7,9 @@ import { timeAgo } from "../../utils/format";
 /** One comment or reply. `children` holds the reply box and the replies. */
 export default function Comment({ comment, user, onUpvote, onReply, onDelete, children }) {
   const { author } = comment;
+  const isMine = Boolean(user) && user._id === author?._id;
   const upvoted = comment.upvotes?.includes(user?._id);
-  const canDelete = user && (user._id === author?._id || user.roles?.includes("admin"));
+  const canDelete = user && (isMine || user.roles?.includes("admin"));
 
   return (
     <div className="flex gap-3">
@@ -20,7 +21,7 @@ export default function Comment({ comment, user, onUpvote, onReply, onDelete, ch
         </div>
         <Markdown className="mt-1 text-[15px] break-words">{comment.content}</Markdown>
         <div className="flex items-center gap-1 mt-1 -ml-3">
-          <button type="button" onClick={() => onUpvote(comment._id)} aria-label="Upvote" aria-pressed={Boolean(upvoted)} className={`btn btn-ghost btn-sm tabular-nums ${upvoted ? "!text-brand-text" : ""}`}>
+          <button type="button" onClick={() => onUpvote(comment._id)} disabled={isMine} title={isMine ? "Upvotes come from other students" : undefined} aria-label="Upvote" aria-pressed={Boolean(upvoted)} className={`btn btn-ghost btn-sm tabular-nums ${upvoted ? "!text-brand-text" : ""}`}>
             <ThumbsUp size={14} className={upvoted ? "fill-current" : ""} /> {comment.upvotes?.length || 0}
           </button>
           {onReply && <button type="button" onClick={onReply} className="btn btn-ghost btn-sm">Reply</button>}

@@ -161,8 +161,9 @@ export default function DiscussionDetail({ discussionId, onBack, inPage = false 
   }
 
   const { author } = discussion;
+  const isMine = Boolean(user) && user._id === author?._id;
   const isUpvoted = discussion.upvotes?.includes(user?._id);
-  const canDelete = user && (user._id === author?._id || user.roles?.includes("admin"));
+  const canDelete = user && (isMine || user.roles?.includes("admin"));
 
   return (
     <div className="animate-fade">
@@ -185,7 +186,7 @@ export default function DiscussionDetail({ discussionId, onBack, inPage = false 
         {discussion.tags?.length > 0 && <div className="flex flex-wrap gap-2 mt-6">{discussion.tags.map((tag) => <span key={tag} className="tag">#{tag}</span>)}</div>}
 
         <div className={`flex items-center gap-2 mt-7 ${inPage ? "pb-6 border-b border-line" : "pt-5 border-t border-line-soft"}`}>
-          <button onClick={handleUpvote} aria-label="Upvote" aria-pressed={Boolean(isUpvoted)} className={`btn btn-secondary btn-sm tabular-nums ${isUpvoted ? "!text-brand-text !border-brand" : ""}`}>
+          <button onClick={handleUpvote} disabled={isMine} title={isMine ? "Upvotes come from other students" : undefined} aria-label="Upvote" aria-pressed={Boolean(isUpvoted)} className={`btn btn-secondary btn-sm tabular-nums ${isUpvoted ? "!text-brand-text !border-brand" : ""}`}>
             <ThumbsUp size={15} className={isUpvoted ? "fill-current" : ""} /> {discussion.upvotes?.length || 0}
           </button>
           <button onClick={handleShare} className="btn btn-ghost btn-sm"><Share2 size={15} /> Share</button>

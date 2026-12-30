@@ -11,15 +11,24 @@ const load = (address, params) => api.get(address, { params }).then((res) => res
 /** What is worth doing in the days before a contest: an earlier paper, the two most useful chapters, and the formula cards of today. */
 export default function Prepare({ contest, signedIn }) {
   const [steps, setSteps] = useState(null);
+  const { format } = contest;
   useEffect(() => {
     let current = true;
-    Promise.all([load("/contests", { view: "new" }), load("/syllabus"), signedIn ? load("/cards") : null]).then(([list, syllabus, cards]) => {
+    // A paper of the same exam that the student has not seen. When they know them all, the latest one again.
+    const findPaper = async () => {
+      const paper = (await load("/contests", { view: "new", format }))?.past.find((c) => c.format && (!format || c.format === format));
+      if (paper || !format) return paper && { paper };
+      const known = (await load("/contests", { format }))?.past.find((c) => c.resultsAt && c.questionCount > 0);
+      return known && { paper: known, again: true };
+    };
+    Promise.all([findPaper(), load("/syllabus"), signedIn ? load("/cards") : null]).then(([found, syllabus, cards]) => {
       if (!current) return;
-      const papers = list?.past || [];
-      const paper = papers.find((c) => c.format && c.format === contest.format) || papers.find((c) => c.format);
       const chapters = (syllabus?.focus || []).slice(0, 2).map((id) => syllabus.chapters.find((c) => c.id === id)).filter(Boolean);
       setSteps([
-        paper && { to: `/contest/${paper._id}/arena?mode=virtual`, Icon: FileClock, title: `Sit ${paper.title}`, text: `An earlier ${FORMATS[paper.format]?.label || "paper"} with the same clock. It does not change your rating.` },
+        found && {
+          to: `/contest/${found.paper._id}/arena?mode=virtual`, Icon: FileClock, title: `Sit ${found.paper.title}${found.again ? " again" : ""}`,
+          text: found.again ? "You have sat every earlier paper. A second try shows what you learned from it." : `An earlier ${FORMATS[found.paper.format]?.label || "paper"} with the same clock. It does not change your rating.`,
+        },
         ...chapters.map((c) => ({ to: `/syllabus/${c.id}`, Icon: BookOpen, title: `Work on ${c.name}`, text: weightText(c) })),
         cards?.due ? { to: "/cards/today", Icon: WalletCards, title: `Repeat ${plural(cards.due, "formula card")}`, text: "They are due today." } : { to: "/cards", Icon: WalletCards, title: "Look through the formula cards", text: "A few minutes for each chapter." },
       ].filter(Boolean));
@@ -27,7 +36,7 @@ export default function Prepare({ contest, signedIn }) {
     return () => {
       current = false;
     };
-  }, [contest.format, signedIn]);
+  }, [format, signedIn]);
 
   if (!steps) return <div role="status" aria-label="Loading" className="skeleton h-[300px] !rounded-card" />;
   return (

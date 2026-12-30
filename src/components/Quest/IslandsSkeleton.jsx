@@ -11,14 +11,16 @@ export default function IslandsSkeleton({ back }) {
     <main className="qs">
       <div className="qs-page">
         <div className="qs-words">
-          <BackLink to={back} className="mb-3">All quests</BackLink>
+          <BackLink to={back} className="">All quests</BackLink>
           <div role="status">
             <span className="sr-only">Loading</span>
-            <Skeleton className="h-8 w-60 max-w-full" />
-            <Skeleton className="mt-3.5 h-4 w-full" />
-            <Skeleton className="mt-4 h-4 w-40" />
-            <Skeleton className="mt-11 h-5 w-1/2" />
-            <div className="mt-6 space-y-[21px]">{LINES.map((width, i) => <Skeleton key={i} className={`h-3.5 ml-7 ${width}`} />)}</div>
+            <div className="qs-head">
+              <span className="qs-world"><Skeleton className="h-[84%] aspect-square mx-auto translate-y-[9%] !rounded-full" /></span>
+              <div className="flex-1"><Skeleton className="h-8 w-4/5" /><Skeleton className="mt-3.5 h-4 w-3/5" /></div>
+            </div>
+            <div className="qs-tabs">{[1, 2, 3, 4].map((i) => <span key={i} className="qs-tab"><Skeleton className="h-[54px] w-4/5 !rounded-xl" /><Skeleton className="mt-3 mb-4 h-3 w-3/5" /></span>)}</div>
+            <Skeleton className="mt-7 h-5 w-1/2" />
+            <div className="mt-6 space-y-[19px]">{LINES.map((width, i) => <Skeleton key={i} className={`h-3.5 ml-7 ${width}`} />)}</div>
           </div>
         </div>
         <div className="qs-scene">

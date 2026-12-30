@@ -7,9 +7,11 @@ import EmptyState from "../../components/EmptyState";
 import Islands from "../../components/Quest/Islands";
 import IslandsList from "../../components/Quest/IslandsList";
 import IslandsSkeleton from "../../components/Quest/IslandsSkeleton";
+import IslandTabs from "../../components/Quest/IslandTabs";
 import { BESIDE } from "../../components/Quest/islandsMap";
 import { readLevels } from "../../components/Quest/questLevels";
 import { loadProgress, saveProgress } from "../../components/Quest/questProgress";
+import World from "../../components/Quest/World";
 import BackLink from "../../components/ui/BackLink";
 import Count from "../../components/ui/Count";
 import { AuthContext } from "../../context/AuthContext";
@@ -19,6 +21,7 @@ import { plural } from "../../utils/format";
 import { lessMotion } from "../../utils/motion";
 import { NO_PROGRESS } from "../../utils/quests";
 import { subjectStyle } from "../../utils/subjects";
+import { worldOf } from "../../utils/worlds";
 
 const seenKey = (id) => `orbit-quest-${id}`;
 const allQuests = (id) => `/quest?world=${id}`;
@@ -48,7 +51,7 @@ function QuestIslands({ data, progress, onProgress, signedIn }) {
   const id = data._id;
   const quest = useMemo(() => ({ ...readLevels(data, progress), stars: progress.stars }), [data, progress]);
   const { levels, sections, here, done, finished } = quest;
-  const { color, Icon } = subjectStyle(data.category);
+  const { color } = subjectStyle(data.category);
   const requireLogin = useLoginGuard();
   const [params, setParams] = useSearchParams();
   const [start] = useState(() => startOf(quest, id, params.get("level")));
@@ -132,18 +135,22 @@ function QuestIslands({ data, progress, onProgress, signedIn }) {
     <main ref={page} className="qs" style={{ "--quest": color }}>
       <div className="qs-page">
         <div className="qs-words">
-          <BackLink to={allQuests(id)} className="mb-3">All quests</BackLink>
-          <h1 className="qs-title">{data.title} <Icon size={20} aria-hidden="true" className="inline-block ml-1 align-[0.02em]" style={{ color }} /></h1>
-          {data.description && <p className="mt-1.5 text-[15px] text-muted text-pretty">{data.description}</p>}
-          <p className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
-            {finished && <span className="flex items-center gap-1.5 font-semibold text-success"><Check size={15} strokeWidth={3} aria-hidden="true" /> Quest complete</span>}
-            <span>{signedIn ? <><b className="font-semibold text-ink">{done} of {levels.length}</b> levels</> : plural(levels.length, "level")}</span>
-            {signedIn && <span className="flex items-center gap-1.5"><Star size={14} aria-hidden="true" className="fill-current text-(--gold)" /> <span><b className="font-semibold text-ink"><Count value={quest.stars} /></b> {quest.stars === 1 ? "star" : "stars"}</span></span>}
-          </p>
+          <BackLink to={allQuests(id)} className="">All quests</BackLink>
+          <header className="qs-head">
+            <Link to={allQuests(id)} tabIndex={-1} aria-hidden="true" className="qs-world"><World kind={worldOf(data)} color={color} share={done / levels.length} count={720} className="w-full h-full" /></Link>
+            <div className="min-w-0">
+              <h1 className="qs-title">{data.title}</h1>
+              <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] text-muted">
+                {finished ? <span className="flex items-center gap-1.5 font-semibold text-success"><Check size={15} strokeWidth={3} aria-hidden="true" /> Finished</span> : <span>{signedIn ? <><b className="font-semibold text-ink">{done} of {levels.length}</b> levels</> : plural(levels.length, "level")}</span>}
+                {signedIn && <span className="flex items-center gap-1.5"><Star size={14} aria-hidden="true" className="fill-current text-(--gold)" /> <span><b className="font-semibold text-ink"><Count value={quest.stars} /></b> {quest.stars === 1 ? "star" : "stars"}</span></span>}
+              </p>
+            </div>
+          </header>
+          {sections.length > 1 && <IslandTabs sections={sections} focus={focus} onVisit={visit} />}
           <IslandsList
             quest={quest} focus={focus} at={at} near={near} reward={reward?.i === at ? reward.stars : 0} busy={busy}
             linkTo={(own, problem) => `/quest/problem/${problem._id}?questId=${id}&nodeId=${own.id}`} guard={(e) => requireLogin("Sign in to start this quest") || e.preventDefault()}
-            onNear={setNear} onChoose={choose} onVisit={visit} onFinish={finish} onFly={fly} onBack={back}
+            onNear={setNear} onChoose={choose} onFinish={finish} onFly={fly} onBack={back}
           />
         </div>
         <Islands quest={quest} focus={focus} at={at} here={here} ship={ship} near={near} sparks={reward?.stars > 0 ? reward.i : null} onNear={setNear} onChoose={choose} onVisit={visit} />

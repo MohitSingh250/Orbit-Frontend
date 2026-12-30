@@ -95,43 +95,37 @@ function Locked({ quest, level, onBack }) {
 }
 
 /**
- * The quest as a page of contents: its parts, the levels of the part that is near, and what is inside the level that is open.
+ * The levels of the island that is near, and what is inside the level that is open.
  * `linkTo(level, problem)` is the address of a problem, and `guard` stops a click of somebody who is not signed in.
  */
-export default function IslandsList({ quest, focus, at, near, reward, busy, linkTo, guard, onNear, onChoose, onVisit, onFinish, onFly, onBack }) {
+export default function IslandsList({ quest, focus, at, near, reward, busy, linkTo, guard, onNear, onChoose, onFinish, onFly, onBack }) {
+  const section = quest.sections[focus];
+  const tabbed = quest.sections.length > 1;
   return (
-    <div className="qs-contents">
-      {quest.sections.map((section, s) => (
-        <section key={section.id} data-open={s === focus || undefined}>
-          <h2>
-            <button type="button" onClick={() => onVisit(s)} aria-expanded={s === focus} className="qs-line qs-part">
-              <span>{section.title}</span><i />
-              <span className="qs-end">{isFinished(section) ? <span className="text-success">Finished</span> : `${section.done} of ${section.levels.length}`}</span>
+    <section key={section.id} {...(tabbed && { role: "tabpanel", id: "quest-levels", "aria-labelledby": `quest-island-${focus}` })} className="qs-contents">
+      <div className="qs-part">
+        <h2>{section.title}</h2>
+        <span className="qs-end">{isFinished(section) ? <span className="text-success">Finished</span> : `${section.done} of ${section.levels.length}`}</span>
+      </div>
+      <ol className="qs-levels">
+        {section.levels.map((level) => (
+          <li key={level.id} data-state={level.state}>
+            <button type="button" id={`quest-level-${level.i}`} onClick={() => onChoose(level.i)} aria-expanded={level.i === at} data-near={near === level.i || undefined} className="qs-line" {...pointAt(level.i, onNear)}>
+              <span className="qs-number">{level.i + 1}</span>
+              <span className="min-w-0 break-words text-pretty">{level.title}</span><i />
+              <span className="sr-only">{STATE[level.state]}</span>
+              <span className="qs-end"><End level={level} /></span>
             </button>
-          </h2>
-          {s === focus && (
-            <ol className="qs-levels">
-              {section.levels.map((level) => (
-                <li key={level.id} data-state={level.state}>
-                  <button type="button" id={`quest-level-${level.i}`} onClick={() => onChoose(level.i)} aria-expanded={level.i === at} data-near={near === level.i || undefined} className="qs-line" {...pointAt(level.i, onNear)}>
-                    <span className="qs-number">{level.i + 1}</span>
-                    <span className="min-w-0 break-words text-pretty">{level.title}</span><i />
-                    <span className="sr-only">{STATE[level.state]}</span>
-                    <span className="qs-end"><End level={level} /></span>
-                  </button>
-                  {level.i === at && (
-                    <div key={level.i} className="qs-inside">
-                      {!level.gift && <Problems quest={quest} level={level} busy={busy} linkTo={linkTo} guard={guard} onFinish={onFinish} />}
-                      {level.gift && level.state !== "locked" && <Gift quest={quest} level={level} reward={reward} busy={busy} onFinish={onFinish} onFly={onFly} />}
-                      {level.state === "locked" && <Locked quest={quest} level={level} onBack={onBack} />}
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ol>
-          )}
-        </section>
-      ))}
-    </div>
+            {level.i === at && (
+              <div key={level.i} className="qs-inside">
+                {!level.gift && <Problems quest={quest} level={level} busy={busy} linkTo={linkTo} guard={guard} onFinish={onFinish} />}
+                {level.gift && level.state !== "locked" && <Gift quest={quest} level={level} reward={reward} busy={busy} onFinish={onFinish} onFly={onFly} />}
+                {level.state === "locked" && <Locked quest={quest} level={level} onBack={onBack} />}
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }

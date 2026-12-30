@@ -1,21 +1,21 @@
-/* Inside a quest: its parts are floating islands in space, with the contents of the quest beside them.
+/* Inside a quest: its parts are floating islands in space. Beside them its world, the islands as small pictures, and the levels of the near one.
    Everything follows the width of the page (container `qs`). From 860px on the scene stands beside the list (`BESIDE` in islandsMap.js is the same number). */
 .qs { container: qs / inline-size; position: relative; display: flex; flex-direction: column; flex: 1; width: 100%; overflow-x: clip; }
 .qs-page { position: relative; flex: 1; display: flex; flex-direction: column; }
 .qs-words { position: relative; z-index: 5; padding: 4px 16px 32px; animation: page-in 0.28s var(--ease) backwards; }
-.qs-title { font-size: 26px; line-height: 1.12; overflow-wrap: break-word; }
-.qs-scene { position: relative; isolation: isolate; order: -1; }
+.qs-title { font-size: 25px; line-height: 1.1; text-wrap: balance; overflow-wrap: break-word; }
+.qs-scene { position: relative; isolation: isolate; order: -1; background: radial-gradient(46% 42% at 50% 62%, color-mix(in srgb, var(--quest, transparent) 15%, transparent), transparent); }
 .qs-view { position: relative; height: clamp(290px, min(40px + 70cqw, 64dvh), 560px); overflow: hidden; }
 /* The rock goes down into the dark behind the words */
 .qs-view::after { content: ""; position: absolute; inset: auto 0 0; z-index: 60; height: 70px; background: linear-gradient(transparent, var(--bg-primary)); pointer-events: none; }
 
 @container qs (min-width: 600px) {
   .qs-words { padding-inline: 32px; }
-  .qs-title { font-size: 32px; }
+  .qs-title { font-size: 28px; }
 }
 @container qs (min-width: 860px) {
   .qs-page { flex-direction: row; }
-  .qs-words { flex-shrink: 0; width: clamp(346px, calc(52px + 28.3cqw), 440px); padding: 30px 0 32px clamp(24px, 2.6cqw, 32px); }
+  .qs-words { flex-shrink: 0; width: clamp(346px, calc(52px + 28.3cqw), 452px); padding: 24px 0 32px clamp(24px, 2.6cqw, 32px); }
   .qs-scene { order: 0; flex: 1; min-width: 0; }
   .qs-view { position: sticky; top: var(--header-h); height: calc(100dvh - var(--header-h)); min-height: 460px; overflow: visible; }
   .qs-view::after { content: none; }
@@ -101,12 +101,33 @@ button.qs-body:focus-visible + .qs-land { filter: grayscale(0.35) brightness(0.7
   .qs-ghost { left: 1%; top: 22%; width: 98%; height: 98%; }
 }
 
+/* The world of the quest beside its name. A click on it leads back to all worlds. */
+.qs-head { display: flex; align-items: center; gap: 16px; margin-top: 10px; }
+.qs-world { position: relative; flex-shrink: 0; display: block; width: 104px; height: 100px; }
+.qs-world::before { content: ""; position: absolute; inset: -30px; background: radial-gradient(closest-side, color-mix(in srgb, var(--quest, transparent) 26%, transparent), transparent); pointer-events: none; }
+.qs-world canvas { position: relative; transition: scale 0.4s var(--ease); }
+/* The islands to choose from */
+.qs-tabs { display: flex; gap: 6px; margin-top: 16px; }
+.qs-tab { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 9px 5px 11px; border: 1px solid transparent; border-radius: 14px; text-align: center; transition: background-color 0.15s, border-color 0.15s; }
+.qs-tab[aria-selected="true"] { background-color: color-mix(in srgb, var(--quest) 13%, var(--bg-secondary)); border-color: color-mix(in srgb, var(--quest) 55%, transparent); }
+.qs-tab img { width: 100%; height: 54px; object-fit: contain; filter: grayscale(0.75) brightness(0.6); transition: filter 0.4s; }
+.qs-tab[data-reached] img { filter: none; }
+.qs-tab b { flex: 1; display: grid; place-items: center; min-height: 32px; margin-top: 5px; font-size: 12.5px; line-height: 1.2; font-weight: 600; color: var(--text-secondary); text-wrap: balance; }
+.qs-tab[aria-selected="true"] b { color: var(--text-primary); }
+.qs-tab > i { width: 72%; height: 4px; margin-top: 6px; border-radius: 4px; background-color: var(--bg-hover); overflow: hidden; }
+.qs-tab > i > i { display: block; height: 100%; border-radius: 4px; background-color: var(--quest); transition: width 0.6s var(--ease); }
+@container qs (min-width: 1100px) {
+  .qs-head { gap: 18px; }
+  .qs-world { width: 128px; height: 118px; }
+}
+@container qs (min-width: 1400px) { .qs-title { font-size: 31px; } }
+
 /* The list */
-.qs-contents { margin-top: 22px; }
+.qs-contents { margin-top: 14px; animation: fade-in 0.25s ease backwards; }
 .qs-line { display: flex; align-items: center; gap: 9px; width: 100%; text-align: left; font-size: 14.5px; line-height: 1.3; }
 .qs-line > i { flex: 1; min-width: 14px; align-self: flex-end; margin-bottom: 0.45em; border-bottom: 1.5px dotted var(--border-primary); }
-.qs-part { padding: 9px 0; font-size: 16px; font-weight: 650; letter-spacing: -0.01em; color: var(--text-secondary); transition: color 0.15s; }
-section[data-open] > h2 .qs-part { color: var(--text-primary); }
+.qs-part { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 0; }
+.qs-part h2 { min-width: 0; font-size: 18px; line-height: 1.25; }
 .qs-end { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; font-size: 13px; font-weight: 500; letter-spacing: 0; color: var(--text-tertiary); }
 .qs-end b { font-weight: 650; color: var(--brand-text); }
 .qs-levels { padding-bottom: 8px; }
@@ -129,11 +150,12 @@ li[data-state="locked"] .qs-inside { border-color: var(--border-primary); }
 @media (hover: hover) {
   button.qs-body:hover + .qs-land { filter: grayscale(0.35) brightness(0.72); }
   .qs-island[data-reached] button.qs-body:hover + .qs-land { filter: brightness(1.1); }
-  .qs-part:hover { color: var(--text-primary); }
+  .qs-tab:not([aria-selected="true"]):hover { background-color: var(--bg-secondary); }
+  .qs-tab:not([data-reached]):hover img { filter: grayscale(0.35) brightness(0.8); }
+  .qs-world:hover canvas { scale: 1.06; }
   .qs-problem-link:hover { background-color: var(--bg-secondary); }
 }
 @media (pointer: coarse) {
-  .qs-part { padding-block: 12px; }
   .qs-levels .qs-line { padding-block: 12px; }
   .qs-problem { min-height: 44px; }
 }

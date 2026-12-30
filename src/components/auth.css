@@ -1,0 +1,23 @@
+/* The sign-in pages: one card on a plain page, above a thin line of light like the edge of a planet. */
+.auth { position: relative; isolation: isolate; flex: 1; display: grid; place-items: center; padding: 40px 16px 56px; overflow: hidden; }
+.auth::before { content: ""; position: absolute; z-index: -1; left: 50%; top: calc(100% - 150px); width: max(2600px, 190vw); aspect-ratio: 1; border-radius: 50%; translate: -50% 0; background: radial-gradient(38% 145px at 50% 0, color-mix(in srgb, var(--brand-orange) 14%, transparent), transparent); box-shadow: 0 -1px 0 color-mix(in srgb, var(--brand-orange) 50%, transparent), 0 -26px 90px -22px color-mix(in srgb, var(--brand-orange) 34%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent 26%, #000 50%, transparent 74%); mask-image: linear-gradient(90deg, transparent 26%, #000 50%, transparent 74%); }
+.auth-card { width: 100%; max-width: 432px; padding: 34px 36px 0; border: 1px solid var(--border-primary); border-radius: 20px; background-color: var(--bg-secondary); box-shadow: 0 30px 70px -30px rgb(0 0 0 / 0.6); overflow: hidden; }
+[data-theme="light"] .auth-card { box-shadow: 0 30px 60px -34px rgb(60 45 30 / 0.35); }
+.auth-card h1 { font-size: 25px; line-height: 1.2; text-align: center; }
+.auth-text { margin-top: 7px; text-align: center; text-wrap: balance; font-size: 15px; color: var(--text-secondary); }
+.auth-card .input { min-height: 44px; font-size: 15px; }
+.auth-steps { display: flex; justify-content: center; gap: 6px; margin-bottom: 22px; }
+.auth-steps i { width: 34px; height: 4px; border-radius: 4px; background-color: var(--bg-hover); transition: background-color 0.3s; }
+.auth-steps [data-on] { background-color: var(--brand-orange); }
+.auth-foot { margin: 30px -36px 0; padding: 17px 20px; border-top: 1px solid var(--border-primary); text-align: center; font-size: 14px; color: var(--text-secondary); background-color: color-mix(in srgb, var(--bg-primary) 45%, transparent); }
+.auth-or { display: flex; align-items: center; gap: 14px; margin: 20px 0 16px; font-size: 13px; color: var(--text-tertiary); }
+.auth-or::before, .auth-or::after { content: ""; flex: 1; height: 1px; background-color: var(--border-primary); }
+/* Google draws its button in a frame of its own. A little larger than the box, its border and corners are cut off, and it looks like the fields. */
+.auth-google > div { scale: 1.1; }
+.auth-google { display: grid; place-items: center; height: 44px; overflow: hidden; border: 1px solid var(--border-primary); border-radius: 10px; background-color: #fff; color-scheme: light; }
+[data-theme="dark"] .auth-google { background-color: #202124; }
+@media (max-width: 479px) {
+  .auth { place-items: start center; padding-top: 20px; }
+  .auth-card { padding: 28px 20px 0; }
+  .auth-foot { margin-inline: -20px; }
+}

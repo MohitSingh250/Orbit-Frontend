@@ -1,8 +1,9 @@
 import { useContext, useEffect, useState } from "react";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
-import { ArrowRight, Check } from "lucide-react";
 import AuthCard from "../components/AuthCard";
+import GoogleButton from "../components/GoogleButton";
 import Field from "../components/ui/Field";
+import PasswordField from "../components/ui/PasswordField";
 import { AuthContext } from "../context/AuthContext";
 import { errorMessage } from "../utils/errors";
 import { passwordProblem, usernameProblem } from "../utils/account";
@@ -15,13 +16,13 @@ const STATES = [
   "Chandigarh", "Ladakh", "Puducherry",
 ];
 const CLASSES = ["9th", "10th", "11th", "12th", "Dropper", "College", "Other"];
-const SKILLS = [["beginner", "Beginner", "Just starting out"], ["intermediate", "Intermediate", "I know the basics"], ["advanced", "Advanced", "Looking for a challenge"]];
-const GOALS = ["JEE Mains", "JEE Advanced", "NEET", "Boards", "Olympiads"];
-const INTERESTS = ["Physics", "Chemistry", "Mathematics", "Biology"];
+const SKILLS = ["Beginner", "Intermediate", "Advanced"];
+const GOALS = ["JEE Mains", "JEE Advanced", "Olympiads"];
+const INTERESTS = ["Physics", "Chemistry", "Mathematics"];
 const STEPS = [
-  ["Create your account", "It is free, and your progress is saved from the first problem."],
-  ["Where are you now?", "This helps us know our students. You can skip it."],
-  ["What do you enjoy?", "Last step."],
+  ["Create your account", "Free, and ready in a minute."],
+  ["Where are you now?", "Only the state is needed."],
+  ["What are you preparing for?", "You can skip this."],
 ];
 const toggle = (value) => (list) => (list.includes(value) ? list.filter((item) => item !== value) : [...list, value]);
 
@@ -35,7 +36,7 @@ function Chips({ label, options, isOn, onPick }) {
 }
 
 export default function Signup() {
-  const { user, signup } = useContext(AuthContext);
+  const { user, signup, googleLogin } = useContext(AuthContext);
   const { state } = useLocation();
   const [params] = useSearchParams();
   const invite = params.get("ref") || readInvite();
@@ -43,134 +44,99 @@ export default function Signup() {
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState(null);
-
-  // Step 1: Basic Info
-  const [username, setUsername] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [location, setLocation] = useState("");
-
-  // Step 2: Academic Info
-  const [userClass, setUserClass] = useState("");
-  const [skillLevel, setSkillLevel] = useState("");
+  const [wrong, setWrong] = useState({}); // What is wrong with a field, by its name
+  const [form, setForm] = useState({ username: "", email: "", password: "", location: "", userClass: "", skillLevel: "", referral: invite, coupon: "" });
   const [learningGoals, setLearningGoals] = useState([]);
-
-  // Step 3: Interests & Referrals
   const [interests, setInterests] = useState([]);
-  const [referral, setReferral] = useState(invite);
-  const [coupon, setCoupon] = useState("");
+  const [codes, setCodes] = useState(Boolean(invite)); // The two fields for codes are open
 
-  const nextStep = () => {
-    if (step === 1) {
-      const problem =
-        (!username || !email || !password || !location) ? "Please fill all basic details"
-        : usernameProblem(username.trim()) || passwordProblem(password);
-      if (problem) return setErr(problem);
-    }
-    setErr(null);
-    setStep(prev => prev + 1);
+  const set = (name, value) => {
+    setForm((old) => ({ ...old, [name]: value }));
+    setWrong((old) => ({ ...old, [name]: null }));
   };
+  const field = (name) => ({ value: form[name], error: wrong[name], onChange: (e) => set(name, e.target.value) });
 
-  const prevStep = () => {
+  /** Runs one request, and shows why it did not work. */
+  const send = async (action, fallback) => {
     setErr(null);
-    setStep(prev => prev - 1);
-  };
-
-  const submit = async (e) => {
-    e.preventDefault();
-    if (step < 3) {
-      nextStep();
-      return;
-    }
-    
-    setErr(null);
-
+    setLoading(true);
     try {
-      setLoading(true);
-      const onboardingData = {
-        location,
-        class: userClass,
-        skillLevel,
-        learningGoals,
-        interests,
-        referral: referral.trim(),
-        coupon: coupon.trim()
-      };
-      await signup(username.trim(), email.trim(), password, onboardingData);
+      await action();
     } catch (error) {
-      setErr(errorMessage(error, "Signup failed"));
+      setErr(errorMessage(error, fallback));
     } finally {
       setLoading(false);
     }
   };
 
+  const go = (to) => {
+    setErr(null);
+    setStep(to);
+  };
+
+  const submit = (e) => {
+    e.preventDefault();
+    const { username, email, password, location, userClass, skillLevel, referral, coupon } = form;
+    const problems = step === 1
+      ? { username: usernameProblem(username.trim()), email: email.trim() ? null : "Enter your email address", password: passwordProblem(password) }
+      : step === 2 ? { location: location ? null : "Your state is missing" } : {};
+    setWrong(problems);
+    const first = Object.keys(problems).find((name) => problems[name]);
+    if (first) return e.target.elements[first].focus();
+    if (step < STEPS.length) return go(step + 1);
+    return send(
+      () => signup(username.trim(), email.trim(), password, { location, class: userClass, skillLevel, learningGoals, interests, referral: referral.trim(), coupon: coupon.trim() }),
+      "Signup failed",
+    );
+  };
+
   if (user) return <Navigate to={state?.from || "/problems"} replace />;
 
   const [title, description] = STEPS[step - 1];
-
   return (
-    <AuthCard title={title} description={description} error={err} notice={invite && step === 1 && !err ? "A friend invited you. Solve 10 problems, and you both get 7 days of Premium." : null}>
-      <ol className="flex items-center gap-2 mb-7" aria-label={`Step ${step} of ${STEPS.length}`}>
-        {STEPS.map(([name], index) => {
-          const number = index + 1;
-          const look = number < step ? "!bg-success !border-success !text-canvas" : number === step ? "!bg-brand !border-brand !text-brand-ink" : "";
-          return (
-            <li key={name} className="flex items-center gap-2" aria-hidden="true">
-              {index > 0 && <span className={`w-8 h-px ${number <= step ? "bg-ink" : "bg-line"}`} />}
-              <span className={`bubble ${look}`}>{number < step ? <Check size={15} strokeWidth={3} /> : number}</span>
-            </li>
-          );
-        })}
-      </ol>
-
+    <AuthCard
+      title={title} description={description} error={err} step={[step, STEPS.length]}
+      notice={invite && step === 1 && !err ? "A friend invited you. Solve 10 problems, and you both get 7 days of Premium." : null}
+      footer={<>Already have an account? <Link to="/login" state={state} className="link">Sign in</Link></>}
+    >
+      {step === 1 && import.meta.env.VITE_GOOGLE_CLIENT_ID && <GoogleButton text="signup_with" onToken={(token) => send(() => googleLogin(token), "Google login failed")} onError={() => setErr("Google login failed")} />}
       <form onSubmit={submit}>
-        <div key={step} className="animate-fade space-y-5">
+        <div key={step} className={`animate-fade ${step === 1 ? "space-y-4" : "space-y-5"}`}>
           {step === 1 && (
             <>
-              <Field label="Username" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} hint="Letters, numbers, dot, dash or underscore" />
-              <Field label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
-              <Field label="Password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} hint="8 characters or more" />
-              <Field label="State" as="select" value={location} onChange={(e) => setLocation(e.target.value)}>
-                <option value="" disabled>Choose your state</option>
-                {STATES.map((name) => <option key={name} value={name}>{name}</option>)}
-              </Field>
+              <Field label="Username" name="username" autoComplete="username" {...field("username")} />
+              <Field label="Email" name="email" type="email" autoComplete="email" placeholder="you@example.com" {...field("email")} />
+              <PasswordField label="Password" name="password" autoComplete="new-password" placeholder="8 characters or more" {...field("password")} />
             </>
           )}
           {step === 2 && (
             <>
-              <Chips label="Class" options={CLASSES} isOn={(c) => userClass === c} onPick={setUserClass} />
-              <fieldset>
-                <legend className="label">Level</legend>
-                <div className="space-y-2">
-                  {SKILLS.map(([id, label, text]) => (
-                    <label key={id} className="option !py-2.5" data-state={skillLevel === id ? "chosen" : undefined}>
-                      <input type="radio" name="skill" checked={skillLevel === id} onChange={() => setSkillLevel(id)} className="sr-only" />
-                      <span className="bubble !w-6 !h-6">{skillLevel === id && <Check size={14} strokeWidth={3} />}</span>
-                      <span><span className="block text-sm font-semibold">{label}</span><span className="block text-[13px] text-muted">{text}</span></span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-              <Chips label="Goals" options={GOALS} isOn={(g) => learningGoals.includes(g)} onPick={(g) => setLearningGoals(toggle(g))} />
+              <Field label="State" name="location" as="select" {...field("location")}>
+                <option value="" disabled>Choose your state</option>
+                {STATES.map((name) => <option key={name} value={name}>{name}</option>)}
+              </Field>
+              <Chips label="Class" options={CLASSES} isOn={(c) => form.userClass === c} onPick={(c) => set("userClass", c)} />
+              <Chips label="Level" options={SKILLS} isOn={(s) => form.skillLevel === s.toLowerCase()} onPick={(s) => set("skillLevel", s.toLowerCase())} />
             </>
           )}
           {step === 3 && (
             <>
+              <Chips label="Goals" options={GOALS} isOn={(g) => learningGoals.includes(g)} onPick={(g) => setLearningGoals(toggle(g))} />
               <Chips label="Subjects" options={INTERESTS} isOn={(i) => interests.includes(i)} onPick={(i) => setInterests(toggle(i))} />
-              <Field label="Invite code (optional)" hint="From a friend who is on Orbit" value={referral} onChange={(e) => setReferral(e.target.value)} />
-              <Field label="Coupon code (optional)" hint="Gives you OrbitCoins" value={coupon} onChange={(e) => setCoupon(e.target.value)} />
+              {codes ? (
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label="Invite code" {...field("referral")} />
+                  <Field label="Coupon code" {...field("coupon")} />
+                </div>
+              ) : <button type="button" onClick={() => setCodes(true)} className="link text-sm">I have a code</button>}
             </>
           )}
         </div>
-
-        <div className="mt-8 flex gap-2">
-          {step > 1 && <button type="button" onClick={prevStep} className="btn btn-secondary btn-lg">Back</button>}
-          <button type="submit" disabled={loading} className="btn btn-primary btn-lg flex-1">
-            {loading ? "Creating your account…" : step === 3 ? "Create account" : <>Continue <ArrowRight size={18} /></>}
-          </button>
+        <div className="mt-6 flex gap-2">
+          {step > 1 && <button type="button" onClick={() => go(step - 1)} className="btn btn-secondary btn-lg">Back</button>}
+          <button type="submit" disabled={loading} className="btn btn-primary btn-lg flex-1">{loading ? "Creating your account…" : step === STEPS.length ? "Create account" : "Continue"}</button>
         </div>
       </form>
-      <p className="mt-8 text-center text-sm text-muted">Already have an account? <Link to="/login" state={state} className="link">Sign in</Link></p>
     </AuthCard>
   );
 }

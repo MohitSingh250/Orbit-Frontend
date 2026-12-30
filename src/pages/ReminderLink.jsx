@@ -30,9 +30,8 @@ export default function ReminderLink() {
     }
   };
   return (
-    <AuthCard title={title} description={state === "done" ? undefined : text} error={error} notice={state === "done" && done}>
+    <AuthCard title={title} description={state === "done" ? undefined : text} error={error} notice={state === "done" && done} footer={<Link to="/settings#reminders" className="link">All reminder settings</Link>}>
       {state !== "done" && <button onClick={send} disabled={state === "busy"} className="btn btn-primary btn-lg w-full">{state === "busy" ? "One moment…" : button}</button>}
-      <p className="mt-8 text-center text-sm"><Link to="/settings#reminders" className="link">All reminder settings</Link></p>
     </AuthCard>
   );
 }

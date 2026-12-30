@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import api, { clearTokens } from "../api";
 import AuthCard from "../components/AuthCard";
-import Field from "../components/ui/Field";
+import PasswordField from "../components/ui/PasswordField";
 import { errorMessage } from "../utils/errors";
 import { passwordProblem } from "../utils/account";
 
@@ -32,15 +32,14 @@ export default function ResetPassword() {
   };
 
   return (
-    <AuthCard title="Choose a new password" error={error}>
+    <AuthCard title="Choose a new password" error={error} footer={<Link to="/forgot-password" className="link">Send me a new link</Link>}>
       {token && (
         <form onSubmit={submit} className="space-y-5">
-          <Field label="New password" type="password" required autoComplete="new-password" hint="8 characters or more" value={password} onChange={(e) => setPassword(e.target.value)} />
-          <Field label="Repeat new password" type="password" required autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+          <PasswordField label="New password" required autoComplete="new-password" hint="8 characters or more" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <PasswordField label="Repeat new password" required autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
           <button type="submit" disabled={busy} className="btn btn-primary btn-lg w-full">{busy ? "Saving…" : "Save password"}</button>
         </form>
       )}
-      <p className="mt-8 text-center text-sm"><Link to="/forgot-password" className="link">Send me a new link</Link></p>
     </AuthCard>
   );
 }

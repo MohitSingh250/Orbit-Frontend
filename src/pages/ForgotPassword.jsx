@@ -25,12 +25,11 @@ export default function ForgotPassword() {
   };
 
   return (
-    <AuthCard title="Reset your password" description="Enter your email and we send you a link to choose a new one." error={status.error} notice={status.notice}>
+    <AuthCard title="Reset your password" description="Enter your email and we send you a link to choose a new one." error={status.error} notice={status.notice} footer={<Link to="/login" className="link">Back to sign in</Link>}>
       <form onSubmit={submit} className="space-y-5">
         <Field label="Email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
         <button type="submit" disabled={busy} className="btn btn-primary btn-lg w-full">{busy ? "Sending…" : "Send reset link"}</button>
       </form>
-      <p className="mt-8 text-center text-sm"><Link to="/login" className="link">Back to sign in</Link></p>
     </AuthCard>
   );
 }

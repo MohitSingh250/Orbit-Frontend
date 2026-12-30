@@ -83,15 +83,15 @@ button.qs-body:focus-visible + .qs-land { filter: grayscale(0.35) brightness(0.7
 /* The name of a lamp keeps its size. On the left it moves away from the lamps that follow. */
 .qs-tag { position: absolute; left: 50%; top: calc(100% + 6px); width: max-content; max-width: calc(232px + var(--side) * var(--tight, 140px)); padding: 3px 10px; border-radius: 14px; border: 1px solid var(--border-primary); background-color: var(--bg-secondary); color: var(--text-primary); font-size: 13px; line-height: 20px; font-weight: 600; transform: scale(calc(var(--text, 1) / var(--lamp, 1) / var(--k))) translateX(calc(-50% + var(--side) * var(--shift, 40%))); transform-origin: 0 0; opacity: 0; pointer-events: none; transition: opacity 0.15s; }
 .qs-tag[data-up] { --shift: 0%; top: auto; bottom: calc(100% + 6px); transform-origin: 0 100%; }
-.qs-tag[data-up][data-ship] { bottom: calc(100% + 108px); } /* Above the ship */
+.qs-tag[data-up][data-balloon] { bottom: calc(100% + 118px); } /* Above the balloon */
 .qs-lamp:is(:focus-visible, [data-near]) .qs-tag, .qs-view:not([data-pointing]) .qs-lamp[aria-current] .qs-tag { opacity: 1; }
 
-/* The ship hangs over the open level, or over a finished one that is pointed at. */
-.qs-ship { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; transition: transform 0.9s cubic-bezier(0.4, 0, 0.2, 1); }
-.qs-ship-size { position: absolute; transform: scale(var(--lamp, 1)); }
-.qs-ship-body { position: absolute; left: -26px; top: -176px; width: 78px; }
-.qs-ship-body[data-gift] { top: -210px; }
-.qs-ship-body img { display: block; width: 78px; height: auto; max-width: none; rotate: -16deg; animation: qs-float 2.2s ease-in-out infinite alternate; }
+/* The balloon hangs over the open level, or over a finished one that is pointed at. */
+.qs-balloon { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; transition: transform 0.9s cubic-bezier(0.4, 0, 0.2, 1); }
+.qs-balloon-size { position: absolute; transform: scale(var(--lamp, 1)); }
+.qs-balloon-body { position: absolute; left: -37px; top: -186px; width: 74px; transform-origin: 50% 24%; }
+.qs-balloon-body[data-gift] { top: -222px; }
+.qs-balloon-body img { display: block; width: 74px; height: auto; max-width: none; animation: qs-float 2.2s ease-in-out infinite alternate; }
 
 /* On small scenes the names are only in the list. */
 @container qs (max-width: 599.98px) {

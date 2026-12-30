@@ -25,7 +25,7 @@ export function Sky() {
 }
 
 /** One level on its island: a lamp with its number, or a chest. With `up` its name is above it, because the next lamp is close below. */
-function Lamp({ level, x, y, up, at, near, ship, sparks, onNear, onChoose }) {
+function Lamp({ level, x, y, up, at, near, balloon, sparks, onNear, onChoose }) {
   const { i, title, state, gift } = level;
   const opened = state === "done";
   return (
@@ -42,13 +42,13 @@ function Lamp({ level, x, y, up, at, near, ship, sparks, onNear, onChoose }) {
         </>
       )}
       {sparks && SPARKS.map((spark, n) => <Star key={n} size={spark.size} className="qs-spark" style={{ "--x": `${spark.x}px`, "--y": `${spark.y}px`, animationDelay: `${spark.wait}ms` }} />)}
-      <span data-up={up || undefined} data-ship={ship === i || undefined} className="qs-tag">{title}</span>
+      <span data-up={up || undefined} data-balloon={balloon === i || undefined} className="qs-tag">{title}</span>
     </button>
   );
 }
 
 /** One floating island. The near one carries a lamp for each level, joined by a path of light. */
-function Island({ section, order, slot, isNear, load, at, here, ship, near, sparks, onLoad, onNear, onChoose, onVisit }) {
+function Island({ section, order, slot, isNear, load, at, here, balloon, near, sparks, onLoad, onNear, onChoose, onVisit }) {
   const { title, levels, first, done, island } = section;
   const { line, stops } = useMemo(() => trailOf(island, levels.length), [island, levels.length]);
   const [shown, setShown] = useState(false);
@@ -76,7 +76,7 @@ function Island({ section, order, slot, isNear, load, at, here, ship, near, spar
           {levels.map((level, n) => {
             const { x, y } = stops[n];
             const next = stops[n + 1];
-            return <Lamp key={level.id} level={level} x={x} y={y} up={next && next.y - y > 40 && next.x - x < 170} at={at} near={near} ship={ship} sparks={sparks === level.i} onNear={onNear} onChoose={onChoose} />;
+            return <Lamp key={level.id} level={level} x={x} y={y} up={next && next.y - y > 40 && next.x - x < 170} at={at} near={near} balloon={balloon} sparks={sparks === level.i} onNear={onNear} onChoose={onChoose} />;
           })}
         </div>
       </div>
@@ -89,8 +89,8 @@ function Island({ section, order, slot, isNear, load, at, here, ship, near, spar
   );
 }
 
-/** The ship over one lamp. It leans into the direction of its flight. */
-function Ship({ x, y, scale, gift, behind }) {
+/** The balloon over one lamp. It rises, drifts to the next lamp with the basket behind it, and sinks again. */
+function Balloon({ x, y, scale, gift, behind }) {
   const body = useRef(null);
   const last = useRef({ x, y });
   useEffect(() => {
@@ -99,23 +99,23 @@ function Ship({ x, y, scale, gift, behind }) {
     const far = Math.hypot(dx, dy);
     if (far < 12 || lessMotion()) return undefined;
     const flight = body.current.animate(
-      [{ rotate: "0deg", translate: "0 0" }, { rotate: `${Math.max(-44, Math.min(58, 16 * Math.sign(dx) + dx * 0.16))}deg`, translate: `0 ${-Math.min(60, far * 0.16)}px`, offset: 0.42 }, { rotate: "0deg", translate: "0 0" }],
+      [{ rotate: "0deg", translate: "0 0" }, { rotate: `${Math.max(-15, Math.min(15, dx * 0.07))}deg`, translate: `0 ${-Math.min(64, far * 0.2)}px`, offset: 0.42 }, { rotate: "0deg", translate: "0 0" }],
       { duration: 900, easing: "cubic-bezier(0.4, 0, 0.2, 1)" },
     );
     return () => flight.cancel();
   }, [x, y]);
   return (
-    <span aria-hidden="true" className="qs-ship" style={{ transform: `translate(${x}px, ${y}px) scale(${scale})`, zIndex: behind ? Math.round(scale * NEAR.w / 10) + 1 : 41 }}>
-      <span className="qs-ship-size"><span ref={body} data-gift={gift || undefined} className="qs-ship-body"><img src="/space/quest-rocket.webp" width="200" height="254" alt="" draggable="false" /></span></span>
+    <span aria-hidden="true" className="qs-balloon" style={{ transform: `translate(${x}px, ${y}px) scale(${scale})`, zIndex: behind ? Math.round(scale * NEAR.w / 10) + 1 : 41 }}>
+      <span className="qs-balloon-size"><span ref={body} data-gift={gift || undefined} className="qs-balloon-body"><img src="/space/quest-balloon.webp" width="176" height="258" alt="" draggable="false" /></span></span>
     </span>
   );
 }
 
 /**
  * The parts of a quest as floating islands in space. `focus` is the part that is near, `at` the level that is open in the list,
- * `ship` the level where the ship is, `here` how far the way is known, and `sparks` a chest that was opened just now.
+ * `balloon` the level where the balloon is, `here` how far the way is known, and `sparks` a chest that was opened just now.
  */
-export default function Islands({ quest, focus, at, here, ship, near, sparks, onNear, onChoose, onVisit }) {
+export default function Islands({ quest, focus, at, here, balloon, near, sparks, onNear, onChoose, onVisit }) {
   const { sections } = quest;
   const view = useRef(null);
   const stage = useRef(null);
@@ -149,12 +149,12 @@ export default function Islands({ quest, focus, at, here, ship, near, sparks, on
     return () => observer.disconnect();
   }, [top, nearScale]);
 
-  const shipSection = sections.findIndex(({ first, levels }) => ship >= first && ship < first + levels.length);
-  const land = sections[shipSection];
-  const stop = useMemo(() => trailOf(land.island, land.levels.length).stops[ship - land.first], [land, ship]);
-  const slot = slots[shipSection];
-  const shipScale = slot.w / NEAR.w;
-  const place = { x: slot.x + (stop.x - land.island.cx) * UNIT * shipScale, y: slot.y + (stop.y - land.island.cy) * UNIT * shipScale };
+  const balloonSection = sections.findIndex(({ first, levels }) => balloon >= first && balloon < first + levels.length);
+  const land = sections[balloonSection];
+  const stop = useMemo(() => trailOf(land.island, land.levels.length).stops[balloon - land.first], [land, balloon]);
+  const slot = slots[balloonSection];
+  const balloonScale = slot.w / NEAR.w;
+  const place = { x: slot.x + (stop.x - land.island.cx) * UNIT * balloonScale, y: slot.y + (stop.y - land.island.cy) * UNIT * balloonScale };
 
   const lean = (e) => {
     if (e.pointerType !== "mouse" || lessMotion()) return;
@@ -173,11 +173,11 @@ export default function Islands({ quest, focus, at, here, ship, near, sparks, on
           </svg>
           {sections.map((section, i) => (
             <Island
-              key={section.id} section={section} order={i} slot={slots[i]} isNear={i === focus} load={loaded || i === focus} at={at} here={here} ship={ship} near={near} sparks={sparks}
+              key={section.id} section={section} order={i} slot={slots[i]} isNear={i === focus} load={loaded || i === focus} at={at} here={here} balloon={balloon} near={near} sparks={sparks}
               onLoad={() => setLoaded(true)} onNear={onNear} onChoose={onChoose} onVisit={() => onVisit(i)}
             />
           ))}
-          <Ship {...place} scale={shipScale} gift={land.levels[ship - land.first].gift} behind={shipSection !== focus} />
+          <Balloon {...place} scale={balloonScale} gift={land.levels[balloon - land.first].gift} behind={balloonSection !== focus} />
         </div>
       </div>
     </div>

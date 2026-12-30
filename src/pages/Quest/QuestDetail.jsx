@@ -26,14 +26,14 @@ import { worldOf } from "../../utils/worlds";
 const seenKey = (id) => `orbit-quest-${id}`;
 const allQuests = (id) => `/quest?world=${id}`;
 
-/** Where the page starts: the level of the address (`?level=4`), unless it was finished since the last visit, and the lamp the ship was at. */
+/** Where the page starts: the level of the address (`?level=4`), unless it was finished since the last visit, and the lamp the balloon was at. */
 function startOf(quest, id, level) {
   const { levels, here } = quest;
   const last = sessionStorage.getItem(seenKey(id));
   const seen = last === null ? Math.max(0, here - 1) : Math.min(Number(last), here);
   const wanted = levels.findIndex((l) => String(l.id) === level);
   const chosen = wanted === -1 || wanted === here || (seen < here && wanted === seen) ? null : wanted;
-  return { ship: seen, chosen, open: chosen ?? here };
+  return { balloon: seen, chosen, open: chosen ?? here };
 }
 
 const scrolling = () => (lessMotion() ? "auto" : "smooth");
@@ -55,7 +55,7 @@ function QuestIslands({ data, progress, onProgress, signedIn }) {
   const requireLogin = useLoginGuard();
   const [params, setParams] = useSearchParams();
   const [start] = useState(() => startOf(quest, id, params.get("level")));
-  const [arriving, setArriving] = useState(true); // The ship is still where it was seen last
+  const [arriving, setArriving] = useState(true); // The balloon is still where it was seen last
   const [chosen, setChosen] = useState(start.chosen); // A level that is open in the list instead of the next one
   const [near, setNear] = useState(null); // The level that is pointed at
   const [reward, setReward] = useState(null); // { i, stars } of a chest that was opened just now
@@ -65,7 +65,7 @@ function QuestIslands({ data, progress, onProgress, signedIn }) {
 
   const at = chosen ?? here;
   const focus = sections.findIndex(({ first, levels: own }) => at < first + own.length);
-  const ship = arriving ? start.ship : Math.min(near ?? at, here);
+  const balloon = arriving ? start.balloon : Math.min(near ?? at, here);
 
   useEffect(() => {
     const timer = setTimeout(() => setArriving(false), 700);
@@ -118,7 +118,7 @@ function QuestIslands({ data, progress, onProgress, signedIn }) {
       const saved = await saveProgress({ questId: id, nodeId, type: gift || "node" });
       if (gift) {
         setReward({ i, stars: saved.stars - progress.stars });
-        setChosen((old) => old ?? i); // The ship waits at the chest
+        setChosen((old) => old ?? i); // The balloon waits at the chest
       }
       onProgress(saved);
       const now = readLevels(data, saved);
@@ -153,7 +153,7 @@ function QuestIslands({ data, progress, onProgress, signedIn }) {
             onNear={setNear} onChoose={choose} onFinish={finish} onFly={fly} onBack={back}
           />
         </div>
-        <Islands quest={quest} focus={focus} at={at} here={here} ship={ship} near={near} sparks={reward?.stars > 0 ? reward.i : null} onNear={setNear} onChoose={choose} onVisit={visit} />
+        <Islands quest={quest} focus={focus} at={at} here={here} balloon={balloon} near={near} sparks={reward?.stars > 0 ? reward.i : null} onNear={setNear} onChoose={choose} onVisit={visit} />
       </div>
     </main>
   );

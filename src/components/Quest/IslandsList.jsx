@@ -66,7 +66,7 @@ function Problems({ quest, level, busy, linkTo, guard, onFinish }) {
             <>
               <span data-state={mark} className="qs-dot">{problem.solved ? <Check size={12} strokeWidth={3.4} aria-label="Solved" /> : i + 1}</span>
               <span className="min-w-0 flex-1 break-words text-pretty">{problem.title}</span>
-              <Level problem={problem} className="!text-xs shrink-0" />
+              <Level problem={problem} className="!text-xs" />
             </>
           );
           return <li key={problem._id}>{locked ? <span className="qs-problem text-muted">{row}</span> : <Link to={linkTo(level, problem)} onClick={guard} className="qs-problem qs-problem-link">{row}</Link>}</li>;

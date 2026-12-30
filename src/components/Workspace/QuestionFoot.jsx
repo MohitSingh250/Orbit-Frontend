@@ -27,7 +27,7 @@ export default function QuestionFoot({ problem, similar = [], onChange }) {
             {similar.map((p) => (
               <li key={p._id}>
                 <Link to={`/problems/${p._id}`} className="flex items-center gap-3 pl-9 pr-3 py-2.5 rounded-[10px] text-[15px] hover:bg-fill transition-colors">
-                  <span className="min-w-0 flex-1 truncate font-medium">{p.title}</span><Level problem={p} className="shrink-0" />
+                  <span className="min-w-0 flex-1 truncate font-medium">{p.title}</span><Level problem={p} />
                 </Link>
               </li>
             ))}

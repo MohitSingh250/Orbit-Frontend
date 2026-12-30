@@ -42,7 +42,7 @@ export default function ContestQuestions({ problems }) {
               {marked && <span title={said} className={`w-4 shrink-0 ${tone || ""}`}>{Mine && <><Mine size={16} strokeWidth={2.6} aria-hidden="true" /><span className="sr-only">{said}</span></>}</span>}
               <Icon size={15} style={{ color }} aria-label={subjectName(q.subject)} className="shrink-0" />
               {q.practiceId ? <Link to={`/problems/${q.practiceId}`} className="flex-1 min-w-0 py-2.5 truncate font-medium hover:text-brand-text transition-colors">{q.title}</Link> : <span className="flex-1 min-w-0 truncate font-medium">{q.title}</span>}
-              <Level problem={q} className="w-[104px]" />
+              <Level problem={q} className="w-11 text-right" />
               <span title="Got it right" className="w-10 text-right text-muted">{Number.isFinite(q.accuracy) ? `${q.accuracy}%` : "–"}</span>
             </li>
           );

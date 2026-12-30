@@ -25,7 +25,7 @@ const Ladder = ({ from }) => (
     {LEVELS.map(({ id, about }) => (
       <li key={id}>
         <Link to={`/problems?${[from, `level=${id}`].filter(Boolean).join("&")}`} className="fp-entry" style={{ height: 36 }}>
-          <Level problem={{ level: id }} /><i aria-hidden="true" /><small className="max-sm:hidden text-[14px]">{about}</small><ArrowRight size={15} aria-hidden="true" />
+          <Level problem={{ level: id }} full className="w-[92px]" /><i aria-hidden="true" /><small className="max-sm:hidden text-[14px]">{about}</small><ArrowRight size={15} aria-hidden="true" />
         </Link>
       </li>
     ))}
@@ -63,7 +63,7 @@ export default function Finder() {
             <Link to={`/problems/${p._id}`} className="group flex items-center gap-4 h-[56px]">
               <span className="mr-auto min-w-0 truncate text-[15px] font-medium group-hover:text-brand-text transition-colors">{p.title}</span>
               <span className="max-sm:hidden lg:max-xl:hidden min-w-0 shrink-[4] truncate text-[14px] text-muted">{p.concept || (p.exam && `${p.exam} ${p.examYear || ""}`) || p.topics?.[0]}</span>
-              <Level problem={p} className="shrink-0 sm:w-[126px] justify-end" />
+              <Level problem={p} className="w-11 text-right" />
             </Link>
           </li>
         ))}

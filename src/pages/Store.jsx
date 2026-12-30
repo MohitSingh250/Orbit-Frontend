@@ -34,7 +34,11 @@ export default function Store() {
 
   useEffect(() => {
     api.get("/store/items")
-      .then((res) => setItems(res.data.items))
+      .then((res) => {
+        setItems(res.data.items);
+        const wanted = new URLSearchParams(window.location.search).get("item"); // A link can lead to one item
+        if (wanted) setSelectedItem(res.data.items.find((item) => String(item.id) === wanted) || null);
+      })
       .catch((err) => setError(errorMessage(err, "Could not load the store")));
   }, []);
 

@@ -149,7 +149,9 @@
 .fp-liftoff::after { content: ""; position: absolute; z-index: -1; inset: 34% 0 0; background: linear-gradient(to top, #6d4128, #fff 92%); mix-blend-mode: multiply; pointer-events: none; }
 .fp-climb { position: absolute; right: 32px; top: 0; width: 1096px; height: 500px; }
 .fp-climb path { stroke: #fff; stroke-width: 1.6; stroke-dasharray: 1 8; stroke-linecap: round; opacity: 0.75; }
-.fp-ship { position: absolute; right: 70px; top: 40px; width: 210px; height: auto; transform: translate(calc((1 - var(--in, 1)) * -200px), calc((1 - var(--in, 1)) * 220px)); }
+.fp-balloon { position: absolute; right: 84px; top: 34px; width: 208px; transform: translate(calc((1 - var(--in, 1)) * -120px), calc((1 - var(--in, 1)) * 260px)); }
+.fp-balloon img { width: 100%; height: auto; transform-origin: 50% 20%; animation: fp-sway 5s ease-in-out infinite alternate; }
+@keyframes fp-sway { from { transform: rotate(-1.6deg); } to { transform: translateY(-7px) rotate(1.6deg); } }
 
 @media (max-width: 1023px) {
   .fp-stage { min-height: 0; }
@@ -179,7 +181,7 @@
   .fp-rock img { width: 18px; height: 18px; }
   .fp-liftoff { height: 640px; }
   .fp-horizon { width: 1120px; margin-left: -430px; bottom: -130px; }
-  .fp-ship { width: 118px; right: 26px; top: auto; bottom: 62px; }
+  .fp-balloon { width: 104px; right: 24px; top: auto; bottom: 46px; }
   .fp-climb { display: none; }
 }
 @media (max-width: 479px) {
@@ -195,6 +197,6 @@
   .fp-stop img, .fp-day small { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fp-electron { animation: none !important; }
+  .fp-electron, .fp-balloon img { animation: none !important; }
   .fp-satellite, .fp-satellite img { transition: none; }
 }

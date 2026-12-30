@@ -6,7 +6,7 @@ import usePublic from "./usePublic";
 
 const number = (n) => n.toLocaleString("en-IN");
 
-/** The start of the way: a rocket over the horizon of a planet. */
+/** The start of the way: a balloon that rises over the horizon of a planet. */
 export default function Liftoff({ stats }) {
   const room = useRef(null);
   const { data: daily } = usePublic("/problems/daily-problem");
@@ -35,7 +35,7 @@ export default function Liftoff({ stats }) {
           <p className="mt-2 min-h-[22px] text-[14px] text-ink/80">{facts.join(" ")}</p>
         </div>
         <svg aria-hidden="true" viewBox="0 0 1096 500" fill="none" className="fp-climb"><path d="M430 474C640 474 792 402 878 292" /></svg>
-        <img src="/space/fp-rocket.webp" alt="" aria-hidden="true" width="420" height="535" loading="lazy" className="fp-ship" />
+        <span aria-hidden="true" className="fp-balloon"><img src="/space/balloon.webp" alt="" width="440" height="646" loading="lazy" /></span>
       </div>
     </section>
   );

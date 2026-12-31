@@ -95,8 +95,9 @@ const CreateContestProblem = lazy(() => import("./pages/admin/CreateContestProbl
 const AddContestProblem = lazy(() => import("./pages/admin/AddContestProblem"));
 const EditContestProblem = lazy(() => import("./pages/admin/EditContestProblem"));
 const UserDetail = lazy(() => import("./pages/admin/UserDetail"));
+const PostModeration = lazy(() => import("./pages/admin/PostModeration"));
+const Announcements = lazy(() => import("./pages/admin/Announcements"));
 const ActivityLog = lazy(() => import("./pages/admin/ActivityLog"));
-const DiscussionModeration = lazy(() => import("./pages/admin/DiscussionModeration"));
 const OrderManagement = lazy(() => import("./pages/admin/OrderManagement"));
 const ContributionReview = lazy(() => import("./pages/admin/ContributionReview"));
 const RedeemCodes = lazy(() => import("./pages/admin/RedeemCodes"));
@@ -221,8 +222,10 @@ export default function App() {
               <Route path="growth" element={<Growth />} />
               <Route path="users" element={<UserManagement />} />
               <Route path="users/:id" element={<UserDetail />} />
-              <Route path="discussions" element={<DiscussionModeration />} />
+              <Route path="posts" element={<PostModeration />} />
+              <Route path="discussions" element={<Navigate to="/admin/posts" replace />} />
               <Route path="contributions" element={<ContributionReview />} />
+              <Route path="announcements" element={<Announcements />} />
               <Route path="problems" element={<ProblemManagement />} />
               <Route path="problems/create" element={<CreateProblem />} />
               <Route path="problems/edit/:id" element={<EditProblem />} />

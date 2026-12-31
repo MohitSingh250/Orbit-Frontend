@@ -5,13 +5,13 @@ const verdict = (right) => (right ? "var(--color-success)" : "var(--color-error)
 
 function Figure({ label, children }) {
   return (
-    <svg viewBox="0 0 400 165" role="img" aria-label={label} fill="none" className="block w-full h-[150px] sm:h-[172px] overflow-visible">
+    <svg viewBox="0 0 400 165" role="img" aria-label={label} fill="none" className="block w-full h-[116px] overflow-visible">
       {children}
     </svg>
   );
 }
 
-const Text = ({ children, ...props }) => <text fontSize="14" fontWeight="550" fill="var(--text-secondary)" {...props}>{children}</text>;
+const Text = ({ children, ...props }) => <text fontSize="17" fontWeight="550" fill="var(--text-secondary)" {...props}>{children}</text>;
 
 /* ---------- Physics: two throws with the same speed ---------- */
 

@@ -13,7 +13,7 @@ const QUESTIONS = [
     subject: "Physics",
     topic: "Projectile motion",
     Figure: ThrowFigure,
-    text: "Two balls, same speed, same landing spot. One was thrown at 30°. At what angle was the other one thrown?",
+    text: "Two balls, same speed, same landing spot. One was thrown at 30°. And the other one?",
     options: [["45°", 45], ["60°", 60], ["75°", 75], ["90°", 90]],
     answer: 1,
     why: "The range depends on sin 2θ, and sin 60° = sin 120°. So the two angles always add up to 90°.",
@@ -31,7 +31,7 @@ const QUESTIONS = [
     subject: "Maths",
     topic: "Quadratic equations",
     Figure: GraphFigure,
-    text: <>The curve meets the x-axis where <span className="whitespace-nowrap">x<sup>2</sup> − 3|x| + 2 = 0</span>. How many real solutions are there?</>,
+    text: <>The curve meets the x-axis where <span className="whitespace-nowrap">x<sup>2</sup> − 3|x| + 2 = 0</span>. How many real solutions?</>,
     options: [["1", 1], ["2", 2], ["3", 3], ["4", 4]],
     answer: 3,
     why: "The equation gives |x| = 1 or |x| = 2. Each one has a positive and a negative solution.",
@@ -85,16 +85,16 @@ function Sheet({ number, question, place, leaving, answer, total, next, onChoose
 
   return (
     <article data-theme="light" data-place={place} data-leaving={leaving || undefined} inert={!front} role="tabpanel" aria-label={question.subject} className="sq-sheet">
-      <header className="flex items-baseline justify-between gap-4 pb-2 border-b border-line text-[13px] text-muted">
+      <header className="flex items-baseline justify-between gap-4 pb-1.5 border-b border-line text-[12.5px] text-muted">
         <span>{topic}</span>
         <span className={`transition-opacity duration-200 ${done ? "opacity-0" : ""}`}>{signed(RIGHT)} right, {signed(WRONG)} wrong</span>
       </header>
       {done && <Strokes lines={right ? PLUS_FOUR : MINUS_ONE} box="0 0 74 54" className={`sq-marks ${right ? "text-success" : "text-danger"}`} />}
 
-      <p className="mt-3 flex gap-3 min-h-[78px] sm:min-h-[52px] text-base leading-[1.6] font-medium text-pretty"><b className="text-[22px] leading-[1.15] font-bold">{number}</b> <span>{text}</span></p>
+      <p className="mt-2.5 flex gap-2.5 min-h-[45px] text-[15px] leading-[1.5] font-medium text-pretty"><b className="text-[19px] leading-[1.18] font-bold">{number}</b> <span>{text}</span></p>
       <div className="sq-figure"><Figure chosen={chosen ? { value: options[choice][1] } : null} right={right} t={done ? 1 : Math.max(0, (progress - SHADE) / (1 - SHADE))} /></div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-1" onPointerLeave={() => !chosen && onPoint(null)}>
+      <div className="sq-options" onPointerLeave={() => !chosen && onPoint(null)}>
         {options.map(([label], i) => {
           const mine = choice === i;
           return (
@@ -105,26 +105,23 @@ function Sheet({ number, question, place, leaving, answer, total, next, onChoose
                 {done && mine && <Strokes lines={right ? TICK : CROSS} box="0 0 38 38" className={`sq-pen ${right ? "text-success" : "text-danger"}`} />}
                 {done && !right && i === question.answer && <Strokes lines={ROUND} box="0 0 42 40" className="sq-pen sq-round text-success" />}
               </span>
-              <span className="text-[17px] font-semibold">{label}</span>
+              <span className="text-[15.5px] font-semibold">{label}</span>
             </button>
           );
         })}
       </div>
 
       <div className="sq-foot" aria-live="polite">
-        {done ? (
-          <div className="animate-fade grid sm:grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 gap-y-3">
-            <p className="text-sm leading-[1.55] text-pretty"><b className={`font-semibold ${right ? "text-success" : "text-danger"}`}>{right ? "Right." : "Not this one."}</b> {why}</p>
-            {next
-              ? <button ref={nextButton} type="button" onClick={onNext} className="btn sq-next">{next} <ArrowRight size={16} /></button>
-              : <Link ref={nextButton} to="/signup" className="btn btn-primary">Create free account</Link>}
-          </div>
-        ) : <p className={`text-sm text-muted transition-opacity ${chosen ? "opacity-0" : ""}`}>Fill a bubble to answer. You can try all three without an account.</p>}
+        {done
+          ? <p className="animate-fade text-[13.5px] leading-[1.5] text-pretty"><b className={`font-semibold ${right ? "text-success" : "text-danger"}`}>{right ? "Right." : "Not this one."}</b> {why}</p>
+          : <p className={`text-[13.5px] text-muted transition-opacity ${chosen ? "opacity-0" : ""}`}>Fill a bubble to answer. No account needed.</p>}
       </div>
-      <p className="mt-auto pt-2.5 border-t border-line flex justify-between gap-4 text-[13px] text-muted">
-        <span>{next || !done ? `Sheet ${number} of ${QUESTIONS.length}` : total === MOST ? "Full marks" : "On Orbit, the wrong ones come back tomorrow"}</span>
-        <span>Marks <b className="ml-1 font-semibold text-ink">{String(total).replace("-", "−")}</b> of {MOST}</span>
-      </p>
+      <div className="mt-auto min-h-[42px] pt-2 border-t border-line flex items-center justify-between gap-3 text-[12.5px] text-muted">
+        <span>Marks <b className="ml-0.5 font-semibold text-ink">{String(total).replace("-", "−")}</b> of {MOST}</span>
+        {!done ? <span>Sheet {number} of {QUESTIONS.length}</span>
+          : next ? <button ref={nextButton} type="button" onClick={onNext} className="btn btn-sm sq-next animate-fade">{next} <ArrowRight size={15} /></button>
+            : <Link ref={nextButton} to="/signup" className="btn btn-sm btn-primary animate-fade">Create free account</Link>}
+      </div>
     </article>
   );
 }
@@ -180,7 +177,7 @@ export default function SampleQuestion() {
           />
         ))}
       </div>
-      <span aria-hidden="true" className="sq-pencil" data-writing={writing || undefined} data-away={!pencil || undefined} style={pencil ? { translate: `${pencil.x}px ${pencil.y}px` } : undefined}><img src="/space/pencil.webp" alt="" width="143" height="260" draggable="false" /></span>
+      <span aria-hidden="true" className="sq-pencil" data-writing={writing || undefined} data-away={!pencil || undefined} style={pencil ? { translate: `${pencil.x}px ${pencil.y}px` } : undefined}><img src="/space/pencil.webp" alt="" width="114" height="207" draggable="false" /></span>
     </section>
   );
 }

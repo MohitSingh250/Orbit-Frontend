@@ -1,9 +1,9 @@
 /* The sample questions of the first page: three sheets of an exam paper with a pencil. The paper is light in both themes. */
-.sq { position: relative; width: 100%; max-width: 500px; }
+.sq { position: relative; width: 100%; max-width: 400px; }
 
 /* The names of the subjects stick out at the top like the marks of a folder. */
-.sq-tabs { gap: 5px; padding: 0 14px; overflow: visible; }
-.sq-tabs .tab { height: 36px; padding: 0 16px; border-radius: 9px 9px 0 0; background-color: #8D8576; color: #1D1A16; font-weight: 600; transition: background-color 0.2s, translate 0.25s var(--ease); translate: 0 5px; }
+.sq-tabs { gap: 4px; padding: 0 12px; overflow: visible; }
+.sq-tabs .tab { height: 32px; padding: 0 13px; border-radius: 8px 8px 0 0; font-size: 13.5px; background-color: #8D8576; color: #1D1A16; font-weight: 600; transition: background-color 0.2s, translate 0.25s var(--ease); translate: 0 5px; }
 .sq-tabs .tab:hover { background-color: #B5AC9B; translate: 0 2px; }
 .sq-tabs .tab[aria-selected="true"] { background-color: #F0E9DC; translate: none; }
 .sq-tabs .tab-planet { display: none; }
@@ -14,13 +14,13 @@
 .sq-sheet[data-theme] {
   --bg-primary: #F0E9DC; --bg-secondary: #F0E9DC; --text-primary: #25211C; --text-secondary: #595247; --text-tertiary: #6F675A; --border-primary: #C2B8A6; --border-secondary: #D6CDBC;
   --brand-orange: #E0661A; --brand-text: #A5480B; --color-success: #1B7446; --color-error: #BC2F25;
-  position: relative; grid-area: 1 / 1; display: flex; flex-direction: column; min-width: 0; padding: 16px 22px 12px; border-radius: 5px; color: var(--text-primary);
+  position: relative; grid-area: 1 / 1; display: flex; flex-direction: column; min-width: 0; padding: 12px 18px 8px; border-radius: 5px; color: var(--text-primary);
   background: url("/space/paper.webp") 0 0 / 128px, linear-gradient(160deg, #F5EFE4, #EAE2D2);
   box-shadow: 0 1px 0 rgb(255 255 255 / 0.5) inset, 0 1px 2px rgb(0 0 0 / 0.35), 0 22px 44px -14px rgb(0 0 0 / 0.7);
   z-index: 3; transition: transform 0.45s var(--ease), filter 0.45s;
 }
-.sq-sheet[data-place="1"] { z-index: 2; transform: translate(9px, 7px) rotate(1.5deg); filter: brightness(0.7); }
-.sq-sheet[data-place="2"] { z-index: 1; transform: translate(-7px, 9px) rotate(-1.9deg); filter: brightness(0.52); }
+.sq-sheet[data-place="1"] { z-index: 2; transform: translate(7px, 6px) rotate(1.5deg); filter: brightness(0.7); }
+.sq-sheet[data-place="2"] { z-index: 1; transform: translate(-6px, 7px) rotate(-1.9deg); filter: brightness(0.52); }
 .sq-sheet[data-place="1"][data-leaving], .sq-sheet[data-place="2"][data-leaving] { animation: sq-back 0.62s var(--ease); }
 @keyframes sq-back {
   0% { z-index: 4; transform: none; filter: none; }
@@ -28,13 +28,14 @@
   51% { z-index: 0; transform: translate(74%, -3%) rotate(9deg); }
 }
 
-.sq-figure { --border-primary: #9C917E; margin: 4px -22px 6px; overflow: hidden; }
-.sq-option { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 8px; border-radius: 12px; text-align: left; transition: background-color 0.15s; }
+.sq-figure { --border-primary: #9C917E; margin: 2px -18px 4px; overflow: hidden; }
+.sq-options { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; margin-inline: -6px; }
+.sq-option { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 6px; border-radius: 10px; text-align: left; transition: background-color 0.15s; }
 .sq-option:not(:disabled) { cursor: pointer; }
 .sq-option:not(:disabled):hover { background-color: rgb(60 48 30 / 0.07); }
 .sq-option:focus-visible { outline: 2px solid var(--brand-orange); outline-offset: -1px; }
-.sq-bubble { position: relative; flex-shrink: 0; display: grid; place-items: center; width: 34px; height: 34px; border: 1.75px solid #7D7364; border-radius: 50%; font-size: 13.5px; font-weight: 650; color: var(--text-secondary); }
-.sq-foot { min-height: 80px; padding-top: 10px; }
+.sq-bubble { position: relative; flex-shrink: 0; display: grid; place-items: center; width: 28px; height: 28px; border: 1.6px solid #7D7364; border-radius: 50%; font-size: 12px; font-weight: 650; color: var(--text-secondary); }
+.sq-foot { min-height: 52px; padding-top: 6px; }
 .sq-next { background-color: #25211C; color: #F5EFE4; }
 .sq-next:hover { background-color: #3B352D; }
 
@@ -42,17 +43,17 @@
 .sq-strokes { position: absolute; overflow: visible; pointer-events: none; }
 .sq-strokes path { stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; animation: sq-draw var(--time, 0.2s) calc(var(--start, 0s) + var(--i) * var(--time, 0.2s)) ease-out backwards; }
 @keyframes sq-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-.sq-shade { --time: 0.5s; --start: 0.2s; inset: -1px; width: 34px; height: 34px; color: #35322F; }
+.sq-shade { --time: 0.5s; --start: 0.2s; inset: -1px; width: 28px; height: 28px; color: #35322F; }
 .sq-shade path { stroke-width: 5.2; opacity: 0.86; animation-timing-function: linear; }
-.sq-pen { left: -3px; top: -11px; width: 48px; height: 48px; }
+.sq-pen { left: -3px; top: -9px; width: 40px; height: 40px; }
 .sq-pen path { stroke-width: 3.2; }
-.sq-round { left: -5px; top: -5px; width: 44px; height: 43px; }
+.sq-round { left: -5px; top: -5px; width: 37px; height: 36px; }
 .sq-round path { stroke-width: 2.6; }
-.sq-marks { --time: 0.13s; right: 14px; top: 2px; width: 78px; height: 57px; rotate: -7deg; }
+.sq-marks { --time: 0.13s; right: 10px; top: 0; width: 66px; height: 48px; rotate: -7deg; }
 .sq-marks path { stroke-width: 2.8; }
 
 /* The tip of the pencil is the origin. Beside the paper it lies at the lower right corner, where there is room for it. */
-.sq-pencil { position: absolute; z-index: 5; left: 0; top: 0; width: 0; height: 0; translate: 512px 456px; pointer-events: none; transition: translate 0.3s var(--ease), opacity 0.2s; }
+.sq-pencil { position: absolute; z-index: 5; left: 0; top: 0; width: 0; height: 0; translate: 410px 306px; pointer-events: none; transition: translate 0.3s var(--ease), opacity 0.2s; }
 .sq-pencil img { position: absolute; left: 0; bottom: -2px; max-width: none; transform-origin: 0 100%; rotate: 96deg; transition: rotate 0.3s var(--ease); filter: drop-shadow(-9px 12px 8px rgb(0 0 0 / 0.35)); }
 /* On the paper it is held from below, so that it never covers the question. */
 .sq-pencil[data-away] img { rotate: 0deg; }
@@ -60,12 +61,12 @@
 @keyframes sq-write { 0%, 100% { translate: -7px 6px; } 50% { translate: 8px -7px; } }
 @media (max-width: 1279px) { .sq-pencil[data-away] { opacity: 0; } }
 @media (max-width: 639px) {
-  .sq-tabs { padding: 0 8px; }
-  .sq-tabs .tab { padding: 0 13px; }
-  .sq-sheet[data-theme] { padding-inline: 16px; }
-  .sq-figure { --border-primary: #9C917E; margin-inline: -16px; }
-  .sq-option { min-height: 46px; }
-  .sq-foot { min-height: 126px; }
+  .sq { max-width: 420px; margin-inline: auto; }
+  .sq-tabs .tab { height: 38px; }
+  .sq-option { min-height: 48px; }
+}
+@media (max-width: 379px) {
+  .sq-foot { min-height: 72px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sq-strokes path, .sq-sheet[data-leaving], .sq-pencil[data-writing] img { animation: none !important; }

@@ -61,7 +61,7 @@ export default function Home() {
       <section data-theme="dark" className="relative bg-canvas text-ink lg:min-h-[min(100svh,900px)] flex flex-col">
         <HeroVideo />
         <VisitorHeader overVideo />
-        <div className={`${WIDE} relative flex-1 grid min-[55rem]:grid-cols-[minmax(0,1fr)_minmax(0,400px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] xl:grid-cols-[minmax(0,1fr)_500px] items-center gap-x-12 gap-y-12 pt-8 pb-8 lg:pt-0 lg:pb-2`}>
+        <div className={`${WIDE} relative flex-1 grid min-[55rem]:grid-cols-[minmax(0,1fr)_minmax(0,370px)] lg:grid-cols-[minmax(0,1fr)_400px] items-center gap-x-12 gap-y-12 pt-8 pb-8 lg:pt-0 lg:pb-2`}>
           <div className="animate-page">
             <h1 className="text-[42px] max-[22.4rem]:text-[36px] sm:text-[58px] min-[55rem]:text-[54px] xl:text-[68px] leading-[1.02] font-bold tracking-[-0.045em]">
               <span className="block">Make your</span> <span className="block">mistakes here,</span> <span className="block">not in the exam.</span>

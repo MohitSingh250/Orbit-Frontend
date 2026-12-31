@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="Two corridors that meet at a right angle, seen from above, one 1 m wide and one 2.83 m wide; a rod touches the inner corner and both outer walls" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M60 16V206H384" fill="none" stroke="#808080" stroke-width="4"/>
+<path d="M170 16V164H384" fill="none" stroke="#808080" stroke-width="4"/>
+<path d="M60 98.0L240.0 206" fill="none" stroke="#f97316" stroke-width="5"/>
+<circle cx="170" cy="164" r="4" fill="#808080"/>
+<path d="M62 34L168 34" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M168.0 34.0L161.6 36.8L161.6 31.2Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<path d="M62.0 34.0L68.4 31.2L68.4 36.8Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<text x="115.0" y="52.0" fill="#808080" text-anchor="middle" font-size="14">2.83 m</text>
+<path d="M350 166L350 204" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M350.0 204.0L347.2 197.6L352.8 197.6Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<path d="M350.0 166.0L352.8 172.4L347.2 172.4Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<text x="342.0" y="190.0" fill="#808080" text-anchor="end" font-size="14">1 m</text>
+</svg>

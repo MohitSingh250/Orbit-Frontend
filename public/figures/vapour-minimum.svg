@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" width="400" height="244" role="img" aria-label="Total vapour pressure against the mole fraction of B: 0.46 bar for pure A, 0.39 bar for pure B, with a lowest point of 0.33 bar at x = 0.35" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M58 196H374" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M382.0 196.0L373.8 199.7L373.8 192.3Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<path d="M58 196V20" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M58.0 14.0L61.7 22.2L54.3 22.2Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<text x="382" y="232" fill="#808080" text-anchor="end" font-size="14">mole fraction of B</text>
+<text x="70" y="20" fill="#808080" text-anchor="start" font-size="14">pressure in bar</text>
+<path d="M118.0 193v6" fill="none" stroke="#808080" stroke-width="1.4"/>
+<text x="118.0" y="215" fill="#808080" text-anchor="middle" font-size="14">0.2</text>
+<path d="M163.0 193v6" fill="none" stroke="#808080" stroke-width="1.4"/>
+<text x="163.0" y="215" fill="#808080" text-anchor="middle" font-size="14">0.35</text>
+<path d="M358.0 193v6" fill="none" stroke="#808080" stroke-width="1.4"/>
+<text x="358.0" y="215" fill="#808080" text-anchor="middle" font-size="14">1</text>
+<path d="M55 154.5h6" fill="none" stroke="#808080" stroke-width="1.4"/>
+<text x="50" y="159.5" fill="#808080" text-anchor="end" font-size="14">0.33</text>
+<path d="M55 104.7h6" fill="none" stroke="#808080" stroke-width="1.4"/>
+<text x="50" y="109.7" fill="#808080" text-anchor="end" font-size="14">0.39</text>
+<path d="M55 46.6h6" fill="none" stroke="#808080" stroke-width="1.4"/>
+<text x="50" y="51.6" fill="#808080" text-anchor="end" font-size="14">0.46</text>
+<path d="M58.0 46.6L60.5 51.0L63.0 55.3L65.6 59.6L68.1 63.9L70.6 68.0L73.1 72.1L75.6 76.1L78.2 79.9L80.7 83.7L83.2 87.2L85.7 90.7L88.3 93.9L90.8 96.9L93.3 99.8L95.8 102.5L98.3 105.2L100.9 108.0L103.4 110.7L105.9 113.5L108.4 116.2L110.9 119.0L113.5 121.7L116.0 124.3L118.5 127.0L121.0 129.5L123.5 132.0L126.1 134.4L128.6 136.8L131.1 139.0L133.6 141.1L136.2 143.1L138.7 145.0L141.2 146.7L143.7 148.3L146.2 149.8L148.8 151.0L151.3 152.1L153.8 153.0L156.3 153.7L158.8 154.2L161.4 154.5L163.9 154.5L166.4 154.5L168.9 154.4L171.4 154.2L174.0 154.1L176.5 153.9L179.0 153.6L181.5 153.4L184.1 153.0L186.6 152.7L189.1 152.3L191.6 151.9L194.1 151.5L196.7 151.1L199.2 150.6L201.7 150.1L204.2 149.6L206.7 149.1L209.3 148.6L211.8 148.0L214.3 147.4L216.8 146.9L219.3 146.3L221.9 145.7L224.4 145.2L226.9 144.6L229.4 144.0L231.9 143.4L234.5 142.8L237.0 142.3L239.5 141.7L242.0 141.1L244.6 140.5L247.1 139.8L249.6 139.1L252.1 138.3L254.6 137.5L257.2 136.7L259.7 135.9L262.2 135.1L264.7 134.2L267.2 133.3L269.8 132.4L272.3 131.5L274.8 130.6L277.3 129.7L279.8 128.7L282.4 127.8L284.9 126.9L287.4 125.9L289.9 125.0L292.5 124.1L295.0 123.2L297.5 122.3L300.0 121.4L302.5 120.5L305.1 119.7L307.6 118.8L310.1 118.0L312.6 117.3L315.1 116.5L317.7 115.8L320.2 115.0L322.7 114.3L325.2 113.6L327.7 112.8L330.3 112.1L332.8 111.4L335.3 110.7L337.8 110.0L340.4 109.4L342.9 108.7L345.4 108.0L347.9 107.3L350.4 106.7L353.0 106.0L355.5 105.3L358.0 104.7" fill="none" stroke="#f97316" stroke-width="3"/>
+<text x="58.0" y="428.4" fill="#808080" text-anchor="middle" font-size="15"></text>
+<path d="M163.0 154.5L163.0 196" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="5 5"/>
+<path d="M118.0 126.4L118.0 196" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="5 5"/>
+</svg>

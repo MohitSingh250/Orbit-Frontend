@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="Three parallel lines of equal voltage that rise at 30 degrees to the x axis; they cut it at 4, 8 and 12 cm and belong to 10, 20 and 30 V" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M30 170H376" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M384.0 170.0L375.8 173.7L375.8 166.3Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<text x="372" y="160" fill="#808080" text-anchor="end" font-size="14">x</text>
+<path d="M41.0 192.5L218.6 90.0" fill="none" stroke="#f97316" stroke-width="2.4"/>
+<text x="225.5" y="84.0" fill="#808080" text-anchor="start" font-size="14">10 V</text>
+<path d="M111.0 192.5L288.6 90.0" fill="none" stroke="#f97316" stroke-width="2.4"/>
+<text x="295.5" y="84.0" fill="#808080" text-anchor="start" font-size="14">20 V</text>
+<path d="M181.0 192.5L358.6 90.0" fill="none" stroke="#f97316" stroke-width="2.4"/>
+<text x="365.5" y="84.0" fill="#808080" text-anchor="start" font-size="14">30 V</text>
+<text x="86" y="188" fill="#808080" text-anchor="start" font-size="13">4 cm</text>
+<text x="156" y="188" fill="#808080" text-anchor="start" font-size="13">8 cm</text>
+<text x="226" y="188" fill="#808080" text-anchor="start" font-size="13">12 cm</text>
+<path d="M260.0 170.0A40 40 0 0 0 254.6 150.0" fill="none" stroke="#808080" stroke-width="1.6"/>
+<text x="276.0" y="160.0" fill="#808080" text-anchor="middle" font-size="14">30°</text>
+</svg>

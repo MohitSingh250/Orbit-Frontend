@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" width="400" height="244" role="img" aria-label="Number of deer against time: a curve like a stretched letter S that starts at 10 and comes closer and closer to 100" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M58 196H374" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M382.0 196.0L373.8 199.7L373.8 192.3Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<path d="M58 196V20" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M58.0 14.0L61.7 22.2L54.3 22.2Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<text x="382" y="232" fill="#808080" text-anchor="end" font-size="14">t in years</text>
+<text x="70" y="20" fill="#808080" text-anchor="start" font-size="14">P</text>
+<path d="M55 180.6h6" fill="none" stroke="#808080" stroke-width="1.4"/>
+<text x="50" y="185.6" fill="#808080" text-anchor="end" font-size="14">10</text>
+<path d="M55 42.3h6" fill="none" stroke="#808080" stroke-width="1.4"/>
+<text x="50" y="47.3" fill="#808080" text-anchor="end" font-size="14">100</text>
+<path d="M58.0 180.6L60.4 179.7L62.8 178.8L65.2 177.8L67.6 176.8L70.0 175.7L72.3 174.6L74.7 173.4L77.1 172.2L79.5 170.9L81.9 169.6L84.3 168.2L86.7 166.7L89.1 165.2L91.5 163.7L93.9 162.0L96.2 160.3L98.6 158.6L101.0 156.8L103.4 155.0L105.8 153.0L108.2 151.1L110.6 149.1L113.0 147.0L115.4 144.9L117.8 142.8L120.2 140.6L122.5 138.3L124.9 136.1L127.3 133.8L129.7 131.4L132.1 129.1L134.5 126.7L136.9 124.3L139.3 121.9L141.7 119.5L144.1 117.1L146.5 114.7L148.8 112.3L151.2 110.0L153.6 107.6L156.0 105.3L158.4 103.0L160.8 100.7L163.2 98.4L165.6 96.2L168.0 94.1L170.4 91.9L172.8 89.9L175.1 87.8L177.5 85.9L179.9 83.9L182.3 82.1L184.7 80.2L187.1 78.5L189.5 76.8L191.9 75.1L194.3 73.6L196.7 72.0L199.0 70.6L201.4 69.1L203.8 67.8L206.2 66.5L208.6 65.2L211.0 64.0L213.4 62.9L215.8 61.8L218.2 60.8L220.6 59.8L223.0 58.8L225.3 57.9L227.7 57.1L230.1 56.3L232.5 55.5L234.9 54.8L237.3 54.1L239.7 53.4L242.1 52.8L244.5 52.2L246.9 51.6L249.2 51.1L251.6 50.6L254.0 50.1L256.4 49.7L258.8 49.2L261.2 48.8L263.6 48.4L266.0 48.1L268.4 47.7L270.8 47.4L273.2 47.1L275.5 46.8L277.9 46.6L280.3 46.3L282.7 46.1L285.1 45.9L287.5 45.7L289.9 45.5L292.3 45.3L294.7 45.1L297.1 44.9L299.5 44.8L301.8 44.6L304.2 44.5L306.6 44.3L309.0 44.2L311.4 44.1L313.8 44.0L316.2 43.9L318.6 43.8L321.0 43.7L323.4 43.6L325.8 43.5L328.1 43.5L330.5 43.4L332.9 43.3L335.3 43.3L337.7 43.2L340.1 43.2L342.5 43.1L344.9 43.1L347.3 43.0L349.7 43.0L352.0 42.9L354.4 42.9" fill="none" stroke="#f97316" stroke-width="3"/>
+<text x="58.0" y="196.0" fill="#808080" text-anchor="middle" font-size="15"></text>
+<path d="M58 42.3L372 42.3" fill="none" stroke="#808080" stroke-width="1.2" stroke-dasharray="5 5"/></svg>

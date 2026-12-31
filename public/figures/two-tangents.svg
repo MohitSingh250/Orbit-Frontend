@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="A circle with the centre O; from the point P outside two straight lines touch the circle at S and T (not to scale)" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="112" cy="118" r="66" fill="none" stroke="#808080" stroke-width="2.6"/>
+<path d="M320 96L91.2 45.9" fill="none" stroke="#f97316" stroke-width="2.6"/>
+<path d="M320 96L106.8 192.9" fill="none" stroke="#f97316" stroke-width="2.6"/>
+<circle cx="126.1" cy="53.5" r="5" fill="#f97316"/>
+<circle cx="139.3" cy="178.1" r="5" fill="#f97316"/>
+<circle cx="320" cy="96" r="5" fill="#f97316"/>
+<circle cx="112" cy="118" r="3.5" fill="#808080"/>
+<text x="100" y="123" fill="#808080" text-anchor="end" font-size="14">O</text>
+<text x="332" y="101" fill="#808080" text-anchor="start" font-size="14">P</text>
+<text x="132" y="42" fill="#808080" text-anchor="middle" font-size="14">S</text>
+<text x="145" y="200" fill="#808080" text-anchor="middle" font-size="14">T</text>
+</svg>

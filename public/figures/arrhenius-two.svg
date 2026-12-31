@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="ln k against 1000 K divided by T: line 1 falls from 8 at 2.0 to -4 at 3.0; line 2 falls from 4.5 at 2.0 to -0.5 at 3.0; they cross at 2.5" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M58 139.9H374" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M382.0 139.9L373.8 143.6L373.8 136.2Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<path d="M58 196V20" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M58.0 14.0L61.7 22.2L54.3 22.2Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<text x="382" y="129.9" fill="#808080" text-anchor="end" font-size="14">1000 K / T</text>
+<text x="70" y="20" fill="#808080" text-anchor="start" font-size="14">ln k</text>
+<path d="M83.9 136.9v6" fill="none" stroke="#808080" stroke-width="1.4"/>
+<text x="83.9" y="158.9" fill="#808080" text-anchor="middle" font-size="14">2.0</text>
+<path d="M213.6 136.9v6" fill="none" stroke="#808080" stroke-width="1.4"/>
+<text x="213.6" y="158.9" fill="#808080" text-anchor="middle" font-size="14">2.5</text>
+<path d="M343.3 136.9v6" fill="none" stroke="#808080" stroke-width="1.4"/>
+<text x="343.3" y="158.9" fill="#808080" text-anchor="middle" font-size="14">3.0</text>
+<path d="M55 42.2h6" fill="none" stroke="#808080" stroke-width="1.4"/>
+<text x="50" y="47.2" fill="#808080" text-anchor="end" font-size="14">8</text>
+<path d="M55 115.4h6" fill="none" stroke="#808080" stroke-width="1.4"/>
+<text x="50" y="120.4" fill="#808080" text-anchor="end" font-size="14">2</text>
+<path d="M55 188.7h6" fill="none" stroke="#808080" stroke-width="1.4"/>
+<text x="50" y="193.7" fill="#808080" text-anchor="end" font-size="14">−4</text>
+<path d="M83.9 42.2L343.3 188.7" fill="none" stroke="#f97316" stroke-width="3"/>
+<text x="109.9" y="47.1" fill="#808080" text-anchor="middle" font-size="15">1</text>
+<path d="M83.9 84.9L343.3 146.0" fill="none" stroke="#808080" stroke-width="3"/>
+<text x="104.7" y="108.1" fill="#808080" text-anchor="middle" font-size="15">2</text>
+<path d="M213.6 115.4L213.6 139.9" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="5 5"/>
+</svg>

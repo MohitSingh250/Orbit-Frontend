@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 212" width="400" height="212" role="img" aria-label="A regular pentagon with its five diagonals, which form a star" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M200.0 18.0L108.7 84.3L143.6 191.7L256.4 191.7L291.3 84.3Z" fill="none" stroke="#808080" stroke-width="2.6"/>
+<path d="M200.0 18.0L143.6 191.7" fill="none" stroke="#f97316" stroke-width="2.2"/>
+<path d="M108.7 84.3L256.4 191.7" fill="none" stroke="#f97316" stroke-width="2.2"/>
+<path d="M143.6 191.7L291.3 84.3" fill="none" stroke="#f97316" stroke-width="2.2"/>
+<path d="M256.4 191.7L200.0 18.0" fill="none" stroke="#f97316" stroke-width="2.2"/>
+<path d="M291.3 84.3L108.7 84.3" fill="none" stroke="#f97316" stroke-width="2.2"/>
+</svg>

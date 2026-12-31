@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" width="400" height="240" role="img" aria-label="A square of arrival times with the side 60 minutes; the band along the diagonal, where they meet, is marked; above it a triangle with the legs 40, below it one with the legs 50" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M110 200L140 200L290 50V20H230L110 140Z" fill="#f97316" fill-opacity="0.28"/>
+<path d="M110 200H290V20H110Z" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M140 200L290 50" fill="none" stroke="#f97316" stroke-width="2.4"/>
+<path d="M110 140L230 20" fill="none" stroke="#f97316" stroke-width="2.4"/>
+<text x="200" y="115" fill="#808080" text-anchor="middle" font-size="14">they meet</text>
+<text x="143" y="68" fill="#808080" text-anchor="middle" font-size="14">40</text>
+<text x="257" y="161" fill="#808080" text-anchor="middle" font-size="14">50</text>
+<text x="140" y="217" fill="#808080" text-anchor="middle" font-size="12">10</text>
+<text x="290" y="217" fill="#808080" text-anchor="middle" font-size="12">60</text>
+<text x="200" y="232" fill="#808080" text-anchor="middle" font-size="13">Asha arrives (min)</text>
+<text x="102" y="144" fill="#808080" text-anchor="end" font-size="12">20</text>
+<text x="102" y="26" fill="#808080" text-anchor="end" font-size="12">60</text>
+<text x="76" y="110" fill="#808080" text-anchor="end" font-size="13">Bela</text>
+<text x="76" y="126" fill="#808080" text-anchor="end" font-size="13">arrives (min)</text>
+</svg>

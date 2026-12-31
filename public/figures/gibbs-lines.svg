@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="Standard Gibbs energy in kJ/mol against T in K: line P falls from 60 at 0 K through 0 at 400 K; line Q rises from -60 at 0 K through 0 at 600 K; the lines cross at 480 K" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M58 116.6H374" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M382.0 116.6L373.8 120.3L373.8 112.9Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<path d="M58 196V20" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M58.0 14.0L61.7 22.2L54.3 22.2Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<text x="382" y="135.6" fill="#808080" text-anchor="end" font-size="14">T in K</text>
+<text x="70" y="20" fill="#808080" text-anchor="start" font-size="14">ΔG° in kJ/mol</text>
+<path d="M138.5 113.6v6" fill="none" stroke="#808080" stroke-width="1.4"/>
+<text x="138.5" y="135.6" fill="#808080" text-anchor="middle" font-size="14">200</text>
+<path d="M219.1 113.6v6" fill="none" stroke="#808080" stroke-width="1.4"/>
+<text x="219.1" y="135.6" fill="#808080" text-anchor="middle" font-size="14">400</text>
+<path d="M299.6 113.6v6" fill="none" stroke="#808080" stroke-width="1.4"/>
+<text x="299.6" y="135.6" fill="#808080" text-anchor="middle" font-size="14">600</text>
+<path d="M55 44.4h6" fill="none" stroke="#808080" stroke-width="1.4"/>
+<text x="50" y="49.4" fill="#808080" text-anchor="end" font-size="14">60</text>
+<path d="M55 188.8h6" fill="none" stroke="#808080" stroke-width="1.4"/>
+<text x="50" y="193.8" fill="#808080" text-anchor="end" font-size="14">−60</text>
+<path d="M58.0 44.4L347.9 174.3" fill="none" stroke="#f97316" stroke-width="3"/>
+<text x="106.3" y="54.1" fill="#808080" text-anchor="middle" font-size="15">P</text>
+<path d="M58.0 188.8L347.9 102.2" fill="none" stroke="#808080" stroke-width="3"/>
+<text x="110.3" y="188.8" fill="#808080" text-anchor="middle" font-size="15">Q</text>
+</svg>

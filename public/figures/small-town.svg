@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="Four places A, B, C, D at the corners of a square; streets along the four sides and one from A to C" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M120 40L280 40" fill="none" stroke="#808080" stroke-width="3"/>
+<path d="M280 40L280 190" fill="none" stroke="#808080" stroke-width="3"/>
+<path d="M280 190L120 190" fill="none" stroke="#808080" stroke-width="3"/>
+<path d="M120 190L120 40" fill="none" stroke="#808080" stroke-width="3"/>
+<path d="M120 40L280 190" fill="none" stroke="#808080" stroke-width="3"/>
+<circle cx="120" cy="40" r="8" fill="#f97316"/>
+<circle cx="280" cy="40" r="8" fill="#808080"/>
+<circle cx="280" cy="190" r="8" fill="#808080"/>
+<circle cx="120" cy="190" r="8" fill="#808080"/>
+<text x="100" y="45" fill="#808080" text-anchor="middle" font-size="16">A</text>
+<text x="300" y="45" fill="#808080" text-anchor="middle" font-size="16">B</text>
+<text x="300" y="195" fill="#808080" text-anchor="middle" font-size="16">C</text>
+<text x="100" y="195" fill="#808080" text-anchor="middle" font-size="16">D</text>
+</svg>

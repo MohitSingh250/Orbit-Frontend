@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" width="400" height="244" role="img" aria-label="A straight road with the points A, B and C, 100 m apart; a balloon floats above a point O beside the road; the angles of sight are 30, 45 and 60 degrees" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M20 188.4L340 226.8" fill="none" stroke="#808080" stroke-width="5"/>
+<path d="M50 192L330 150" fill="none" stroke="#808080" stroke-width="1.2" stroke-dasharray="5 5"/>
+<path d="M150 204L330 150" fill="none" stroke="#808080" stroke-width="1.2" stroke-dasharray="5 5"/>
+<path d="M250 216L330 150" fill="none" stroke="#808080" stroke-width="1.2" stroke-dasharray="5 5"/>
+<path d="M50 192L330 54" fill="none" stroke="#f97316" stroke-width="2"/>
+<path d="M150 204L330 54" fill="none" stroke="#f97316" stroke-width="2"/>
+<path d="M250 216L330 54" fill="none" stroke="#f97316" stroke-width="2"/>
+<path d="M330 150L330 54" fill="none" stroke="#808080" stroke-width="1.6" stroke-dasharray="5 5"/>
+<circle cx="330" cy="150" r="4" fill="#808080"/>
+<text x="342" y="156" fill="#808080" text-anchor="start" font-size="14">O</text>
+<ellipse cx="330" cy="32" rx="17" ry="21" fill="#f97316" fill-opacity=".25" stroke="#f97316" stroke-width="2.4"/>
+<circle cx="50" cy="192" r="5" fill="#f97316"/>
+<circle cx="150" cy="204" r="5" fill="#f97316"/>
+<circle cx="250" cy="216" r="5" fill="#f97316"/>
+<text x="46" y="214" fill="#808080" text-anchor="middle" font-size="14">A</text>
+<text x="146" y="226" fill="#808080" text-anchor="middle" font-size="14">B</text>
+<text x="246" y="238" fill="#808080" text-anchor="middle" font-size="14">C</text>
+<text x="116" y="177" fill="#808080" text-anchor="middle" font-size="13">30°</text>
+<text x="192" y="187" fill="#808080" text-anchor="middle" font-size="13">45°</text>
+<text x="280" y="184" fill="#808080" text-anchor="middle" font-size="12">60°</text>
+<text x="342" y="106" fill="#808080" text-anchor="start" font-size="14">h</text>
+<text x="98" y="220" fill="#808080" text-anchor="middle" font-size="13">100 m</text>
+<text x="198" y="232" fill="#808080" text-anchor="middle" font-size="13">100 m</text>
+</svg>

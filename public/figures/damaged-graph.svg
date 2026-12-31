@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="Graph of f: straight from (0,0) to (1,2), straight down to an empty dot at (2,1), a filled dot at (2,3), level at height 1 from x = 2 to an empty dot at (4,1), a filled dot at (4,2), then straight down to (6,0)" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M58 192H376" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M383.0 192.0L374.8 195.7L374.8 188.3Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<path d="M58 192V28" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M58.0 21.0L61.7 29.2L54.3 29.2Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<text x="382" y="212" fill="#808080" text-anchor="end" font-size="14">x</text>
+<text x="70" y="30" fill="#808080" text-anchor="start" font-size="14">f(x)</text>
+<path d="M108 189v6" fill="none" stroke="#808080" stroke-width="1.4"/>
+<text x="108" y="211" fill="#808080" text-anchor="middle" font-size="14">1</text>
+<path d="M158 189v6" fill="none" stroke="#808080" stroke-width="1.4"/>
+<text x="158" y="211" fill="#808080" text-anchor="middle" font-size="14">2</text>
+<path d="M208 189v6" fill="none" stroke="#808080" stroke-width="1.4"/>
+<text x="208" y="211" fill="#808080" text-anchor="middle" font-size="14">3</text>
+<path d="M258 189v6" fill="none" stroke="#808080" stroke-width="1.4"/>
+<text x="258" y="211" fill="#808080" text-anchor="middle" font-size="14">4</text>
+<path d="M308 189v6" fill="none" stroke="#808080" stroke-width="1.4"/>
+<text x="308" y="211" fill="#808080" text-anchor="middle" font-size="14">5</text>
+<path d="M358 189v6" fill="none" stroke="#808080" stroke-width="1.4"/>
+<text x="358" y="211" fill="#808080" text-anchor="middle" font-size="14">6</text>
+<path d="M55 142h6" fill="none" stroke="#808080" stroke-width="1.4"/>
+<text x="48" y="147" fill="#808080" text-anchor="end" font-size="14">1</text>
+<path d="M55 92h6" fill="none" stroke="#808080" stroke-width="1.4"/>
+<text x="48" y="97" fill="#808080" text-anchor="end" font-size="14">2</text>
+<path d="M55 42h6" fill="none" stroke="#808080" stroke-width="1.4"/>
+<text x="48" y="47" fill="#808080" text-anchor="end" font-size="14">3</text>
+<path d="M58.0 192.0L108.0 92.0" fill="none" stroke="#f97316" stroke-width="3"/>
+<path d="M108.0 92.0L154.5 138.5" fill="none" stroke="#f97316" stroke-width="3"/>
+<circle cx="158" cy="142" r="5" fill="none" stroke="#f97316" stroke-width="2.6"/>
+<circle cx="158" cy="42" r="5" fill="#f97316"/>
+<path d="M163.0 142.0L253.0 142.0" fill="none" stroke="#f97316" stroke-width="3"/>
+<circle cx="258" cy="142" r="5" fill="none" stroke="#f97316" stroke-width="2.6"/>
+<circle cx="258" cy="92" r="5" fill="#f97316"/>
+<path d="M258.0 92.0L358.0 192.0" fill="none" stroke="#f97316" stroke-width="3"/>
+<circle cx="58" cy="192" r="5" fill="#f97316"/>
+<circle cx="358" cy="192" r="5" fill="#f97316"/>
+</svg>

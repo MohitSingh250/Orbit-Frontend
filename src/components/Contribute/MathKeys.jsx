@@ -5,7 +5,7 @@ const KEYS = [
 ];
 
 /** Keys that write maths into a text field, so that nobody has to know the commands. `field` is the ref of the textarea. */
-export default function MathKeys({ field, onWrite }) {
+export default function MathKeys({ field, onWrite, className = "idea-keys" }) {
   const write = (text) => {
     const { value, selectionStart: from, selectionEnd: to } = field.current;
     const inside = (value.slice(0, from).match(/\$/g) || []).length % 2 === 1; // Between two dollar signs already
@@ -18,7 +18,7 @@ export default function MathKeys({ field, onWrite }) {
     });
   };
   return (
-    <div role="group" aria-label="Write maths" className="idea-keys">
+    <div role="group" aria-label="Write maths" className={className}>
       {KEYS.map(([sign, name, text]) => <button key={name} type="button" title={name} aria-label={name} onClick={() => write(text)}>{sign}</button>)}
     </div>
   );

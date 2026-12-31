@@ -1,56 +1,45 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
 import api from "../../api";
 import Field from "../../components/ui/Field";
 import Page from "../../components/ui/Page";
+import useBack from "../../hooks/useBack";
+import useLoaded from "../../hooks/useLoaded";
+import { errorMessage } from "../../utils/errors";
+import { shortDate } from "../../utils/format";
 import ContestProblemForm from "./ContestProblemForm";
-import toast from "react-hot-toast";
 
+/** A new question for a contest that is chosen here. Only contests without results can get one. */
 export default function AddContestProblem() {
   const navigate = useNavigate();
-  const [contests, setContests] = useState([]);
-  const [selectedContestId, setSelectedContestId] = useState("");
+  const back = useBack("/admin/contests");
+  const { data, error } = useLoaded("/admin/contests");
+  const [contestId, setContestId] = useState("");
   const [loading, setLoading] = useState(false);
-  const [fetchingContests, setFetchingContests] = useState(true);
+  const contests = data?.contests.filter(({ resultsAt }) => !resultsAt) || [];
 
-  useEffect(() => {
-    api.get("/admin/contests")
-      .then((res) => {
-        setContests(res.data.contests || []);
-      })
-      .catch((err) => {
-        console.error(err);
-        toast.error("Failed to fetch contests");
-      })
-      .finally(() => setFetchingContests(false));
-  }, []);
-
-  const handleSubmit = async (formData) => {
-    if (!selectedContestId) {
-      toast.error("Please select a contest first");
-      return;
-    }
-
+  const save = async (fields) => {
     setLoading(true);
     try {
-      await api.post(`/admin/contests/${selectedContestId}/problems`, formData);
-      toast.success("Problem added to contest");
-      navigate(`/admin/contests/${selectedContestId}/problems`);
+      await api.post(`/admin/contests/${contestId}/problems`, fields);
+      toast.success("Question added to the contest");
+      navigate(`/admin/contests/${contestId}/problems`);
     } catch (err) {
-      console.error(err);
-      toast.error(err.response?.data?.message || "Failed to add problem");
-    } finally {
+      toast.error(errorMessage(err, "Could not add the question"));
       setLoading(false);
     }
   };
-
   return (
-    <Page width="medium" back={["Contests", "/admin/contests"]} title="Add contest problem">
-      <Field label="Contest" as="select" value={selectedContestId} onChange={(e) => setSelectedContestId(e.target.value)} disabled={fetchingContests} className="mb-5">
-        <option value="">{fetchingContests ? "Loading contests…" : "Choose a contest"}</option>
-        {contests.map((c) => <option key={c._id} value={c._id}>{c.title} (#{c.contestNumber})</option>)}
-      </Field>
-      <ContestProblemForm onSubmit={handleSubmit} onCancel={() => navigate("/admin/contests")} loading={loading} />
+    <Page width="full" back={["Contests", "/admin/contests"]} title="Add contest question">
+      <ContestProblemForm onSubmit={save} onCancel={back} loading={loading}>
+        <section className="adm-card">
+          <Field label="Contest" as="select" required value={contestId} onChange={(e) => setContestId(e.target.value)} disabled={!data} error={error}>
+            <option value="">{data || error ? "Choose a contest" : "Loading contests…"}</option>
+            {contests.map(({ _id, title, startTime }) => <option key={_id} value={_id}>{title}, {shortDate(startTime)}</option>)}
+          </Field>
+        </section>
+      </ContestProblemForm>
     </Page>
   );
 }

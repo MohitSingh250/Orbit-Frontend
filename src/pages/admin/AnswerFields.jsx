@@ -29,7 +29,7 @@ export default function AnswerFields({ value, onChange }) {
   };
 
   return (
-    <fieldset className="space-y-5 pt-6 border-t border-line">
+    <fieldset className="space-y-5 min-w-0">
       <legend className="sr-only">Answer</legend>
       <Field
         label="Answer type" as="select" value={inputType} className="sm:max-w-[300px]"

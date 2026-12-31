@@ -1,22 +1,29 @@
 import { useId } from "react";
-import { X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 
 /**
- * A list of words. Enter adds one. `text` is what is being typed, held by the form,
- * so that a word without Enter can still be saved.
+ * A list of words, added one by one. `text` is what is being typed, held by the form,
+ * so that a word that was not added yet can still be saved.
  */
-export default function TagInput({ label, items, onChange, text, onText }) {
+export default function TagInput({ label, items, onChange, text, onText, placeholder }) {
   const id = useId();
-  const add = (e) => {
-    if (e.key !== "Enter" || !text.trim()) return;
-    e.preventDefault();
-    if (!items.includes(text.trim())) onChange([...items, text.trim()]);
+  const word = text.trim();
+  const add = () => {
+    if (word && !items.includes(word)) onChange([...items, word]);
     onText("");
+  };
+  const onKeyDown = (e) => {
+    if (e.key !== "Enter" || !word) return;
+    e.preventDefault();
+    add();
   };
   return (
     <div>
       <label htmlFor={id} className="label">{label}</label>
-      <input id={id} value={text} onChange={(e) => onText(e.target.value)} onKeyDown={add} placeholder="Type and press Enter" className="input" />
+      <div className="relative">
+        <input id={id} value={text} onChange={(e) => onText(e.target.value)} onKeyDown={onKeyDown} placeholder={placeholder} className="input !pr-12" />
+        <button type="button" onClick={add} disabled={!word} aria-label={`Add to ${label.toLowerCase()}`} title="Add" className="icon-btn absolute top-1/2 right-1 -translate-y-1/2 !w-8 !h-8 disabled:opacity-40"><Plus size={17} /></button>
+      </div>
       {items.length > 0 && (
         <ul className="mt-2 flex flex-wrap gap-1.5">
           {items.map((item) => (

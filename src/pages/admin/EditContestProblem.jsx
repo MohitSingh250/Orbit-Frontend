@@ -1,48 +1,37 @@
-import { useState, useEffect } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import toast from "react-hot-toast";
 import api from "../../api";
+import EmptyState from "../../components/EmptyState";
 import Page from "../../components/ui/Page";
 import { PageSkeleton } from "../../components/ui/Skeleton";
+import useLoaded from "../../hooks/useLoaded";
+import { errorMessage } from "../../utils/errors";
 import ContestProblemForm from "./ContestProblemForm";
-import toast from "react-hot-toast";
 
 export default function EditContestProblem() {
   const { contestId, problemId } = useParams();
   const navigate = useNavigate();
-  const [problem, setProblem] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const { data, error } = useLoaded(`/admin/contests/problems/${problemId}`);
   const [saving, setSaving] = useState(false);
+  const paper = `/admin/contests/${contestId}/problems`;
+  if (error) return <EmptyState title="This question did not open" text={error}><Link to={paper} className="btn btn-secondary">Back to the contest</Link></EmptyState>;
+  if (!data) return <PageSkeleton />;
 
-  useEffect(() => {
-    api.get(`/admin/contests/problems/${problemId}`)
-      .then((res) => setProblem(res.data.problem))
-      .catch((err) => {
-        console.error(err);
-        toast.error("Failed to fetch problem");
-        navigate(`/admin/contests/${contestId}/problems`);
-      })
-      .finally(() => setLoading(false));
-  }, [problemId, contestId, navigate]);
-
-  const handleSubmit = async (formData) => {
+  const save = async (fields) => {
     setSaving(true);
     try {
-      await api.put(`/admin/contests/problems/${problemId}`, formData);
-      toast.success("Problem updated");
-      navigate(`/admin/contests/${contestId}/problems`);
+      await api.put(`/admin/contests/problems/${problemId}`, fields);
+      toast.success("Question saved");
+      navigate(paper, { replace: true });
     } catch (err) {
-      console.error(err);
-      toast.error(err.response?.data?.message || "Failed to update problem");
-    } finally {
+      toast.error(errorMessage(err, "Could not save the question"));
       setSaving(false);
     }
   };
-
-  if (loading) return <PageSkeleton />;
-
   return (
-    <Page width="medium" back={["Contest problems", `/admin/contests/${contestId}/problems`]} title="Edit contest problem">
-      <ContestProblemForm initialData={problem} onSubmit={handleSubmit} onCancel={() => navigate(`/admin/contests/${contestId}/problems`)} loading={saving} />
+    <Page width="full" back={["Questions of the contest", paper]} title="Edit contest question">
+      <ContestProblemForm initialData={data.problem} onSubmit={save} onCancel={() => navigate(paper)} loading={saving} />
     </Page>
   );
 }

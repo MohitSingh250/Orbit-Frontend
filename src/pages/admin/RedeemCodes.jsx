@@ -8,7 +8,7 @@ import Page from "../../components/ui/Page";
 import confirmAction from "../../utils/confirm";
 import { errorMessage } from "../../utils/errors";
 import { dateTime } from "../../utils/format";
-import AdminTable, { RowActions } from "./AdminTable";
+import AdminTable, { RowActions } from "./OldTable";
 
 const EMPTY = { code: "", coins: 100, maxUses: 1, expiresAt: "" };
 

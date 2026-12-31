@@ -9,7 +9,7 @@ import useLoaded from "../../hooks/useLoaded";
 import { plural } from "../../utils/format";
 import { subjectStyle } from "../../utils/subjects";
 import { questionsOf } from "../../utils/syllabus";
-import AdminTable, { RowActions } from "./AdminTable";
+import AdminTable, { RowActions } from "./OldTable";
 
 const SUBJECTS = ["", "Physics", "Chemistry", "Maths"];
 const FIRST = 15; // Rows before "Show all"

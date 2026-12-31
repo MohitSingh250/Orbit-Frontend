@@ -9,7 +9,7 @@ import confirmAction from "../../utils/confirm";
 import { FORMATS } from "../../utils/contest";
 import { errorMessage } from "../../utils/errors";
 import { dateTime } from "../../utils/format";
-import AdminTable, { RowActions } from "./AdminTable";
+import AdminTable, { RowActions } from "./OldTable";
 import ContestStock from "./ContestStock";
 
 const canFinalize = (contest) => !contest.finalizedAt && new Date(contest.endTime).getTime() + 60000 < Date.now();

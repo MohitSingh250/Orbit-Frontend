@@ -9,8 +9,8 @@ import { AuthContext } from "../../context/AuthContext";
 import useAdminSearch from "../../hooks/useAdminSearch";
 import confirmAction from "../../utils/confirm";
 import { errorMessage } from "../../utils/errors";
-import AdminPager from "./AdminPager";
-import AdminTable, { RowActions } from "./AdminTable";
+import AdminPager from "./OldPager";
+import AdminTable, { RowActions } from "./OldTable";
 
 export default function UserManagement() {
   const { user: me } = useContext(AuthContext);

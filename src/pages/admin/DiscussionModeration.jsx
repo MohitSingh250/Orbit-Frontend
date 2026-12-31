@@ -7,7 +7,7 @@ import Page from "../../components/ui/Page";
 import SearchBox from "../../components/ui/SearchBox";
 import confirmAction from "../../utils/confirm";
 import { errorMessage } from "../../utils/errors";
-import AdminTable, { RowActions } from "./AdminTable";
+import AdminTable, { RowActions } from "./OldTable";
 
 export default function DiscussionModeration() {
   const [discussions, setDiscussions] = useState([]);

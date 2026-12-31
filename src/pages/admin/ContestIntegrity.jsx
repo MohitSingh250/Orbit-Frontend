@@ -7,7 +7,7 @@ import Modal from "../../components/ui/Modal";
 import Page from "../../components/ui/Page";
 import { formatDuration } from "../../utils/day";
 import { errorMessage } from "../../utils/errors";
-import AdminTable from "./AdminTable";
+import AdminTable from "./OldTable";
 
 const isUnusual = (e) => e.disqualified || e.similar.length > 0 || e.awayCount >= 5 || e.awaySeconds >= 300 || e.devices >= 3;
 const nameOf = (entry) => entry.user?.username || "this student";

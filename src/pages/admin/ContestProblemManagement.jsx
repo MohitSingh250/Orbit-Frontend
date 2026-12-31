@@ -8,7 +8,7 @@ import { PageSkeleton } from "../../components/ui/Skeleton";
 import confirmAction from "../../utils/confirm";
 import { TYPE_LABEL } from "../../utils/contest";
 import { errorMessage } from "../../utils/errors";
-import AdminTable, { RowActions } from "./AdminTable";
+import AdminTable, { RowActions } from "./OldTable";
 
 export default function ContestProblemManagement() {
   const { contestId } = useParams();

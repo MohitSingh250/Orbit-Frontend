@@ -1,0 +1,143 @@
+/* The admin area: the bar and the panel of the site, and one kind of list for everything. */
+
+/* The panel on the left is the one of the students (sidebar.css), with more entries in less height. */
+.adm-side [role="group"] + [role="group"] { margin-top: 10px; }
+.adm-side h2 { height: 25px; padding: 0 12px; font-size: 13px; font-weight: 500; letter-spacing: 0; white-space: nowrap; color: var(--text-tertiary); }
+.adm-side .side-link { height: 37px; font-size: 14.5px; }
+.adm-side .side-count { background-color: var(--bg-hover); }
+[data-small] .adm-side h2 { height: 1px; margin: 0 14px 8px; overflow: hidden; background-color: var(--border-primary); color: transparent; }
+[data-small] .adm-side .side-link { height: 56px; font-size: 11.5px; }
+[data-small] .adm-side .side-sign { top: 20px; }
+[data-small] .adm-side .side-link:nth-child(n) .side-name { top: 42px; }
+[data-small] .adm-side .side-count { top: 12px; background-color: var(--text-primary); }
+.adm-drawer { position: fixed; inset: 0 auto 0 0; width: min(300px, 86vw); height: 100dvh; max-height: none; margin: 0; padding: 0; overflow-y: auto; border: 0; border-right: 1px solid var(--border-primary); background-color: var(--bg-secondary); color: var(--text-primary); }
+.adm-drawer::backdrop { background-color: var(--bg-overlay); }
+.adm-drawer[open] { animation: adm-drawer 0.24s var(--ease); }
+@keyframes adm-drawer { from { transform: translateX(-100%); } }
+
+/* A list: one line for each thing, every second one on a quiet ground. The columns that matter less go first when it gets narrow. */
+.adm-list { container: adm-list / inline-size; }
+.adm-table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: 14.5px; transition: opacity 0.15s; }
+.adm-table[data-stale] { opacity: 0.55; }
+.adm-table th { height: 36px; padding: 0 10px; font-size: 13px; font-weight: 500; text-align: left; white-space: nowrap; color: var(--text-tertiary); }
+/* In a long list the names of the columns stay in sight below the bar */
+.adm-list:not(.adm-flush .adm-list) thead th { position: sticky; top: var(--header-h); z-index: 5; background-color: var(--bg-primary); border-radius: 0 !important; }
+.adm-table td { height: 48px; padding: 5px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary); }
+.adm-table :is(th, td):first-child { padding-left: 16px; border-radius: 11px 0 0 11px; }
+.adm-table td[data-main] { color: var(--text-primary); }
+.adm-table [data-right] { text-align: right; }
+.adm-table td > .inline-flex { vertical-align: middle; }
+.adm-table .truncate:has(.katex) { padding-block: 3px; margin-block: -3px; }
+.adm-table .tag:not([class*="bg-"]) { background-color: var(--bg-hover); }
+.adm-table td[data-tools] { overflow: visible; --end: 8px; }
+.adm-table tbody tr { transition: background-color 0.12s; }
+.adm-table tbody tr:nth-child(odd) { background-color: color-mix(in srgb, var(--bg-tertiary) 55%, var(--bg-secondary)); }
+[data-theme="light"] .adm-table tbody tr:nth-child(odd) { background-color: var(--bg-tertiary); }
+.adm-table tbody tr:is(:nth-child(n):hover, [data-chosen]) { background-color: var(--bg-hover); }
+.adm-table tbody tr[data-open] { cursor: pointer; }
+.adm-table tbody tr[data-open]:hover .adm-name { color: var(--brand-text); }
+.adm-name { font-weight: 500; transition: color 0.12s; }
+/* On a card the rows go to its edge */
+.adm-flush .adm-table :is(th, td):first-child { padding-left: 12px; }
+.adm-flush .adm-table { --end: 12px; }
+
+@container adm-list (max-width: 519px) { .adm-table [data-from="sm"] { display: none; } .adm-table th { height: 32px; } .adm-table [data-end~="xs"] { padding-right: var(--end, 16px); border-radius: 0 11px 11px 0; } }
+/* On a phone a title may take up to three lines, so that contests and questions with the same beginning can be told apart */
+@container adm-list (max-width: 519px) { .adm-table .adm-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; white-space: normal; line-height: 1.35; } }
+@container adm-list (max-width: 719px) { .adm-table [data-from="md"] { display: none; } }
+@container adm-list (max-width: 899px) { .adm-table [data-from="lg"] { display: none; } }
+@container adm-list (max-width: 1099px) { .adm-table [data-from="xl"] { display: none; } }
+@container adm-list (min-width: 520px) { .adm-table [data-until="sm"] { display: none; } }
+@container adm-list (520px <= width < 720px) { .adm-table [data-end~="sm"] { padding-right: var(--end, 16px); border-radius: 0 11px 11px 0; } }
+@container adm-list (720px <= width < 900px) { .adm-table [data-end~="md"] { padding-right: var(--end, 16px); border-radius: 0 11px 11px 0; } }
+@container adm-list (900px <= width < 1100px) { .adm-table [data-end~="lg"] { padding-right: var(--end, 16px); border-radius: 0 11px 11px 0; } }
+@container adm-list (min-width: 1100px) { .adm-table [data-end~="xl"] { padding-right: var(--end, 16px); border-radius: 0 11px 11px 0; } }
+
+.adm-check { width: 18px; height: 18px; vertical-align: middle; accent-color: var(--brand-orange); cursor: pointer; }
+
+/* Search, filters and order above a list */
+.adm-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.adm-search { position: relative; flex: 1 1 220px; max-width: 320px; }
+.adm-search svg { position: absolute; top: 50%; left: 14px; translate: 0 -50%; color: var(--text-tertiary); pointer-events: none; }
+.adm-search input { width: 100%; height: 38px; padding: 0 14px 0 38px; border: 1px solid transparent; border-radius: 99px; background-color: var(--bg-tertiary); font-size: 14px; color: var(--text-primary); transition: border-color 0.15s; }
+.adm-search input:focus { outline: none; border-color: var(--brand-orange); }
+.adm-pick { appearance: none; height: 38px; max-width: 190px; padding: 0 34px 0 15px; border: 1px solid transparent; border-radius: 99px; background: var(--bg-tertiary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2396918A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") right 12px center no-repeat; font-size: 14px; color: var(--text-secondary); text-overflow: ellipsis; cursor: pointer; transition: color 0.15s, border-color 0.15s; }
+.adm-pick:hover, .adm-pick[data-set] { color: var(--text-primary); }
+.adm-pick[data-set] { border-color: var(--text-tertiary); }
+.adm-pick option { background-color: var(--bg-secondary); color: var(--text-primary); }
+@media (max-width: 639px) { .adm-search { flex-basis: 100%; max-width: none; } .adm-search input, .adm-pick { font-size: 16px; } .adm-pick { flex: 1 1 40%; min-width: 0; max-width: none; } }
+
+/* Figures with thin lines between them */
+.adm-figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; overflow: hidden; border: 1px solid var(--border-primary); border-radius: 16px; background-color: var(--border-primary); }
+.adm-figures > * { display: block; min-width: 0; padding: 17px 20px; background-color: var(--bg-secondary); transition: background-color 0.15s; }
+.adm-figures > a:hover { background-color: color-mix(in srgb, var(--bg-tertiary) 55%, var(--bg-secondary)); }
+.adm-figures > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.adm-figures dt { font-size: 14px; color: var(--text-secondary); }
+.adm-figures dd { margin-top: 2px; font-size: 28px; font-weight: 700; line-height: 1.25; letter-spacing: -0.03em; overflow-wrap: anywhere; }
+.adm-figures small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; line-height: 1.4; letter-spacing: 0; color: var(--text-tertiary); }
+@media (min-width: 900px) { .adm-figures { grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); } .adm-figures > :last-child:nth-child(odd) { grid-column: auto; } .adm-figures > * { padding: 20px 24px; } }
+
+/* Three figures that open their days below. The chosen one and the chart are one sheet. */
+.adm-pulse { min-width: 0; overflow: hidden; border: 1px solid var(--border-primary); border-radius: 16px; background-color: var(--bg-secondary); }
+.adm-pulse-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background-color: color-mix(in srgb, var(--bg-primary) 62%, var(--bg-secondary)); }
+.adm-pulse-tabs button { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 18px 24px 14px; border-bottom: 1px solid var(--border-primary); text-align: left; transition: background-color 0.15s; }
+.adm-pulse-tabs button + button { border-left: 1px solid var(--border-primary); }
+.adm-pulse-tabs button:enabled:hover { background-color: color-mix(in srgb, var(--bg-secondary) 60%, transparent); }
+.adm-pulse-tabs button[aria-pressed="true"] { background-color: var(--bg-secondary); border-bottom-color: transparent; }
+.adm-pulse-tabs strong { margin-block: 1px 2px; font-size: 32px; font-weight: 700; line-height: 1.2; letter-spacing: -0.035em; }
+.adm-pulse-tabs button[aria-pressed="false"] strong { color: var(--text-secondary); }
+.adm-bare { padding: 18px 24px 20px; }
+@media (max-width: 639px) { .adm-pulse-tabs button { padding: 14px 12px 10px; } .adm-pulse-tabs strong { font-size: 24px; } .adm-bare { padding: 14px 16px 16px; } }
+
+/* The parts of a page: cards beside each other when there is room */
+.adm-card { min-width: 0; padding: 18px; border: 1px solid var(--border-primary); border-radius: 16px; background-color: var(--bg-secondary); }
+@media (min-width: 640px) { .adm-card { padding: 22px 24px; } }
+.adm-card > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; margin-bottom: 14px; }
+.adm-card h2 { font-size: 17px; }
+.adm-card > header > p { font-size: 13.5px; color: var(--text-tertiary); }
+.adm-card.adm-flush { padding-inline: 10px; padding-bottom: 12px; }
+.adm-card.adm-flush > :is(header, p) { padding-inline: 12px; }
+@media (min-width: 640px) { .adm-card.adm-flush { padding-inline: 12px; } }
+
+/* Lines of a list that is not a table */
+.adm-lines > li > :is(a, div) { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 7px 12px; border-radius: 11px; font-size: 14.5px; line-height: 1.4; }
+.adm-lines > li:nth-child(odd) > :is(a, div) { background-color: color-mix(in srgb, var(--bg-tertiary) 55%, var(--bg-secondary)); }
+[data-theme="light"] .adm-lines > li:nth-child(odd) > :is(a, div) { background-color: var(--bg-tertiary); }
+.adm-lines > li > a { transition: background-color 0.12s; }
+.adm-lines > li > a:hover { background-color: var(--bg-hover); }
+
+/* What is known about something, as names and values */
+.adm-facts > div { display: flex; justify-content: space-between; gap: 18px; padding: 10px 0; border-bottom: 1px solid var(--border-secondary); font-size: 14.5px; }
+.adm-facts > div:last-child { border-bottom: 0; }
+.adm-facts dt { flex-shrink: 0; color: var(--text-secondary); }
+.adm-facts dd { min-width: 0; text-align: right; font-weight: 500; overflow-wrap: anywhere; }
+
+.adm-mini { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 14px 24px; }
+.adm-mini > div { display: flex; flex-direction: column-reverse; }
+.adm-mini dt { font-size: 14px; color: var(--text-secondary); }
+.adm-mini dd { font-size: 22px; font-weight: 700; line-height: 1.3; letter-spacing: -0.02em; }
+
+/* The account of one student: who it is, and the key figures in the same card */
+.adm-person { overflow: hidden; border: 1px solid var(--border-primary); border-radius: 16px; background-color: var(--bg-secondary); }
+.adm-person > header { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px; padding: 20px; }
+.adm-person .adm-figures { border-width: 1px 0 0; border-radius: 0; }
+@media (min-width: 640px) { .adm-person > header { padding: 24px; } }
+
+/* A form with what it makes beside it */
+.adm-editor { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (min-width: 1200px) { .adm-editor { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); } }
+.adm-beside { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
+@media (min-width: 1200px) { .adm-beside { position: sticky; top: calc(var(--header-h) + 20px); max-height: calc(100dvh - var(--header-h) - 40px); overflow-y: auto; scrollbar-width: none; border-radius: 16px; } }
+.adm-maths { border: 1px solid var(--border-primary); border-radius: 11px; overflow: hidden; background-color: var(--bg-primary); transition: border-color 0.15s; }
+.adm-maths:focus-within { border-color: var(--brand-orange); }
+.adm-maths textarea { display: block; width: 100%; padding: 12px 13px; background: none; font-size: 15px; line-height: 1.6; resize: vertical; outline: none; }
+.adm-keys { display: flex; gap: 2px; padding: 5px; border-bottom: 1px solid var(--border-primary); overflow-x: auto; scrollbar-width: none; }
+.adm-keys button { flex: 0 0 auto; min-width: 38px; height: 32px; padding: 0 8px; border-radius: 7px; font-size: 15px; color: var(--text-secondary); transition: color 0.15s, background-color 0.15s; }
+.adm-keys button:hover { background-color: var(--bg-tertiary); color: var(--text-primary); }
+@media (max-width: 639px) { .adm-maths textarea { font-size: 16px; } .adm-keys button { min-width: 42px; height: 38px; } }
+.adm-editor :is(input, textarea, select, button) { scroll-margin-block: 90px; }
+.adm-save { position: sticky; bottom: 0; z-index: 10; display: flex; justify-content: flex-end; gap: 8px; padding: 12px 0; background: linear-gradient(transparent, var(--bg-primary) 26%); }
+
+/* What can be done with the chosen rows. It stays in sight at the bottom. */
+.adm-chosen { position: sticky; bottom: 16px; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: fit-content; max-width: 100%; margin: 14px auto 0; padding: 9px 10px 9px 18px; border: 1px solid var(--border-primary); border-radius: 16px; background-color: var(--bg-secondary); box-shadow: var(--shadow-lg); animation: page-in 0.2s var(--ease); }
+@media (prefers-reduced-motion: reduce) { .adm-drawer[open], .adm-chosen { animation: none; } }

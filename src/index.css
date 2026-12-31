@@ -389,6 +389,19 @@
   /* The short line at the top of a sheet that a finger can pull down */
   .sheet-grip { display: block; width: 38px; height: 4px; margin-inline: auto; border-radius: 4px; background-color: var(--bg-hover); }
 
+  /* A finger needs more room than a pointer, and it sees no hover: small buttons grow, or react a little beyond their edge. */
+  .tap { position: relative; }
+  @media (pointer: coarse) {
+    .btn-sm { min-height: 38px; padding-inline: 14px; }
+    .chip { min-height: 38px; }
+    .tab-pills .tab { height: 38px; }
+    .icon-btn { position: relative; }
+    .tap::after, .icon-btn::after { content: ""; position: absolute; inset: -5px; }
+    .tap::after { inset: -12px -8px; }
+    .icon-btn:active:not(:disabled), .menu-item:active, .side-link:active { background-color: var(--bg-hover); }
+    .chip:active, .subject-pill:active, .option:active:not(:disabled) { opacity: 0.75; }
+  }
+
   /* A row of chips that scrolls sideways and fades where it goes on */
   .chip-row { padding-right: 28px; mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
 

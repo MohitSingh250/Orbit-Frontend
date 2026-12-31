@@ -28,6 +28,8 @@
 .list-field { height: 38px; min-height: 38px; padding-block: 0; border-color: transparent; border-radius: 99px; background-color: var(--bg-tertiary); }
 
 @media (max-width: 639px) {
+  .problem-row:active { background-color: var(--bg-hover) !important; }
+  .topic { min-height: 38px; }
   .problem-row { grid-template-columns: 16px minmax(0, 1fr) auto; column-gap: 12px; min-height: 50px; padding-inline: 12px; }
   .problem-chapter, .problem-right { display: none; }
 }

@@ -49,6 +49,7 @@
 .sy-stand option { background-color: var(--bg-secondary); color: var(--text-primary); }
 .sy-shelf > .sy-stand { position: absolute; right: 12px; bottom: 15px; width: 194px; flex-direction: column; gap: 5px; padding: 13px 12px 12px; border-radius: 6px 6px 2px 2px; text-align: center; transform: perspective(500px) rotateX(9deg); transform-origin: 50% 100%; }
 .sy-shelf > .sy-stand select { margin-inline: auto; font-size: 13px; }
+@media (max-width: 767px) { .sy-stand select, .sy-shelf > .sy-stand select { font-size: 16px; } }
 
 /* The chosen book. Six tabs come out of its pages. */
 .sy-chosen { display: grid; grid-template: "book about" auto "actions actions" auto "ties ties" auto / 128px minmax(0, 1fr); gap: 0 18px; }

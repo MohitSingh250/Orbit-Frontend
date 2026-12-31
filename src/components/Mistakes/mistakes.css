@@ -120,6 +120,7 @@
 .mk-filter label { flex: 1 1 110px; max-width: 170px; }
 .mk-filter .input { min-height: 32px; padding-block: 3px; font-size: 13px; text-overflow: ellipsis; }
 .mk-filter .chip span { opacity: 0.8; }
+@media (max-width: 767px) { .mk-filter .input { min-height: 38px; font-size: 16px; } }
 
 .mk-rows { margin-top: 10px; }
 .mk-row { position: relative; display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--border-secondary); }

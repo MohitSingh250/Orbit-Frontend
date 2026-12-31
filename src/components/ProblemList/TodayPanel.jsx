@@ -47,14 +47,14 @@ function Week({ solvedDays = [] }) {
   const today = istDay();
   const days = Array.from({ length: 7 }, (_, i) => istDay(Date.now() - (6 - i) * 864e5));
   return (
-    <ol aria-label="Problem of the day, last seven days" className="flex gap-1.5">
+    <ol aria-label="Problem of the day, last seven days" className="flex gap-1 sm:gap-1.5">
       {days.map((day) => {
         const solved = solvedDays.includes(day);
         const date = new Date(`${day}T00:00:00`);
         const look = solved ? "!bg-success !border-success !text-canvas" : day === today ? "!border-brand !text-ink" : "opacity-80";
         return (
           <li key={day}>
-            <span className={`bubble ${look}`} aria-hidden="true">{date.toLocaleDateString("en-IN", { weekday: "narrow" })}</span>
+            <span className={`bubble max-sm:!w-[23px] max-sm:!h-[23px] max-sm:!text-[10.5px] ${look}`} aria-hidden="true">{date.toLocaleDateString("en-IN", { weekday: "narrow" })}</span>
             <span className="sr-only">{date.toLocaleDateString("en-IN", { weekday: "long" })}: {solved ? "solved" : day === today ? "not solved yet" : "not solved"}</span>
           </li>
         );
@@ -67,15 +67,15 @@ function DailyCard({ streak }) {
   const problem = useDailyProblem(istDay());
   const done = Boolean(streak?.dailyHistory?.includes(istDay()));
   return (
-    <section aria-label="Problem of the day" className="card relative overflow-hidden flex flex-col p-5 sm:p-6">
+    <section aria-label="Problem of the day" className="card relative overflow-hidden flex flex-col p-4 sm:p-6">
       <OrbitArt color={subjectStyle(problem?.subject).color} seed={1} />
       <p className="text-sm font-medium text-muted">Problem of the day</p>
       {problem === undefined ? (
         <div role="status" aria-label="Loading"><div className="skeleton mt-4 h-6 w-3/5" /><div className="skeleton mt-4 h-4 w-2/5" /></div>
       ) : (
         <>
-          <h2 className="mt-2 pr-14 text-[21px] sm:text-[23px] leading-snug text-balance line-clamp-2">{problem?.title || "A new problem every day"}</h2>
-          <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
+          <h2 className="mt-1.5 sm:mt-2 pr-14 text-[20px] sm:text-[23px] leading-snug text-balance line-clamp-2">{problem?.title || "A new problem every day"}</h2>
+          <p className="mt-1.5 sm:mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
             {problem ? (
               <>
                 <span className="flex items-center gap-2"><span className="w-2 h-2 rounded-full" style={{ backgroundColor: subjectStyle(problem.subject).color }} /> {[problem.subject, problem.topics?.[0]].filter(Boolean).join(", ")}</span>
@@ -85,7 +85,7 @@ function DailyCard({ streak }) {
           </p>
         </>
       )}
-      <div className="mt-auto pt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+      <div className="mt-auto pt-4 sm:pt-6 flex flex-wrap items-center justify-between gap-x-3 sm:gap-x-6 gap-y-4">
         <Link to="/daily" className={`btn min-h-[44px] ${done ? "btn-secondary" : "btn-primary"}`}>
           {done && <Check size={16} strokeWidth={3} className="text-success" />} {done ? "Solved, open it again" : "Solve it"} {!done && <ArrowRight size={16} />}
         </Link>
@@ -97,14 +97,14 @@ function DailyCard({ streak }) {
 
 function SmallCard({ to, Icon, label, title, text }) {
   return (
-    <Link to={to} className="card card-link flex-1 flex items-center gap-4 p-4 sm:px-5">
-      <span className="w-11 h-11 shrink-0 inline-flex items-center justify-center rounded-full bg-fill text-brand-text"><Icon size={19} /></span>
+    <Link to={to} className="card card-link flex-1 min-w-0 flex items-center gap-4 p-3.5 sm:p-4 sm:px-5">
+      <span className="max-sm:hidden w-11 h-11 shrink-0 inline-flex items-center justify-center rounded-full bg-fill text-brand-text"><Icon size={19} /></span>
       <span className="flex-1 min-w-0">
         <span className="block text-[13px] text-muted">{label}</span>
-        <span className="block font-semibold leading-snug line-clamp-2">{title}</span>
+        <span className="block mt-0.5 sm:mt-0 font-semibold leading-snug line-clamp-2">{title}</span>
         <span className="block mt-0.5 text-[13px] text-muted">{text}</span>
       </span>
-      <ChevronRight size={18} className="text-faint shrink-0" />
+      <ChevronRight size={18} className="max-sm:hidden text-faint shrink-0" />
     </Link>
   );
 }
@@ -153,7 +153,7 @@ function ExamStrip({ syllabus, visitor }) {
   const percent = Math.round(finishedShare(chapters) * 100);
   if (!exam || !next) return null;
   return (
-    <Link to="/syllabus" className="card card-link animate-fade grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-x-8 gap-y-3 px-4 sm:px-6 py-4">
+    <Link to="/syllabus" className="card card-link animate-fade grid grid-cols-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-x-5 sm:gap-x-8 gap-y-3 px-3.5 sm:px-6 py-3.5 sm:py-4">
       <span className="min-w-0">
         <span className="block font-semibold leading-snug">{examCountdown(exam)}</span>
         {visitor
@@ -162,8 +162,8 @@ function ExamStrip({ syllabus, visitor }) {
       </span>
       <span className="min-w-0">
         <span className="block text-[13px] text-muted">{visitor ? "A good chapter to start with" : "Next chapter"}</span>
-        <span className="block font-semibold leading-snug truncate">{next.name}</span>
-        <span className="block text-[13px] text-muted">{weightText(next)}</span>
+        <span className="block font-semibold leading-snug sm:truncate max-sm:line-clamp-2">{next.name}</span>
+        <span className="max-sm:hidden block text-[13px] text-muted">{weightText(next)}</span>
       </span>
       <ChevronRight size={18} className="max-sm:hidden text-faint" />
     </Link>
@@ -191,7 +191,7 @@ export default function TodayPanel({ user, syllabus, children }) {
   const solvedToday = Boolean(streak?.lastSolvedAt) && istDay(streak.lastSolvedAt) === istDay(); // A wrong answer alone does not count
   return (
     <>
-      <header className="flex items-center justify-between gap-5 mb-6">
+      <header className="flex items-center justify-between gap-5 mb-4 sm:mb-6">
         <div className="min-w-0">
           <h1 className="text-[26px] md:text-[32px] leading-[1.15] break-words">{visitor ? "Today on Orbit" : `${greeting(new Date().getHours())}, ${user.username}`}</h1>
           <p className="mt-1.5 min-h-[21px] text-muted text-pretty">{visitor ? "A new problem every day, and a full JEE paper every Sunday." : streak !== undefined && streakText(streak, solvedToday)}</p>
@@ -200,9 +200,9 @@ export default function TodayPanel({ user, syllabus, children }) {
       </header>
       <div className="mb-3 grid grid-cols-1 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-3 md:min-h-[212px]">
         <DailyCard streak={streak} />
-        <div className="flex flex-col gap-3"><RevisionCard visitor={visitor} /><NextContestCard /></div>
+        <div className="flex sm:flex-col gap-3"><RevisionCard visitor={visitor} /><NextContestCard /></div>
       </div>
-      <div className="mb-10">{syllabus && <ExamStrip syllabus={syllabus} visitor={visitor} />}</div>
+      <div className="mb-8 sm:mb-10">{syllabus && <ExamStrip syllabus={syllabus} visitor={visitor} />}</div>
     </>
   );
 }

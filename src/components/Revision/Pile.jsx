@@ -109,8 +109,8 @@ export default function Pile({ rows, height, most, answered, onOrder }) {
         <div className="rv-more">
           <i aria-hidden="true" /><i aria-hidden="true" />
           <p><span>{more} more</span>
-            <button type="button" aria-label="Cards before these" title="Cards before these" onClick={() => leaf(-strips - 1)}><ChevronLeft size={16} aria-hidden="true" /></button>
-            <button type="button" aria-label="Next cards" title="Next cards" onClick={() => leaf(strips + 1)}><ChevronRight size={16} aria-hidden="true" /></button>
+            <button type="button" className="tap" aria-label="Cards before these" title="Cards before these" onClick={() => leaf(-strips - 1)}><ChevronLeft size={16} aria-hidden="true" /></button>
+            <button type="button" className="tap" aria-label="Next cards" title="Next cards" onClick={() => leaf(strips + 1)}><ChevronRight size={16} aria-hidden="true" /></button>
           </p>
         </div>
       )}

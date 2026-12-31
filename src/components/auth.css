@@ -6,6 +6,7 @@
 .auth-card h1 { font-size: 25px; line-height: 1.2; text-align: center; }
 .auth-text { margin-top: 7px; text-align: center; text-wrap: balance; font-size: 15px; color: var(--text-secondary); }
 .auth-card .input { min-height: 44px; font-size: 15px; }
+@media (max-width: 767px) { .auth-card .input { min-height: 48px; font-size: 16px; } } /* Smaller text makes iOS zoom in */
 .auth-steps { display: flex; justify-content: center; gap: 6px; margin-bottom: 22px; }
 .auth-steps i { width: 34px; height: 4px; border-radius: 4px; background-color: var(--bg-hover); transition: background-color 0.3s; }
 .auth-steps [data-on] { background-color: var(--brand-orange); }

@@ -50,7 +50,7 @@ export default function YearCard({ userId }) {
           <p>Active days <b className="ml-0.5 font-semibold text-ink">{data.activeDays}</b></p>
           <p {...alone}>Longest streak <b className="ml-0.5 font-semibold text-ink">{data.maxStreak}</b></p>
         </div>
-        <select value={year} onChange={(e) => setYear(e.target.value)} aria-label="Period" className="input !w-auto !min-h-[30px] !py-0 !text-[13px] !rounded-lg">
+        <select value={year} onChange={(e) => setYear(e.target.value)} aria-label="Period" className="input !w-auto !min-h-[30px] !py-0 !text-[13px] max-md:!text-[16px] max-md:!min-h-[38px] !rounded-lg">
           <option value="">Past year</option>
           {data.years.map((y) => <option key={y} value={y}>{y}</option>)}
         </select>

@@ -38,7 +38,7 @@ function Card({ id, name, about, isNew, reached, right, premium }) {
             <span className="font-semibold leading-snug">{name}</span>
             {sign}
           </span>
-          <span className="mt-1 mb-4 text-[15px] text-muted text-pretty">{about}</span>
+          <span className="lab-about mt-1 mb-4 text-[15px] text-muted text-pretty">{about}</span>
           <span className="mt-auto flex items-center gap-1.5 text-[13px] text-faint">
             {Array.from({ length: GOALS }, (_, i) => <span key={i} className="lab-dot" data-on={i < reached || undefined} />)}
             <span className="ml-1">{reached} of {GOALS} goals</span>
@@ -148,7 +148,7 @@ export default function Lab() {
         <div role="group" aria-label="Subject" className="flex flex-wrap gap-1.5">
           {["", ...SUBJECTS].map((s) => <button key={s} type="button" aria-pressed={subject === s} onClick={() => set("subject", s)} className="chip">{s || "All subjects"}</button>)}
         </div>
-        <div role="group" aria-label="What to show" className="flex flex-wrap gap-1.5 desk:ml-auto">
+        <div role="group" aria-label="What to show" className="flex flex-wrap gap-1 sm:gap-1.5 desk:ml-auto">
           {(premium ? SHOW : [...SHOW, ["free", "Free"]]).map(([key, label]) => <button key={key} type="button" aria-pressed={show === key} onClick={() => set("show", key)} className="chip">{label}</button>)}
         </div>
       </div>
@@ -160,7 +160,7 @@ export default function Lab() {
           return list.length > 0 && (
             <section key={name} aria-label={name}>
               <h2 className="flex items-center gap-2 text-lg"><Icon size={18} style={{ color }} aria-hidden="true" /> {name} <span className="text-[15px] font-normal text-faint">{list.length}</span></h2>
-              <ul className="stagger mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              <ul className="lab-list stagger mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {list.map((e) => <Card key={e.id} {...e} premium={premium} reached={Math.min(GOALS, goals[e.id]?.length || 0)} right={right[e.id] || 0} />)}
               </ul>
             </section>

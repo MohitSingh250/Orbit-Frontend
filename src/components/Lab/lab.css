@@ -116,3 +116,12 @@
 .lab-week { flex-shrink: 0; height: 22px; padding: 0 8px; border-radius: 99px; font-size: 12px; font-weight: 600; line-height: 22px; white-space: nowrap; color: var(--color-success); background-color: color-mix(in srgb, var(--color-success) 14%, var(--bg-secondary)); }
 .lab-card[data-locked] > svg { opacity: 0.55; transition: opacity 0.2s; }
 .lab-card[data-locked]:is(:hover, :focus-visible) > svg { opacity: 1; }
+
+/* On a phone the experiments are rows: a small drawing, and beside it what it is. */
+@media (max-width: 639px) {
+  .lab-list { gap: 8px; }
+  .lab-list .lab-card { display: grid; grid-template-columns: 116px minmax(0, 1fr); }
+  .lab-list .lab-card > svg { height: 100%; min-height: 104px; border-right: 1px solid var(--border-secondary); border-bottom: 0; }
+  .lab-list .lab-card > span { padding: 12px 14px; }
+  .lab-list .lab-about { display: -webkit-box; margin-bottom: 8px; font-size: 13.5px; line-height: 1.45; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+}

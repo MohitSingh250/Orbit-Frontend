@@ -35,7 +35,7 @@ function Row({ contest }) {
         <span className="flex items-center gap-3.5">
           <DayTile date={contest.startTime} color={contestColor(contest)} />
           <span className="min-w-0">
-            <Link to={`/contest/${contest._id}`} className="line-clamp-2 font-semibold leading-snug hover:text-brand-text transition-colors">{contest.title}</Link>
+            <Link to={`/contest/${contest._id}`} className="line-clamp-2 text-balance font-semibold leading-snug hover:text-brand-text transition-colors">{contest.title}</Link>
             <span className="block truncate text-[13px] text-faint">{[FORMATS[contest.format]?.label, ...contestFacts({ ...contest, participantCount: 0 })].filter(Boolean).join(", ")}</span>
             {marks !== undefined && (
               <span className="mt-0.5 block text-[13px] sm:hidden">

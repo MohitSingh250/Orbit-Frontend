@@ -1,4 +1,4 @@
-import { Activity, BadgeCheck, ChartNoAxesCombined, Coins, CreditCard, FileText, FileUp, Inbox, LayoutDashboard, Megaphone, MessagesSquare, Package, SearchX, Ticket, Trophy, Users } from "lucide-react";
+import { Activity, BadgeCheck, ChartNoAxesCombined, Coins, CreditCard, FileText, FileUp, Inbox, LayoutDashboard, Megaphone, MessagesSquare, Package, SearchX, ServerCog, Ticket, Trophy, Users } from "lucide-react";
 
 /** The pages of the admin area in groups: [address, name, sign, id of the open work that is counted beside it, name for the small panel]. */
 export const GROUPS = [
@@ -7,7 +7,7 @@ export const GROUPS = [
   ["Questions", [["/admin/problems", "Problems", FileText], ["/admin/problems/quality", "Question quality", BadgeCheck, "quality", "Quality"], ["/admin/problems/gaps", "Question gaps", SearchX, null, "Gaps"], ["/admin/problems/import", "Import", FileUp]]],
   ["Contests", [["/admin/contests", "Contests", Trophy, "results"]]],
   ["Store and money", [["/admin/orders", "Orders", Package, "orders"], ["/admin/redeem-codes", "Redeem codes", Ticket, null, "Codes"], ["/admin/payments", "Payments", CreditCard], ["/admin/coins", "OrbitCoins", Coins]]],
-  ["System", [["/admin/log", "Activity log", Activity, null, "Log"]]],
+  ["System", [["/admin/log", "Activity log", Activity, null, "Log"], ["/admin/system", "System", ServerCog]]],
 ];
 const PAGES = GROUPS.flatMap(([, pages]) => pages);
 

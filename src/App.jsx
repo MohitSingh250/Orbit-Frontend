@@ -104,6 +104,7 @@ const Payments = lazy(() => import("./pages/admin/Payments"));
 const CoinsOverview = lazy(() => import("./pages/admin/CoinsOverview"));
 const CoinsHistory = lazy(() => import("./pages/admin/CoinsHistory"));
 const ActivityLog = lazy(() => import("./pages/admin/ActivityLog"));
+const SystemStatus = lazy(() => import("./pages/admin/SystemStatus"));
 const OrderManagement = lazy(() => import("./pages/admin/OrderManagement"));
 const ContributionReview = lazy(() => import("./pages/admin/ContributionReview"));
 const RedeemCodes = lazy(() => import("./pages/admin/RedeemCodes"));
@@ -255,6 +256,7 @@ export default function App() {
               <Route path="coins" element={<CoinsOverview />} />
               <Route path="coins/history" element={<CoinsHistory />} />
               <Route path="log" element={<ActivityLog />} />
+              <Route path="system" element={<SystemStatus />} />
             </Route>
           </Route>
 

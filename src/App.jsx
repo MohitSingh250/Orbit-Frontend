@@ -98,6 +98,8 @@ const UserDetail = lazy(() => import("./pages/admin/UserDetail"));
 const PostModeration = lazy(() => import("./pages/admin/PostModeration"));
 const Announcements = lazy(() => import("./pages/admin/Announcements"));
 const QuestionQuality = lazy(() => import("./pages/admin/QuestionQuality"));
+const ContestArea = lazy(() => import("./pages/admin/ContestArea"));
+const ContestEntries = lazy(() => import("./pages/admin/ContestEntries"));
 const ActivityLog = lazy(() => import("./pages/admin/ActivityLog"));
 const OrderManagement = lazy(() => import("./pages/admin/OrderManagement"));
 const ContributionReview = lazy(() => import("./pages/admin/ContributionReview"));
@@ -235,9 +237,12 @@ export default function App() {
               <Route path="problems/import" element={<ImportQuestions />} />
               <Route path="contests" element={<ContestManagement />} />
               <Route path="contests/create" element={<CreateContest />} />
-              <Route path="contests/:contestId/problems" element={<ContestProblemManagement />} />
-              <Route path="contests/:contestId/integrity" element={<ContestIntegrity />} />
-              <Route path="contests/edit/:id" element={<EditContest />} />
+              <Route element={<ContestArea />}>
+                <Route path="contests/:contestId/problems" element={<ContestProblemManagement />} />
+                <Route path="contests/:contestId/entries" element={<ContestEntries />} />
+                <Route path="contests/:contestId/integrity" element={<ContestIntegrity />} />
+                <Route path="contests/edit/:id" element={<EditContest />} />
+              </Route>
               <Route path="contests/problems/add" element={<AddContestProblem />} />
               <Route path="contests/:contestId/problems/create" element={<CreateContestProblem />} />
               <Route path="contests/:contestId/problems/edit/:problemId" element={<EditContestProblem />} />

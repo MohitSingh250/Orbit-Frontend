@@ -1,48 +1,39 @@
-import { useState, useEffect } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import api from "../../api";
-import Page from "../../components/ui/Page";
-import { PageSkeleton } from "../../components/ui/Skeleton";
-import ContestForm from "./ContestForm";
+import { useState } from "react";
+import { useNavigate, useOutletContext } from "react-router-dom";
 import toast from "react-hot-toast";
+import { Trash2 } from "lucide-react";
+import api from "../../api";
+import { errorMessage } from "../../utils/errors";
+import ContestForm from "./ContestForm";
+import { deleteContest } from "./contests";
 
+/** The settings of one contest: name, times and look, and the way to delete it. */
 export default function EditContest() {
-  const { id } = useParams();
+  const { contest, reload } = useOutletContext();
   const navigate = useNavigate();
-  const [contest, setContest] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    api.get(`/admin/contests/${id}`)
-      .then((res) => setContest(res.data.contest))
-      .catch((err) => {
-        console.error(err);
-        toast.error("Failed to fetch contest");
-        navigate("/admin/contests");
-      })
-      .finally(() => setLoading(false));
-  }, [id, navigate]);
-
-  const handleSubmit = async (formData) => {
+  const save = async (fields) => {
     setSaving(true);
     try {
-      await api.put(`/admin/contests/${id}`, formData);
-      toast.success("Contest updated");
-      navigate("/admin/contests");
+      await api.put(`/admin/contests/${contest._id}`, fields);
+      toast.success("Contest saved");
+      reload();
     } catch (err) {
-      console.error(err);
-      toast.error(err.response?.data?.message || "Failed to update contest");
+      toast.error(errorMessage(err, "Could not save the contest"));
     } finally {
       setSaving(false);
     }
   };
-
-  if (loading) return <PageSkeleton />;
-
+  const remove = async () => (await deleteContest(contest)) && navigate("/admin/contests", { replace: true });
   return (
-    <Page width="medium" back={["Contests", "/admin/contests"]} title="Edit contest">
-      <ContestForm initialData={contest} onSubmit={handleSubmit} onCancel={() => navigate("/admin/contests")} loading={saving} />
-    </Page>
+    <ContestForm initialData={contest} onSubmit={save} onCancel={() => navigate("/admin/contests")} loading={saving}>
+      {!contest.finalizedAt && (
+        <section className="adm-card flex flex-wrap items-center justify-between gap-4">
+          <div className="flex-1 min-w-[180px]"><h2>Delete this contest</h2><p className="mt-1 text-sm text-muted">Its questions and all papers of students are deleted too.</p></div>
+          <button type="button" onClick={remove} className="btn btn-danger"><Trash2 size={16} /> Delete</button>
+        </section>
+      )}
+    </ContestForm>
   );
 }

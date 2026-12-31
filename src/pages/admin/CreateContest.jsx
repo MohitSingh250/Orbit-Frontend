@@ -1,31 +1,32 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
 import api from "../../api";
 import Page from "../../components/ui/Page";
+import useBack from "../../hooks/useBack";
+import { errorMessage } from "../../utils/errors";
 import ContestForm from "./ContestForm";
-import toast from "react-hot-toast";
 
 export default function CreateContest() {
   const navigate = useNavigate();
+  const back = useBack("/admin/contests");
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (formData) => {
+  // The next step is its paper, so that page opens.
+  const save = async (fields) => {
     setLoading(true);
     try {
-      await api.post("/admin/contests", formData);
-      toast.success("Contest created");
-      navigate("/admin/contests");
+      const { data } = await api.post("/admin/contests", fields);
+      toast.success("Contest created. Now add its questions.");
+      navigate(`/admin/contests/${data.contest._id}/problems`, { replace: true });
     } catch (err) {
-      console.error(err);
-      toast.error(err.response?.data?.message || "Failed to create contest");
-    } finally {
+      toast.error(errorMessage(err, "Could not create the contest"));
       setLoading(false);
     }
   };
-
   return (
-    <Page width="medium" back={["Contests", "/admin/contests"]} title="New contest">
-      <ContestForm onSubmit={handleSubmit} onCancel={() => navigate("/admin/contests")} loading={loading} />
+    <Page width="full" back={["Contests", "/admin/contests"]} title="New contest">
+      <ContestForm onSubmit={save} onCancel={back} loading={loading} />
     </Page>
   );
 }

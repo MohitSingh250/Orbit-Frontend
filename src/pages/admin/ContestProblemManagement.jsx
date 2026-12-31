@@ -1,108 +1,90 @@
-import { useCallback, useEffect, useState } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
-import api from "../../api";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { Link, useOutletContext } from "react-router-dom";
 import toast from "react-hot-toast";
-import Page from "../../components/ui/Page";
-import { PageSkeleton } from "../../components/ui/Skeleton";
+import { Pencil, Plus, Trash2 } from "lucide-react";
+import api from "../../api";
 import confirmAction from "../../utils/confirm";
 import { TYPE_LABEL } from "../../utils/contest";
 import { errorMessage } from "../../utils/errors";
-import AdminTable, { RowActions } from "./OldTable";
+import { plural } from "../../utils/format";
+import { subjectStyle } from "../../utils/subjects";
+import AdminTable from "./AdminTable";
+import RowMenu from "./RowMenu";
 
+/** The questions of one contest in the order of the paper. */
 export default function ContestProblemManagement() {
-  const { contestId } = useParams();
-  const navigate = useNavigate();
-  const [contest, setContest] = useState(null);
-  const [problems, setProblems] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { contest, reload } = useOutletContext();
+  const [part, setPart] = useState("");
   const [busy, setBusy] = useState(false);
+  const { _id: contestId, resultsAt, finalizedAt } = contest;
 
-  const fetchContestAndProblems = useCallback(async () => {
-    try {
-      const res = await api.get(`/admin/contests/${contestId}`);
-      setContest(res.data.contest);
-      setProblems(res.data.contest.problems || []);
-    } catch (err) {
-      console.error(err);
-      toast.error("Failed to fetch contest problems");
-      navigate("/admin/contests");
-    } finally {
-      setLoading(false);
-    }
-  }, [contestId, navigate]);
-
-  useEffect(() => {
-    fetchContestAndProblems();
-  }, [fetchContestAndProblems]);
-
-  const handleDelete = async (problem) => {
-    if (!(await confirmAction({ title: `Remove "${problem.title}"?`, text: "The question is deleted from this contest.", action: "Remove", danger: true }))) return;
-    try {
-      await api.delete(`/admin/contests/${contestId}/problems/${problem._id}`);
-      fetchContestAndProblems();
-      toast.success("Problem removed from contest");
-    } catch (err) {
-      console.error(err);
-      toast.error("Failed to delete problem");
-    }
-  };
-
-  const run = async (action) => {
+  const work = async (send, failed) => {
     setBusy(true);
     try {
-      const { data } = await api.post(`/admin/contests/${contestId}/${action}`);
+      const { data } = await send();
       toast.success(data.message);
-      await fetchContestAndProblems();
+      reload();
     } catch (err) {
-      toast.error(errorMessage(err));
+      toast.error(errorMessage(err, failed));
     } finally {
       setBusy(false);
     }
   };
+  const run = (action) => work(() => api.post(`/admin/contests/${contestId}/${action}`, null, { timeout: 60000 }), "That did not work");
+  const remove = async ({ _id, title }) => {
+    if (!(await confirmAction({ title: `Remove "${title}"?`, text: "The question is deleted from this contest, and its place is empty again.", action: "Remove", danger: true }))) return;
+    work(() => api.delete(`/admin/contests/${contestId}/problems/${_id}`), "Could not remove the question");
+  };
 
-  if (loading || !contest) return <PageSkeleton />;
+  const problems = contest.problems.map((problem, index) => ({ ...problem, number: index + 1 }));
+  const missing = contest.missing.reduce((sum, { need }) => sum + need, 0);
+  const planned = new Date(contest.startTime) > Date.now();
+  const subjects = [...new Set(problems.map(({ subject }) => subject).filter(Boolean))];
+  const inPart = (id) => problems.filter((p) => !id || (id === "ai" ? p.ai : p.subject === id));
+  const parts = [["", "All"], ...subjects.map((name) => [name, name]), ...(problems.some((p) => p.ai) ? [["ai", "Written by AI"]] : [])];
+  const rows = inPart(part);
 
-  const missing = contest.missing.reduce((sum, m) => sum + m.need, 0);
+  const columns = [
+    { name: "No.", width: 58, cell: ({ number }) => <span className="text-faint">{number}</span> },
+    {
+      name: "Question", main: true,
+      cell: ({ _id, title, subject, ai }) => (
+        <span className="flex items-center gap-2.5 min-w-0">
+          <span title={subject} className="w-2 h-2 shrink-0 rounded-full" style={{ backgroundColor: subjectStyle(subject).color }} />
+          <Link to={`/admin/contests/${contestId}/problems/edit/${_id}`} className="adm-name adm-title min-w-0 truncate">{title}</Link>
+          {ai && <span title="Written by AI. Check the answer before the contest starts." className="tag bg-violet/15 text-violet">AI</span>}
+        </span>
+      ),
+    },
+    { name: "Section", from: "lg", width: 130, cell: ({ section }) => section || "–" },
+    { name: "Answer", from: "md", width: 190, cell: ({ inputType }) => TYPE_LABEL[inputType] },
+    { name: "Marks", from: "sm", right: true, width: 90, cell: ({ points, negativePoints }) => `+${points}${negativePoints > 0 ? ` / −${negativePoints}` : ""}` },
+    {
+      name: "Actions", tools: true, width: 56,
+      cell: (problem) => <RowMenu label={`Actions for question ${problem.number}`} items={[["Edit", Pencil, `/admin/contests/${contestId}/problems/edit/${problem._id}`], !resultsAt && ["Remove", Trash2, () => remove(problem), true]]} />,
+    },
+  ];
   return (
-    <Page
-      back={["Contests", "/admin/contests"]} title={contest.title} description={`${problems.length} ${problems.length === 1 ? "problem" : "problems"} in this contest.`}
-      actions={(
-        <>
-          {contest.resultsAt && !contest.finalizedAt && <button onClick={() => run("regrade")} disabled={busy} title="After you corrected an answer" className="btn btn-secondary">Grade again</button>}
-          {!contest.resultsAt && <Link to={`/admin/contests/${contestId}/problems/create`} className="btn btn-primary"><Plus size={17} /> Add problem</Link>}
-        </>
-      )}
-    >
-      {missing > 0 && new Date(contest.startTime) > Date.now() && (
-        <section className="card mb-5 p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-base">{missing} questions are missing</h2>
-            <button onClick={() => run("fill")} disabled={busy} className="btn btn-sm btn-secondary">Fill from the question bank</button>
-          </div>
-          <ul className="mt-3 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-1 text-sm text-muted">
+    <>
+      {missing > 0 && planned && (
+        <section className="adm-card mb-5">
+          <header className="!mb-3 !items-center">
+            <h2>{plural(missing, "question")} {missing === 1 ? "is" : "are"} missing</h2>
+            <button type="button" onClick={() => run("fill")} disabled={busy} className="btn btn-sm btn-secondary">{busy ? "One moment…" : "Fill from the question bank"}</button>
+          </header>
+          <ul className="grid gap-x-6 gap-y-1 sm:grid-cols-2 xl:grid-cols-3 text-sm text-muted">
             {contest.missing.map((m) => <li key={m.subject + m.section}>{m.subject}, {m.section}: {m.need} × {TYPE_LABEL[m.inputType].toLowerCase()}</li>)}
           </ul>
         </section>
       )}
-
-      <AdminTable columns={["Problem", "Answer type", "Marks", "Actions"]} empty={problems.length === 0 && "No problems in this contest yet"}>
-        {problems.map((problem) => (
-          <tr key={problem._id}>
-            <td>
-              <span className="font-semibold">{problem.title}</span>
-              {problem.ai && <span title="Written by AI. Check the answer before the contest starts." className="tag ml-2 bg-violet/15 text-violet">AI</span>}
-              <span className="block text-[13px] text-faint">{[problem.subject, problem.section].filter(Boolean).join(", ")}</span>
-            </td>
-            <td className="text-muted">{TYPE_LABEL[problem.inputType]}</td>
-            <td className="text-muted whitespace-nowrap">+{problem.points}{problem.negativePoints > 0 && ` / −${problem.negativePoints}`}</td>
-            <RowActions>
-              <Link to={`/admin/contests/${contestId}/problems/edit/${problem._id}`} title="Edit problem" aria-label="Edit problem" className="icon-btn"><Pencil size={16} /></Link>
-              {!contest.resultsAt && <button onClick={() => handleDelete(problem)} title="Remove problem" aria-label="Remove problem" className="icon-btn hover:!text-danger"><Trash2 size={17} /></button>}
-            </RowActions>
-          </tr>
-        ))}
-      </AdminTable>
-    </Page>
+      <div className="adm-tools justify-between">
+        <div role="group" aria-label="Part of the paper" className="flex flex-wrap gap-2">
+          {problems.length > 0 && parts.map(([id, name]) => <button key={id} type="button" aria-pressed={part === id} onClick={() => setPart(id)} className="chip">{name} <span className="opacity-70 tabular-nums">{inPart(id).length}</span></button>)}
+        </div>
+        {resultsAt && !finalizedAt && <button type="button" onClick={() => run("regrade")} disabled={busy} title="After you corrected an answer" className="btn btn-secondary">{busy ? "Grading…" : "Grade all papers again"}</button>}
+        {!resultsAt && <Link to={`/admin/contests/${contestId}/problems/create`} className="btn btn-primary"><Plus size={17} /> Add question</Link>}
+      </div>
+      <AdminTable list={{ rows }} columns={columns} open={({ _id }) => `/admin/contests/${contestId}/problems/edit/${_id}`} empty="No questions in this contest yet" label="Questions of the contest" />
+    </>
   );
 }

@@ -1,94 +1,67 @@
-import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import toast from "react-hot-toast";
-import { Award, ListChecks, Pencil, Plus, ShieldCheck, Trash2 } from "lucide-react";
-import api from "../../api";
+import { ArrowUpRight, Award, ListChecks, Plus, Settings, ShieldCheck, Trash2, Users } from "lucide-react";
 import Page from "../../components/ui/Page";
-import SearchBox from "../../components/ui/SearchBox";
-import confirmAction from "../../utils/confirm";
+import useAdminList from "../../hooks/useAdminList";
+import { amount } from "../../utils/admin";
 import { FORMATS } from "../../utils/contest";
-import { errorMessage } from "../../utils/errors";
-import { dateTime } from "../../utils/format";
-import AdminTable, { RowActions } from "./OldTable";
+import { dateTime, plural, shortDate } from "../../utils/format";
+import AdminPager from "./AdminPager";
+import AdminTable from "./AdminTable";
+import { canFinalize, deleteContest, finalizeContest } from "./contests";
 import ContestStock from "./ContestStock";
+import ListTools, { Parts } from "./ListTools";
+import RowMenu from "./RowMenu";
 
-const canFinalize = (contest) => !contest.finalizedAt && new Date(contest.endTime).getTime() + 60000 < Date.now();
+const STATUS = [["", "All"], ["upcoming", "Planned"], ["live", "Live"], ["ended", "Waiting for ratings"], ["final", "Finished"]];
 
-function progress(contest) {
-  if (contest.finalizedAt) return ["Finalized", "text-success"];
-  return contest.resultsAt ? ["Results are out", "text-muted"] : [`${contest.questionCount} questions`, "text-muted"];
+function progress({ status, missing, questionCount, resultsAt }) {
+  if (status === "final") return ["Finished", "text-faint"];
+  if (status === "live") return ["Live now", "text-success"];
+  if (status === "ended") return resultsAt ? ["Ratings are open", "text-medium"] : ["Being graded", "text-muted"];
+  if (missing) return [`${plural(missing, "place")} empty`, "text-medium"];
+  return questionCount ? ["Paper is ready", "text-success"] : ["No questions", "text-medium"];
 }
 
 export default function ContestManagement() {
-  const [contests, setContests] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
-
-  const load = useCallback(() => {
-    setLoading(true);
-    api.get("/admin/contests")
-      .then((res) => setContests(res.data?.contests ?? []))
-      .catch((err) => toast.error(errorMessage(err, "Could not load contests")))
-      .finally(() => setLoading(false));
-  }, []);
-  useEffect(load, [load]);
-
-  const handleDelete = async ({ _id, title }) => {
-    if (!(await confirmAction({ title: `Delete "${title}"?`, text: "All its papers and results are deleted too. This cannot be undone.", action: "Delete contest", danger: true }))) return;
-    try {
-      await api.delete(`/admin/contests/${_id}`);
-      setContests(contests.filter((c) => c._id !== _id));
-      toast.success("Contest deleted");
-    } catch (err) {
-      toast.error(errorMessage(err, "Failed to delete contest"));
-    }
-  };
-
-  const handleFinalize = async ({ _id, title }) => {
-    if (!(await confirmAction({ title: `Finalize "${title}"?`, text: "This gives out ratings and coins. It cannot be undone.", action: "Finalize" }))) return;
-    try {
-      const { data } = await api.post(`/admin/contests/${_id}/finalize`);
-      toast.success(data.message);
-      load();
-    } catch (err) {
-      toast.error(errorMessage(err, "Could not finalize the contest"));
-    }
-  };
-
-  const shown = contests.filter((c) => c.title.toLowerCase().includes(search.toLowerCase()));
-
+  const list = useAdminList("/admin/contests", "contests");
+  const then = (work) => async (contest) => (await work(contest)) && list.reload();
+  const remove = then(deleteContest);
+  const finalize = then(finalizeContest);
+  const columns = [
+    { name: "Contest", main: true, cell: ({ _id, title }) => <Link to={`/admin/contests/${_id}/problems`} className="adm-name adm-title">{title}</Link> },
+    { name: "Paper", from: "lg", width: 130, cell: ({ format }) => FORMATS[format]?.label || "Own questions" },
+    { name: "Start", from: "md", width: 190, cell: ({ startTime }) => dateTime(startTime) },
+    { name: "Questions", from: "xl", right: true, width: 96, cell: ({ questionCount }) => amount(questionCount) },
+    { name: "Registered", from: "sm", right: true, width: 100, cell: ({ participantCount }) => amount(participantCount) },
+    { name: "State", width: 150, cell: (contest) => { const [text, color] = progress(contest); return <><span className={`font-medium ${color}`}>{text}</span><span data-until="sm" className="block text-[13px] text-faint">{shortDate(contest.startTime)}</span></>; } },
+    {
+      name: "Actions", tools: true, width: 56,
+      cell: (contest) => (
+        <RowMenu
+          label={`Actions for ${contest.title}`}
+          items={[
+            canFinalize(contest) && ["Give out ratings", Award, () => finalize(contest)],
+            ["Questions", ListChecks, `/admin/contests/${contest._id}/problems`],
+            ["Students", Users, `/admin/contests/${contest._id}/entries`],
+            contest.status !== "upcoming" && ["Fair play", ShieldCheck, `/admin/contests/${contest._id}/integrity`],
+            ["Settings", Settings, `/admin/contests/edit/${contest._id}`],
+            ["Open on the site", ArrowUpRight, `/contest/${contest._id}`],
+            contest.status !== "final" && ["Delete", Trash2, () => remove(contest), true],
+          ]}
+        />
+      ),
+    },
+  ];
   return (
-    <Page
-      title="Contests"
-      actions={(
-        <>
-          <SearchBox value={search} onChange={setSearch} label="Search contests" />
-          <Link to="/admin/contests/create" className="btn btn-primary"><Plus size={17} /> New contest</Link>
-        </>
-      )}
-    >
-      <ContestStock />
-      <AdminTable columns={["Contest", "Paper", "Start", "Registered", "Progress", "Actions"]} loading={loading} empty={shown.length === 0 && "No contests found"} minWidth="min-w-[860px]">
-        {shown.map((contest) => {
-          const [text, color] = progress(contest);
-          return (
-            <tr key={contest._id}>
-              <td><Link to={`/contest/${contest._id}`} className="font-semibold hover:text-brand-text transition-colors">{contest.title}</Link></td>
-              <td className="text-muted capitalize">{FORMATS[contest.format]?.label || contest.type}</td>
-              <td className="text-muted whitespace-nowrap">{dateTime(contest.startTime)}</td>
-              <td className="text-muted">{contest.participantCount}</td>
-              <td className={`font-medium whitespace-nowrap ${color}`}>{text}</td>
-              <RowActions>
-                {canFinalize(contest) && <button onClick={() => handleFinalize(contest)} title="Give out ratings and coins" aria-label="Give out ratings and coins" className="icon-btn !text-success"><Award size={17} /></button>}
-                {new Date(contest.startTime) < Date.now() && <Link to={`/admin/contests/${contest._id}/integrity`} title="Fair play" aria-label="Fair play" className="icon-btn"><ShieldCheck size={17} /></Link>}
-                <Link to={`/admin/contests/${contest._id}/problems`} title="Problems" aria-label="Problems" className="icon-btn"><ListChecks size={17} /></Link>
-                <Link to={`/admin/contests/edit/${contest._id}`} title="Edit contest" aria-label="Edit contest" className="icon-btn"><Pencil size={16} /></Link>
-                <button onClick={() => handleDelete(contest)} title="Delete contest" aria-label="Delete contest" className="icon-btn hover:!text-danger"><Trash2 size={17} /></button>
-              </RowActions>
-            </tr>
-          );
-        })}
-      </AdminTable>
+    <Page width="full" title="Contests" actions={<Link to="/admin/contests/create" className="btn btn-primary"><Plus size={17} /> New contest</Link>}>
+      <div className="flex flex-col min-w-0">
+        <ContestStock />
+        <div className="min-w-0">
+          <ListTools list={list} search="Name of a contest"><Parts list={list} name="status" options={STATUS} label="State" /></ListTools>
+          <AdminTable list={list} columns={columns} open={({ _id }) => `/admin/contests/${_id}/problems`} empty="No contests found" label="Contests" />
+          <AdminPager list={list} />
+        </div>
+      </div>
     </Page>
   );
 }

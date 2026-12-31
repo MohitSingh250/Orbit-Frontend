@@ -80,10 +80,20 @@ VITE_GOOGLE_CLIENT_ID=your-google-client-id
 | `/report` | Weekly Report | One week of practice, with a link for parents (Protected) |
 | `/report/:token` | Shared Report | The same report without an account |
 | `/invite` | Invite Friends | Your code and the friends who joined with it (Protected) |
-| `/admin` | Admin Dashboard | Admin controls & content management |
-| `/admin/problems/import` | Import Questions | Add many questions from a CSV or JSON file |
-| `/admin/problems/gaps` | Question Gaps | Chapters that need more questions |
+| `/admin` | Admin Overview | Active students, the next contest, open work and the last changes |
 | `/admin/growth` | Growth | Sign-ups, active students and how many come back |
+| `/admin/users`, `/admin/users/:id` | Users | Search, coins, messages, bans and roles, and a page for each user |
+| `/admin/posts` | Posts | Discussions, comments and solutions |
+| `/admin/contributions` | Contributions | Review what students sent in |
+| `/admin/announcements` | Announcements | A message to a group of students |
+| `/admin/problems` | Problems | Search, change and retire questions |
+| `/admin/problems/quality` | Question Quality | Questions that may have a mistake |
+| `/admin/problems/gaps` | Question Gaps | Chapters that need more questions |
+| `/admin/problems/import` | Import Questions | Add many questions from a CSV or JSON file |
+| `/admin/contests` | Contests | Papers, students, fair play and settings of each contest |
+| `/admin/orders`, `/admin/redeem-codes` | Store | Send orders and make codes for coins |
+| `/admin/payments`, `/admin/coins` | Money | Payments for Premium, and coins earned and spent |
+| `/admin/log`, `/admin/system` | System | What admins changed, and whether everything runs |
 
 ⭐ Features
 

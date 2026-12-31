@@ -1,16 +1,18 @@
 import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
+import useSheet from "../../hooks/useSheet";
 
 const SIZES = { sm: "sm:max-w-[420px]", md: "sm:max-w-[540px]", lg: "sm:max-w-[760px]" };
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex="0"]';
 
-/** A dialog in the middle of the screen, or a sheet from the bottom on phones. Escape and the backdrop close it. A `calm` one does not start in its first field. */
+/** A dialog in the middle of the screen, or a sheet from the bottom on phones. Escape and the backdrop close it, on phones also a swipe down at its heading. A `calm` one does not start in its first field. */
 export default function Modal({ open, onClose, title, description, size = "md", footer, children, bodyClassName = "p-5 sm:p-6", calm = false, ...rest }) {
   const panel = useRef(null);
   const close = useRef(onClose);
   const id = useId();
   close.current = onClose;
+  const drag = useSheet(panel, () => close.current?.());
 
   useEffect(() => {
     if (!open) return undefined;
@@ -50,7 +52,8 @@ export default function Modal({ open, onClose, title, description, size = "md", 
         className={`animate-sheet relative flex flex-col w-full max-h-[90dvh] sm:max-h-[84dvh] ${SIZES[size]} bg-surface text-ink border border-line rounded-t-modal sm:rounded-modal shadow-modal outline-none`}
       >
         {title && (
-          <div className="flex items-start gap-4 px-5 sm:px-6 pt-5 pb-4 border-b border-line-soft">
+          <div {...drag} className="relative flex items-start gap-4 px-5 sm:px-6 pt-6 sm:pt-5 pb-4 border-b border-line-soft max-sm:touch-none">
+            <i aria-hidden="true" className="sheet-grip sm:hidden absolute inset-x-0 top-2" />
             <div className="flex-1 min-w-0">
               <h2 id={id} className="text-lg leading-snug">{title}</h2>
               {description && <p className="mt-1 text-sm text-muted">{description}</p>}

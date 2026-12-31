@@ -1,11 +1,12 @@
-import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
-import { Beaker, BookOpenCheck, ChevronDown, ChevronLeft, CircleX, Crown, Globe, GraduationCap, ListChecks, ListMusic, Lock, Map, NotebookPen, Plus, RotateCcw, SquareLibrary, Star, Users, WalletCards, X } from "lucide-react";
+import { useContext, useEffect, useState } from "react";
+import { useLocation, useParams } from "react-router-dom";
+import { Beaker, BookOpenCheck, ChevronDown, CircleX, Crown, Globe, GraduationCap, ListChecks, ListMusic, Lock, Map, NotebookPen, Plus, RotateCcw, SquareLibrary, Star, Users, WalletCards, X } from "lucide-react";
 import api from "../../api";
 import { AuthContext } from "../../context/AuthContext";
 import { CollectionContext } from "../../context/CollectionContext";
+import usePanelSize from "../../hooks/usePanelSize";
 import usePremium from "../../hooks/usePremium";
-import "./sidebar.css";
+import { Due, Edge, Entry, Glide } from "./PanelParts";
 
 // [address, name, icon, how the icon moves when it is pointed at]
 const PAGES = [
@@ -25,7 +26,6 @@ const MORE = [
 ];
 // These names are too wide for the small panel.
 const SHORT = { "/practice": "Practice", "/cards": "Formulas", "/groups": "Groups" };
-const SIZE = "orbit-panel";
 const LINE = { size: 20, strokeWidth: 1.8, "aria-hidden": true };
 
 /** A part that stays open or folded until the student changes it. */
@@ -39,35 +39,7 @@ const useFold = (name, start) => {
   return [open, toggle];
 };
 
-const Due = ({ count }) => count > 0 && <span title={`${count} due now`} className="side-count">{count > 99 ? "99+" : count}</span>;
-
-/** One entry: a sign, the name, and how much is waiting. In the small panel the name stands below the sign. */
-function Entry({ to, label, title, icon, move, active, count, note, onClick, className = "" }) {
-  return (
-    <Link to={to} onClick={onClick} title={title} aria-current={active ? "page" : undefined} data-move={move} className={`side-link ${className}`}>
-      <span className="side-sign">{icon}</span>
-      <span className="side-name">{label}</span>
-      <Due count={count} />
-      {note}
-    </Link>
-  );
-}
-
 const PremiumLink = ({ active, onClick }) => <Entry to="/premium" label="Premium" icon={<Crown {...LINE} />} move="tilt" active={active} onClick={onClick} className="side-gold" />;
-
-/** The line at the edge of the panel. Pointing at it brings an arrow, and a click makes the panel small or big again. */
-function Edge({ small, onClick }) {
-  const line = useRef(null);
-  const follow = (e) => {
-    const { top, height } = line.current.getBoundingClientRect();
-    line.current.style.setProperty("--y", `${Math.max(26, Math.min(height - 26, e.clientY - top))}px`);
-  };
-  return (
-    <button ref={line} type="button" onClick={onClick} onPointerEnter={follow} onPointerMove={follow} aria-label={small ? "Make the side panel bigger" : "Make the side panel smaller"} className="side-edge">
-      <span className="side-arrow"><ChevronLeft size={16} strokeWidth={2.4} aria-hidden="true" /></span>
-    </button>
-  );
-}
 
 function SideContent({ small, due, onNavigate }) {
   const { pathname } = useLocation();
@@ -76,7 +48,6 @@ function SideContent({ small, due, onNavigate }) {
   const { collections, openCreateModal } = useContext(CollectionContext);
   const [more, toggleMore] = useFold("more", false);
   const [lists, toggleLists] = useFold("lists", true);
-  const glide = useRef(null);
 
   const isOpen = ([to]) => pathname === to || pathname.startsWith(`${to}/`);
   const openList = pathname.startsWith("/list") ? listId || "favorites" : null;
@@ -85,18 +56,6 @@ function SideContent({ small, due, onNavigate }) {
   const waiting = folded.reduce((sum, [to]) => sum + (due[to] || 0), 0);
   const myLists = [{ _id: "favorites", name: "Favorites", isPrivate: true }, ...collections].filter((list) => lists || list._id === openList);
 
-  // A quiet light follows the pointer from entry to entry. It is not there while the next page is loading.
-  const follow = (e) => {
-    const link = e.target.closest?.(".side-link");
-    const light = glide.current;
-    if (!link || !light || e.pointerType === "touch") return;
-    if (!light.dataset.on) light.style.transition = "opacity 0.15s";
-    light.style.translate = `0 ${link.offsetTop}px`;
-    light.style.height = `${link.offsetHeight}px`;
-    light.dataset.on = "true";
-    requestAnimationFrame(() => { light.style.transition = ""; });
-  };
-
   const entry = (page) => {
     const [to, label, Icon, move] = page;
     const short = small && SHORT[to];
@@ -104,8 +63,7 @@ function SideContent({ small, due, onNavigate }) {
   };
 
   return (
-    <div className="side-content" onPointerOver={follow} onPointerLeave={() => delete glide.current?.dataset.on}>
-      <span ref={glide} aria-hidden="true" className="side-glide" />
+    <Glide>
       <nav aria-label="Practice">
         {PAGES.map(entry)}
         {extra.filter((page) => !folded.includes(page)).map(entry)}
@@ -145,7 +103,7 @@ function SideContent({ small, due, onNavigate }) {
           })}
         </section>
       )}
-    </div>
+    </Glide>
   );
 }
 
@@ -154,8 +112,7 @@ export default function ProblemListSidebar({ isOpen, onClose }) {
   const { premium } = usePremium();
   const { pathname } = useLocation();
   const [due, setDue] = useState({});
-  // Big on every page, until the student makes it small.
-  const [small, setSmall] = useState(() => localStorage.getItem(SIZE) === "small");
+  const [small, resize] = usePanelSize();
   const userId = user?._id;
 
   useEffect(() => {
@@ -164,18 +121,6 @@ export default function ProblemListSidebar({ isOpen, onClose }) {
     count("/users/me/reviews", "/revision", (data) => data.due.length);
     count("/cards", "/cards", (data) => data.due);
   }, [userId]);
-
-  // The pages choose their columns by it, see `desk` in index.css.
-  useLayoutEffect(() => {
-    const { dataset } = document.documentElement;
-    dataset.panel = small ? "small" : "big";
-    return () => delete dataset.panel;
-  }, [small]);
-
-  const resize = () => {
-    localStorage.setItem(SIZE, small ? "big" : "small");
-    setSmall(!small);
-  };
 
   return (
     <>

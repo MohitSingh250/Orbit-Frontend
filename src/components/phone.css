@@ -1,0 +1,19 @@
+/* The bar at the bottom of phones and the menu that opens above it. */
+.mobile-nav > * { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 500; color: var(--text-tertiary); transition: color 0.15s; }
+.mobile-nav > * > svg { stroke-width: 1.8; }
+.mobile-nav > :is([aria-current], [aria-expanded="true"]) { color: var(--text-primary); }
+.mobile-nav > :is([aria-current], [aria-expanded="true"]) > svg { color: var(--brand-orange); stroke-width: 2.2; }
+.mobile-nav > *:active > svg { scale: 0.9; }
+
+.phone-menu { position: fixed; inset: 0; z-index: 39; }
+.phone-sheet { position: absolute; inset: auto 0 var(--mobile-nav-h); max-height: calc(100dvh - var(--mobile-nav-h) - 24px); padding: 10px 10px 14px; overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid var(--border-primary); border-radius: 20px 20px 0 0; background-color: var(--bg-secondary); outline: none; touch-action: none; animation: sheet-in 0.26s var(--ease); }
+.phone-sheet > ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
+.phone-sheet a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; height: 84px; border-radius: 14px; font-size: 12.5px; font-weight: 500; white-space: nowrap; color: var(--text-primary); }
+.phone-sheet a > span { position: relative; }
+.phone-sheet a b { position: absolute; left: calc(100% - 7px); top: -8px; display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 99px; background-color: var(--text-primary); box-shadow: 0 0 0 2px var(--bg-secondary); font-size: 10.5px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--bg-primary); }
+.phone-sheet a[aria-current] { background-color: var(--bg-tertiary); font-weight: 600; }
+.phone-sheet a:active { background-color: var(--bg-hover); }
+.phone-sheet .phone-gold { color: var(--gold-text); }
+.phone-gold svg { color: var(--gold); }
+@media (max-height: 460px) { .phone-sheet { touch-action: pan-y; } }
+@media (prefers-reduced-motion: reduce) { .phone-sheet { animation: none; } }

@@ -4,48 +4,38 @@ import toast from "react-hot-toast";
 import { Download, FileUp } from "lucide-react";
 import api from "../../api";
 import Page from "../../components/ui/Page";
+import { saveFile } from "../../utils/admin";
 import { TYPE_LABEL } from "../../utils/contest";
 import { TEMPLATE, readQuestions } from "../../utils/csv";
 import { errorMessage } from "../../utils/errors";
 import { plural } from "../../utils/format";
+import AdminTable from "./AdminTable";
+import MathLine from "./MathLine";
 
 const BATCH = 200; // The server takes this many at a time
 const STATUS = { ready: ["Ready", "text-success"], duplicate: ["Already on Orbit", "text-medium"], error: ["Not added", "text-danger"] };
 const USAGE = [["practice", "Practice", "Students can find and solve them at once."], ["contest", "Contests only", "Nobody sees them until a contest has used them."]];
 
-function downloadTemplate() {
-  const url = URL.createObjectURL(new Blob([TEMPLATE], { type: "text/csv" }));
-  const link = Object.assign(document.createElement("a"), { href: url, download: "orbit-questions.csv" });
-  link.click();
-  URL.revokeObjectURL(url);
-}
+const COLUMNS = [
+  { name: "No.", width: 62, cell: ({ row }) => <span className="text-faint">{row}</span> },
+  { name: "Question", main: true, cell: ({ title, errors }) => <><span className="font-medium line-clamp-2 whitespace-normal"><MathLine>{title}</MathLine></span>{errors.map((e) => <span key={e} className="block whitespace-normal text-[13px] text-danger">{e}</span>)}</> },
+  { name: "Chapter", from: "md", width: 210, cell: ({ chapter, status }) => chapter || (status === "error" ? "–" : "Not sorted") },
+  { name: "Type", from: "lg", width: 170, cell: ({ type }) => TYPE_LABEL[type] || "–" },
+  { name: "Result", width: 142, cell: ({ status }) => <span className={`font-medium ${STATUS[status][1]}`}>{STATUS[status][0]}</span> },
+];
 
+/** What the server says about every question of the file. */
 function Results({ results, filter, onFilter }) {
   const count = (status) => results.filter((r) => r.status === status).length;
-  const shown = results.filter((r) => !filter || r.status === filter);
+  const rows = results.filter((r) => !filter || r.status === filter).map((r) => ({ ...r, _id: r.row }));
   return (
-    <>
-      <div className="mt-8 mb-3 flex flex-wrap gap-2">
-        <button type="button" aria-pressed={!filter} onClick={() => onFilter("")} className="chip">All <span className="opacity-60">{results.length}</span></button>
-        {Object.entries(STATUS).filter(([id]) => count(id)).map(([id, [label]]) => <button key={id} type="button" aria-pressed={filter === id} onClick={() => onFilter(id)} className="chip">{label} <span className="opacity-60">{count(id)}</span></button>)}
+    <section aria-label="Result of the check" className="mt-7">
+      <div className="mb-3 flex flex-wrap gap-2">
+        <button type="button" aria-pressed={!filter} onClick={() => onFilter("")} className="chip">All <span className="opacity-70">{results.length}</span></button>
+        {Object.entries(STATUS).filter(([id]) => count(id)).map(([id, [label]]) => <button key={id} type="button" aria-pressed={filter === id} onClick={() => onFilter(id)} className="chip">{label} <span className="opacity-70">{count(id)}</span></button>)}
       </div>
-      <div className="card overflow-auto max-h-[560px]">
-        <table className="table min-w-[720px]">
-          <thead><tr><th>No.</th><th>Question</th><th>Chapter</th><th>Type</th><th>Result</th></tr></thead>
-          <tbody>
-            {shown.map((r) => (
-              <tr key={r.row}>
-                <td className="text-faint tabular-nums">{r.row}</td>
-                <td><span className="font-medium">{r.title}</span>{r.errors.map((e) => <span key={e} className="block text-[13px] text-danger">{e}</span>)}</td>
-                <td className="text-muted">{r.chapter || (r.status === "error" ? "–" : "Not sorted")}</td>
-                <td className="text-muted whitespace-nowrap">{TYPE_LABEL[r.type] || "–"}</td>
-                <td className={`font-medium whitespace-nowrap ${STATUS[r.status][1]}`}>{STATUS[r.status][0]}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </>
+      <AdminTable list={{ rows }} columns={COLUMNS} label="Checked questions" />
+    </section>
   );
 }
 
@@ -76,7 +66,10 @@ export default function ImportQuestions() {
     const all = { results: [], added: 0 };
     for (let start = 0; start < rows.length; start += BATCH) {
       const { data } = await api.post("/admin/problems/import", { rows: rows.slice(start, start + BATCH), dryRun, usage }, { timeout: 60000 });
-      all.results.push(...data.results.map((r) => ({ ...r, row: r.row + start })));
+      all.results.push(...data.results.map((r) => {
+        const { statement, question, title } = rows[r.row + start - 1] || {};
+        return { ...r, row: r.row + start, title: title || statement || question || r.title };
+      }));
       all.added += data.added;
     }
     return all;
@@ -113,10 +106,10 @@ export default function ImportQuestions() {
   const ready = checked?.results.filter((r) => r.status === "ready").length || 0;
   return (
     <Page
-      title="Import questions" description="Add many questions at once from a spreadsheet. Fill in the template, save it as CSV, and check it here before anything is added."
-      actions={<button type="button" onClick={downloadTemplate} className="btn btn-secondary"><Download size={16} /> Template</button>}
+      width="full" title="Import questions" description="Add many questions at once from a spreadsheet. Fill in the template, save it as CSV, and check it here before anything is added."
+      actions={<button type="button" onClick={() => saveFile(TEMPLATE, "orbit-questions.csv")} className="btn btn-secondary"><Download size={16} /> Template</button>}
     >
-      <div className="card p-5 sm:p-7 space-y-6">
+      <div className="adm-card space-y-6">
         <div>
           <div className="mb-1.5 flex flex-wrap items-center justify-between gap-3">
             <label htmlFor="rows" className="label !mb-0">Questions as CSV or JSON</label>

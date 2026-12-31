@@ -97,6 +97,7 @@ const EditContestProblem = lazy(() => import("./pages/admin/EditContestProblem")
 const UserDetail = lazy(() => import("./pages/admin/UserDetail"));
 const PostModeration = lazy(() => import("./pages/admin/PostModeration"));
 const Announcements = lazy(() => import("./pages/admin/Announcements"));
+const QuestionQuality = lazy(() => import("./pages/admin/QuestionQuality"));
 const ActivityLog = lazy(() => import("./pages/admin/ActivityLog"));
 const OrderManagement = lazy(() => import("./pages/admin/OrderManagement"));
 const ContributionReview = lazy(() => import("./pages/admin/ContributionReview"));
@@ -229,6 +230,7 @@ export default function App() {
               <Route path="problems" element={<ProblemManagement />} />
               <Route path="problems/create" element={<CreateProblem />} />
               <Route path="problems/edit/:id" element={<EditProblem />} />
+              <Route path="problems/quality" element={<QuestionQuality />} />
               <Route path="problems/gaps" element={<QuestionGaps />} />
               <Route path="problems/import" element={<ImportQuestions />} />
               <Route path="contests" element={<ContestManagement />} />

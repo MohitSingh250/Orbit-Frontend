@@ -100,6 +100,9 @@ const Announcements = lazy(() => import("./pages/admin/Announcements"));
 const QuestionQuality = lazy(() => import("./pages/admin/QuestionQuality"));
 const ContestArea = lazy(() => import("./pages/admin/ContestArea"));
 const ContestEntries = lazy(() => import("./pages/admin/ContestEntries"));
+const Payments = lazy(() => import("./pages/admin/Payments"));
+const CoinsOverview = lazy(() => import("./pages/admin/CoinsOverview"));
+const CoinsHistory = lazy(() => import("./pages/admin/CoinsHistory"));
 const ActivityLog = lazy(() => import("./pages/admin/ActivityLog"));
 const OrderManagement = lazy(() => import("./pages/admin/OrderManagement"));
 const ContributionReview = lazy(() => import("./pages/admin/ContributionReview"));
@@ -248,6 +251,9 @@ export default function App() {
               <Route path="contests/:contestId/problems/edit/:problemId" element={<EditContestProblem />} />
               <Route path="orders" element={<OrderManagement />} />
               <Route path="redeem-codes" element={<RedeemCodes />} />
+              <Route path="payments" element={<Payments />} />
+              <Route path="coins" element={<CoinsOverview />} />
+              <Route path="coins/history" element={<CoinsHistory />} />
               <Route path="log" element={<ActivityLog />} />
             </Route>
           </Route>

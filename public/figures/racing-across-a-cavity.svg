@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" width="400" height="232" role="img" aria-label="A large charged ball with a round cavity of radius b; the centres are a apart; a particle sits at the point of the wall of the cavity that is nearest to the centre of the ball" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M80 115a100 100 0 1 0 200 0a100 100 0 1 0 -200 0M202 115a32 32 0 1 1 64 0a32 32 0 1 1 -64 0" fill="#f97316" fill-opacity="0.16" fill-rule="evenodd"/>
+<circle cx="180" cy="115" r="100" fill="none" stroke="#808080" stroke-width="2.4"/>
+<circle cx="234" cy="115" r="32" fill="none" stroke="#808080" stroke-width="2"/>
+<circle cx="180" cy="115" r="3.5" fill="#808080"/>
+<circle cx="234" cy="115" r="3.5" fill="#808080"/>
+<circle cx="202" cy="115" r="6" fill="#f97316"/>
+<path d="M234 115L257 92" fill="none" stroke="#808080" stroke-width="1.2"/>
+<text x="240" y="98" fill="#808080" text-anchor="middle" font-size="14">b</text>
+<path d="M180 115L180 166" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="5 5"/>
+<path d="M234 115L234 166" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="5 5"/>
+<path d="M180 162L234 162" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M234.0 162.0L227.6 164.8L227.6 159.2Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<path d="M180.0 162.0L186.4 159.2L186.4 164.8Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<text x="207.0" y="179.0" fill="#808080" text-anchor="middle" font-size="14">a</text>
+<text x="120" y="80" fill="#808080" text-anchor="middle" font-size="14">ρ</text>
+</svg>

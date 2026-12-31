@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="A ball of radius R with a hollow of radius R/2 that touches the surface on the right and the centre of the ball; a small body lies on the right at the distance 2R from the centre" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M50 108a80 80 0 1 0 160 0a80 80 0 1 0 -160 0M130 108a40 40 0 1 1 80 0a40 40 0 1 1 -80 0" fill="#f97316" fill-opacity="0.16" fill-rule="evenodd"/>
+<circle cx="130" cy="108" r="80" fill="none" stroke="#808080" stroke-width="2.4"/>
+<circle cx="170" cy="108" r="40" fill="none" stroke="#808080" stroke-width="2" stroke-dasharray="5 5"/>
+<circle cx="130" cy="108" r="3.5" fill="#808080"/>
+<circle cx="290" cy="108" r="6" fill="#f97316"/>
+<path d="M130 208L290 208" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M290.0 208.0L283.6 210.8L283.6 205.2Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<path d="M130.0 208.0L136.4 205.2L136.4 210.8Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<text x="210.0" y="200.0" fill="#808080" text-anchor="middle" font-size="14">2R</text>
+<path d="M130 108L130 208" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="5 5"/>
+<path d="M290 108L290 208" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="5 5"/>
+<path d="M130 108L73 52" fill="none" stroke="#808080" stroke-width="1.4"/>
+<text x="92" y="88" fill="#808080" text-anchor="middle" font-size="14">R</text>
+</svg>

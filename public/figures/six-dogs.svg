@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" width="400" height="232" role="img" aria-label="A regular hexagon with sides of 10 m; at each corner sits a dog, and an arrow points along the side to the next dog" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M288.0 114.0L244.0 37.8" fill="none" stroke="#808080" stroke-width="1.2"/>
+<path d="M288.0 114.0L268.2 79.7" fill="none" stroke="#f97316" stroke-width="2.6"/>
+<path d="M268.2 79.7L275.5 85.0L269.1 88.7Z" fill="#f97316" stroke="#f97316" stroke-width="1"/>
+<circle cx="288.0" cy="114.0" r="6" fill="#808080"/>
+<path d="M244.0 37.8L156.0 37.8" fill="none" stroke="#808080" stroke-width="1.2"/>
+<path d="M244.0 37.7897644669694L204.4 37.8" fill="none" stroke="#f97316" stroke-width="2.6"/>
+<path d="M204.4 37.8L212.6 34.1L212.6 41.5Z" fill="#f97316" stroke="#f97316" stroke-width="1"/>
+<circle cx="244.0" cy="37.8" r="6" fill="#808080"/>
+<path d="M156.0 37.8L112.0 114.0" fill="none" stroke="#808080" stroke-width="1.2"/>
+<path d="M156.0 37.78976446696939L136.2 72.1" fill="none" stroke="#f97316" stroke-width="2.6"/>
+<path d="M136.2 72.1L137.1 63.1L143.5 66.8Z" fill="#f97316" stroke="#f97316" stroke-width="1"/>
+<circle cx="156.0" cy="37.8" r="6" fill="#808080"/>
+<path d="M112.0 114.0L156.0 190.2" fill="none" stroke="#808080" stroke-width="1.2"/>
+<path d="M112.0 113.99999999999999L131.8 148.3" fill="none" stroke="#f97316" stroke-width="2.6"/>
+<path d="M131.8 148.3L124.5 143.0L130.9 139.3Z" fill="#f97316" stroke="#f97316" stroke-width="1"/>
+<circle cx="112.0" cy="114.0" r="6" fill="#808080"/>
+<path d="M156.0 190.2L244.0 190.2" fill="none" stroke="#808080" stroke-width="1.2"/>
+<path d="M155.99999999999994 190.21023553303058L195.6 190.2" fill="none" stroke="#f97316" stroke-width="2.6"/>
+<path d="M195.6 190.2L187.4 193.9L187.4 186.5Z" fill="#f97316" stroke="#f97316" stroke-width="1"/>
+<circle cx="156.0" cy="190.2" r="6" fill="#808080"/>
+<path d="M244.0 190.2L288.0 114.0" fill="none" stroke="#808080" stroke-width="1.2"/>
+<path d="M244.0 190.21023553303058L263.8 155.9" fill="none" stroke="#f97316" stroke-width="2.6"/>
+<path d="M263.8 155.9L262.9 164.9L256.5 161.2Z" fill="#f97316" stroke="#f97316" stroke-width="1"/>
+<circle cx="244.0" cy="190.2" r="6" fill="#808080"/>
+<text x="200" y="222" fill="#808080" text-anchor="middle" font-size="14">10 m</text>
+<text x="268" y="62" fill="#808080" text-anchor="start" font-size="14">4 m/s</text>
+</svg>

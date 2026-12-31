@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="A cube with sides of 2 m between x = 1 m and x = 3 m; arrows along the x axis become longer to the right" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M40 196H376M40 196V20M40 196" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M384.0 196.0L375.8 199.7L375.8 192.3Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<path d="M40.0 14.0L43.7 22.2L36.3 22.2Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<text x="376" y="216" fill="#808080" text-anchor="middle" font-size="14">x in m</text>
+<text x="130" y="216" fill="#808080" text-anchor="middle" font-size="14">1</text>
+<text x="220" y="216" fill="#808080" text-anchor="middle" font-size="14">2</text>
+<text x="310" y="216" fill="#808080" text-anchor="middle" font-size="14">3</text>
+<path d="M130 192v8" fill="none" stroke="#808080" stroke-width="1.5"/>
+<path d="M220 192v8" fill="none" stroke="#808080" stroke-width="1.5"/>
+<path d="M310 192v8" fill="none" stroke="#808080" stroke-width="1.5"/>
+<path d="M130 180V72L166 44H346V152L310 180Z" fill="#f97316" fill-opacity="0.1"/>
+<path d="M130 72H310V180H130ZM130 72L166 44H346V152L310 180M310 72L346 44" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M130 180L166 152H346M166 152V44" fill="none" stroke="#808080" stroke-width="1.2" stroke-dasharray="5 5"/>
+<path d="M62 128L70.86 128" fill="none" stroke="#f97316" stroke-width="2.2"/>
+<path d="M70.9 128.0L62.6 131.7L62.6 124.3Z" fill="#f97316" stroke="#f97316" stroke-width="1"/>
+<path d="M104 128L118.32 128" fill="none" stroke="#f97316" stroke-width="2.2"/>
+<path d="M118.3 128.0L110.1 131.7L110.1 124.3Z" fill="#f97316" stroke="#f97316" stroke-width="1"/>
+<path d="M156 128L177.08 128" fill="none" stroke="#f97316" stroke-width="2.2"/>
+<path d="M177.1 128.0L168.9 131.7L168.9 124.3Z" fill="#f97316" stroke="#f97316" stroke-width="1"/>
+<path d="M218 128L247.14 128" fill="none" stroke="#f97316" stroke-width="2.2"/>
+<path d="M247.1 128.0L238.9 131.7L238.9 124.3Z" fill="#f97316" stroke="#f97316" stroke-width="1"/>
+<path d="M290 128L328.5 128" fill="none" stroke="#f97316" stroke-width="2.2"/>
+<path d="M328.5 128.0L320.3 131.7L320.3 124.3Z" fill="#f97316" stroke="#f97316" stroke-width="1"/>
+<text x="60" y="110" fill="#808080" text-anchor="middle" font-size="14">E</text>
+</svg>

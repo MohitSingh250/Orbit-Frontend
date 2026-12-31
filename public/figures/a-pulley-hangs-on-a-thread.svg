@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="A thread over a fixed pulley carries block M on the left and a second pulley on the right; blocks of 1 kg and 3 kg hang on a thread over the second pulley" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M150 14L250 14" fill="none" stroke="#808080" stroke-width="2.4"/>
+<path d="M162.5 14.0l-5.0 -7.0M175.0 14.0l-5.0 -7.0M187.5 14.0l-5.0 -7.0M200.0 14.0l-5.0 -7.0M212.5 14.0l-5.0 -7.0M225.0 14.0l-5.0 -7.0M237.5 14.0l-5.0 -7.0M250.0 14.0l-5.0 -7.0" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M200 14L200 62" fill="none" stroke="#808080" stroke-width="2"/>
+<circle cx="200" cy="62" r="40" fill="none" stroke="#808080" stroke-width="2"/>
+<circle cx="200" cy="62" r="3" fill="#808080"/>
+<path d="M160 62L160 128" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M138 128h44v34h-44Z" fill="#f97316" fill-opacity="0.15"/>
+<path d="M138 128h44v34h-44Z" fill="none" stroke="#f97316" stroke-width="2"/>
+<text x="160.0" y="150.0" fill="#808080" text-anchor="middle" font-size="14">M</text>
+<path d="M240 62L240 114" fill="none" stroke="#808080" stroke-width="2"/>
+<circle cx="240" cy="114" r="20" fill="none" stroke="#808080" stroke-width="2"/>
+<circle cx="240" cy="114" r="3" fill="#808080"/>
+<path d="M220 114L220 152" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M200 152h36v28h-36Z" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="218.0" y="171.0" fill="#808080" text-anchor="middle" font-size="14">1 kg</text>
+<path d="M260 114L260 182" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M242 182h40v34h-40Z" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="262.0" y="204.0" fill="#808080" text-anchor="middle" font-size="14">3 kg</text>
+</svg>

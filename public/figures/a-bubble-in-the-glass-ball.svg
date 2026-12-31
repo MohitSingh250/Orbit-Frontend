@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" width="400" height="240" role="img" aria-label="A glass ball of radius 10 cm; a small bubble lies 5 cm below the surface on the line from the centre to the eye on the right" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M80 115a90 90 0 1 0 180 0a90 90 0 1 0 -180 0" fill="#f97316" fill-opacity="0.1"/>
+<circle cx="170" cy="115" r="90" fill="none" stroke="#808080" stroke-width="2.4"/>
+<path d="M170 115L340 115" fill="none" stroke="#808080" stroke-width="1.4" stroke-dasharray="5 5"/>
+<circle cx="170" cy="115" r="3.5" fill="#808080"/>
+<circle cx="215" cy="115" r="6" fill="none" stroke="#f97316" stroke-width="2.4"/>
+<path d="M170 115L106 51" fill="none" stroke="#808080" stroke-width="1.2"/>
+<text x="146" y="72" fill="#808080" text-anchor="start" font-size="14">10 cm</text>
+<path d="M215 214L260 214" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M260.0 214.0L253.6 216.8L253.6 211.2Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<path d="M215.0 214.0L221.4 211.2L221.4 216.8Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<text x="237.5" y="232.0" fill="#808080" text-anchor="middle" font-size="14">5 cm</text>
+<path d="M215 121L215 214" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="5 5"/>
+<path d="M260 115L260 214" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="5 5"/>
+<path d="M352 100Q328 115 352 130M345 106Q336 115 345 124" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="352" y="88" fill="#808080" text-anchor="middle" font-size="14">eye</text>
+<text x="130" y="160" fill="#808080" text-anchor="middle" font-size="14">n = 1.5</text>
+</svg>

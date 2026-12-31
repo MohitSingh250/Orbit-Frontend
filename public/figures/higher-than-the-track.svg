@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="A smooth track starts at a height of 2.8 m, runs down and turns into an upright circular loop of radius 1.6 m" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M20 202L385 202" fill="none" stroke="#808080" stroke-width="2.4"/>
+<path d="M32.2 202.0l-5.0 7.0M44.3 202.0l-5.0 7.0M56.5 202.0l-5.0 7.0M68.7 202.0l-5.0 7.0M80.8 202.0l-5.0 7.0M93.0 202.0l-5.0 7.0M105.2 202.0l-5.0 7.0M117.3 202.0l-5.0 7.0M129.5 202.0l-5.0 7.0M141.7 202.0l-5.0 7.0M153.8 202.0l-5.0 7.0M166.0 202.0l-5.0 7.0M178.2 202.0l-5.0 7.0M190.3 202.0l-5.0 7.0M202.5 202.0l-5.0 7.0M214.7 202.0l-5.0 7.0M226.8 202.0l-5.0 7.0M239.0 202.0l-5.0 7.0M251.2 202.0l-5.0 7.0M263.3 202.0l-5.0 7.0M275.5 202.0l-5.0 7.0M287.7 202.0l-5.0 7.0M299.8 202.0l-5.0 7.0M312.0 202.0l-5.0 7.0M324.2 202.0l-5.0 7.0M336.3 202.0l-5.0 7.0M348.5 202.0l-5.0 7.0M360.7 202.0l-5.0 7.0M372.8 202.0l-5.0 7.0M385.0 202.0l-5.0 7.0" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M52 76C110 80 120 200 200 200L270 200" fill="none" stroke="#808080" stroke-width="2.6"/>
+<circle cx="270" cy="128" r="72" fill="none" stroke="#808080" stroke-width="2.6"/>
+<circle cx="56" cy="69" r="7" fill="#f97316"/>
+<path d="M34 76L34 200" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M34.0 200.0L31.2 193.6L36.8 193.6Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<path d="M34.0 76.0L36.8 82.4L31.2 82.4Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<text x="41.0" y="162.0" fill="#808080" text-anchor="start" font-size="14">2.8 m</text>
+<path d="M270 128L342 128" fill="none" stroke="#808080" stroke-width="1.4" stroke-dasharray="5 5"/>
+<circle cx="270" cy="128" r="3" fill="#808080"/>
+<text x="306" y="120" fill="#808080" text-anchor="middle" font-size="14">1.6 m</text>
+</svg>

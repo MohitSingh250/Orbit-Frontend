@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="A closed box with the edges 5 cm, 4 cm and 3 cm; an ant sits at the lower left corner in front; the goal is the opposite corner, on top at the back on the right" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M90 190V100L150 52H330V142L270 190Z" fill="#f97316" fill-opacity="0.08"/>
+<path d="M90 100H270V190H90ZM90 100L150 52H330V142L270 190M270 100L330 52" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M90 190L150 142H330M150 142V52" fill="none" stroke="#808080" stroke-width="1.2" stroke-dasharray="5 5"/>
+<circle cx="90" cy="190" r="7" fill="#f97316"/>
+<circle cx="330" cy="52" r="7" fill="#f97316" fill-opacity="0.2" stroke="#f97316" stroke-width="2.4"/>
+<text x="180" y="210" fill="#808080" text-anchor="middle" font-size="14">5 cm</text>
+<text x="80" y="150" fill="#808080" text-anchor="end" font-size="14">3 cm</text>
+<text x="312" y="180" fill="#808080" text-anchor="start" font-size="14">4 cm</text>
+<text x="70" y="206" fill="#808080" text-anchor="middle" font-size="14">ant</text>
+<text x="344" y="48" fill="#808080" text-anchor="start" font-size="14">goal</text>
+</svg>

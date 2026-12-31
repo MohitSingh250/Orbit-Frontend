@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 214" width="400" height="214" role="img" aria-label="Cross-section of a long coil of radius 50 cm with a field into the page; a rod of 60 cm lies inside with both ends at the wall" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M110 112a90 90 0 1 0 180 0a90 90 0 1 0 -180 0" fill="#f97316" fill-opacity="0.08"/>
+<circle cx="200" cy="112" r="90" fill="none" stroke="#808080" stroke-width="2.6"/>
+<path d="M146 58l8 8M146 66l8 -8" fill="none" stroke="#808080" stroke-width="1.3"/>
+<path d="M146 96l8 8M146 104l8 -8" fill="none" stroke="#808080" stroke-width="1.3"/>
+<path d="M146 134l8 8M146 142l8 -8" fill="none" stroke="#808080" stroke-width="1.3"/>
+<path d="M196 58l8 8M196 66l8 -8" fill="none" stroke="#808080" stroke-width="1.3"/>
+<path d="M196 96l8 8M196 104l8 -8" fill="none" stroke="#808080" stroke-width="1.3"/>
+<path d="M196 134l8 8M196 142l8 -8" fill="none" stroke="#808080" stroke-width="1.3"/>
+<path d="M246 58l8 8M246 66l8 -8" fill="none" stroke="#808080" stroke-width="1.3"/>
+<path d="M246 96l8 8M246 104l8 -8" fill="none" stroke="#808080" stroke-width="1.3"/>
+<path d="M246 134l8 8M246 142l8 -8" fill="none" stroke="#808080" stroke-width="1.3"/>
+<path d="M146 184L254 184" fill="none" stroke="#f97316" stroke-width="5"/>
+<text x="200" y="174" fill="#808080" text-anchor="middle" font-size="14">60 cm</text>
+<path d="M200 112L272 58" fill="none" stroke="#808080" stroke-width="1.2"/>
+<circle cx="200" cy="112" r="3" fill="#808080"/>
+<text x="300" y="60" fill="#808080" text-anchor="start" font-size="14">50 cm</text>
+</svg>

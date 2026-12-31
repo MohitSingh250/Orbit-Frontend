@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="A block of mass m on the smooth slope of 45 degrees of a wedge that also has the mass m; the wedge stands on a smooth floor" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M60 190L350 190" fill="none" stroke="#808080" stroke-width="2.4"/>
+<path d="M72.1 190.0l-5.0 7.0M84.2 190.0l-5.0 7.0M96.2 190.0l-5.0 7.0M108.3 190.0l-5.0 7.0M120.4 190.0l-5.0 7.0M132.5 190.0l-5.0 7.0M144.6 190.0l-5.0 7.0M156.7 190.0l-5.0 7.0M168.8 190.0l-5.0 7.0M180.8 190.0l-5.0 7.0M192.9 190.0l-5.0 7.0M205.0 190.0l-5.0 7.0M217.1 190.0l-5.0 7.0M229.2 190.0l-5.0 7.0M241.2 190.0l-5.0 7.0M253.3 190.0l-5.0 7.0M265.4 190.0l-5.0 7.0M277.5 190.0l-5.0 7.0M289.6 190.0l-5.0 7.0M301.7 190.0l-5.0 7.0M313.8 190.0l-5.0 7.0M325.8 190.0l-5.0 7.0M337.9 190.0l-5.0 7.0M350.0 190.0l-5.0 7.0" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M110 188L270 188L110 28Z" fill="#f97316" fill-opacity="0.12"/>
+<path d="M110 188L270 188L110 28Z" fill="none" stroke="#808080" stroke-width="2"/>
+<g transform="translate(170 88) rotate(45)"><path d="M-20 -28h40v28h-40Z" fill="#f97316" fill-opacity="0.2"/><path d="M-20 -28h40v28h-40Z" fill="none" stroke="#f97316" stroke-width="2"/></g>
+<text x="196" y="66" fill="#808080" text-anchor="start" font-size="14">m</text>
+<text x="152" y="160" fill="#808080" text-anchor="middle" font-size="14">m</text>
+<path d="M246.0 164.0A34 34 0 0 0 236.0 188.0" fill="none" stroke="#808080" stroke-width="1.6"/>
+<text x="223.8" y="173.9" fill="#808080" text-anchor="middle" font-size="14">45°</text>
+<text x="330" y="180" fill="#808080" text-anchor="middle" font-size="14">smooth</text>
+</svg>

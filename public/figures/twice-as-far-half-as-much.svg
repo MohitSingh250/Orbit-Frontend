@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="Block A of 2 kg on a table; its string runs over a fixed pulley at the edge, down and around a movable pulley and up to the ceiling; block B of 4 kg hangs from the movable pulley" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M20 96L190 96" fill="none" stroke="#808080" stroke-width="2.4"/>
+<path d="M32.1 96.0l-5.0 7.0M44.3 96.0l-5.0 7.0M56.4 96.0l-5.0 7.0M68.6 96.0l-5.0 7.0M80.7 96.0l-5.0 7.0M92.9 96.0l-5.0 7.0M105.0 96.0l-5.0 7.0M117.1 96.0l-5.0 7.0M129.3 96.0l-5.0 7.0M141.4 96.0l-5.0 7.0M153.6 96.0l-5.0 7.0M165.7 96.0l-5.0 7.0M177.9 96.0l-5.0 7.0M190.0 96.0l-5.0 7.0" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M60 62h56v34h-56Z" fill="#f97316" fill-opacity="0.15"/>
+<path d="M60 62h56v34h-56Z" fill="none" stroke="#f97316" stroke-width="2"/>
+<text x="88.0" y="84.0" fill="#808080" text-anchor="middle" font-size="14">A</text>
+<text x="88" y="52" fill="#808080" text-anchor="middle" font-size="14">2 kg</text>
+<path d="M116 72L203 72" fill="none" stroke="#808080" stroke-width="2"/>
+<circle cx="203" cy="86" r="14" fill="none" stroke="#808080" stroke-width="2"/>
+<circle cx="203" cy="86" r="3" fill="#808080"/>
+<path d="M190 96L203 86" fill="none" stroke="#808080" stroke-width="3"/>
+<path d="M217 86L217 150" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M217 150A17 17 0 0 0 251 150" fill="none" stroke="#808080" stroke-width="2"/>
+<circle cx="234" cy="150" r="13" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M251 150L251 24" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M222 24L282 24" fill="none" stroke="#808080" stroke-width="2.4"/>
+<path d="M234.0 24.0l-5.0 -7.0M246.0 24.0l-5.0 -7.0M258.0 24.0l-5.0 -7.0M270.0 24.0l-5.0 -7.0M282.0 24.0l-5.0 -7.0" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M234 150L234 176" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M212 176h44v34h-44Z" fill="#f97316" fill-opacity="0.15"/>
+<path d="M212 176h44v34h-44Z" fill="none" stroke="#f97316" stroke-width="2"/>
+<text x="234.0" y="198.0" fill="#808080" text-anchor="middle" font-size="14">B</text>
+<text x="264" y="198" fill="#808080" text-anchor="start" font-size="14">4 kg</text>
+<text x="150" y="122" fill="#808080" text-anchor="middle" font-size="14">μ = 0.25</text>
+</svg>

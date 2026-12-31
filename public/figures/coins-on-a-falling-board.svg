@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="A level board of 90 cm, hinged at the left end and held up at the right end; nine coins lie on it every 10 cm" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M34 78L34 150" fill="none" stroke="#808080" stroke-width="2.4"/>
+<path d="M34.0 90.0l-7.0 -5.0M34.0 102.0l-7.0 -5.0M34.0 114.0l-7.0 -5.0M34.0 126.0l-7.0 -5.0M34.0 138.0l-7.0 -5.0M34.0 150.0l-7.0 -5.0" fill="none" stroke="#808080" stroke-width="1"/>
+<circle cx="42" cy="112" r="5" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M47 112L357 112" fill="none" stroke="#808080" stroke-width="5"/>
+<path d="M68 106h18" fill="none" stroke="#f97316" stroke-width="5"/>
+<path d="M103 106h18" fill="none" stroke="#f97316" stroke-width="5"/>
+<path d="M138 106h18" fill="none" stroke="#f97316" stroke-width="5"/>
+<path d="M173 106h18" fill="none" stroke="#f97316" stroke-width="5"/>
+<path d="M208 106h18" fill="none" stroke="#f97316" stroke-width="5"/>
+<path d="M243 106h18" fill="none" stroke="#f97316" stroke-width="5"/>
+<path d="M278 106h18" fill="none" stroke="#f97316" stroke-width="5"/>
+<path d="M313 106h18" fill="none" stroke="#f97316" stroke-width="5"/>
+<path d="M348 106h18" fill="none" stroke="#f97316" stroke-width="5"/>
+<path d="M352 116L342 142L362 142Z" fill="#808080" fill-opacity="0.4"/>
+<path d="M352 116L342 142L362 142Z" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="77" y="92" fill="#808080" text-anchor="middle" font-size="14">10</text>
+<text x="112" y="92" fill="#808080" text-anchor="middle" font-size="14">20</text>
+<text x="147" y="92" fill="#808080" text-anchor="middle" font-size="14">30</text>
+<text x="357" y="92" fill="#808080" text-anchor="middle" font-size="14">90 cm</text>
+<text x="42" y="172" fill="#808080" text-anchor="middle" font-size="14">hinge</text>
+<text x="352" y="164" fill="#808080" text-anchor="middle" font-size="14">support</text>
+</svg>

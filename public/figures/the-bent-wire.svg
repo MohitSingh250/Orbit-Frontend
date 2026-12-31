@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="A wire bent at a right angle: an upright part of 30 cm and a level part of 40 cm" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M120 60L120 180L280 180" fill="none" stroke="#f97316" stroke-width="5"/>
+<path d="M120 168L132 168L132 180" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="108" y="125" fill="#808080" text-anchor="end" font-size="14">30 cm</text>
+<text x="200" y="204" fill="#808080" text-anchor="middle" font-size="14">40 cm</text>
+</svg>

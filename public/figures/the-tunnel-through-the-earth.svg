@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="A round planet with two straight tunnels: one through the centre and one beside it; a stone lies at the end of the second one" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M110 115a90 90 0 1 0 180 0a90 90 0 1 0 -180 0" fill="#808080" fill-opacity="0.1"/>
+<circle cx="200" cy="115" r="90" fill="none" stroke="#808080" stroke-width="2.4"/>
+<path d="M110 115L290 115" fill="none" stroke="#808080" stroke-width="2"/>
+<circle cx="200" cy="115" r="3.5" fill="#808080"/>
+<path d="M125 65L275 65" fill="none" stroke="#f97316" stroke-width="3.4"/>
+<circle cx="125" cy="65" r="6" fill="#f97316"/>
+<text x="200" y="54" fill="#808080" text-anchor="middle" font-size="14">42 min</text>
+<text x="200" y="138" fill="#808080" text-anchor="middle" font-size="14">?</text>
+</svg>

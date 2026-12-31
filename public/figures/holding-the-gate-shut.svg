@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="Side view: an upright gate 3 m high is hinged at the top; water stands on its left side up to the hinge; a level force F pushes from the right against the lower edge" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M50 50H200V194H50Z" fill="#f97316" fill-opacity="0.14"/>
+<path d="M50 50L200 50" fill="none" stroke="#f97316" stroke-width="1.6"/>
+<path d="M30 194L350 194" fill="none" stroke="#808080" stroke-width="2.4"/>
+<path d="M41.9 194.0l-5.0 7.0M53.7 194.0l-5.0 7.0M65.6 194.0l-5.0 7.0M77.4 194.0l-5.0 7.0M89.3 194.0l-5.0 7.0M101.1 194.0l-5.0 7.0M113.0 194.0l-5.0 7.0M124.8 194.0l-5.0 7.0M136.7 194.0l-5.0 7.0M148.5 194.0l-5.0 7.0M160.4 194.0l-5.0 7.0M172.2 194.0l-5.0 7.0M184.1 194.0l-5.0 7.0M195.9 194.0l-5.0 7.0M207.8 194.0l-5.0 7.0M219.6 194.0l-5.0 7.0M231.5 194.0l-5.0 7.0M243.3 194.0l-5.0 7.0M255.2 194.0l-5.0 7.0M267.0 194.0l-5.0 7.0M278.9 194.0l-5.0 7.0M290.7 194.0l-5.0 7.0M302.6 194.0l-5.0 7.0M314.4 194.0l-5.0 7.0M326.3 194.0l-5.0 7.0M338.1 194.0l-5.0 7.0M350.0 194.0l-5.0 7.0" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M203 50L203 190" fill="none" stroke="#808080" stroke-width="6"/>
+<circle cx="203" cy="44" r="5" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="216" y="44" fill="#808080" text-anchor="start" font-size="14">hinge</text>
+<path d="M290 184L212 184" fill="none" stroke="#f97316" stroke-width="2.6"/>
+<path d="M212.0 184.0L220.2 180.3L220.2 187.7Z" fill="#f97316" stroke="#f97316" stroke-width="1"/>
+<text x="251.0" y="176.0" fill="#808080" text-anchor="middle" font-size="14">F</text>
+<path d="M180 50L180 192" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M180.0 192.0L177.2 185.6L182.8 185.6Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<path d="M180.0 50.0L182.8 56.4L177.2 56.4Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<text x="172.0" y="126.0" fill="#808080" text-anchor="end" font-size="14">3 m</text>
+<text x="100" y="112" fill="#808080" text-anchor="middle" font-size="14">water</text>
+</svg>

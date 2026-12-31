@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" width="400" height="246" role="img" aria-label="A ladder of 5 m leans against a smooth wall; its foot is 3 m from the wall; a man of 60 kg stands on it" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M290 14L290 196" fill="none" stroke="#808080" stroke-width="2.4"/>
+<path d="M290.0 26.1l7.0 -5.0M290.0 38.3l7.0 -5.0M290.0 50.4l7.0 -5.0M290.0 62.5l7.0 -5.0M290.0 74.7l7.0 -5.0M290.0 86.8l7.0 -5.0M290.0 98.9l7.0 -5.0M290.0 111.1l7.0 -5.0M290.0 123.2l7.0 -5.0M290.0 135.3l7.0 -5.0M290.0 147.5l7.0 -5.0M290.0 159.6l7.0 -5.0M290.0 171.7l7.0 -5.0M290.0 183.9l7.0 -5.0M290.0 196.0l7.0 -5.0" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M80 196L290 196" fill="none" stroke="#808080" stroke-width="2.4"/>
+<path d="M91.7 196.0l-5.0 7.0M103.3 196.0l-5.0 7.0M115.0 196.0l-5.0 7.0M126.7 196.0l-5.0 7.0M138.3 196.0l-5.0 7.0M150.0 196.0l-5.0 7.0M161.7 196.0l-5.0 7.0M173.3 196.0l-5.0 7.0M185.0 196.0l-5.0 7.0M196.7 196.0l-5.0 7.0M208.3 196.0l-5.0 7.0M220.0 196.0l-5.0 7.0M231.7 196.0l-5.0 7.0M243.3 196.0l-5.0 7.0M255.0 196.0l-5.0 7.0M266.7 196.0l-5.0 7.0M278.3 196.0l-5.0 7.0M290.0 196.0l-5.0 7.0" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M170 194L290 34" fill="none" stroke="#808080" stroke-width="4"/>
+<circle cx="206" cy="134" r="7" fill="#f97316"/>
+<path d="M206 134L206 114" fill="none" stroke="#f97316" stroke-width="4"/>
+<circle cx="206" cy="106" r="6" fill="#f97316"/>
+<text x="192" y="112" fill="#808080" text-anchor="end" font-size="14">60 kg</text>
+<path d="M170 218L290 218" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M290.0 218.0L283.6 220.8L283.6 215.2Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<path d="M170.0 218.0L176.4 215.2L176.4 220.8Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<text x="230.0" y="236.0" fill="#808080" text-anchor="middle" font-size="14">3 m</text>
+<text x="246" y="76" fill="#808080" text-anchor="end" font-size="14">5 m</text>
+<text x="306" y="70" fill="#808080" text-anchor="start" font-size="14">smooth</text>
+<text x="120" y="186" fill="#808080" text-anchor="middle" font-size="14">μ = 0.375</text>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="The arch y = 12 - x squared above the x axis; a rectangle stands on the axis and touches the arch with its two upper corners" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M40 200H362M200 216V20" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M370.0 200.0L361.8 203.7L361.8 196.3Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<path d="M200.0 14.0L203.7 22.2L196.3 22.2Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<path d="M82.2 200.0L85.2 191.7L88.1 183.6L91.1 175.7L94.0 168.1L96.9 160.6L99.9 153.4L102.8 146.3L105.8 139.5L108.7 132.9L111.7 126.5L114.6 120.3L117.6 114.3L120.5 108.5L123.4 103.0L126.4 97.6L129.3 92.5L132.3 87.5L135.2 82.8L138.2 78.3L141.1 74.0L144.1 69.9L147.0 66.0L149.9 62.3L152.9 58.9L155.8 55.6L158.8 52.6L161.7 49.7L164.7 47.1L167.6 44.7L170.6 42.5L173.5 40.5L176.4 38.7L179.4 37.1L182.3 35.8L185.3 34.6L188.2 33.7L191.2 32.9L194.1 32.4L197.1 32.1L200.0 32.0L202.9 32.1L205.9 32.4L208.8 32.9L211.8 33.7L214.7 34.6L217.7 35.8L220.6 37.1L223.6 38.7L226.5 40.5L229.4 42.5L232.4 44.7L235.3 47.1L238.3 49.7L241.2 52.6L244.2 55.6L247.1 58.9L250.1 62.3L253.0 66.0L255.9 69.9L258.9 74.0L261.8 78.3L264.8 82.8L267.7 87.5L270.7 92.5L273.6 97.6L276.6 103.0L279.5 108.5L282.4 114.3L285.4 120.3L288.3 126.5L291.3 132.9L294.2 139.5L297.2 146.3L300.1 153.4L303.1 160.6L306.0 168.1L308.9 175.7L311.9 183.6L314.8 191.7L317.8 200.0" fill="none" stroke="#808080" stroke-width="2.6"/>
+<path d="M155.8 200V55.7H244.2V200Z" fill="#f97316" fill-opacity="0.16"/>
+<path d="M155.8 200V55.7H244.2V200Z" fill="none" stroke="#f97316" stroke-width="2.6"/>
+<text x="292" y="90" fill="#808080" text-anchor="start" font-size="14">y = 12 − x²</text>
+<text x="210" y="30" fill="#808080" text-anchor="start" font-size="14">12</text>
+</svg>

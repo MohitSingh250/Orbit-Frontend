@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" width="400" height="236" role="img" aria-label="A ring with a radius of 10 cm: the upper half carries positive charge, the lower half negative charge" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M118 115A82 82 0 0 1 282 115" fill="none" stroke="#f97316" stroke-width="5"/>
+<path d="M118 115A82 82 0 0 0 282 115" fill="none" stroke="#808080" stroke-width="5"/>
+<circle cx="200" cy="115" r="4" fill="#808080"/>
+<path d="M200 115L258 173" fill="none" stroke="#808080" stroke-width="1.2"/>
+<text x="222" y="158" fill="#808080" text-anchor="end" font-size="14">10 cm</text>
+<text x="286.6" y="71.0" fill="#808080" text-anchor="middle" font-size="18">+</text>
+<text x="250.0" y="34.4" fill="#808080" text-anchor="middle" font-size="18">+</text>
+<text x="200.0" y="21.0" fill="#808080" text-anchor="middle" font-size="18">+</text>
+<text x="150.0" y="34.4" fill="#808080" text-anchor="middle" font-size="18">+</text>
+<text x="113.4" y="71.0" fill="#808080" text-anchor="middle" font-size="18">+</text>
+<text x="113.4" y="171.0" fill="#808080" text-anchor="middle" font-size="18">−</text>
+<text x="150.0" y="207.6" fill="#808080" text-anchor="middle" font-size="18">−</text>
+<text x="200.0" y="221.0" fill="#808080" text-anchor="middle" font-size="18">−</text>
+<text x="250.0" y="207.6" fill="#808080" text-anchor="middle" font-size="18">−</text>
+<text x="286.6" y="171.0" fill="#808080" text-anchor="middle" font-size="18">−</text>
+<text x="300" y="40" fill="#808080" text-anchor="start" font-size="14">10 nC/m</text>
+<text x="300" y="204" fill="#808080" text-anchor="start" font-size="14">−10 nC/m</text>
+</svg>

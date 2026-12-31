@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="A ball is thrown from the foot of a slope of 45 degrees and hits the slope at right angles after 2 s" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M30 200L300 200" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M80 200L255 25" fill="none" stroke="#808080" stroke-width="2.4"/>
+<path d="M80.0 200.0L81.8 194.8L83.5 189.7L85.2 184.6L87.0 179.7L88.8 174.8L90.5 170.1L92.2 165.4L94.0 160.8L95.8 156.3L97.5 151.9L99.2 147.5L101.0 143.3L102.8 139.1L104.5 135.1L106.2 131.1L108.0 127.2L109.8 123.4L111.5 119.7L113.2 116.0L115.0 112.5L116.8 109.0L118.5 105.7L120.2 102.4L122.0 99.2L123.8 96.1L125.5 93.1L127.2 90.1L129.0 87.3L130.8 84.5L132.5 81.9L134.2 79.3L136.0 76.8L137.8 74.4L139.5 72.1L141.2 69.8L143.0 67.7L144.8 65.6L146.5 63.7L148.2 61.8L150.0 60.0L151.8 58.3L153.5 56.7L155.2 55.1L157.0 53.7L158.8 52.3L160.5 51.1L162.2 49.9L164.0 48.8L165.8 47.8L167.5 46.9L169.2 46.0L171.0 45.3L172.8 44.6L174.5 44.1L176.2 43.6L178.0 43.2L179.8 42.9L181.5 42.7L183.2 42.5L185.0 42.5L186.8 42.5L188.5 42.7L190.2 42.9L192.0 43.2L193.8 43.6L195.5 44.1L197.2 44.6L199.0 45.3L200.8 46.0L202.5 46.9L204.2 47.8L206.0 48.8L207.8 49.9L209.5 51.1L211.2 52.3L213.0 53.7L214.8 55.1L216.5 56.7L218.2 58.3L220.0 60.0" fill="none" stroke="#f97316" stroke-width="3"/>
+<circle cx="80" cy="200" r="5" fill="#f97316"/>
+<path d="M124.0 200.0A44 44 0 0 0 111.1 168.9" fill="none" stroke="#808080" stroke-width="1.6"/>
+<text x="137.3" y="181.3" fill="#808080" text-anchor="middle" font-size="14">45°</text>
+<path d="M211 69L202 60L211 51" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="238" y="68" fill="#808080" text-anchor="start" font-size="14">after 2 s</text>
+</svg>

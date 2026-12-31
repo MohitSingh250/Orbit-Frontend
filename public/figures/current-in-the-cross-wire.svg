@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="An 8 V battery feeds two branches: 2 ohm then 4 ohm above, 4 ohm then 2 ohm below; a wire joins the two middle points" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M70 40V150M330 40V150" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M70 40L111.0 40.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M159.0 40.0L200 40" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M111.0 40.0L115.0 33.0L123.0 47.0L131.0 33.0L139.0 47.0L147.0 33.0L155.0 47.0L159.0 40.0" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="135.0" y="24.0" fill="#808080" text-anchor="middle" font-size="14">2 Ω</text>
+<path d="M200 40L241.0 40.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M289.0 40.0L330 40" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M241.0 40.0L245.0 33.0L253.0 47.0L261.0 33.0L269.0 47.0L277.0 33.0L285.0 47.0L289.0 40.0" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="265.0" y="24.0" fill="#808080" text-anchor="middle" font-size="14">4 Ω</text>
+<path d="M70 120L111.0 120.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M159.0 120.0L200 120" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M111.0 120.0L115.0 113.0L123.0 127.0L131.0 113.0L139.0 127.0L147.0 113.0L155.0 127.0L159.0 120.0" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="135.0" y="147.0" fill="#808080" text-anchor="middle" font-size="14">4 Ω</text>
+<path d="M200 120L241.0 120.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M289.0 120.0L330 120" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M241.0 120.0L245.0 113.0L253.0 127.0L261.0 113.0L269.0 127.0L277.0 113.0L285.0 127.0L289.0 120.0" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="265.0" y="147.0" fill="#808080" text-anchor="middle" font-size="14">2 Ω</text>
+<path d="M200 40L200 120" fill="none" stroke="#f97316" stroke-width="2.6"/>
+<text x="212" y="85" fill="#808080" text-anchor="start" font-size="14">I = ?</text>
+<path d="M70 120V200M330 120V200" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M70 200L196.0 200.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M204.0 200.0L330 200" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M196.0 185.0L196.0 215.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M204.0 192.0L204.0 208.0" fill="none" stroke="#808080" stroke-width="4"/>
+<text x="200.0" y="178.0" fill="#808080" text-anchor="middle" font-size="14">8 V</text>
+<circle cx="70" cy="120" r="3.5" fill="#808080"/>
+<circle cx="330" cy="120" r="3.5" fill="#808080"/>
+<circle cx="200" cy="40" r="3.5" fill="#808080"/>
+<circle cx="200" cy="120" r="3.5" fill="#808080"/>
+</svg>

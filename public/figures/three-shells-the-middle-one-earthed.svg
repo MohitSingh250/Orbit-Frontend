@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 224" width="400" height="224" role="img" aria-label="Three thin shells with the same centre and the radii a, 2a and 3a; the inner one carries q, the outer one 3q, the middle one is joined to the earth" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="170" cy="112" r="32" fill="none" stroke="#f97316" stroke-width="3"/>
+<circle cx="170" cy="112" r="64" fill="none" stroke="#808080" stroke-width="3"/>
+<circle cx="170" cy="112" r="96" fill="none" stroke="#f97316" stroke-width="3"/>
+<circle cx="170" cy="112" r="3" fill="#808080"/>
+<text x="170" y="100" fill="#808080" text-anchor="middle" font-size="14">A</text>
+<text x="170" y="64" fill="#808080" text-anchor="middle" font-size="14">B</text>
+<text x="170" y="32" fill="#808080" text-anchor="middle" font-size="14">C</text>
+<text x="170" y="134" fill="#808080" text-anchor="middle" font-size="14">q</text>
+<text x="256" y="44" fill="#808080" text-anchor="start" font-size="14">3q</text>
+<path d="M234 112H330V150" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M330 150v14M319 164h22M323 169h14M327 174h6" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="318" y="98" fill="#808080" text-anchor="middle" font-size="14">earth</text>
+</svg>

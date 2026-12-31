@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="A wedge with a slope of 37 degrees that rises to the right; a block lies on the slope; the wedge is pushed to the left with the acceleration a" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M60 192L350 192" fill="none" stroke="#808080" stroke-width="2.4"/>
+<path d="M72.1 192.0l-5.0 7.0M84.2 192.0l-5.0 7.0M96.2 192.0l-5.0 7.0M108.3 192.0l-5.0 7.0M120.4 192.0l-5.0 7.0M132.5 192.0l-5.0 7.0M144.6 192.0l-5.0 7.0M156.7 192.0l-5.0 7.0M168.8 192.0l-5.0 7.0M180.8 192.0l-5.0 7.0M192.9 192.0l-5.0 7.0M205.0 192.0l-5.0 7.0M217.1 192.0l-5.0 7.0M229.2 192.0l-5.0 7.0M241.2 192.0l-5.0 7.0M253.3 192.0l-5.0 7.0M265.4 192.0l-5.0 7.0M277.5 192.0l-5.0 7.0M289.6 192.0l-5.0 7.0M301.7 192.0l-5.0 7.0M313.8 192.0l-5.0 7.0M325.8 192.0l-5.0 7.0M337.9 192.0l-5.0 7.0M350.0 192.0l-5.0 7.0" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M90 190L298 190L298 34Z" fill="#f97316" fill-opacity="0.12"/>
+<path d="M90 190L298 190L298 34Z" fill="none" stroke="#808080" stroke-width="2"/>
+<g transform="translate(200 107.5) rotate(-36.87)"><path d="M-22 -30h44v30h-44Z" fill="#f97316" fill-opacity="0.2"/><path d="M-22 -30h44v30h-44Z" fill="none" stroke="#f97316" stroke-width="2"/></g>
+<path d="M136.0 190.0A46 46 0 0 0 126.8 162.4" fill="none" stroke="#808080" stroke-width="1.6"/>
+<text x="150.7" y="174.8" fill="#808080" text-anchor="middle" font-size="14">37°</text>
+<path d="M364 120L306 120" fill="none" stroke="#f97316" stroke-width="2.6"/>
+<path d="M306.0 120.0L314.2 116.3L314.2 123.7Z" fill="#f97316" stroke="#f97316" stroke-width="1"/>
+<text x="335.0" y="112.0" fill="#808080" text-anchor="middle" font-size="14">a</text>
+<text x="128" y="84" fill="#808080" text-anchor="middle" font-size="14">μ = 0.5</text>
+</svg>

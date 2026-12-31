@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="A ball rolls down a track from the height 2.7 R into a loop of radius R; it is shown at the start and level with the centre of the loop" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M20 198L385 198" fill="none" stroke="#808080" stroke-width="2.4"/>
+<path d="M32.2 198.0l-5.0 7.0M44.3 198.0l-5.0 7.0M56.5 198.0l-5.0 7.0M68.7 198.0l-5.0 7.0M80.8 198.0l-5.0 7.0M93.0 198.0l-5.0 7.0M105.2 198.0l-5.0 7.0M117.3 198.0l-5.0 7.0M129.5 198.0l-5.0 7.0M141.7 198.0l-5.0 7.0M153.8 198.0l-5.0 7.0M166.0 198.0l-5.0 7.0M178.2 198.0l-5.0 7.0M190.3 198.0l-5.0 7.0M202.5 198.0l-5.0 7.0M214.7 198.0l-5.0 7.0M226.8 198.0l-5.0 7.0M239.0 198.0l-5.0 7.0M251.2 198.0l-5.0 7.0M263.3 198.0l-5.0 7.0M275.5 198.0l-5.0 7.0M287.7 198.0l-5.0 7.0M299.8 198.0l-5.0 7.0M312.0 198.0l-5.0 7.0M324.2 198.0l-5.0 7.0M336.3 198.0l-5.0 7.0M348.5 198.0l-5.0 7.0M360.7 198.0l-5.0 7.0M372.8 198.0l-5.0 7.0M385.0 198.0l-5.0 7.0" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M56 48C110 52 120 196 200 196L280 196" fill="none" stroke="#808080" stroke-width="2.6"/>
+<circle cx="280" cy="141" r="55" fill="none" stroke="#808080" stroke-width="2.6"/>
+<circle cx="62" cy="40" r="7" fill="#f97316"/>
+<circle cx="327" cy="141" r="7" fill="#f97316"/>
+<path d="M280 141L320 141" fill="none" stroke="#808080" stroke-width="1.4" stroke-dasharray="5 5"/>
+<circle cx="280" cy="141" r="3" fill="#808080"/>
+<text x="300" y="133" fill="#808080" text-anchor="middle" font-size="14">R</text>
+<path d="M36 48L36 196" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M36.0 196.0L33.2 189.6L38.8 189.6Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<path d="M36.0 48.0L38.8 54.4L33.2 54.4Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<text x="43.0" y="148.0" fill="#808080" text-anchor="start" font-size="14">2.7 R</text>
+</svg>

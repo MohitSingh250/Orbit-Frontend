@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="A circle of radius 3 cm seen from the side; +q lies on its axis 4 cm to the left, -q lies 4 cm to the right" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="200" cy="106" rx="24" ry="78" fill="none" stroke="#808080" stroke-width="2.6"/>
+<path d="M50 106L350 106" fill="none" stroke="#808080" stroke-width="1.4" stroke-dasharray="5 5"/>
+<circle cx="200" cy="106" r="3" fill="#808080"/>
+<path d="M200 106L200 28" fill="none" stroke="#808080" stroke-width="1.3"/>
+<text x="170" y="62" fill="#808080" text-anchor="end" font-size="14">3 cm</text>
+<circle cx="96" cy="106" r="9" fill="#f97316" fill-opacity="0.2" stroke="#f97316" stroke-width="2"/>
+<path d="M92 106h8M96 102v8" fill="none" stroke="#f97316" stroke-width="2"/>
+<text x="96" y="86" fill="#808080" text-anchor="middle" font-size="14">+q</text>
+<circle cx="304" cy="106" r="9" fill="#808080" fill-opacity="0.2" stroke="#808080" stroke-width="2"/>
+<path d="M300 106h8" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="304" y="86" fill="#808080" text-anchor="middle" font-size="14">−q</text>
+<path d="M96 204L200 204" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M200.0 204.0L193.6 206.8L193.6 201.2Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<path d="M96.0 204.0L102.4 201.2L102.4 206.8Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<text x="148.0" y="197.0" fill="#808080" text-anchor="middle" font-size="14">4 cm</text>
+<path d="M200 204L304 204" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M304.0 204.0L297.6 206.8L297.6 201.2Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<path d="M200.0 204.0L206.4 201.2L206.4 206.8Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<text x="252.0" y="197.0" fill="#808080" text-anchor="middle" font-size="14">4 cm</text>
+<path d="M96 118L96 204" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="5 5"/>
+<path d="M304 118L304 204" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="5 5"/>
+</svg>

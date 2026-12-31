@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="Two branches between P and Q, each 3 microfarad and then 6 microfarad in series; 7 microfarad join the two middle points" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="44" cy="115" r="4" fill="none" stroke="#f97316" stroke-width="2.4"/>
+<text x="28" y="120" fill="#808080" text-anchor="middle" font-size="14">P</text>
+<circle cx="356" cy="115" r="4" fill="none" stroke="#f97316" stroke-width="2.4"/>
+<text x="372" y="120" fill="#808080" text-anchor="middle" font-size="14">Q</text>
+<path d="M48 115H80M80 45V185M320 45V185M320 115H352" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M80 45L136.0 45.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M144.0 45.0L200 45" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M136.0 32.0L136.0 58.0" fill="none" stroke="#808080" stroke-width="2.6"/>
+<path d="M144.0 32.0L144.0 58.0" fill="none" stroke="#808080" stroke-width="2.6"/>
+<text x="140.0" y="25.0" fill="#808080" text-anchor="middle" font-size="14">3 µF</text>
+<path d="M200 45L256.0 45.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M264.0 45.0L320 45" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M256.0 32.0L256.0 58.0" fill="none" stroke="#808080" stroke-width="2.6"/>
+<path d="M264.0 32.0L264.0 58.0" fill="none" stroke="#808080" stroke-width="2.6"/>
+<text x="260.0" y="25.0" fill="#808080" text-anchor="middle" font-size="14">6 µF</text>
+<path d="M80 185L136.0 185.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M144.0 185.0L200 185" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M136.0 172.0L136.0 198.0" fill="none" stroke="#808080" stroke-width="2.6"/>
+<path d="M144.0 172.0L144.0 198.0" fill="none" stroke="#808080" stroke-width="2.6"/>
+<text x="140.0" y="216.0" fill="#808080" text-anchor="middle" font-size="14">3 µF</text>
+<path d="M200 185L256.0 185.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M264.0 185.0L320 185" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M256.0 172.0L256.0 198.0" fill="none" stroke="#808080" stroke-width="2.6"/>
+<path d="M264.0 172.0L264.0 198.0" fill="none" stroke="#808080" stroke-width="2.6"/>
+<text x="260.0" y="216.0" fill="#808080" text-anchor="middle" font-size="14">6 µF</text>
+<path d="M200 45L200.0 111.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M200.0 119.0L200 185" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M187.0 111.0L213.0 111.0" fill="none" stroke="#f97316" stroke-width="2.6"/>
+<path d="M187.0 119.0L213.0 119.0" fill="none" stroke="#f97316" stroke-width="2.6"/>
+<text x="220.0" y="120.0" fill="#808080" text-anchor="start" font-size="14">7 µF</text>
+<circle cx="200" cy="45" r="3.5" fill="#808080"/>
+<circle cx="200" cy="185" r="3.5" fill="#808080"/>
+<circle cx="80" cy="115" r="3.5" fill="#808080"/>
+<circle cx="320" cy="115" r="3.5" fill="#808080"/>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="A wall on the left, next to it block B of 1 kg, then a pressed spring and block A of 3 kg, which is pushed towards the wall" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M50 60L50 170" fill="none" stroke="#808080" stroke-width="2.4"/>
+<path d="M50.0 72.2l-7.0 -5.0M50.0 84.4l-7.0 -5.0M50.0 96.7l-7.0 -5.0M50.0 108.9l-7.0 -5.0M50.0 121.1l-7.0 -5.0M50.0 133.3l-7.0 -5.0M50.0 145.6l-7.0 -5.0M50.0 157.8l-7.0 -5.0M50.0 170.0l-7.0 -5.0" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M50 170L380 170" fill="none" stroke="#808080" stroke-width="2.4"/>
+<path d="M61.8 170.0l-5.0 7.0M73.6 170.0l-5.0 7.0M85.4 170.0l-5.0 7.0M97.1 170.0l-5.0 7.0M108.9 170.0l-5.0 7.0M120.7 170.0l-5.0 7.0M132.5 170.0l-5.0 7.0M144.3 170.0l-5.0 7.0M156.1 170.0l-5.0 7.0M167.9 170.0l-5.0 7.0M179.6 170.0l-5.0 7.0M191.4 170.0l-5.0 7.0M203.2 170.0l-5.0 7.0M215.0 170.0l-5.0 7.0M226.8 170.0l-5.0 7.0M238.6 170.0l-5.0 7.0M250.4 170.0l-5.0 7.0M262.1 170.0l-5.0 7.0M273.9 170.0l-5.0 7.0M285.7 170.0l-5.0 7.0M297.5 170.0l-5.0 7.0M309.3 170.0l-5.0 7.0M321.1 170.0l-5.0 7.0M332.9 170.0l-5.0 7.0M344.6 170.0l-5.0 7.0M356.4 170.0l-5.0 7.0M368.2 170.0l-5.0 7.0M380.0 170.0l-5.0 7.0" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M52 128h44v40h-44Z" fill="#f97316" fill-opacity="0.15"/>
+<path d="M52 128h44v40h-44Z" fill="none" stroke="#f97316" stroke-width="2"/>
+<text x="74.0" y="153.0" fill="#808080" text-anchor="middle" font-size="14">B</text>
+<text x="74" y="118" fill="#808080" text-anchor="middle" font-size="14">1 kg</text>
+<path d="M96.0 148.0L104.0 148.0L107.6 156.0L114.7 140.0L121.8 156.0L128.9 140.0L136.0 156.0L143.1 140.0L150.2 156.0L157.3 140.0L164.4 156.0L168.0 148.0L176.0 148.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M176 112h64v56h-64Z" fill="#f97316" fill-opacity="0.15"/>
+<path d="M176 112h64v56h-64Z" fill="none" stroke="#f97316" stroke-width="2"/>
+<text x="208.0" y="145.0" fill="#808080" text-anchor="middle" font-size="14">A</text>
+<text x="208" y="102" fill="#808080" text-anchor="middle" font-size="14">3 kg</text>
+<path d="M310 140L246 140" fill="none" stroke="#f97316" stroke-width="2.6"/>
+<path d="M246.0 140.0L254.2 136.3L254.2 143.7Z" fill="#f97316" stroke="#f97316" stroke-width="1"/>
+<text x="278.0" y="132.0" fill="#808080" text-anchor="middle" font-size="14">push</text>
+<text x="136" y="200" fill="#808080" text-anchor="middle" font-size="14">12 cm shorter</text>
+</svg>

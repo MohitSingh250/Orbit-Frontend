@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="Two level plates 4 cm long and 1 cm apart; an electron with 400 eV flies in from the left in the middle between them" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M120 84L340 84" fill="none" stroke="#808080" stroke-width="5"/>
+<path d="M120 146L340 146" fill="none" stroke="#808080" stroke-width="5"/>
+<path d="M60 115L360 115" fill="none" stroke="#808080" stroke-width="1.4" stroke-dasharray="5 5"/>
+<circle cx="52" cy="115" r="5" fill="#f97316"/>
+<path d="M58 115L106 115" fill="none" stroke="#f97316" stroke-width="2.6"/>
+<path d="M106.0 115.0L97.8 118.7L97.8 111.3Z" fill="#f97316" stroke="#f97316" stroke-width="1"/>
+<text x="60" y="98" fill="#808080" text-anchor="middle" font-size="14">400 eV</text>
+<path d="M120 172L340 172" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M340.0 172.0L333.6 174.8L333.6 169.2Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<path d="M120.0 172.0L126.4 169.2L126.4 174.8Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<text x="230.0" y="192.0" fill="#808080" text-anchor="middle" font-size="14">4 cm</text>
+<path d="M356 86L356 144" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M356.0 144.0L353.2 137.6L358.8 137.6Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<path d="M356.0 86.0L358.8 92.4L353.2 92.4Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<text x="363.0" y="120.0" fill="#808080" text-anchor="start" font-size="14">1 cm</text>
+</svg>

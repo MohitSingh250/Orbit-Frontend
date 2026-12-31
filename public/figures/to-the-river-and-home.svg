@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="The points A(1, 2) and B(5, 1) above the x axis; a dashed way leads from A to a point of the axis and from there to B" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M30 170H372M50 190V24" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M380.0 170.0L371.8 173.7L371.8 166.3Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<path d="M50.0 18.0L53.7 26.2L46.3 26.2Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<text x="102" y="190" fill="#808080" text-anchor="middle" font-size="14">1</text>
+<text x="154" y="190" fill="#808080" text-anchor="middle" font-size="14">2</text>
+<text x="206" y="190" fill="#808080" text-anchor="middle" font-size="14">3</text>
+<text x="258" y="190" fill="#808080" text-anchor="middle" font-size="14">4</text>
+<text x="310" y="190" fill="#808080" text-anchor="middle" font-size="14">5</text>
+<text x="362" y="190" fill="#808080" text-anchor="middle" font-size="14">6</text>
+<text x="40" y="123" fill="#808080" text-anchor="end" font-size="14">1</text>
+<text x="40" y="71" fill="#808080" text-anchor="end" font-size="14">2</text>
+<path d="M102 66L164.4 170L310 118" fill="none" stroke="#f97316" stroke-width="2.4" stroke-dasharray="7 6"/>
+<circle cx="102" cy="66" r="5" fill="#f97316"/>
+<circle cx="310" cy="118" r="5" fill="#f97316"/>
+<text x="102" y="54" fill="#808080" text-anchor="middle" font-size="14">A(1, 2)</text>
+<text x="310" y="106" fill="#808080" text-anchor="middle" font-size="14">B(5, 1)</text>
+<text x="200" y="216" fill="#808080" text-anchor="middle" font-size="14">river</text>
+<text x="380" y="190" fill="#808080" text-anchor="middle" font-size="14">x</text>
+</svg>

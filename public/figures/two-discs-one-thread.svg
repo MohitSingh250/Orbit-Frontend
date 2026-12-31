@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="A disc turns about a fixed axle; a thread wound around it leads down to a second equal disc, around which it is wound as well" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="170" cy="66" r="42" fill="none" stroke="#808080" stroke-width="2.4"/>
+<circle cx="170" cy="66" r="5" fill="#808080"/>
+<path d="M170 66L128 20" fill="none" stroke="#808080" stroke-width="2.4"/>
+<path d="M100 20L156 20" fill="none" stroke="#808080" stroke-width="2.4"/>
+<path d="M111.2 20.0l-5.0 -7.0M122.4 20.0l-5.0 -7.0M133.6 20.0l-5.0 -7.0M144.8 20.0l-5.0 -7.0M156.0 20.0l-5.0 -7.0" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M212 66L212 168" fill="none" stroke="#f97316" stroke-width="2.6"/>
+<circle cx="254" cy="168" r="42" fill="none" stroke="#808080" stroke-width="2.4"/>
+<circle cx="254" cy="168" r="3" fill="#808080"/>
+<path d="M318 140L318 190" fill="none" stroke="#f97316" stroke-width="2.6"/>
+<path d="M318.0 190.0L314.3 181.8L321.7 181.8Z" fill="#f97316" stroke="#f97316" stroke-width="1"/>
+<text x="66" y="72" fill="#808080" text-anchor="middle" font-size="14">fixed axle</text>
+</svg>

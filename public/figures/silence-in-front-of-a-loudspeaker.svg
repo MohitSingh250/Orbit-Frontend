@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="Two loudspeakers 3 m apart, one above the other; a listener stands 4 m straight in front of the upper one" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M50 35h14v30h-14Z" fill="#f97316" fill-opacity="0.15"/>
+<path d="M50 35h14v30h-14Z" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M64 35L80 26V74L64 65" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M50 170h14v30h-14Z" fill="#f97316" fill-opacity="0.15"/>
+<path d="M50 170h14v30h-14Z" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M64 170L80 161V209L64 200" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M98 50L98 185" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M98.0 185.0L95.2 178.6L100.8 178.6Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<path d="M98.0 50.0L100.8 56.4L95.2 56.4Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<text x="106.0" y="122.5" fill="#808080" text-anchor="start" font-size="14">3 m</text>
+<path d="M104 50L262 50" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M262.0 50.0L255.6 52.8L255.6 47.2Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<path d="M104.0 50.0L110.4 47.2L110.4 52.8Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<text x="183.0" y="43.0" fill="#808080" text-anchor="middle" font-size="14">4 m</text>
+<circle cx="280" cy="50" r="11" fill="#f97316" fill-opacity="0.2" stroke="#f97316" stroke-width="2.4"/>
+<text x="280" y="84" fill="#808080" text-anchor="middle" font-size="14">listener</text>
+</svg>

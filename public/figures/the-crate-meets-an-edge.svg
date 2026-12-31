@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="A crate 0.6 m wide and 0.8 m high slides to the right; its lower front edge touches a small fixed step" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M40 194L370 194" fill="none" stroke="#808080" stroke-width="2.4"/>
+<path d="M51.8 194.0l-5.0 7.0M63.6 194.0l-5.0 7.0M75.4 194.0l-5.0 7.0M87.1 194.0l-5.0 7.0M98.9 194.0l-5.0 7.0M110.7 194.0l-5.0 7.0M122.5 194.0l-5.0 7.0M134.3 194.0l-5.0 7.0M146.1 194.0l-5.0 7.0M157.9 194.0l-5.0 7.0M169.6 194.0l-5.0 7.0M181.4 194.0l-5.0 7.0M193.2 194.0l-5.0 7.0M205.0 194.0l-5.0 7.0M216.8 194.0l-5.0 7.0M228.6 194.0l-5.0 7.0M240.4 194.0l-5.0 7.0M252.1 194.0l-5.0 7.0M263.9 194.0l-5.0 7.0M275.7 194.0l-5.0 7.0M287.5 194.0l-5.0 7.0M299.3 194.0l-5.0 7.0M311.1 194.0l-5.0 7.0M322.9 194.0l-5.0 7.0M334.6 194.0l-5.0 7.0M346.4 194.0l-5.0 7.0M358.2 194.0l-5.0 7.0M370.0 194.0l-5.0 7.0" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M150 72h90v120h-90Z" fill="#f97316" fill-opacity="0.12"/>
+<path d="M150 72h90v120h-90Z" fill="none" stroke="#f97316" stroke-width="2"/>
+<path d="M240 180h14v14h-14Z" fill="#808080" fill-opacity="0.7"/>
+<path d="M262 120L326 120" fill="none" stroke="#f97316" stroke-width="2.6"/>
+<path d="M326.0 120.0L317.8 123.7L317.8 116.3Z" fill="#f97316" stroke="#f97316" stroke-width="1"/>
+<text x="294.0" y="112.0" fill="#808080" text-anchor="middle" font-size="14">v</text>
+<path d="M150 58L240 58" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M240.0 58.0L233.6 60.8L233.6 55.2Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<path d="M150.0 58.0L156.4 55.2L156.4 60.8Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<text x="195.0" y="51.0" fill="#808080" text-anchor="middle" font-size="14">0.6 m</text>
+<path d="M134 72L134 192" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M134.0 192.0L131.2 185.6L136.8 185.6Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<path d="M134.0 72.0L136.8 78.4L131.2 78.4Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<text x="126.0" y="137.0" fill="#808080" text-anchor="end" font-size="14">0.8 m</text>
+<text x="266" y="178" fill="#808080" text-anchor="start" font-size="14">step</text>
+</svg>

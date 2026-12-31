@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="Three branches side by side: a 12 V battery with 2 ohm, a 9 V battery with 1 ohm, and a resistor R; the plus poles are joined" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M80 40H330M80 200H330" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M80 40L80.0 76.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M80.0 84.0L80 120" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M65.0 76.0L95.0 76.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M72.0 84.0L88.0 84.0" fill="none" stroke="#808080" stroke-width="4"/>
+<text x="102.0" y="85.0" fill="#808080" text-anchor="start" font-size="14">12 V</text>
+<path d="M80 120L80.0 136.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M80.0 184.0L80 200" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M80.0 136.0L73.0 140.0L87.0 148.0L73.0 156.0L87.0 164.0L73.0 172.0L87.0 180.0L80.0 184.0" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="96.0" y="165.0" fill="#808080" text-anchor="start" font-size="14">2 Ω</text>
+<path d="M200 40L200.0 76.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M200.0 84.0L200 120" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M185.0 76.0L215.0 76.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M192.0 84.0L208.0 84.0" fill="none" stroke="#808080" stroke-width="4"/>
+<text x="222.0" y="85.0" fill="#808080" text-anchor="start" font-size="14">9 V</text>
+<path d="M200 120L200.0 136.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M200.0 184.0L200 200" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M200.0 136.0L193.0 140.0L207.0 148.0L193.0 156.0L207.0 164.0L193.0 172.0L207.0 180.0L200.0 184.0" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="216.0" y="165.0" fill="#808080" text-anchor="start" font-size="14">1 Ω</text>
+<path d="M330 40L330.0 96.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M330.0 144.0L330 200" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M330.0 96.0L323.0 100.0L337.0 108.0L323.0 116.0L337.0 124.0L323.0 132.0L337.0 140.0L330.0 144.0" fill="none" stroke="#f97316" stroke-width="2"/>
+<text x="346.0" y="125.0" fill="#808080" text-anchor="start" font-size="14">R</text>
+<circle cx="200" cy="40" r="3.5" fill="#808080"/>
+<circle cx="200" cy="200" r="3.5" fill="#808080"/>
+<text x="70" y="62" fill="#808080" text-anchor="end" font-size="16">+</text>
+<text x="190" y="62" fill="#808080" text-anchor="end" font-size="16">+</text>
+</svg>

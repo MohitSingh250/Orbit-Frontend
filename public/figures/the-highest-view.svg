@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" width="400" height="246" role="img" aria-label="A circle with the centre 10 on the real axis and the radius 5; a line from the origin to a point z of the circle makes the angle arg z with the axis" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M20 150H378M50 210V20" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M386.0 150.0L377.8 153.7L377.8 146.3Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<path d="M50.0 14.0L53.7 22.2L46.3 22.2Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<circle cx="220" cy="150" r="80" fill="none" stroke="#f97316" stroke-width="2.6"/>
+<circle cx="220" cy="150" r="3.5" fill="#808080"/>
+<text x="220" y="170" fill="#808080" text-anchor="middle" font-size="14">10</text>
+<path d="M220 150L285 196.6" fill="none" stroke="#808080" stroke-width="1.2"/>
+<text x="262" y="172" fill="#808080" text-anchor="start" font-size="14">5</text>
+<circle cx="268.6" cy="86.4" r="5" fill="#f97316"/>
+<path d="M50 150L268.6 86.4" fill="none" stroke="#808080" stroke-width="1.6"/>
+<text x="278" y="80" fill="#808080" text-anchor="start" font-size="14">z</text>
+<path d="M112.0 150.0A62 62 0 0 0 109.5 132.7" fill="none" stroke="#808080" stroke-width="1.6"/>
+<text x="100" y="169" fill="#808080" text-anchor="middle" font-size="14">arg z</text>
+<text x="40" y="166" fill="#808080" text-anchor="end" font-size="14">0</text>
+</svg>

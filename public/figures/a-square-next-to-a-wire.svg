@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" width="400" height="226" role="img" aria-label="A long straight wire with 20 A; in the same plane a square loop with sides of 10 cm and 10 A, its nearest side 10 cm from the wire" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M90 16L90 214" fill="none" stroke="#808080" stroke-width="3"/>
+<path d="M90.0 60.0L94.5 70.0L85.5 70.0Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<text x="78" y="66" fill="#808080" text-anchor="end" font-size="14">20 A</text>
+<path d="M190 65H290V165H190Z" fill="none" stroke="#f97316" stroke-width="3"/>
+<path d="M240.0 65.0L230.0 69.5L230.0 60.5Z" fill="#f97316" stroke="#f97316" stroke-width="1"/>
+<text x="240" y="52" fill="#808080" text-anchor="middle" font-size="14">10 A</text>
+<path d="M90 192L190 192" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M190.0 192.0L183.6 194.8L183.6 189.2Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<path d="M90.0 192.0L96.4 189.2L96.4 194.8Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<text x="140.0" y="212.0" fill="#808080" text-anchor="middle" font-size="14">10 cm</text>
+<path d="M190 192L290 192" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M290.0 192.0L283.6 194.8L283.6 189.2Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<path d="M190.0 192.0L196.4 189.2L196.4 194.8Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<text x="240.0" y="212.0" fill="#808080" text-anchor="middle" font-size="14">10 cm</text>
+<path d="M190 165L190 192" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="5 5"/>
+<path d="M290 165L290 192" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="5 5"/>
+</svg>

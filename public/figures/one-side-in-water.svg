@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 234" width="400" height="234" role="img" aria-label="A lens closes a hole in the wall of a tank; air is on the left, water on the right; parallel light comes from the left" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M202 24H372V206H202Z" fill="#f97316" fill-opacity="0.14"/>
+<path d="M200 20V62M200 168V210" fill="none" stroke="#808080" stroke-width="5"/>
+<path d="M200 62Q218 115 200 168Q182 115 200 62Z" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M60 86L168 86" fill="none" stroke="#f97316" stroke-width="2"/>
+<path d="M168.0 86.0L159.8 89.7L159.8 82.3Z" fill="#f97316" stroke="#f97316" stroke-width="1"/>
+<path d="M60 115L168 115" fill="none" stroke="#f97316" stroke-width="2"/>
+<path d="M168.0 115.0L159.8 118.7L159.8 111.3Z" fill="#f97316" stroke="#f97316" stroke-width="1"/>
+<path d="M60 144L168 144" fill="none" stroke="#f97316" stroke-width="2"/>
+<path d="M168.0 144.0L159.8 147.7L159.8 140.3Z" fill="#f97316" stroke="#f97316" stroke-width="1"/>
+<text x="110" y="46" fill="#808080" text-anchor="middle" font-size="14">air</text>
+<text x="290" y="46" fill="#808080" text-anchor="middle" font-size="14">water, n = 4/3</text>
+<text x="196" y="224" fill="#808080" text-anchor="middle" font-size="14">n = 3/2</text>
+<path d="M200 115L372 115" fill="none" stroke="#808080" stroke-width="1.4" stroke-dasharray="5 5"/>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="A wall with two slits; light of 600 nm comes from the left; a glass plate with n = 1.5 stands in front of the upper slit; a screen stands on the right" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M30 70L88 70" fill="none" stroke="#f97316" stroke-width="2"/>
+<path d="M88.0 70.0L79.8 73.7L79.8 66.3Z" fill="#f97316" stroke="#f97316" stroke-width="1"/>
+<path d="M30 115L88 115" fill="none" stroke="#f97316" stroke-width="2"/>
+<path d="M88.0 115.0L79.8 118.7L79.8 111.3Z" fill="#f97316" stroke="#f97316" stroke-width="1"/>
+<path d="M30 160L88 160" fill="none" stroke="#f97316" stroke-width="2"/>
+<path d="M88.0 160.0L79.8 163.7L79.8 156.3Z" fill="#f97316" stroke="#f97316" stroke-width="1"/>
+<text x="60" y="52" fill="#808080" text-anchor="middle" font-size="14">600 nm</text>
+<path d="M170 20V78M170 90V140M170 152V210" fill="none" stroke="#808080" stroke-width="5"/>
+<path d="M134 66h14v36h-14Z" fill="#f97316" fill-opacity="0.4"/>
+<path d="M134 66h14v36h-14Z" fill="none" stroke="#f97316" stroke-width="2"/>
+<text x="140" y="54" fill="#808080" text-anchor="middle" font-size="14">n = 1.5</text>
+<path d="M350 24L350 206" fill="none" stroke="#808080" stroke-width="4"/>
+<text x="350" y="224" fill="#808080" text-anchor="middle" font-size="14">screen</text>
+<path d="M170 84L350 115" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="5 5"/>
+<path d="M170 146L350 115" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="5 5"/>
+<path d="M170 115L350 115" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="5 5"/>
+</svg>

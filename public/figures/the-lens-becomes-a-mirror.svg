@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="A lens that is flat on the left and curved on the right; the curved side is covered with silver; an object stands on the axis in front of the flat side" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M40 115L360 115" fill="none" stroke="#808080" stroke-width="1.4" stroke-dasharray="5 5"/>
+<path d="M240 45V185Q286 115 240 45Z" fill="#f97316" fill-opacity="0.16"/>
+<path d="M240 45L240 185" fill="none" stroke="#808080" stroke-width="2.4"/>
+<path d="M240 185Q286 115 240 45" fill="none" stroke="#f97316" stroke-width="5"/>
+<circle cx="110" cy="115" r="5" fill="#f97316"/>
+<text x="110" y="98" fill="#808080" text-anchor="middle" font-size="14">object</text>
+<text x="284" y="92" fill="#808080" text-anchor="start" font-size="14">silver</text>
+<text x="226" y="60" fill="#808080" text-anchor="end" font-size="14">n = 1.5</text>
+<path d="M110 204L240 204" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M240.0 204.0L233.6 206.8L233.6 201.2Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<path d="M110.0 204.0L116.4 201.2L116.4 206.8Z" fill="#808080" stroke="#808080" stroke-width="1"/>
+<text x="175.0" y="196.0" fill="#808080" text-anchor="middle" font-size="14">?</text>
+<path d="M110 122L110 204" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="5 5"/>
+<path d="M240 185L240 204" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="5 5"/>
+</svg>

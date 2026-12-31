@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="A glass prism with angles 90, 45 and 45 degrees: light enters at right angles through one short side, hits the long side and leaves through the other short side" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M120 40L120 190L270 190Z" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M40 130L210 130" fill="none" stroke="#f97316" stroke-width="2.4"/>
+<path d="M87 130L74 136L74 124Z" fill="#f97316"/>
+<path d="M210 130L210 222" fill="none" stroke="#f97316" stroke-width="2.4"/>
+<path d="M210 219L204 206L216 206Z" fill="#f97316"/>
+<text x="125" y="92" fill="#808080" text-anchor="start" font-size="13">45°</text>
+<text x="249" y="184" fill="#808080" text-anchor="end" font-size="13">45°</text>
+<text x="290" y="120" fill="#808080" text-anchor="start" font-size="14">long side</text>
+<path d="M120 178L132 178L132 190" fill="none" stroke="#808080" stroke-width="1.5"/>
+</svg>

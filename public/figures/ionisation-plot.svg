@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="First ionisation energies of twelve consecutive elements: rising with a small dip from 2 to 3, highest at 5, lowest at 6, small dips from 7 to 8 and from 10 to 11" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M58 190L382 190" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M376 186L382 190L376 194" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M58 190L58 20" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M54 26L58 20L62 26" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M82.8 190L82.8 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="82.8" y="210" fill="#808080" text-anchor="middle" font-size="14">1</text>
+<path d="M107.5 190L107.5 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="107.5" y="210" fill="#808080" text-anchor="middle" font-size="14">2</text>
+<path d="M132.3 190L132.3 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="132.3" y="210" fill="#808080" text-anchor="middle" font-size="14">3</text>
+<path d="M157.0 190L157.0 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="157.0" y="210" fill="#808080" text-anchor="middle" font-size="14">4</text>
+<path d="M181.8 190L181.8 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="181.8" y="210" fill="#808080" text-anchor="middle" font-size="14">5</text>
+<path d="M206.6 190L206.6 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="206.6" y="210" fill="#808080" text-anchor="middle" font-size="14">6</text>
+<path d="M231.3 190L231.3 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="231.3" y="210" fill="#808080" text-anchor="middle" font-size="14">7</text>
+<path d="M256.1 190L256.1 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="256.1" y="210" fill="#808080" text-anchor="middle" font-size="14">8</text>
+<path d="M280.9 190L280.9 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="280.9" y="210" fill="#808080" text-anchor="middle" font-size="14">9</text>
+<path d="M305.6 190L305.6 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="305.6" y="210" fill="#808080" text-anchor="middle" font-size="14">10</text>
+<path d="M330.4 190L330.4 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="330.4" y="210" fill="#808080" text-anchor="middle" font-size="14">11</text>
+<path d="M355.1 190L355.1 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="355.1" y="210" fill="#808080" text-anchor="middle" font-size="14">12</text>
+<path d="M53 155.3L58 155.3" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="48" y="160.3" fill="#808080" text-anchor="end" font-size="14">500</text>
+<path d="M53 120.7L58 120.7" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="48" y="125.7" fill="#808080" text-anchor="end" font-size="14">1000</text>
+<path d="M53 86.0L58 86.0" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="48" y="91.0" fill="#808080" text-anchor="end" font-size="14">1500</text>
+<path d="M53 51.3L58 51.3" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="48" y="56.3" fill="#808080" text-anchor="end" font-size="14">2000</text>
+<path d="M82.8 114.7L107.5 92.8L132.3 98.9L157.0 73.5L181.8 45.7L206.6 155.6L231.3 138.8L256.1 149.9L280.9 135.5L305.6 119.8L330.4 120.7L355.1 103.3" fill="none" stroke="#f97316" stroke-width="3"/>
+<text x="382" y="226" fill="#808080" text-anchor="end" font-size="14">number of the element in the row</text>
+<text x="68" y="26" fill="#808080" text-anchor="start" font-size="14">first ionisation energy in kJ/mol</text>
+<circle cx="82.8" cy="114.7" r="3.5" fill="#f97316"/><circle cx="107.5" cy="92.8" r="3.5" fill="#f97316"/><circle cx="132.3" cy="98.9" r="3.5" fill="#f97316"/><circle cx="157.0" cy="73.5" r="3.5" fill="#f97316"/><circle cx="181.8" cy="45.7" r="3.5" fill="#f97316"/><circle cx="206.6" cy="155.6" r="3.5" fill="#f97316"/><circle cx="231.3" cy="138.8" r="3.5" fill="#f97316"/><circle cx="256.1" cy="149.9" r="3.5" fill="#f97316"/><circle cx="280.9" cy="135.5" r="3.5" fill="#f97316"/><circle cx="305.6" cy="119.8" r="3.5" fill="#f97316"/><circle cx="330.4" cy="120.7" r="3.5" fill="#f97316"/><circle cx="355.1" cy="103.3" r="3.5" fill="#f97316"/></svg>

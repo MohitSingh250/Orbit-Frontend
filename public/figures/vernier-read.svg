@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="Vernier calipers: main scale in millimetres with the marks 1, 2 and 3 cm; the zero of the vernier stands between 13 and 14 mm; one of the ten vernier marks lies exactly under a mark of the main scale" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M22 112L386 112" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M22 112L22 98" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M36 112L36 90" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M50 112L50 98" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M64 112L64 98" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M78 112L78 98" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M92 112L92 98" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M106 112L106 82" fill="none" stroke="#808080" stroke-width="1.6"/>
+<text x="106" y="74" fill="#808080" text-anchor="middle" font-size="14">1</text>
+<path d="M120 112L120 98" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M134 112L134 98" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M148 112L148 98" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M162 112L162 98" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M176 112L176 90" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M190 112L190 98" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M204 112L204 98" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M218 112L218 98" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M232 112L232 98" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M246 112L246 82" fill="none" stroke="#808080" stroke-width="1.6"/>
+<text x="246" y="74" fill="#808080" text-anchor="middle" font-size="14">2</text>
+<path d="M260 112L260 98" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M274 112L274 98" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M288 112L288 98" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M302 112L302 98" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M316 112L316 90" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M330 112L330 98" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M344 112L344 98" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M358 112L358 98" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M372 112L372 98" fill="none" stroke="#808080" stroke-width="1.6"/>
+<path d="M386 112L386 82" fill="none" stroke="#808080" stroke-width="1.6"/>
+<text x="386" y="74" fill="#808080" text-anchor="middle" font-size="14">3</text>
+<path d="M156.4 114L156.4 142" fill="none" stroke="#f97316" stroke-width="1.8"/>
+<text x="156.4" y="160" fill="#808080" text-anchor="middle" font-size="14">0</text>
+<path d="M169.0 114L169.0 130" fill="none" stroke="#f97316" stroke-width="1.8"/>
+<path d="M181.6 114L181.6 130" fill="none" stroke="#f97316" stroke-width="1.8"/>
+<path d="M194.2 114L194.2 130" fill="none" stroke="#f97316" stroke-width="1.8"/>
+<path d="M206.8 114L206.8 130" fill="none" stroke="#f97316" stroke-width="1.8"/>
+<path d="M219.4 114L219.4 142" fill="none" stroke="#f97316" stroke-width="1.8"/>
+<text x="219.4" y="160" fill="#808080" text-anchor="middle" font-size="14">5</text>
+<path d="M232.0 114L232.0 130" fill="none" stroke="#f97316" stroke-width="1.8"/>
+<path d="M244.6 114L244.6 130" fill="none" stroke="#f97316" stroke-width="1.8"/>
+<path d="M257.2 114L257.2 130" fill="none" stroke="#f97316" stroke-width="1.8"/>
+<path d="M269.8 114L269.8 130" fill="none" stroke="#f97316" stroke-width="1.8"/>
+<path d="M282.4 114L282.4 142" fill="none" stroke="#f97316" stroke-width="1.8"/>
+<text x="282.4" y="160" fill="#808080" text-anchor="middle" font-size="14">10</text>
+<text x="22" y="40" fill="#808080" text-anchor="start" font-size="14">main scale (cm)</text>
+<text x="22" y="196" fill="#808080" text-anchor="start" font-size="14">vernier</text>
+<path d="M150.4 178L288.4 178" fill="none" stroke="#808080" stroke-width="1"/>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="A 12 V battery with its plus pole on top, 2 ohm in series, then two branches in parallel: a diode that conducts downwards with 4 ohm, and a diode that conducts upwards with 10 ohm" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M50 45L50.0 116.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M50.0 124.0L50 195" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M35.0 116.0L65.0 116.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M42.0 124.0L58.0 124.0" fill="none" stroke="#808080" stroke-width="4"/>
+<text x="72.0" y="125.0" fill="#808080" text-anchor="start" font-size="14">12 V</text>
+<path d="M50 45L96.0 45.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M144.0 45.0L190 45" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M96.0 45.0L100.0 38.0L108.0 52.0L116.0 38.0L124.0 52.0L132.0 38.0L140.0 52.0L144.0 45.0" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="120.0" y="29.0" fill="#808080" text-anchor="middle" font-size="14">2 Ω</text>
+<path d="M190 45L330 45" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M50 195L330 195" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M190 45L190.0 71.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M190.0 89.0L190 115" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M180.0 71.0L200.0 71.0L190.0 89.0Z" fill="#f97316"/>
+<path d="M179.0 89.0L201.0 89.0" fill="none" stroke="#f97316" stroke-width="2.6"/>
+<path d="M190 115L190.0 131.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M190.0 179.0L190 195" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M190.0 131.0L183.0 135.0L197.0 143.0L183.0 151.0L197.0 159.0L183.0 167.0L197.0 175.0L190.0 179.0" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="206.0" y="160.0" fill="#808080" text-anchor="start" font-size="14">4 Ω</text>
+<path d="M330 115L330.0 89.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M330.0 71.0L330 45" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M340.0 89.0L320.0 89.0L330.0 71.0Z" fill="#f97316"/>
+<path d="M341.0 71.0L319.0 71.0" fill="none" stroke="#f97316" stroke-width="2.6"/>
+<path d="M330 115L330.0 131.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M330.0 179.0L330 195" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M330.0 131.0L323.0 135.0L337.0 143.0L323.0 151.0L337.0 159.0L323.0 167.0L337.0 175.0L330.0 179.0" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="346.0" y="160.0" fill="#808080" text-anchor="start" font-size="14">10 Ω</text>
+<circle cx="190" cy="45" r="3.5" fill="#808080"/>
+<circle cx="190" cy="195" r="3.5" fill="#808080"/>
+</svg>

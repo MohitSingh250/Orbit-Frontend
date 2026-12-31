@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="Molar heat capacity in units of R against temperature: 1.5 up to 100 K, 2.5 up to 1000 K, 3.5 above" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M58 190L382 190" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M376 186L382 190L376 194" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M58 190L58 20" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M54 26L58 20L62 26" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M53 136.8L58 136.8" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="48" y="141.8" fill="#808080" text-anchor="end" font-size="14">1.5</text>
+<path d="M53 101.4L58 101.4" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="48" y="106.4" fill="#808080" text-anchor="end" font-size="14">2.5</text>
+<path d="M53 65.9L58 65.9" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="48" y="70.9" fill="#808080" text-anchor="end" font-size="14">3.5</text>
+<path d="M148.0 190L148.0 136.8" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M58 136.8L148.0 136.8" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M148.0 190L148.0 101.4" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M58 101.4L148.0 101.4" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M268.0 190L268.0 101.4" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M58 101.4L268.0 101.4" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M268.0 190L268.0 65.9" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M58 65.9L268.0 65.9" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M58.0 136.8L148.0 136.8L148.0 101.4L268.0 101.4L268.0 65.9L358.0 65.9" fill="none" stroke="#f97316" stroke-width="3"/>
+<text x="382" y="226" fill="#808080" text-anchor="end" font-size="14">T (not to scale)</text>
+<text x="68" y="26" fill="#808080" text-anchor="start" font-size="14">molar heat capacity at constant volume, in R</text>
+<text x="148" y="210" fill="#808080" text-anchor="middle" font-size="14">100 K</text><text x="268" y="210" fill="#808080" text-anchor="middle" font-size="14">1000 K</text></svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="A 10 V source, 1 kilo-ohm to the point X; from X 2.5 kilo-ohm to the lower wire, and from X a diode to the plus pole of a 4.3 V battery" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M50 45L50.0 113.5" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M50.0 121.5L50 190" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M35.0 113.5L65.0 113.5" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M42.0 121.5L58.0 121.5" fill="none" stroke="#808080" stroke-width="4"/>
+<text x="72.0" y="122.5" fill="#808080" text-anchor="start" font-size="14">10 V</text>
+<path d="M50 45L96.0 45.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M144.0 45.0L190 45" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M96.0 45.0L100.0 38.0L108.0 52.0L116.0 38.0L124.0 52.0L132.0 38.0L140.0 52.0L144.0 45.0" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="120.0" y="29.0" fill="#808080" text-anchor="middle" font-size="14">1 kΩ</text>
+<path d="M190 45L330 45" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M50 190L330 190" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M190 45L190.0 93.5" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M190.0 141.5L190 190" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M190.0 93.5L183.0 97.5L197.0 105.5L183.0 113.5L197.0 121.5L183.0 129.5L197.0 137.5L190.0 141.5" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="206.0" y="122.5" fill="#808080" text-anchor="start" font-size="14">2.5 kΩ</text>
+<path d="M330 45L330.0 71.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M330.0 89.0L330 115" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M320.0 71.0L340.0 71.0L330.0 89.0Z" fill="#f97316"/>
+<path d="M319.0 89.0L341.0 89.0" fill="none" stroke="#f97316" stroke-width="2.6"/>
+<path d="M330 115L330.0 148.5" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M330.0 156.5L330 190" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M315.0 148.5L345.0 148.5" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M322.0 156.5L338.0 156.5" fill="none" stroke="#808080" stroke-width="4"/>
+<text x="308.0" y="157.5" fill="#808080" text-anchor="end" font-size="14">4.3 V</text>
+<circle cx="190" cy="45" r="3.5" fill="#808080"/>
+<circle cx="190" cy="190" r="3.5" fill="#808080"/>
+<text x="190" y="30" fill="#808080" text-anchor="middle" font-size="14">X</text>
+</svg>

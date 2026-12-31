@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="An AC source, capacitor C1 in series to a point; from the lower wire a diode up to this point; from the point a second diode to capacitor C2, whose other end is on the lower wire" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M50 45L50 100" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M50 130L50 190" fill="none" stroke="#808080" stroke-width="2"/>
+<circle cx="50" cy="115" r="15" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="50" y="120" fill="#808080" text-anchor="middle" font-size="14">~</text>
+<text x="74" y="120" fill="#808080" text-anchor="start" font-size="14">10 V</text>
+<path d="M50 45L111.0 45.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M119.0 45.0L180 45" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M111.0 32.0L111.0 58.0" fill="none" stroke="#808080" stroke-width="2.6"/>
+<path d="M119.0 32.0L119.0 58.0" fill="none" stroke="#808080" stroke-width="2.6"/>
+<text x="115.0" y="25.0" fill="#808080" text-anchor="middle" font-size="14">C₁</text>
+<path d="M180 190L180.0 126.5" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M180.0 108.5L180 45" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M190.0 126.5L170.0 126.5L180.0 108.5Z" fill="#f97316"/>
+<path d="M191.0 108.5L169.0 108.5" fill="none" stroke="#f97316" stroke-width="2.6"/>
+<text x="198.0" y="122.5" fill="#808080" text-anchor="start" font-size="14">D₁</text>
+<path d="M180 45L246.0 45.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M264.0 45.0L330 45" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M246.0 55.0L246.0 35.0L264.0 45.0Z" fill="#f97316"/>
+<path d="M264.0 56.0L264.0 34.0" fill="none" stroke="#f97316" stroke-width="2.6"/>
+<text x="255.0" y="27.0" fill="#808080" text-anchor="middle" font-size="14">D₂</text>
+<path d="M330 45L330.0 113.5" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M330.0 121.5L330 190" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M317.0 113.5L343.0 113.5" fill="none" stroke="#808080" stroke-width="2.6"/>
+<path d="M317.0 121.5L343.0 121.5" fill="none" stroke="#808080" stroke-width="2.6"/>
+<text x="310.0" y="122.5" fill="#808080" text-anchor="end" font-size="14">C₂</text>
+<path d="M50 190L330 190" fill="none" stroke="#808080" stroke-width="2"/>
+<circle cx="180" cy="45" r="3.5" fill="#808080"/>
+<circle cx="180" cy="190" r="3.5" fill="#808080"/>
+</svg>

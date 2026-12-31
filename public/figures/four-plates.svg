@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="Four parallel plates numbered 1 to 4; a wire joins plates 1 and 4; terminals at plates 2 and 3" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M110 70L110 170" fill="none" stroke="#808080" stroke-width="5"/>
+<text x="110" y="192" fill="#808080" text-anchor="middle" font-size="15">1</text>
+<path d="M170 70L170 170" fill="none" stroke="#f97316" stroke-width="5"/>
+<text x="170" y="62" fill="#808080" text-anchor="middle" font-size="15">2</text>
+<path d="M230 70L230 170" fill="none" stroke="#f97316" stroke-width="5"/>
+<text x="230" y="62" fill="#808080" text-anchor="middle" font-size="15">3</text>
+<path d="M290 70L290 170" fill="none" stroke="#808080" stroke-width="5"/>
+<text x="290" y="192" fill="#808080" text-anchor="middle" font-size="15">4</text>
+<path d="M110 70L110 30L290 30L290 70" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M170 170L170 206L140 206" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M230 170L230 206L260 206" fill="none" stroke="#808080" stroke-width="2"/>
+<circle cx="136" cy="206" r="4" fill="none" stroke="#808080" stroke-width="2"/>
+<circle cx="264" cy="206" r="4" fill="none" stroke="#808080" stroke-width="2"/>
+</svg>

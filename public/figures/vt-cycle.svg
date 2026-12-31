@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="Cycle in a V-T graph: A at 300 K and V, B at 600 K and 2V on a line through the origin, C at 600 K and V" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M58 190L382 190" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M376 186L382 190L376 194" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M58 190L58 20" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M54 26L58 20L62 26" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M188.0 190L188.0 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="188.0" y="210" fill="#808080" text-anchor="middle" font-size="14">300</text>
+<path d="M318.0 190L318.0 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="318.0" y="210" fill="#808080" text-anchor="middle" font-size="14">600</text>
+<path d="M53 127.6L58 127.6" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="48" y="132.6" fill="#808080" text-anchor="end" font-size="14">1</text>
+<path d="M53 65.2L58 65.2" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="48" y="70.2" fill="#808080" text-anchor="end" font-size="14">2</text>
+<path d="M188.0 127.6L318.0 65.2" fill="none" stroke="#f97316" stroke-width="3"/>
+<path d="M259.3 93.4L250.2 104.4L245.0 93.6Z" fill="#f97316"/>
+<path d="M318.0 65.2L318.0 127.6" fill="none" stroke="#f97316" stroke-width="3"/>
+<path d="M318.0 103.4L312.0 90.4L324.0 90.4Z" fill="#f97316"/>
+<path d="M318.0 127.6L188.0 127.6" fill="none" stroke="#f97316" stroke-width="3"/>
+<path d="M246.0 127.6L259.0 121.6L259.0 133.6Z" fill="#f97316"/>
+<text x="173.4" y="136.1" fill="#808080" text-anchor="middle" font-size="14">A</text>
+<text x="328.8" y="59.8" fill="#808080" text-anchor="middle" font-size="14">B</text>
+<text x="331.5" y="139.1" fill="#808080" text-anchor="middle" font-size="14">C</text>
+<text x="382" y="226" fill="#808080" text-anchor="end" font-size="14">T in K</text>
+<text x="68" y="26" fill="#808080" text-anchor="start" font-size="14">V in V₀</text>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="Velocity against time: falls evenly from 10 m/s at 0 to -10 m/s at 4 s, then stays -10 m/s until 6 s" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M58 119.5L382 119.5" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M376 115.5L382 119.5L376 123.5" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M58 213L58 20" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M54 26L58 20L62 26" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M152.5 116.5L152.5 122.5" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="152.5" y="138.5" fill="#808080" text-anchor="middle" font-size="14">2</text>
+<path d="M247.1 116.5L247.1 122.5" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="247.1" y="138.5" fill="#808080" text-anchor="middle" font-size="14">4</text>
+<path d="M341.6 116.5L341.6 122.5" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="341.6" y="138.5" fill="#808080" text-anchor="middle" font-size="14">6</text>
+<path d="M53 48.2L58 48.2" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="48" y="53.2" fill="#808080" text-anchor="end" font-size="14">10</text>
+<path d="M53 190.8L58 190.8" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="48" y="195.8" fill="#808080" text-anchor="end" font-size="14">-10</text>
+<path d="M58 190.8L247.1 190.8" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M247.1 119.5L247.1 190.8" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M58.0 48.2L247.1 190.8L341.6 190.8" fill="none" stroke="#f97316" stroke-width="3"/>
+<text x="384" y="107.5" fill="#808080" text-anchor="end" font-size="14">time in s</text>
+<text x="68" y="28" fill="#808080" text-anchor="start" font-size="14">velocity in m/s</text>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="Graph of the derivative of f: negative before 1, zero at 1, positive until 3 where it touches zero, positive again until 6, negative after 6" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M58 121.8L382 121.8" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M376 117.8L382 121.8L376 125.8" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M58 213L58 20" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M54 26L58 20L62 26" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M99.1 118.8L99.1 124.8" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="99.1" y="140.8" fill="#808080" text-anchor="middle" font-size="14">1</text>
+<path d="M181.2 118.8L181.2 124.8" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="181.2" y="140.8" fill="#808080" text-anchor="middle" font-size="14">3</text>
+<path d="M304.3 118.8L304.3 124.8" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="304.3" y="140.8" fill="#808080" text-anchor="middle" font-size="14">6</text>
+<path d="M53 75.6L58 75.6" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="48" y="80.6" fill="#808080" text-anchor="end" font-size="14">2</text>
+<path d="M53 168.0L58 168.0" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="48" y="173.0" fill="#808080" text-anchor="end" font-size="14">-2</text>
+<path d="M58.0 191.1L60.1 187.1L62.1 183.1L64.2 179.2L66.2 175.3L68.3 171.5L70.3 167.8L72.4 164.1L74.4 160.4L76.5 156.8L78.5 153.3L80.6 149.8L82.6 146.4L84.7 143.1L86.7 139.8L88.8 136.7L90.8 133.5L92.9 130.5L94.9 127.5L97.0 124.6L99.1 121.8L101.1 119.0L103.2 116.0L105.2 113.0L107.3 109.9L109.3 106.8L111.4 103.7L113.4 100.6L115.5 97.6L117.5 94.6L119.6 91.8L121.6 89.1L123.7 86.5L125.7 84.2L127.8 82.1L129.8 80.2L131.9 78.6L133.9 77.3L136.0 76.4L138.1 75.8L140.1 75.6L142.2 75.9L144.2 76.9L146.3 78.4L148.3 80.4L150.4 82.8L152.4 85.6L154.5 88.6L156.5 91.9L158.6 95.2L160.6 98.7L162.7 102.2L164.7 105.5L166.8 108.8L168.8 111.8L170.9 114.6L172.9 117.0L175.0 119.0L177.1 120.5L179.1 121.5L181.2 121.8L183.2 121.6L185.3 121.0L187.3 120.1L189.4 118.8L191.4 117.3L193.5 115.4L195.5 113.3L197.6 111.0L199.6 108.4L201.7 105.7L203.7 102.9L205.8 99.9L207.8 96.8L209.9 93.6L211.9 90.4L214.0 87.1L216.1 83.9L218.1 80.7L220.2 77.5L222.2 74.4L224.3 71.4L226.3 68.6L228.4 65.9L230.4 63.3L232.5 61.0L234.5 58.9L236.6 57.0L238.6 55.5L240.7 54.2L242.7 53.3L244.8 52.7L246.8 52.5L248.9 52.6L250.9 53.1L253.0 53.9L255.1 54.9L257.1 56.2L259.2 57.7L261.2 59.5L263.3 61.5L265.3 63.6L267.4 66.0L269.4 68.5L271.5 71.2L273.5 74.0L275.6 76.9L277.6 80.0L279.7 83.1L281.7 86.3L283.8 89.6L285.8 92.8L287.9 96.2L289.9 99.5L292.0 102.8L294.1 106.1L296.1 109.4L298.2 112.6L300.2 115.8L302.3 118.8L304.3 121.8L306.4 124.8L308.4 127.8L310.5 130.9L312.5 134.0L314.6 137.2L316.6 140.5L318.7 143.8L320.7 147.2L322.8 150.6L324.8 154.1L326.9 157.6L328.9 161.2L331.0 164.8L333.1 168.4L335.1 172.1L337.2 175.9L339.2 179.6L341.3 183.4L343.3 187.3L345.4 191.1" fill="none" stroke="#f97316" stroke-width="3"/>
+<text x="384" y="109.8" fill="#808080" text-anchor="end" font-size="14">x</text>
+<text x="68" y="28" fill="#808080" text-anchor="start" font-size="14">f'(x)</text>
+</svg>

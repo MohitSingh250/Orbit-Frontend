@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="Potential energy against x: falls from 12 J at 0 to 4 J at 2 m, stays 4 J until 4 m, rises to 12 J at 8 m" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M58 190L382 190" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M376 186L382 190L376 194" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M58 190L58 20" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M54 26L58 20L62 26" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="58.0" y="210" fill="#808080" text-anchor="middle" font-size="14">0</text>
+<path d="M132.3 190L132.3 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="132.3" y="210" fill="#808080" text-anchor="middle" font-size="14">2</text>
+<path d="M206.6 190L206.6 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="206.6" y="210" fill="#808080" text-anchor="middle" font-size="14">4</text>
+<path d="M280.9 190L280.9 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="280.9" y="210" fill="#808080" text-anchor="middle" font-size="14">6</text>
+<path d="M355.1 190L355.1 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="355.1" y="210" fill="#808080" text-anchor="middle" font-size="14">8</text>
+<path d="M53 143.8L58 143.8" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="48" y="148.8" fill="#808080" text-anchor="end" font-size="14">4</text>
+<path d="M53 97.6L58 97.6" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="48" y="102.6" fill="#808080" text-anchor="end" font-size="14">8</text>
+<path d="M53 51.3L58 51.3" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="48" y="56.3" fill="#808080" text-anchor="end" font-size="14">12</text>
+<path d="M132.3 190L132.3 143.8" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M58 143.8L132.3 143.8" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M206.6 190L206.6 143.8" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M58 143.8L206.6 143.8" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M58.0 51.3L132.3 143.8L206.6 143.8L355.1 51.3" fill="none" stroke="#f97316" stroke-width="3"/>
+<text x="382" y="226" fill="#808080" text-anchor="end" font-size="14">x in m</text>
+<text x="68" y="26" fill="#808080" text-anchor="start" font-size="14">potential energy in J</text>
+</svg>

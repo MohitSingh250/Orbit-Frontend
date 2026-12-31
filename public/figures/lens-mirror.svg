@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="Point object 30 cm in front of a lens of focal length 20 cm; a convex mirror stands 10 cm behind the lens" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M20 115L385 115" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M230 53Q248 115 230 177Q212 115 230 53Z" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M288 62Q270 115 288 168" fill="none" stroke="#f97316" stroke-width="3"/>
+<circle cx="50" cy="115" r="3.5" fill="#f97316"/>
+<text x="50" y="100" fill="#808080" text-anchor="middle" font-size="14">object</text>
+<path d="M50 150L230 150" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M231 150L218 156L218 144Z" fill="#808080"/>
+<path d="M49 150L62 144L62 156Z" fill="#808080"/>
+<text x="140" y="170" fill="#808080" text-anchor="middle" font-size="14">30 cm</text>
+<path d="M230 192L279 192" fill="none" stroke="#808080" stroke-width="1"/>
+<text x="254" y="213" fill="#808080" text-anchor="middle" font-size="14">10 cm</text>
+<text x="230" y="42" fill="#808080" text-anchor="middle" font-size="14">f = 20 cm</text>
+<text x="300" y="100" fill="#808080" text-anchor="start" font-size="14">mirror</text>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="An AC source with a coil of 0.1 H in series; behind it a capacitor of 10 microfarad in parallel with a resistor R" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M60 45L60 100" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M60 130L60 190" fill="none" stroke="#808080" stroke-width="2"/>
+<circle cx="60" cy="115" r="15" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="60" y="120" fill="#808080" text-anchor="middle" font-size="14">~</text>
+<text x="84" y="120" fill="#808080" text-anchor="start" font-size="14">100 V</text>
+<path d="M60 45L116.0 45.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M164.0 45.0L220 45" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M116.0 45.0a6 7 0 0 1 12 0a6 7 0 0 1 12 0a6 7 0 0 1 12 0a6 7 0 0 1 12 0" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="140.0" y="29.0" fill="#808080" text-anchor="middle" font-size="14">0.1 H</text>
+<path d="M220 45L330 45" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M60 190L330 190" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M220 45L220.0 113.5" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M220.0 121.5L220 190" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M207.0 113.5L233.0 113.5" fill="none" stroke="#808080" stroke-width="2.6"/>
+<path d="M207.0 121.5L233.0 121.5" fill="none" stroke="#808080" stroke-width="2.6"/>
+<text x="200.0" y="122.5" fill="#808080" text-anchor="end" font-size="14">10 µF</text>
+<path d="M330 45L330.0 93.5" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M330.0 141.5L330 190" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M330.0 93.5L323.0 97.5L337.0 105.5L323.0 113.5L337.0 121.5L323.0 129.5L337.0 137.5L330.0 141.5" fill="none" stroke="#f97316" stroke-width="2"/>
+<text x="346.0" y="122.5" fill="#808080" text-anchor="start" font-size="14">R</text>
+<circle cx="220" cy="45" r="3.5" fill="#808080"/>
+<circle cx="220" cy="190" r="3.5" fill="#808080"/>
+</svg>

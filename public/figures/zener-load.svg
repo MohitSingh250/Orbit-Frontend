@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="A 20 V supply, 500 ohm in series; behind it a Zener diode of 12 V in parallel with a load of 2 kilo-ohm" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M50 45L50.0 113.5" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M50.0 121.5L50 190" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M35.0 113.5L65.0 113.5" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M42.0 121.5L58.0 121.5" fill="none" stroke="#808080" stroke-width="4"/>
+<text x="72.0" y="122.5" fill="#808080" text-anchor="start" font-size="14">20 V</text>
+<path d="M50 45L101.0 45.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M149.0 45.0L200 45" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M101.0 45.0L105.0 38.0L113.0 52.0L121.0 38.0L129.0 52.0L137.0 38.0L145.0 52.0L149.0 45.0" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="125.0" y="29.0" fill="#808080" text-anchor="middle" font-size="14">500 Ω</text>
+<path d="M200 45L330 45" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M50 190L330 190" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M200 190L200.0 126.5" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M200.0 108.5L200 45" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M210.0 126.5L190.0 126.5L200.0 108.5Z" fill="#f97316"/>
+<path d="M214.0 114.5L211.0 108.5L189.0 108.5L186.0 102.5" fill="none" stroke="#f97316" stroke-width="2.6"/>
+<text x="182.0" y="122.5" fill="#808080" text-anchor="end" font-size="14">12 V</text>
+<path d="M330 45L330.0 93.5" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M330.0 141.5L330 190" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M330.0 93.5L323.0 97.5L337.0 105.5L323.0 113.5L337.0 121.5L323.0 129.5L337.0 137.5L330.0 141.5" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="314.0" y="122.5" fill="#808080" text-anchor="end" font-size="14">2 kΩ</text>
+<circle cx="200" cy="45" r="3.5" fill="#808080"/>
+<circle cx="200" cy="190" r="3.5" fill="#808080"/>
+</svg>

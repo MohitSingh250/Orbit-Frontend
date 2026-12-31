@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="Two pairs of rails joined to each other: the left pair twice as wide as the right pair, one rod on each" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M30 40L210 40" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M30 180L210 180" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M210 40L210 75" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M210 180L210 145" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M210 75L380 75" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M210 145L380 145" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M110 32L110 188" fill="none" stroke="#f97316" stroke-width="5"/>
+<path d="M300 67L300 153" fill="none" stroke="#f97316" stroke-width="5"/>
+<text x="96" y="116" fill="#808080" text-anchor="end" font-size="14">2 kg</text>
+<text x="312" y="115" fill="#808080" text-anchor="start" font-size="14">1 kg</text>
+<path d="M116 110L160 110" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M153 105L160 110L153 115" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="140" y="99" fill="#808080" text-anchor="middle" font-size="14">9 m/s</text>
+<path d="M44 46L44 174" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M40 53L44 46L48 53" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M40 167L44 174L48 167" fill="none" stroke="#808080" stroke-width="1"/>
+<text x="50" y="72" fill="#808080" text-anchor="start" font-size="14">2d</text>
+<path d="M366 81L366 139" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M362 88L366 81L370 88" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M362 132L366 139L370 132" fill="none" stroke="#808080" stroke-width="1"/>
+<text x="360" y="115" fill="#808080" text-anchor="end" font-size="14">d</text>
+</svg>

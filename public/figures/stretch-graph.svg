@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="Extension of a wire against the load: straight line through 0, with 1.0 mm at 5 kg" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M58 190L382 190" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M376 186L382 190L376 194" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M58 190L58 20" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M54 26L58 20L62 26" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M106.8 190L106.8 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="106.8" y="210" fill="#808080" text-anchor="middle" font-size="14">1</text>
+<path d="M155.5 190L155.5 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="155.5" y="210" fill="#808080" text-anchor="middle" font-size="14">2</text>
+<path d="M204.2 190L204.2 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="204.2" y="210" fill="#808080" text-anchor="middle" font-size="14">3</text>
+<path d="M253.0 190L253.0 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="253.0" y="210" fill="#808080" text-anchor="middle" font-size="14">4</text>
+<path d="M301.8 190L301.8 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="301.8" y="210" fill="#808080" text-anchor="middle" font-size="14">5</text>
+<path d="M53 143.8L58 143.8" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="48" y="148.8" fill="#808080" text-anchor="end" font-size="14">0.4</text>
+<path d="M53 97.6L58 97.6" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="48" y="102.6" fill="#808080" text-anchor="end" font-size="14">0.8</text>
+<path d="M58.0 190.0L350.5 51.3" fill="none" stroke="#f97316" stroke-width="3"/>
+<text x="382" y="226" fill="#808080" text-anchor="end" font-size="14">load in kg</text>
+<text x="68" y="26" fill="#808080" text-anchor="start" font-size="14">extension in mm</text>
+</svg>

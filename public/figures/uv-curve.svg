@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="Image distance against object distance for a lens: a falling curve that passes through the point where both are 30 cm" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M58 205.0L382 205.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M376 201.0L382 205.0L376 209.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M58 213L58 20" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M54 26L58 20L62 26" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M123.0 202.0L123.0 208.0" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="123.0" y="224.0" fill="#808080" text-anchor="middle" font-size="14">15</text>
+<path d="M188.0 202.0L188.0 208.0" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="188.0" y="224.0" fill="#808080" text-anchor="middle" font-size="14">30</text>
+<path d="M253.0 202.0L253.0 208.0" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="253.0" y="224.0" fill="#808080" text-anchor="middle" font-size="14">45</text>
+<path d="M318.0 202.0L318.0 208.0" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="318.0" y="224.0" fill="#808080" text-anchor="middle" font-size="14">60</text>
+<path d="M53 160.8L58 160.8" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="48" y="165.8" fill="#808080" text-anchor="end" font-size="14">15</text>
+<path d="M53 116.6L58 116.6" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="48" y="121.6" fill="#808080" text-anchor="end" font-size="14">30</text>
+<path d="M53 72.3L58 72.3" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="48" y="77.3" fill="#808080" text-anchor="end" font-size="14">45</text>
+<path d="M58 116.6L188.0 116.6" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M188.0 205.0L188.0 116.6" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M147.7 44.4L150.3 55.5L152.9 64.6L155.5 72.3L158.1 78.9L160.7 84.5L163.3 89.4L165.9 93.8L168.5 97.6L171.1 101.0L173.7 104.1L176.3 106.8L178.9 109.4L181.5 111.6L184.1 113.7L186.7 115.6L189.3 117.4L191.9 119.1L194.5 120.6L197.1 122.0L199.7 123.3L202.3 124.5L204.9 125.7L207.5 126.8L210.1 127.8L212.7 128.7L215.3 129.6L217.9 130.5L220.5 131.3L223.1 132.1L225.7 132.8L228.3 133.5L230.9 134.1L233.5 134.8L236.1 135.4L238.7 135.9L241.3 136.5L243.9 137.0L246.5 137.5L249.1 138.0L251.7 138.4L254.3 138.9L256.9 139.3L259.5 139.7L262.1 140.1L264.7 140.5L267.3 140.9L269.9 141.2L272.5 141.5L275.1 141.9L277.7 142.2L280.3 142.5L282.9 142.8L285.5 143.1L288.1 143.4L290.7 143.6L293.3 143.9L295.9 144.2L298.5 144.4L301.1 144.6L303.7 144.9L306.3 145.1L308.9 145.3L311.5 145.5L314.1 145.7L316.7 145.9L319.3 146.1L321.9 146.3L324.5 146.5L327.1 146.7L329.7 146.9L332.3 147.0L334.9 147.2L337.5 147.4L340.1 147.5L342.7 147.7L345.3 147.8L347.9 148.0L350.5 148.1L353.1 148.3L355.7 148.4L358.3 148.6L360.9 148.7" fill="none" stroke="#f97316" stroke-width="3"/>
+<text x="384" y="193.0" fill="#808080" text-anchor="end" font-size="14">u in cm</text>
+<text x="68" y="28" fill="#808080" text-anchor="start" font-size="14">v in cm</text>
+</svg>

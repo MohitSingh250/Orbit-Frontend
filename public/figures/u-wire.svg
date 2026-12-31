@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="A long wire bent into a U: two long parallel straight parts joined by a half circle of radius 10 cm, centre O" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M385 55L140 55A60 60 0 0 0 140 175L385 175" fill="none" stroke="#808080" stroke-width="3"/>
+<path d="M273 55L286 49L286 61Z" fill="#f97316"/>
+<path d="M287 175L274 181L274 169Z" fill="#f97316"/>
+<circle cx="140" cy="115" r="3.5" fill="#808080"/>
+<text x="154" y="121" fill="#808080" text-anchor="start" font-size="14">O</text>
+<path d="M140 115L98 73" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="132" y="88" fill="#808080" text-anchor="start" font-size="14">10 cm</text>
+<text x="280" y="42" fill="#808080" text-anchor="middle" font-size="14">5 A</text>
+</svg>

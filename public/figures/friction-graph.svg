@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="Friction against pull: a straight line from 0 to 24 N at a pull of 24 N, then a drop to 18 N, and constant after that" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M58 190L382 190" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M376 186L382 190L376 194" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M58 190L58 20" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M54 26L58 20L62 26" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="58.0" y="210" fill="#808080" text-anchor="middle" font-size="14">0</text>
+<path d="M156.5 190L156.5 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="156.5" y="210" fill="#808080" text-anchor="middle" font-size="14">12</text>
+<path d="M255.1 190L255.1 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="255.1" y="210" fill="#808080" text-anchor="middle" font-size="14">24</text>
+<path d="M353.6 190L353.6 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="353.6" y="210" fill="#808080" text-anchor="middle" font-size="14">36</text>
+<path d="M53 89.7L58 89.7" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="48" y="94.7" fill="#808080" text-anchor="end" font-size="14">18</text>
+<path d="M53 56.3L58 56.3" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="48" y="61.3" fill="#808080" text-anchor="end" font-size="14">24</text>
+<path d="M255.1 190L255.1 56.3" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M58 56.3L255.1 56.3" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M255.1 190L255.1 89.7" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M58 89.7L255.1 89.7" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M58.0 190.0L255.1 56.3L255.1 89.7L353.6 89.7" fill="none" stroke="#f97316" stroke-width="3"/>
+<text x="382" y="226" fill="#808080" text-anchor="end" font-size="14">pull F in N</text>
+<text x="68" y="26" fill="#808080" text-anchor="start" font-size="14">friction in N</text>
+</svg>

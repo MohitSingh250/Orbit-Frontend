@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="A lens cut into an upper and a lower half that are moved apart by 1 mm; a point source 40 cm in front, a screen 140 cm behind" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M20 115L385 115" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M110 52Q121 80 120 108L100 108Q99 80 110 52Z" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M110 178Q121 150 120 122L100 122Q99 150 110 178Z" fill="none" stroke="#808080" stroke-width="2"/>
+<circle cx="35" cy="115" r="3.5" fill="#f97316"/>
+<text x="35" y="100" fill="#808080" text-anchor="middle" font-size="14">S</text>
+<path d="M365 40L365 190" fill="none" stroke="#808080" stroke-width="3"/>
+<text x="365" y="30" fill="#808080" text-anchor="middle" font-size="14">screen</text>
+<path d="M35 205L110 205" fill="none" stroke="#808080" stroke-width="1"/>
+<text x="72" y="224" fill="#808080" text-anchor="middle" font-size="14">40 cm</text>
+<path d="M110 205L365 205" fill="none" stroke="#808080" stroke-width="1"/>
+<text x="238" y="224" fill="#808080" text-anchor="middle" font-size="14">140 cm</text>
+<path d="M110 199L110 211" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M35 199L35 211" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M365 199L365 211" fill="none" stroke="#808080" stroke-width="1"/>
+<text x="126" y="104" fill="#808080" text-anchor="start" font-size="14">1 mm</text>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="Potential against x: rises to 20 V at 2 m, stays until 5 m, falls to 0 at 6 m" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M58 190L382 190" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M376 186L382 190L376 194" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M58 190L58 20" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M54 26L58 20L62 26" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="58.0" y="210" fill="#808080" text-anchor="middle" font-size="14">0</text>
+<path d="M106.8 190L106.8 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="106.8" y="210" fill="#808080" text-anchor="middle" font-size="14">1</text>
+<path d="M155.5 190L155.5 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="155.5" y="210" fill="#808080" text-anchor="middle" font-size="14">2</text>
+<path d="M204.2 190L204.2 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="204.2" y="210" fill="#808080" text-anchor="middle" font-size="14">3</text>
+<path d="M253.0 190L253.0 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="253.0" y="210" fill="#808080" text-anchor="middle" font-size="14">4</text>
+<path d="M301.8 190L301.8 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="301.8" y="210" fill="#808080" text-anchor="middle" font-size="14">5</text>
+<path d="M350.5 190L350.5 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="350.5" y="210" fill="#808080" text-anchor="middle" font-size="14">6</text>
+<path d="M53 60.0L58 60.0" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="48" y="65.0" fill="#808080" text-anchor="end" font-size="14">20</text>
+<path d="M155.5 190L155.5 60.0" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M58 60.0L155.5 60.0" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M301.8 190L301.8 60.0" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M58 60.0L301.8 60.0" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M58.0 190.0L155.5 60.0L301.8 60.0L350.5 190.0" fill="none" stroke="#f97316" stroke-width="3"/>
+<text x="382" y="226" fill="#808080" text-anchor="end" font-size="14">x in m</text>
+<text x="68" y="26" fill="#808080" text-anchor="start" font-size="14">potential in V</text>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="A galvanometer of 90 ohm in parallel with R1 and R2 in series; terminals: common left, 100 mA between R1 and R2, 10 mA right" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M80 60L185 60" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M215 60L320 60" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M80 60L80 130" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M320 60L320 130" fill="none" stroke="#808080" stroke-width="2"/>
+<circle cx="200" cy="60" r="15" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="200" y="65" fill="#808080" text-anchor="middle" font-size="14">G</text>
+<text x="200" y="34" fill="#808080" text-anchor="middle" font-size="14">90 Ω, 1 mA</text>
+<path d="M80 130L116.0 130.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M164.0 130.0L200 130" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M116.0 130.0L120.0 123.0L128.0 137.0L136.0 123.0L144.0 137.0L152.0 123.0L160.0 137.0L164.0 130.0" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="140.0" y="114.0" fill="#808080" text-anchor="middle" font-size="14">R₁</text>
+<path d="M200 130L236.0 130.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M284.0 130.0L320 130" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M236.0 130.0L240.0 123.0L248.0 137.0L256.0 123.0L264.0 137.0L272.0 123.0L280.0 137.0L284.0 130.0" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="260.0" y="114.0" fill="#808080" text-anchor="middle" font-size="14">R₂</text>
+<path d="M80 130L80 176" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M200 130L200 176" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M320 130L320 176" fill="none" stroke="#808080" stroke-width="2"/>
+<circle cx="80" cy="130" r="3.5" fill="#808080"/>
+<circle cx="200" cy="130" r="3.5" fill="#808080"/>
+<circle cx="320" cy="130" r="3.5" fill="#808080"/>
+<circle cx="80" cy="180" r="4" fill="none" stroke="#f97316" stroke-width="2.4"/>
+<text x="80" y="204" fill="#808080" text-anchor="middle" font-size="14">common</text>
+<circle cx="200" cy="180" r="4" fill="none" stroke="#f97316" stroke-width="2.4"/>
+<text x="200" y="204" fill="#808080" text-anchor="middle" font-size="14">100 mA</text>
+<circle cx="320" cy="180" r="4" fill="none" stroke="#f97316" stroke-width="2.4"/>
+<text x="320" y="204" fill="#808080" text-anchor="middle" font-size="14">10 mA</text>
+</svg>

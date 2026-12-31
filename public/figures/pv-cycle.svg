@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="Cycle in a p-V graph: A at 1 L and 1 bar, B at 1 L and 3 bar, C at 3 L and 1 bar, run through as A to B to C to A" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M58 190L382 190" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M376 186L382 190L376 194" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M58 190L58 20" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M54 26L58 20L62 26" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M140.1 190L140.1 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="140.1" y="210" fill="#808080" text-anchor="middle" font-size="14">1</text>
+<path d="M222.2 190L222.2 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="222.2" y="210" fill="#808080" text-anchor="middle" font-size="14">2</text>
+<path d="M304.3 190L304.3 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="304.3" y="210" fill="#808080" text-anchor="middle" font-size="14">3</text>
+<path d="M53 147.8L58 147.8" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="48" y="152.8" fill="#808080" text-anchor="end" font-size="14">1</text>
+<path d="M53 105.7L58 105.7" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="48" y="110.7" fill="#808080" text-anchor="end" font-size="14">2</text>
+<path d="M53 63.5L58 63.5" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="48" y="68.5" fill="#808080" text-anchor="end" font-size="14">3</text>
+<path d="M140.1 147.8L140.1 63.5" fill="none" stroke="#f97316" stroke-width="3"/>
+<path d="M140.1 98.7L146.1 111.7L134.1 111.7Z" fill="#f97316"/>
+<path d="M140.1 63.5L304.3 147.8" fill="none" stroke="#f97316" stroke-width="3"/>
+<path d="M228.4 108.9L214.1 108.3L219.6 97.6Z" fill="#f97316"/>
+<path d="M304.3 147.8L140.1 147.8" fill="none" stroke="#f97316" stroke-width="3"/>
+<path d="M215.2 147.8L228.2 141.8L228.2 153.8Z" fill="#f97316"/>
+<text x="126.8" y="159.7" fill="#808080" text-anchor="middle" font-size="14">A</text>
+<text x="129.6" y="57.8" fill="#808080" text-anchor="middle" font-size="14">B</text>
+<text x="318.8" y="156.6" fill="#808080" text-anchor="middle" font-size="14">C</text>
+<text x="382" y="226" fill="#808080" text-anchor="end" font-size="14">V in L</text>
+<text x="68" y="26" fill="#808080" text-anchor="start" font-size="14">p in 10⁵ Pa</text>
+</svg>

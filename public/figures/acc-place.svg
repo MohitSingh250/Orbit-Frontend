@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="Acceleration against place: 5 m/s² from 0 to 8 m, then falling evenly to 0 at 12 m" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M58 190L382 190" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M376 186L382 190L376 194" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M58 190L58 20" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M54 26L58 20L62 26" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="58.0" y="210" fill="#808080" text-anchor="middle" font-size="14">0</text>
+<path d="M155.5 190L155.5 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="155.5" y="210" fill="#808080" text-anchor="middle" font-size="14">4</text>
+<path d="M253.0 190L253.0 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="253.0" y="210" fill="#808080" text-anchor="middle" font-size="14">8</text>
+<path d="M350.5 190L350.5 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="350.5" y="210" fill="#808080" text-anchor="middle" font-size="14">12</text>
+<path d="M53 68.1L58 68.1" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="48" y="73.1" fill="#808080" text-anchor="end" font-size="14">5</text>
+<path d="M253.0 190L253.0 68.1" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M58 68.1L253.0 68.1" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M58.0 68.1L253.0 68.1L350.5 190.0" fill="none" stroke="#f97316" stroke-width="3"/>
+<text x="382" y="226" fill="#808080" text-anchor="end" font-size="14">x in m</text>
+<text x="68" y="26" fill="#808080" text-anchor="start" font-size="14">acceleration in m/s²</text>
+</svg>

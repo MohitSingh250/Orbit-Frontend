@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="18 V across two branches: 3 ohm and 6 ohm in series, and 3 and 6 microfarad in series; a switch joins the two middle points" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M50 40L50.0 111.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M50.0 119.0L50 190" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M35.0 111.0L65.0 111.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M42.0 119.0L58.0 119.0" fill="none" stroke="#808080" stroke-width="4"/>
+<text x="72.0" y="120.0" fill="#808080" text-anchor="start" font-size="14">18 V</text>
+<path d="M50 40L330 40" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M50 190L330 190" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M180 40L180.0 53.5" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M180.0 101.5L180 115" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M180.0 53.5L173.0 57.5L187.0 65.5L173.0 73.5L187.0 81.5L173.0 89.5L187.0 97.5L180.0 101.5" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="164.0" y="82.5" fill="#808080" text-anchor="end" font-size="14">3 Ω</text>
+<path d="M180 115L180.0 128.5" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M180.0 176.5L180 190" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M180.0 128.5L173.0 132.5L187.0 140.5L173.0 148.5L187.0 156.5L173.0 164.5L187.0 172.5L180.0 176.5" fill="none" stroke="#808080" stroke-width="2"/>
+<text x="164.0" y="157.5" fill="#808080" text-anchor="end" font-size="14">6 Ω</text>
+<path d="M330 40L330.0 73.5" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M330.0 81.5L330 115" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M317.0 73.5L343.0 73.5" fill="none" stroke="#808080" stroke-width="2.6"/>
+<path d="M317.0 81.5L343.0 81.5" fill="none" stroke="#808080" stroke-width="2.6"/>
+<text x="350.0" y="82.5" fill="#808080" text-anchor="start" font-size="14">3 µF</text>
+<path d="M330 115L330.0 148.5" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M330.0 156.5L330 190" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M317.0 148.5L343.0 148.5" fill="none" stroke="#808080" stroke-width="2.6"/>
+<path d="M317.0 156.5L343.0 156.5" fill="none" stroke="#808080" stroke-width="2.6"/>
+<text x="350.0" y="157.5" fill="#808080" text-anchor="start" font-size="14">6 µF</text>
+<path d="M180 115L238.0 115.0" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M272.0 115.0L330 115" fill="none" stroke="#808080" stroke-width="2"/>
+<circle cx="238.0" cy="115.0" r="3.5" fill="#808080"/>
+<circle cx="272.0" cy="115.0" r="3.5" fill="#808080"/>
+<path d="M238.0 115.0L266.0 98.0" fill="none" stroke="#f97316" stroke-width="2.6"/>
+<text x="255.0" y="90.0" fill="#808080" text-anchor="middle" font-size="14">S</text>
+<circle cx="180" cy="40" r="3.5" fill="#808080"/>
+<circle cx="180" cy="190" r="3.5" fill="#808080"/>
+<circle cx="180" cy="115" r="3.5" fill="#808080"/>
+<circle cx="330" cy="115" r="3.5" fill="#808080"/>
+</svg>

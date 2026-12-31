@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="Conductance against added NaOH: falls steeply on a straight line to a lowest point at 20 mL, then rises on a less steep straight line" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M58 190L382 190" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M376 186L382 190L376 194" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M58 190L58 20" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M54 26L58 20L62 26" fill="none" stroke="#808080" stroke-width="2"/>
+<path d="M130.6 190L130.6 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="130.6" y="210" fill="#808080" text-anchor="middle" font-size="14">10</text>
+<path d="M203.1 190L203.1 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="203.1" y="210" fill="#808080" text-anchor="middle" font-size="14">20</text>
+<path d="M275.7 190L275.7 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="275.7" y="210" fill="#808080" text-anchor="middle" font-size="14">30</text>
+<path d="M348.2 190L348.2 195" fill="none" stroke="#808080" stroke-width="1.5"/>
+<text x="348.2" y="210" fill="#808080" text-anchor="middle" font-size="14">40</text>
+<path d="M58 148.9L203.1 148.9" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M203.1 190L203.1 148.9" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M58.0 50.4L203.1 148.9L348.2 75.1" fill="none" stroke="#f97316" stroke-width="3"/>
+<text x="382" y="226" fill="#808080" text-anchor="end" font-size="14">added 0.10 M NaOH in mL</text>
+<text x="68" y="26" fill="#808080" text-anchor="start" font-size="14">conductance</text>
+</svg>

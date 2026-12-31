@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="Input A is 1 from 0 to 4 s and from 8 to 12 s; input B is 1 from 2 to 6 s and from 8 to 10 s" font-family="ui-sans-serif, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M50 88L50 88L50 46L154 46L154 88L258 88L258 46L362 46L362 88L362 88" fill="none" stroke="#f97316" stroke-width="3"/>
+<text x="30" y="74" fill="#808080" text-anchor="middle" font-size="14">A</text>
+<path d="M50 168L102 168L102 126L206 126L206 168L258 168L258 126L310 126L310 168L362 168" fill="none" stroke="#f97316" stroke-width="3"/>
+<text x="30" y="154" fill="#808080" text-anchor="middle" font-size="14">B</text>
+<path d="M50 34L50 182" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M102 34L102 182" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M154 34L154 182" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M206 34L206 182" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M258 34L258 182" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M310 34L310 182" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 5"/>
+<path d="M362 34L362 182" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="3 5"/>
+<text x="50" y="200" fill="#808080" text-anchor="middle" font-size="14">0</text>
+<text x="102" y="200" fill="#808080" text-anchor="middle" font-size="14">2</text>
+<text x="154" y="200" fill="#808080" text-anchor="middle" font-size="14">4</text>
+<text x="206" y="200" fill="#808080" text-anchor="middle" font-size="14">6</text>
+<text x="258" y="200" fill="#808080" text-anchor="middle" font-size="14">8</text>
+<text x="310" y="200" fill="#808080" text-anchor="middle" font-size="14">10</text>
+<text x="362" y="200" fill="#808080" text-anchor="middle" font-size="14">12</text>
+<text x="362" y="222" fill="#808080" text-anchor="end" font-size="14">time in s</text>
+</svg>

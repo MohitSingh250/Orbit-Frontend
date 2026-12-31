@@ -10,6 +10,11 @@ export const VISITOR_PAGES = {
     description: "Every question you got wrong, and why. Find the reason that comes up most, and you know what to change.",
     steps: [["Get one wrong", "The question is kept here for you."], ["Say what happened", "A concept, a calculation, or no time left?"], ["See the pattern", "The log shows which reasons and chapters cost you the most."]],
   },
+  "/notebook": {
+    title: "Notebook",
+    description: "Your own notes, each one beside its question. Before the exam you read one book instead of ten.",
+    steps: [["Solve a question", "Every question has a place for a note."], ["Write what helped", "A formula, a trick, or the step you forgot."], ["Read it again", "The notes stand in one book, sorted by chapter."]],
+  },
   "/groups": {
     title: "Study groups",
     description: "Practise with friends. Everyone sees who solved how many new problems this week, and it starts again on Monday.",

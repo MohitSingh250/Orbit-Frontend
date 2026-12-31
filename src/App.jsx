@@ -1,10 +1,11 @@
 import React, { lazy, useContext, useEffect, useLayoutEffect } from "react";
-import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, Outlet, useLocation } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 
 import Header from "./components/Header";
 import VisitorHeader from "./components/VisitorHeader";
 import Footer from "./components/Footer";
+import GuestGate from "./components/GuestGate";
 import MobileNav from "./components/MobileNav";
 import SmallFooter from "./components/SmallFooter";
 import Spinner from "./components/Spinner";
@@ -19,6 +20,7 @@ import CreateListModal from "./components/ProblemList/CreateListModal";
 import SidebarLayout from "./layouts/SidebarLayout";
 import { AuthContext } from "./context/AuthContext";
 import { CollectionContext } from "./context/CollectionContext";
+import useGate from "./hooks/useGate";
 import { rememberPlace } from "./utils/lastPlace";
 import { pageName, setTitle } from "./utils/titles";
 
@@ -134,8 +136,9 @@ export default function App() {
   // Before the effects of the page itself, which may have a better name
   useLayoutEffect(() => setTitle(pageName(pathname)), [pathname]);
 
-  // A page with a question brings its own bar.
-  const fullScreen = pathname.endsWith("/arena") || pathname === "/daily" || /^\/(problems|practice|cards|quest\/problem)\/./.test(pathname);
+  // A page with a question brings its own bar. Behind the gate for visitors it is a page like the others.
+  const gate = useGate();
+  const fullScreen = !gate && (pathname.endsWith("/arena") || pathname === "/daily" || /^\/(problems|practice|cards|quest\/problem)\/./.test(pathname));
   const isAdmin = pathname.startsWith("/admin");
   const isHome = pathname === "/";
   // The first page brings its own, on top of the video.
@@ -214,9 +217,11 @@ export default function App() {
           {["/assessment", "/tests", "/tests/:id"].map((path) => <Route key={path} path={path} element={<Navigate to="/contests" replace />} />)}
 
           {/* The whole screen for one question or one paper */}
-          <Route path="/problems/:id" element={<ProblemDetail />} />
+          <Route element={<GuestGate><Outlet /></GuestGate>}>
+            <Route path="/problems/:id" element={<ProblemDetail />} />
+            <Route path="/cards/:chapter" element={<CardRound />} />
+          </Route>
           <Route path="/daily" element={<DailyProblem />} />
-          <Route path="/cards/:chapter" element={<CardRound />} />
           <Route element={<PrivateRoute />}>
             <Route path="/practice/:id" element={<PracticeSet />} />
             <Route path="/quest/problem/:id" element={<QuestProblem />} />

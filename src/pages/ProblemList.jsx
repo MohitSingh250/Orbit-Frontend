@@ -22,6 +22,7 @@ const FILTERS = ["q", "subject", "chapter", "topic", "level", "difficulty", "typ
 export default function ProblemList() {
   const { user, loading: signingIn, unreachable } = useContext(AuthContext);
   const userId = user?._id;
+  const guest = !user && !signingIn && !unreachable; // They see the first problems of every list
   // Filters live in the address, so links, the back button and a refresh keep them.
   const [searchParams, setSearchParams] = useSearchParams();
   const filterKey = searchParams.toString();
@@ -96,11 +97,11 @@ export default function ProblemList() {
   useEffect(() => {
     const handleScroll = () => {
       const { scrollTop, offsetHeight } = document.documentElement;
-      if (!loading && moreFor === filterKey && window.innerHeight + scrollTop + 900 >= offsetHeight) setPosition({ key: filterKey, page: page + 1 });
+      if (!loading && !guest && moreFor === filterKey && window.innerHeight + scrollTop + 900 >= offsetHeight) setPosition({ key: filterKey, page: page + 1 });
     };
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
-  }, [loading, moreFor, filterKey, page]);
+  }, [loading, guest, moreFor, filterKey, page]);
 
   // A chapter belongs to one subject, so an open subject or topic could only hide its problems.
   const selectChapter = (chapter) => setFilters((prev) => ({ ...prev, chapter, topic: "", subject: "" }));
@@ -145,6 +146,12 @@ export default function ProblemList() {
             </div>
           )}
           {loading && page > 1 && <Spinner className="py-6" size={26} />}
+          {guest && !loading && moreFor === filterKey && (
+            <section aria-label="More problems" className="more-problems">
+              <p><b>The rest of the list opens with a free account.</b> It also checks your answers and keeps your progress.</p>
+              <Link to="/signup" state={{ from: `/problems${filterKey && `?${filterKey}`}` }} className="btn btn-primary">Create free account</Link>
+            </section>
+          )}
           {!loading && moreFor !== filterKey && loadedData.length > 0 && <p className="py-6 text-center text-[13px] text-faint">That is every problem in this list.</p>}
         </div>
 

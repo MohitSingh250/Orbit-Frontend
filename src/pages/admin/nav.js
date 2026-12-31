@@ -1,4 +1,4 @@
-import { ChartNoAxesCombined, FileText, FileUp, Inbox, LayoutDashboard, MessagesSquare, Package, SearchX, Ticket, Trophy, Users } from "lucide-react";
+import { Activity, ChartNoAxesCombined, FileText, FileUp, Inbox, LayoutDashboard, MessagesSquare, Package, SearchX, Ticket, Trophy, Users } from "lucide-react";
 
 /** The pages of the admin area in groups: [address, name, sign, id of the open work that is counted beside it, name for the small panel]. */
 export const GROUPS = [
@@ -7,6 +7,7 @@ export const GROUPS = [
   ["Questions", [["/admin/problems", "Problems", FileText], ["/admin/problems/gaps", "Question gaps", SearchX, null, "Gaps"], ["/admin/problems/import", "Import", FileUp]]],
   ["Contests", [["/admin/contests", "Contests", Trophy, "results"]]],
   ["Store and money", [["/admin/orders", "Orders", Package, "orders"], ["/admin/redeem-codes", "Redeem codes", Ticket, null, "Codes"]]],
+  ["System", [["/admin/log", "Activity log", Activity, null, "Log"]]],
 ];
 const PAGES = GROUPS.flatMap(([, pages]) => pages);
 

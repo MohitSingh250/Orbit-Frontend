@@ -1,73 +1,69 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
-import api from "../../api";
+import { Link, useOutletContext } from "react-router-dom";
+import { ArrowRight, CircleCheck, Megaphone, Plus } from "lucide-react";
 import Page from "../../components/ui/Page";
-import Skeleton, { CardsSkeleton } from "../../components/ui/Skeleton";
-import { errorMessage } from "../../utils/errors";
-import { shortDate } from "../../utils/format";
-import ActivityChart from "./ActivityChart";
+import { CardsSkeleton } from "../../components/ui/Skeleton";
+import { amount } from "../../utils/admin";
+import LogLines from "./LogLines";
+import NextContest from "./NextContest";
+import Pulse from "./Pulse";
 
-const FIGURES = [["Users", "users", "/admin/users"], ["Problems", "problems", "/admin/problems"], ["Contests", "contests", "/admin/contests"], ["Discussions", "discussions", "/admin/discussions"]];
-const QUEUES = [["Store orders to send", "pendingOrders", "/admin/orders"], ["Contributions to review", "pendingContributions", "/admin/contributions"]];
+const COLOR = { urgent: "text-danger", todo: "text-ink", info: "text-faint" };
+const VERB = { papers: "Fill", results: "Give out", orders: "Send", contributions: "Review", quality: "Look at them", setup: "See why" };
+
+/** What waits for an admin, the most urgent first: how many, what, and what to do. */
+function Attention({ items }) {
+  return (
+    <section className="adm-card adm-flush">
+      <header><h2>Needs your attention</h2></header>
+      {items.length === 0 && <p className="flex items-center gap-2.5 pb-3 text-muted"><CircleCheck size={18} className="text-success" /> Everything is done. Nothing is waiting for you.</p>}
+      <ul className="adm-lines">
+        {items.map(({ id, count, text, link, level }) => (
+          <li key={id}>
+            <Link to={link} className="group">
+              <b className={`min-w-[34px] shrink-0 text-right text-[19px] leading-none tracking-[-0.02em] ${COLOR[level] || COLOR.info}`}>{amount(count)}</b>
+              <span className="flex-1 min-w-0">{level === "urgent" && <span className="sr-only">Urgent: </span>}{text.startsWith(`${count} `) ? text.slice(`${count} `.length) : text}</span>
+              <span className="shrink-0 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-muted transition-colors group-hover:text-brand-text">{VERB[id] || "Open"} <ArrowRight size={15} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" /></span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** "New problem", and only "Problem" beside the plus on a phone, where three buttons share one line. */
+const New = ({ children }) => <span className="max-sm:first-letter:uppercase max-sm:inline-block"><span className="max-sm:hidden">New </span>{children}</span>;
 
 export default function AdminDashboard() {
-  const [stats, setStats] = useState(null);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    api.get("/admin/stats")
-      .then((res) => setStats(res.data))
-      .catch((err) => setError(errorMessage(err, "Could not load the statistics")));
-  }, []);
-
+  const { stats, statsError, refresh } = useOutletContext();
+  const known = stats?.attention; // An older server does not count the open work
   return (
-    <Page title="Overview">
-      {error && <p role="alert" className="notice notice-error mb-5">{error}</p>}
-
-      <div className="card grid grid-cols-2 lg:grid-cols-4 overflow-hidden">
-        {FIGURES.map(([label, key, to], i) => (
-          <Link key={key} to={to} className={`p-5 sm:p-6 border-line hover:bg-fill/50 transition-colors ${i % 2 ? "border-l" : ""} ${i > 1 ? "max-lg:border-t" : ""} ${i === 2 ? "lg:border-l" : ""}`}>
-            <span className="block text-sm text-muted">{label}</span>
-            {stats ? <span className="block mt-1 text-[32px] leading-tight font-bold tracking-[-0.02em]">{Number(stats[key] || 0).toLocaleString("en-IN")}</span> : <Skeleton className="mt-2 h-8 w-20" />}
-          </Link>
-        ))}
-      </div>
-
-      {!stats && !error && <CardsSkeleton cards={2} height="h-72" className="mt-5 grid gap-5 lg:grid-cols-2" />}
-
+    <Page
+      width="full" title="Overview"
+      actions={(
+        <>
+          <Link to="/admin/announcements" className="btn btn-secondary max-sm:px-3!"><Megaphone size={16} /> Announce</Link>
+          <Link to="/admin/problems/create" className="btn btn-secondary max-sm:px-3!"><Plus size={16} /> <New>problem</New></Link>
+          <Link to="/admin/contests/create" className="btn btn-secondary max-sm:px-3!"><Plus size={16} /> <New>contest</New></Link>
+        </>
+      )}
+    >
+      {statsError && <p role="alert" className="notice notice-error mb-5 flex flex-wrap items-center justify-between gap-3">{statsError} <button type="button" onClick={refresh} className="btn btn-sm btn-secondary">Try again</button></p>}
+      {!stats && !statsError && <CardsSkeleton cards={4} height="h-80" className="grid gap-4 lg:grid-cols-2" />}
       {stats && (
         <>
-          <div className="mt-5 grid gap-5 sm:grid-cols-2">
-            {QUEUES.map(([label, key, to]) => (
-              <Link key={key} to={to} className="card card-link flex items-center gap-4 px-5 sm:px-6 py-4 group">
-                <span className={`text-2xl font-bold ${stats[key] ? "text-brand-text" : "text-faint"}`}>{stats[key] || 0}</span>
-                <span className="font-medium">{label}</span>
-                <ArrowRight size={17} className="ml-auto text-faint group-hover:text-ink transition-colors" />
-              </Link>
-            ))}
+          <div className={`grid gap-4 ${known ? "xl:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]" : ""}`}>
+            <Pulse week={stats.week} activity={stats.activity} />
+            {known && <NextContest contest={stats.nextContest} />}
           </div>
-
-          {stats.activity && (
-            <>
-              <div className="mt-5 grid gap-5 lg:grid-cols-2">
-                <ActivityChart title="Submissions" data={stats.activity} dataKey="submissions" />
-                <ActivityChart title="New users" data={stats.activity} dataKey="users" />
-              </div>
-              <details className="mt-4">
-                <summary className="inline-block text-sm font-medium text-muted hover:text-ink">Show as a table</summary>
-                <div className="card mt-3 max-w-lg max-h-96 overflow-y-auto">
-                  <table className="table">
-                    <thead><tr><th>Day</th><th className="text-right">Submissions</th><th className="text-right">New users</th></tr></thead>
-                    <tbody>
-                      {[...stats.activity].reverse().map((day) => (
-                        <tr key={day.date}><td>{shortDate(`${day.date}T00:00:00`)}</td><td className="text-right">{day.submissions}</td><td className="text-right">{day.users}</td></tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </details>
-            </>
+          {known && (
+            <div className="mt-4 grid gap-4 xl:grid-cols-2 items-start">
+              <Attention items={known} />
+              <section className="adm-card adm-flush">
+                <header><h2>Last changes by admins</h2><Link to="/admin/log" className="text-sm font-medium text-muted hover:text-ink transition-colors">Show all</Link></header>
+                <LogLines entries={(stats.recent || []).slice(0, 5)} />
+              </section>
+            </div>
           )}
         </>
       )}

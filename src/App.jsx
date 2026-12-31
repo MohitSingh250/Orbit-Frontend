@@ -216,25 +216,25 @@ export default function App() {
           <Route path="/admin" element={<AdminRoute />}>
             <Route element={<AdminLayout />}>
               <Route index element={<AdminDashboard />} />
+              <Route path="growth" element={<Growth />} />
               <Route path="users" element={<UserManagement />} />
+              <Route path="discussions" element={<DiscussionModeration />} />
+              <Route path="contributions" element={<ContributionReview />} />
               <Route path="problems" element={<ProblemManagement />} />
               <Route path="problems/create" element={<CreateProblem />} />
               <Route path="problems/edit/:id" element={<EditProblem />} />
+              <Route path="problems/gaps" element={<QuestionGaps />} />
+              <Route path="problems/import" element={<ImportQuestions />} />
               <Route path="contests" element={<ContestManagement />} />
               <Route path="contests/create" element={<CreateContest />} />
-              <Route path="contests/edit/:id" element={<EditContest />} />
               <Route path="contests/:contestId/problems" element={<ContestProblemManagement />} />
               <Route path="contests/:contestId/integrity" element={<ContestIntegrity />} />
+              <Route path="contests/edit/:id" element={<EditContest />} />
               <Route path="contests/problems/add" element={<AddContestProblem />} />
               <Route path="contests/:contestId/problems/create" element={<CreateContestProblem />} />
               <Route path="contests/:contestId/problems/edit/:problemId" element={<EditContestProblem />} />
-              <Route path="discussions" element={<DiscussionModeration />} />
               <Route path="orders" element={<OrderManagement />} />
-              <Route path="contributions" element={<ContributionReview />} />
               <Route path="redeem-codes" element={<RedeemCodes />} />
-              <Route path="problems/import" element={<ImportQuestions />} />
-              <Route path="problems/gaps" element={<QuestionGaps />} />
-              <Route path="growth" element={<Growth />} />
             </Route>
           </Route>
 

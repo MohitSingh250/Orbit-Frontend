@@ -25,7 +25,7 @@ function SideNav({ active, waiting, small, onOpen }) {
             {title && <h2 aria-hidden="true">{title}</h2>}
             {pages.map(([path, label, Icon, work, short]) => (
               <Entry
-                key={path} to={path} label={(small && short) || label} title={small && short ? label : undefined} onClick={onOpen} active={path === active} move="hop"
+                key={path} to={path} label={(small && short) || label} title={small && short ? label : undefined} onClick={onOpen} active={path === active}
                 icon={<Icon size={19} strokeWidth={1.8} aria-hidden="true" />} count={waiting[work]} countTitle={`${waiting[work]} waiting`}
               />
             ))}

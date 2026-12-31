@@ -63,16 +63,7 @@
   .side-scroll { transition: padding 0.3s var(--ease); }
   .side-link { transition: height 0.3s var(--ease); }
   .side-sign, .side-name { transition: top 0.3s var(--ease), left 0.3s var(--ease), translate 0.3s var(--ease), scale 0.3s var(--ease), font-size 0.3s var(--ease), opacity 0.2s; }
-  .side-link:hover .side-sign > :first-child:not(.side-fold) { animation: 0.45s var(--ease) var(--move, none); }
-  .side-link[data-move="hop"] { --move: side-hop; }
-  .side-link[data-move="tilt"] { --move: side-tilt; }
-  .side-link[data-move="turn"] { --move: side-turn; }
-  .side-link[data-move="shake"] { --move: side-shake; }
 }
 @media (prefers-reduced-motion: reduce) { .side, .side-glide, .side-fold, .side-arrow { transition: none !important; } .side-count, .side-lists { animation: none; } }
 @keyframes side-show-big { from { opacity: 0; } }
 @keyframes side-show-small { from { opacity: 0; } }
-@keyframes side-hop { 40% { translate: 0 -4px; } 70% { translate: 0 1px; } }
-@keyframes side-tilt { 45% { rotate: -14deg; scale: 1.1; } }
-@keyframes side-turn { from { rotate: 0deg; } to { rotate: -360deg; } }
-@keyframes side-shake { 20% { rotate: -13deg; } 45% { rotate: 11deg; } 70% { rotate: -7deg; } }

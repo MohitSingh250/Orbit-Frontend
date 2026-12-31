@@ -6,9 +6,9 @@ import "./sidebar.css";
 export const Due = ({ count, title = `${count} due now` }) => count > 0 && <span title={title} className="side-count">{count > 99 ? "99+" : count}</span>;
 
 /** One entry of a side panel: a sign, the name, and how much is waiting. In the small panel the name stands below the sign. */
-export function Entry({ to, label, title, icon, move, active, count, countTitle, note, onClick, className = "" }) {
+export function Entry({ to, label, title, icon, active, count, countTitle, note, onClick, className = "" }) {
   return (
-    <Link to={to} onClick={onClick} title={title} aria-current={active ? "page" : undefined} data-move={move} className={`side-link ${className}`}>
+    <Link to={to} onClick={onClick} title={title} aria-current={active ? "page" : undefined} className={`side-link ${className}`}>
       <span className="side-sign">{icon}</span>
       <span className="side-name">{label}</span>
       <Due count={count} title={countTitle} />

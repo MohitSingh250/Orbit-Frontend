@@ -109,6 +109,7 @@ VITE_GOOGLE_CLIENT_ID=your-google-client-id
 - **Orbit Store**: Earn OrbitCoins through missions and redeem them for rewards.
 - **Theme Support**: Full compatibility with Light and Dark themes (Pure Black mode available).
 - **Premium**: 20 of the 34 experiments, advice after every contest, larger practice sets, a monthly ticket and more coins. `experiments.js` says which experiments are free, and one Premium experiment is open to everybody each week. `askPremium()` in `src/utils/premium.js` opens the dialog. The limits come from the server.
+- **Phones**: The bar at the bottom has a menu with every page of the side panel (`PhoneMenu.jsx`). Both read `src/components/ProblemList/pages.js`.
 - **Level Medals**: `src/components/Rating/LevelMedal.jsx` draws the six medals from the levels in `src/utils/rating.js`.
 - **Responsive Design**: Optimized for all screen sizes with a premium, modern UI.
 - **Smooth Animations**: Powered by Framer Motion for an interactive user experience.

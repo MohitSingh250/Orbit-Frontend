@@ -8,6 +8,7 @@ import { hasPremium } from "../utils/premium";
 import Avatar from "./Avatar";
 import Logo from "./Logo";
 import NotificationDropdown from "./NotificationDropdown";
+import { PanelButton } from "./ProblemList/ProblemListSidebar";
 import ProfileMenu from "./ProfileMenu";
 import SearchPalette from "./SearchPalette";
 
@@ -82,6 +83,7 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 h-[var(--header-h)] bg-surface border-b border-line">
       <div className="h-full px-4 lg:px-6 flex items-center gap-3 lg:gap-8">
+        <PanelButton />
         <Logo />
 
         <nav aria-label="Main" className="hidden md:flex items-center">

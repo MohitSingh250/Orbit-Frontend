@@ -14,14 +14,12 @@ import EmptyState from "../components/EmptyState";
 import Spinner from "../components/Spinner";
 import BackToTop from "../components/BackToTop";
 import Modal from "../components/ui/Modal";
-import { BookOpen, CalendarDays, PanelLeft } from "lucide-react";
+import { BookOpen, CalendarDays } from "lucide-react";
 import useLoaded from "../hooks/useLoaded";
-import { useSidebar } from "../context/SidebarContext";
 
 const FILTERS = ["q", "subject", "chapter", "topic", "level", "difficulty", "type", "tags", "status", "exam", "year", "sort"];
 
 export default function ProblemList() {
-  const { open } = useSidebar();
   const { user, loading: signingIn, unreachable } = useContext(AuthContext);
   const userId = user?._id;
   // Filters live in the address, so links, the back button and a refresh keep them.
@@ -128,11 +126,10 @@ export default function ProblemList() {
             </TodayPanel>
           )}
 
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+          <div className="mb-3 flex items-center justify-between gap-3">
             {!listFirst && <h2 className="text-xl">All problems</h2>}
             {/* On smaller screens the side columns open from here */}
-            <div className="xl:hidden flex flex-wrap gap-2">
-              <button onClick={open} className="btn btn-sm btn-secondary lg:hidden"><PanelLeft size={15} /> Menu</button>
+            <div className="xl:hidden flex gap-2">
               <button onClick={() => setActiveMobileWidget("calendar")} className="btn btn-sm btn-secondary"><CalendarDays size={15} /> Calendar</button>
               <button onClick={() => setActiveMobileWidget("chapters")} className="btn btn-sm btn-secondary"><BookOpen size={15} /> Chapters</button>
             </div>

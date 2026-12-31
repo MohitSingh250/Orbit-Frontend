@@ -7,7 +7,6 @@ import { GoogleOAuthProvider } from '@react-oauth/google';
 import { AuthProvider } from './context/AuthContext';
 import { CollectionProvider } from './context/CollectionContext';
 import ThemeProvider from './context/ThemeContext';
-import { SidebarProvider } from './context/SidebarContext';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
@@ -15,9 +14,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       <AuthProvider>
         <CollectionProvider>
           <ThemeProvider>
-            <SidebarProvider>
-              <App />
-            </SidebarProvider>
+            <App />
           </ThemeProvider>
         </CollectionProvider>
       </AuthProvider>

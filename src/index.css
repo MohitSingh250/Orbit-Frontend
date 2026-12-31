@@ -98,7 +98,7 @@
   :root:has(.mobile-nav) { --mobile-nav-h: calc(60px + env(safe-area-inset-bottom)); }
 }
 
-:root:has(.visitor-bar) { --header-h: 72px; }
+@media (min-width: 768px) { :root:has(.visitor-bar) { --header-h: 72px; } }
 @media (min-width: 1024px) {
   :root:has(.question-bar) { --header-h: 70px; --page-x: clamp(14px, 1.7vw, 28px); }
 }

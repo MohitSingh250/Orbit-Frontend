@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { isActiveLink, NAV_LINKS } from "../utils/nav";
 import Logo from "./Logo";
+import { PanelButton } from "./ProblemList/ProblemListSidebar";
 import SearchPalette from "./SearchPalette";
 
 /**
@@ -12,8 +13,9 @@ export default function VisitorHeader({ overVideo }) {
   const { pathname } = useLocation();
   const [searchOpen, setSearchOpen] = useState(false); // Opens with Ctrl+K or Cmd+K
   return (
-    <header className={`visitor-bar h-[72px] ${overVideo ? "relative z-10" : "sticky top-0 z-50 bg-canvas border-b border-line-soft"}`}>
-      <div className="mx-auto w-full max-w-[1160px] px-4 sm:px-6 lg:px-8 h-full flex items-center gap-8">
+    <header className={`visitor-bar h-[var(--header-h)] ${overVideo ? "relative z-10" : "sticky top-0 z-50 bg-canvas border-b border-line-soft"}`}>
+      <div className="mx-auto w-full max-w-[1160px] px-4 sm:px-6 lg:px-8 h-full flex items-center gap-4 lg:gap-8">
+        {!overVideo && <PanelButton />}
         <Logo />
         <nav aria-label="Main" className="hidden md:flex items-center">
           {NAV_LINKS.map((link) => (

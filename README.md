@@ -102,6 +102,7 @@ VITE_GOOGLE_CLIENT_ID=your-google-client-id
 - **Contest System**: Real-time contests with live leaderboards and auto-scheduling.
 - **Exam Replay**: After a contest, the paper minute by minute, where time and marks went, and a better order for the next one.
 - **New Numbers**: The same question with other values (`/problems/:id?numbers=3`), also used by revision and practice sets.
+- **Drawings**: Almost every question has a drawing in `src/components/figures/bank`, one file for each chapter, by the second half of the question's `code`. It shows only what the question tells. Once the solution is open it plays the answer. `stage.jsx` holds the frame and graphs, `things.jsx`, `circuit.jsx`, `light.jsx`, `quanta.jsx`, `chem.jsx`, `organic.jsx`, `life.jsx` and `maths.jsx` the parts. Without a drawing, the picture in the question is shown.
 - **Experiments**: Drawings to drag in `src/components/Lab`. `science.js` holds the laws, `parts.jsx` the shared bench, `experiments.js` the list. A new one needs its own file, a row in `experiments.js` and `scenes.js`, a moving picture in `Sketch.jsx`, hints in `hints.js` and questions in `questions.js`. What a student reaches is saved by `src/utils/labProgress.js` on the device and with the account (`PUT /lab`).
 - **Custom Lists**: Create, manage, and fork problem collections (LeetCode-style).
 - **Notebook**: Save and manage personal notes for any problem.

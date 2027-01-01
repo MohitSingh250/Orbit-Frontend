@@ -2,12 +2,12 @@ import { Link } from "react-router-dom";
 import { Archive, Lock } from "lucide-react";
 import { solutionOpen } from "../../utils/options";
 import Markdown from "../Markdown";
-import { FIGURES } from "../figures";
 import QuestionFigure from "../figures/QuestionFigure";
+import useDrawing from "../figures/useDrawing";
 import QuestionSheet from "./QuestionSheet";
 import SubjectArt from "./SubjectArt";
 
-const PICTURE = /!\[([^\]]*)\]\((\/figures\/[^)]+)\)/;
+const PICTURE = /!\[[^\]]*\]\(\/figures\/[^)]+\)/;
 
 /**
  * The words of a question and its drawing. A drawing that moves takes the place of the still picture in the words, and
@@ -17,6 +17,7 @@ const PICTURE = /!\[([^\]]*)\]\((\/figures\/[^)]+)\)/;
  */
 export default function ProblemDescription({ problem, writing, onClose }) {
   const { code, statement = "", locked, retired, chapter, variant } = problem;
+  const drawing = useDrawing(variant ? null : code);
 
   if (locked) {
     return (
@@ -29,8 +30,7 @@ export default function ProblemDescription({ problem, writing, onClose }) {
     );
   }
 
-  const moving = Boolean(FIGURES[code] && !variant);
-  const [still, alt, src] = (moving && statement.match(PICTURE)) || [];
+  const moving = drawing !== null;
   return (
     <>
       {retired && (
@@ -39,8 +39,8 @@ export default function ProblemDescription({ problem, writing, onClose }) {
           <span>This question has been retired. You can read it and its solution, but it takes no new answers. {chapter && <Link to={`/syllabus/${chapter.id}`} className="link">Practise {chapter.name}</Link>}</span>
         </p>
       )}
-      <Markdown className={`mt-5 leading-[1.65] prose-img:my-0 ${moving ? "text-[17px] lg:text-[18px]" : "text-[17px] lg:text-[20px]"}`}>{still ? statement.replace(still, "") : statement}</Markdown>
-      <QuestionSheet id={variant ? `${problem._id}-${variant}` : problem._id} writing={writing} onClose={onClose}>{moving && <QuestionFigure code={code} picture={still && { src, alt }} done={solutionOpen(problem)} tried={problem.tried} />}</QuestionSheet>
+      <Markdown className={`mt-5 leading-[1.65] prose-img:my-0 ${moving ? "text-[17px] lg:text-[18px]" : "text-[17px] lg:text-[20px]"}`}>{moving ? statement.replace(PICTURE, "") : statement}</Markdown>
+      <QuestionSheet id={variant ? `${problem._id}-${variant}` : problem._id} writing={writing} onClose={onClose}>{moving && <QuestionFigure drawing={drawing} done={solutionOpen(problem)} />}</QuestionSheet>
       {!moving && !writing && !PICTURE.test(statement) && <SubjectArt subject={problem.subject} />}
     </>
   );

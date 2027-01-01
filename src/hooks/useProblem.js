@@ -82,7 +82,6 @@ export default function useProblem(id, numbers) {
       setProblem((p) => ({
         ...p,
         attempted: true,
-        tried: answer, // For the drawing, which can show where it leads
         ...(data.correct && { solved: true, justSolved: true, solutionOpen: true, solution: data.solution, formulas: data.formulas, mistake: data.mistake, correctAnswer: data.correctAnswer ?? answer }),
       }));
       if (data.correct) announceSolved(data);

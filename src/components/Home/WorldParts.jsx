@@ -1,10 +1,10 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { weightText } from "../../utils/syllabus";
+import QuestionFigure from "../figures/QuestionFigure";
+import useDrawing from "../figures/useDrawing";
 import { chapterLink, problemsIn } from "./chapters";
-
-const QuestionFigure = lazy(() => import("../figures/QuestionFigure"));
 
 /** The name of a subject, how much there is, and the way to all of it. With `stacked` that link has a line of its own. */
 export const Title = ({ name, count, chapters, stacked }) => (
@@ -23,6 +23,7 @@ const weight = (chapter) => `${weightText(chapter).replace(" a paper", "")} in J
 export function Drawing({ chapter, info, className = "" }) {
   const box = useRef(null);
   const [seen, setSeen] = useState(false);
+  const drawing = useDrawing(seen ? chapter.code : null);
   const facts = info[chapter.id];
 
   useEffect(() => {
@@ -37,7 +38,7 @@ export function Drawing({ chapter, info, className = "" }) {
 
   return (
     <div ref={box} className={`fp-drawing ${className}`}>
-      <div className="fp-stage">{seen && <Suspense fallback={null}><QuestionFigure key={chapter.code} code={chapter.code} done /></Suspense>}</div>
+      <div className="fp-stage">{drawing && <QuestionFigure key={chapter.code} drawing={drawing} done />}</div>
       <div className="fp-words">
         <p className="text-[15px] font-semibold tracking-[-0.01em]">{chapter.title}</p>
         <p className="mt-0.5 min-h-[39px] text-[13px] text-muted">{chapter.name}.{facts && ` ${weight(facts)}`}</p>

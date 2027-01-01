@@ -7,7 +7,7 @@ const GROUPS = [
   ["Practise", [
     [Beaker, "Experiments", "34 drawings that you can move, 14 of them free. Predict a result, try it out, measure, and plot your own points.", "/lab"],
     [Shuffle, "Same question, new numbers", "Try a number question again with other values. The method stays, the answer changes. Revision uses it too.", "/problems"],
-    [Orbit, "Questions with drawings that move", "Many questions show their experiment. After your answer the drawing plays what really happens.", "/problems"],
+    [Orbit, "Questions with drawings that move", "Almost every question has a drawing. After your answer many of them play what really happens.", "/problems"],
     [Timer, "Stopwatch and timer", "Both sit over every question. Choose the one you like, or hide it.", "/problems"],
     [FileText, "Six levels in every chapter", "From the first idea to JEE Advanced. Filter questions by chapter, level, kind or status.", "/problems"],
     [Lightbulb, "Student solutions", "After you solve a problem, read how others solved it and share your own method.", "/problems"],

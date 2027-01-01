@@ -53,7 +53,7 @@ export default function Physics({ info, count }) {
           )}
           <div className="relative lg:w-[352px] lg:min-h-[540px] flex flex-col">
             <Title name="Physics" count={count} chapters={ROWS} />
-            <p className="mt-5 max-w-[30ch] lg:max-w-[34ch] text-[15px] leading-relaxed text-muted">More than 500 problems have a drawing that moves.{width > 600 && " Choose a chapter to try one of them."}</p>
+            <p className="mt-5 max-w-[30ch] lg:max-w-[34ch] text-[15px] leading-relaxed text-muted">More than 1,600 problems have a drawing, and 700 of them move.{width > 600 && " Choose a chapter to try one of them."}</p>
             {width > 600 && <Drawing chapter={chosen} info={info} className="mt-8 lg:mt-auto" />}
           </div>
           {wide ? (

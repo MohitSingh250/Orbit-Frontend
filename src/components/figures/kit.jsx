@@ -122,20 +122,6 @@ export function Spring({ from: [x1, y1], to: [x2, y2], coils = 9, r = 8, color =
   return <path d={`M0 0H6${zigzag}L${length - 6} 0H${length}`} transform={`translate(${x1} ${y1}) rotate(${(Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI})`} stroke={color} strokeWidth="2" />;
 }
 
-/** Two axes that meet at `x`, `y`. Ticks are [place, words]. `low` puts the name of the x-axis under it. */
-export function Axes({ x = 50, y = 150, right = 320, up = 130, down = 0, xName, yName, xTicks = [], yTicks = [], low }) {
-  return (
-    <g>
-      <Arrow from={[x, y]} to={[x + right, y]} color={LINE} w={1.6} />
-      <Arrow from={[x, y + down]} to={[x, y - up]} color={LINE} w={1.6} />
-      <Note x={x + right} y={low ? y + 18 : y - 8} at="end" size={13}>{xName}</Note>
-      <Note x={x + 9} y={y - up + 9} at="start" size={13}>{yName}</Note>
-      {xTicks.map(([place, words, above]) => <g key={words}><Line d={`M${place} ${y - 4}v8`} w={1.6} /><Note x={place} y={above ? y - 9 : y + 17} size={13}>{words}</Note></g>)}
-      {yTicks.map(([place, words]) => <g key={words}><Line d={`M${x - 4} ${place}h8`} w={1.6} /><Note x={x - 9} y={place + 4.5} at="end" size={13}>{words}</Note></g>)}
-    </g>
-  );
-}
-
 /** Small charges that move along a wire. `rate` is the number of steps in a second, below zero for the other way. */
 export function Flow({ on, t, rate = 1, gap = 24, r = 2.6, color = HOT }) {
   const length = lengthOf(on);

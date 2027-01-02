@@ -5,11 +5,13 @@ import useWidth from "../../hooks/useWidth";
 import { CHAPTERS, chapterLink } from "./chapters";
 import Globe from "./Globe";
 import { LARGE, WIDE } from "./look";
+import RingWorld from "./RingWorld";
 import useArrive from "./useArrive";
 import useChapter from "./useChapter";
-import { Contents, Drawing, Title } from "./WorldParts";
+import { Drawing, Title } from "./WorldParts";
 
 const ALL = CHAPTERS.Chemistry;
+const FIRST = "equilibrium"; // The chapter whose drawing is open at first
 const [CORE, TALL] = [292, 556];
 const MIDDLE = TALL / 2 + 8;
 
@@ -20,14 +22,15 @@ const MOONS = SHELLS.flatMap(([, r, chapters]) => chapters.map((c, i) => {
   return { ...c, x: Math.sqrt(r * r - y * y), y: MIDDLE + y };
 }));
 
+const GROUPS = Object.fromEntries(SHELLS.flatMap(([name, , chapters]) => chapters.map((c) => [c.id, name])));
+
 /** Chemistry as an atom: the planet is its core, and the chapters stand on three shells. */
-export default function Chemistry({ info, count }) {
+function Atom({ info, count }) {
   const room = useRef(null);
   const box = useRef(null);
   const width = useWidth(box);
-  const [id, on, choose] = useChapter("equilibrium");
+  const [id, on, choose] = useChapter(FIRST);
   useArrive(room);
-  const wide = useMediaQuery(LARGE) && width > 0;
   const left = -116 + Math.min(0, width - 1096); // In a narrower window the whole atom moves to the left
   const chosen = ALL.find((c) => c.id === id);
   const shell = SHELLS.findIndex(([, , chapters]) => chapters.includes(chosen));
@@ -35,9 +38,8 @@ export default function Chemistry({ info, count }) {
   return (
     <section ref={room} aria-labelledby="chemistry" className="fp-world">
       <div className={`${WIDE} pt-10 pb-4`}>
-        <div ref={box} className="relative lg:min-h-[556px]">
-          {!wide && width > 0 && <Globe name="chemistry" x={width + 8} y={34} r={width > 600 ? 150 : 92} />}
-          {wide && (
+        <div ref={box} className="relative min-h-[556px]">
+          {width > 0 && (
             <>
               <Globe name="chemistry" x={left} y={MIDDLE} r={CORE} turns className="fp-from-left" />
               <svg aria-hidden="true" viewBox={`0 0 1096 ${TALL}`} width="1096" height={TALL} fill="none" className="fp-shells">
@@ -57,26 +59,25 @@ export default function Chemistry({ info, count }) {
               ))}
             </>
           )}
-          <div className="lg:absolute lg:inset-y-0 lg:right-0 lg:w-[312px] flex flex-col">
+          <div className="absolute inset-y-0 right-0 w-[312px] flex flex-col">
             <Title name="Chemistry" count={count} chapters={ALL} />
-            {width > 600 && (
-              <>
-                <ul className="mt-4 max-lg:max-w-[330px]">
-                  {SHELLS.map(([name, , chapters], i) => (
-                    <li key={name}>
-                      <button type="button" onClick={() => choose(chapters[(chapters.indexOf(chosen) + 1) % chapters.length].id)} aria-pressed={i === shell} data-on={i === shell || undefined} className="fp-entry w-full" style={{ "--tone": "var(--accent-purple)", height: 31 }}>
-                        <span>{name}</span><i aria-hidden="true" /><b>{chapters.length} chapters</b>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-                <Drawing chapter={chosen} info={info} className="fp-early mt-8 lg:mt-auto" />
-              </>
-            )}
+            <ul className="mt-4">
+              {SHELLS.map(([name, , chapters], i) => (
+                <li key={name}>
+                  <button type="button" onClick={() => choose(chapters[(chapters.indexOf(chosen) + 1) % chapters.length].id)} aria-pressed={i === shell} data-on={i === shell || undefined} className="fp-entry w-full" style={{ "--tone": "var(--accent-purple)", height: 31 }}>
+                    <span>{name}</span><i aria-hidden="true" /><b>{chapters.length} chapters</b>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <Drawing chapter={chosen} info={info} className="fp-early mt-auto" />
           </div>
-          {!wide && <Contents chapters={ALL} on={width > 600 ? on : undefined} color="var(--accent-purple)" />}
         </div>
       </div>
     </section>
   );
+}
+
+export default function Chemistry(props) {
+  return useMediaQuery(LARGE) ? <Atom {...props} /> : <RingWorld name="Chemistry" first={FIRST} tone="var(--accent-purple)" groups={GROUPS} {...props} />;
 }

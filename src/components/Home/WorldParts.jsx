@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import { weightText } from "../../utils/syllabus";
 import QuestionFigure from "../figures/QuestionFigure";
 import useDrawing from "../figures/useDrawing";
-import { chapterLink } from "./chapters";
+import { weight } from "./chapters";
 
 /** The name of a subject, how much there is, and the way to all of it. With `stacked` that link has a line of its own. */
 export const Title = ({ name, count, chapters, stacked }) => (
@@ -17,15 +16,21 @@ export const Title = ({ name, count, chapters, stacked }) => (
   </>
 );
 
-const weight = (chapter) => `${weightText(chapter).replace(" a paper", "")} in JEE Main.`;
+const CALM = 120; // milliseconds on one chapter before its drawing comes. On the way to another one it is not loaded.
 
-/** One question of the chapter, with its drawing. The drawing plays the answer, and its time can be dragged. It starts when it comes into view. */
-export function Drawing({ chapter, info, className = "" }) {
+/** The moving drawing of a chapter. It plays the answer, and its time can be dragged. It starts when it comes into view, and the last one stays until it is loaded. */
+export function Stage({ chapter }) {
   const box = useRef(null);
   const [seen, setSeen] = useState(false);
-  const drawing = useDrawing(seen ? chapter.code : null);
-  const facts = info[chapter.id];
+  const [code, setCode] = useState(chapter.code);
+  const [shown, setShown] = useState(null);
+  const drawing = useDrawing(seen ? code : null);
+  if (seen && drawing !== undefined && shown?.code !== code) setShown({ code, drawing });
 
+  useEffect(() => {
+    const wait = setTimeout(() => setCode(chapter.code), CALM);
+    return () => clearTimeout(wait);
+  }, [chapter.code]);
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
@@ -36,20 +41,16 @@ export function Drawing({ chapter, info, className = "" }) {
     return () => observer.disconnect();
   }, []);
 
-  return (
-    <div ref={box} className={`fp-drawing ${className}`}>
-      <div className="fp-stage">{drawing && <QuestionFigure key={chapter.code} drawing={drawing} done />}</div>
-      <div className="fp-words">
-        <p className="text-[15px] font-semibold tracking-[-0.01em]">{chapter.title}</p>
-        <p className="mt-0.5 min-h-[39px] text-[13px] text-muted">{chapter.name}.{facts && ` ${weight(facts)}`}</p>
-      </div>
-    </div>
-  );
+  return <div ref={box} className="fp-stage">{shown?.drawing && <QuestionFigure key={shown.code} drawing={shown.drawing} done />}</div>;
 }
 
-/** The chapters as the contents page of a book, for windows without room for a world. `on` gives the props of a chapter that has its drawing on show. */
-export const Contents = ({ chapters, on, color }) => (
-  <ul className="fp-contents" style={{ "--tone": color }}>
-    {chapters.map((c) => <li key={c.id}><Link to={chapterLink(c.id)} {...on?.(c.id)}>{c.name}</Link></li>)}
-  </ul>
+/** One question of the chapter, with its drawing. */
+export const Drawing = ({ chapter, info, className = "" }) => (
+  <div className={`fp-drawing ${className}`}>
+    <Stage chapter={chapter} />
+    <div className="fp-words">
+      <p className="text-[15px] font-semibold tracking-[-0.01em]">{chapter.title}</p>
+      <p className="mt-0.5 min-h-[39px] text-[13px] text-muted">{chapter.name}.{info[chapter.id] && ` ${weight(info[chapter.id])}.`}</p>
+    </div>
+  </div>
 );

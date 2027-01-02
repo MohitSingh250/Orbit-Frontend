@@ -40,15 +40,6 @@
 .fp-ray[data-on] { font-weight: 600; }
 .fp-ray[data-on] i { height: 1.5px; background: var(--accent-blue); }
 
-/* The chapters of a subject where there is no room for a world. They are read down the columns. */
-.fp-contents { margin-top: 24px; columns: 2; column-gap: 20px; }
-.fp-contents li { break-inside: avoid; border-bottom: 1px solid var(--border-secondary); }
-.fp-contents a { display: flex; align-items: center; height: 41px; font-size: 14.5px; letter-spacing: -0.01em; white-space: nowrap; color: var(--text-primary); transition: color 0.15s; }
-.fp-contents a:is(:hover, [data-on]) { color: var(--tone); }
-@media (min-width: 640px) { .fp-contents { columns: 3; column-gap: 32px; } .fp-contents a { font-size: 15px; } }
-@media (max-width: 379px) { .fp-contents { column-gap: 14px; } .fp-contents a { font-size: 13.5px; } }
-@media (max-width: 339px) { .fp-contents { columns: 1; } }
-
 /* A line of a contents page: name, dots, number */
 .fp-entry { display: flex; align-items: baseline; gap: 10px; height: 36px; font-size: 15px; line-height: 27px; white-space: nowrap; color: var(--text-secondary); transition: color 0.15s; }
 .fp-entry i { flex: 1; min-width: 8px; height: 3px; transform: translateY(-3px); background: radial-gradient(circle, var(--text-tertiary) 0.75px, transparent 1.1px) 0 50% / 7px 3px repeat-x; opacity: 0.55; transition: opacity 0.2s; }
@@ -168,7 +159,6 @@
 @keyframes fp-sway { from { transform: rotate(-1.6deg); } to { transform: translateY(-7px) rotate(1.6deg); } }
 
 @media (max-width: 1023px) {
-  .fp-stage { min-height: 0; }
   .fp-route { height: auto; padding-bottom: 28px; }
   .fp-route svg { display: none; }
   .fp-route > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -176,9 +166,6 @@
   .fp-stop img { width: 32px; height: 32px; }
   .fp-stop b { padding: 0; font-size: 15px; }
   .fp-stop small { padding: 0; font-size: 12px; line-height: 16px; }
-}
-@media (min-width: 640px) and (max-width: 1023px) {
-  .fp-drawing { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); column-gap: 32px; align-items: end; }
 }
 @media (max-width: 767px) {
   .fp-entry { gap: 5px; font-size: 14px; }

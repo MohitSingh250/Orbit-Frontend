@@ -7,9 +7,10 @@ import { CHAPTERS, chapterLink } from "./chapters";
 import Globe from "./Globe";
 import { LARGE, WIDE } from "./look";
 import { BALL, moonAt, nameAt, reachIn, RISE, SLOPE } from "./ring";
+import RingWorld from "./RingWorld";
 import useArrive from "./useArrive";
 import useChapter from "./useChapter";
-import { Contents, Drawing, Title } from "./WorldParts";
+import { Drawing, Title } from "./WorldParts";
 
 const FIRST = "permutations-combinations";
 const ALL = CHAPTERS.Maths;
@@ -21,7 +22,7 @@ const LEAN = `rotate(${(SLOPE * 180) / Math.PI})`;
 const Ring = ({ level, children }) => <svg aria-hidden="true" viewBox="-560 -260 1120 520" width="1120" height="520" fill="none" className="fp-ring-line" style={{ zIndex: level }}><g transform={LEAN}>{children}</g></svg>;
 
 /** Maths as a planet with all chapters on one ring. The ring turns slowly, and it can be turned by hand. */
-export default function Maths({ info, count }) {
+function Planet({ info, count }) {
   const room = useRef(null);
   const box = useRef(null);
   const stage = useRef(null);
@@ -29,9 +30,8 @@ export default function Maths({ info, count }) {
   const [id, on] = useChapter(FIRST);
   const turn = useRef({ at: placeOf(FIRST), speed: 0, hand: null, moved: false, held: false, goal: null }).current;
   useArrive(room);
-  const wide = useMediaQuery(LARGE) && width > 0;
   const reach = reachIn(width);
-  const down = wide ? Math.max(0, (1096 - width) * 0.22) : 0; // A narrower ring needs more room under the title
+  const down = Math.max(0, (1096 - width) * 0.22); // A narrower ring needs more room under the title
 
   useFrame(box, ({ passed, still }) => {
     if (!stage.current) return;
@@ -116,10 +116,9 @@ export default function Maths({ info, count }) {
   return (
     <section ref={room} aria-labelledby="maths" className="fp-world">
       <div className={`${WIDE} pt-8 pb-6`}>
-        <div ref={box} className="relative" style={wide ? { minHeight: 680 + down * 1.5 } : undefined}>
-          {!wide && width > 0 && <Globe name="maths" x={width + (width > 600 ? -90 : 8)} y={width > 600 ? 110 : 34} r={width > 600 ? 130 : 92} />}
-          <Title name="Maths" count={count} chapters={ALL} stacked={wide} />
-          {wide && (
+        <div ref={box} className="relative" style={{ minHeight: 680 + down * 1.5 }}>
+          <Title name="Maths" count={count} chapters={ALL} stacked />
+          {width > 0 && (
             <div ref={stage} className="fp-ring" style={{ top: 250 + down }} {...hand}>
               <Ring level={0}><ellipse rx={reach} ry={RISE} /><ellipse rx={reach - 9} ry={RISE - 4} opacity="0.45" /></Ring>
               <Globe name="maths" x={0} y={0} r={BALL} speed={0.07} turns className="fp-globe" />
@@ -132,10 +131,13 @@ export default function Maths({ info, count }) {
               ))}
             </div>
           )}
-          {width > 600 && <Drawing chapter={ALL.find((c) => c.id === id)} info={info} className="fp-beside mt-8 lg:mt-0 lg:absolute lg:right-0 lg:bottom-0 lg:w-[590px]" />}
-          {!wide && <Contents chapters={ALL} on={width > 600 ? on : undefined} color="var(--brand-orange)" />}
+          <Drawing chapter={ALL.find((c) => c.id === id)} info={info} className="fp-beside absolute right-0 bottom-0 w-[590px]" />
         </div>
       </div>
     </section>
   );
+}
+
+export default function Maths(props) {
+  return useMediaQuery(LARGE) ? <Planet {...props} /> : <RingWorld name="Maths" first={FIRST} tone="var(--brand-orange)" {...props} />;
 }

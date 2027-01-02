@@ -1,3 +1,5 @@
+import { weightText } from "../../utils/syllabus";
+
 // The chapters stand here too, because the server sleeps when nobody practises, and the page has to be complete before it is awake.
 // [id, name, title]: the name is the one of this page, and the title belongs to a question of the chapter with a moving drawing.
 const ROWS = {
@@ -43,3 +45,6 @@ export const CHAPTERS = Object.fromEntries(Object.entries(ROWS).map(([subject, c
 export const SUBJECTS = Object.keys(CHAPTERS);
 
 export const chapterLink = (id) => `/problems?chapter=${id}`;
+
+/** "About 3 questions in JEE Main". Empty until the server has answered. */
+export const weight = (chapter) => (chapter ? `${weightText(chapter).replace(" a paper", "")} in JEE Main` : "");

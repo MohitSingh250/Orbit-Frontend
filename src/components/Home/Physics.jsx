@@ -5,10 +5,12 @@ import useWidth from "../../hooks/useWidth";
 import { CHAPTERS, chapterLink } from "./chapters";
 import Globe from "./Globe";
 import { LARGE, WIDE } from "./look";
+import RingWorld from "./RingWorld";
 import useArrive from "./useArrive";
 import useChapter from "./useChapter";
-import { Contents, Drawing, Title } from "./WorldParts";
+import { Drawing, Title } from "./WorldParts";
 
+const FIRST = "optics"; // The chapter whose drawing is open at first
 const [LINE, BALL, LEFT, PITCH] = [27, 430, 396, Math.tan((12 * Math.PI) / 180)];
 const MIDDLE = (CHAPTERS.Physics.length * LINE) / 2;
 const ROWS = CHAPTERS.Physics.map((c, i) => ({ ...c, off: i * LINE + LINE / 2 - MIDDLE }));
@@ -27,22 +29,20 @@ function latitude(at) {
 const LATITUDES = ROWS.map(({ id, off }) => [id, latitude(off / BALL)]);
 
 /** Physics as a planet at the edge of the window. From every chapter a line leads to the ball and goes on around it. */
-export default function Physics({ info, count }) {
+function Planet({ info, count }) {
   const room = useRef(null);
   const box = useRef(null);
   const width = useWidth(box);
-  const [id, on] = useChapter("optics");
+  const [id, on] = useChapter(FIRST);
   useArrive(room);
-  const wide = useMediaQuery(LARGE) && width > 0;
   const centre = width + 72;
   const chosen = ROWS.find((c) => c.id === id);
 
   return (
     <section ref={room} aria-labelledby="physics" className="fp-world">
-      <div className={`${WIDE} pt-12 lg:pt-16 pb-8`}>
-        <div ref={box} className="relative lg:min-h-[540px]">
-          {!wide && width > 0 && <Globe name="physics" x={width + 8} y={34} r={width > 600 ? 150 : 92} />}
-          {wide && (
+      <div className={`${WIDE} pt-16 pb-8`}>
+        <div ref={box} className="relative min-h-[540px]">
+          {width > 0 && (
             <Globe name="physics" x={centre} y={MIDDLE} r={BALL} speed={0.035} turns className="fp-from-right">
               <svg viewBox="-1.05 -1.05 2.1 2.1" fill="none" className="fp-lines">
                 <defs><linearGradient id="fp-in" gradientUnits="userSpaceOnUse" x1="-1" y1="0" x2="-0.24" y2="0"><stop offset="0" stopColor="#fff" /><stop offset="0.5" stopColor="#fff" stopOpacity="0.6" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient></defs>
@@ -51,12 +51,12 @@ export default function Physics({ info, count }) {
               <span className="fp-satellite" style={{ "--turn": `${-Math.asin(chosen.off / BALL)}rad` }}><img src="/space/fp-moon.webp" alt="" /></span>
             </Globe>
           )}
-          <div className="relative lg:w-[352px] lg:min-h-[540px] flex flex-col">
+          <div className="relative w-[352px] min-h-[540px] flex flex-col">
             <Title name="Physics" count={count} chapters={ROWS} />
-            <p className="mt-5 max-w-[30ch] lg:max-w-[34ch] text-[15px] leading-relaxed text-muted">More than 1,600 problems have a drawing, and 700 of them move.{width > 600 && " Choose a chapter to try one of them."}</p>
-            {width > 600 && <Drawing chapter={chosen} info={info} className="mt-8 lg:mt-auto" />}
+            <p className="mt-5 max-w-[34ch] text-[15px] leading-relaxed text-muted">More than 1,600 problems have a drawing, and 700 of them move. Choose a chapter to try one of them.</p>
+            <Drawing chapter={chosen} info={info} className="mt-auto" />
           </div>
-          {wide ? (
+          {width > 0 && (
             <ul>
               {ROWS.map((c, i) => (
                 <li key={c.id}>
@@ -69,9 +69,13 @@ export default function Physics({ info, count }) {
                 </li>
               ))}
             </ul>
-          ) : <Contents chapters={ROWS} on={width > 600 ? on : undefined} color="var(--accent-blue)" />}
+          )}
         </div>
       </div>
     </section>
   );
+}
+
+export default function Physics(props) {
+  return useMediaQuery(LARGE) ? <Planet {...props} /> : <RingWorld name="Physics" first={FIRST} tone="var(--accent-blue)" {...props} />;
 }

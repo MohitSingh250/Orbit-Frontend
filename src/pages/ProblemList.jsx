@@ -131,8 +131,8 @@ export default function ProblemList() {
             {!listFirst && <h2 className="text-xl">All problems</h2>}
             {/* On smaller screens the side columns open from here */}
             <div className="xl:hidden flex gap-2">
-              <button onClick={() => setActiveMobileWidget("calendar")} className="btn btn-sm btn-secondary"><CalendarDays size={15} /> Calendar</button>
-              <button onClick={() => setActiveMobileWidget("chapters")} className="btn btn-sm btn-secondary"><BookOpen size={15} /> Chapters</button>
+              <button onClick={() => setActiveMobileWidget("calendar")} className="btn btn-sm btn-secondary max-[22.4rem]:px-2"><CalendarDays size={15} /> Calendar</button>
+              <button onClick={() => setActiveMobileWidget("chapters")} className="btn btn-sm btn-secondary max-[22.4rem]:px-2"><BookOpen size={15} /> Chapters</button>
             </div>
           </div>
           <ProblemFilters filters={filters} setFilters={setFilters} chapterName={chapterName} solved={totalSolved} total={totalProblems} />

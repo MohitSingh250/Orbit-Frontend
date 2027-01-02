@@ -4,7 +4,6 @@ import { Bell, Flame, Search } from "lucide-react";
 import api from "../api";
 import { AuthContext } from "../context/AuthContext";
 import { isActiveLink, NAV_LINKS } from "../utils/nav";
-import { hasPremium } from "../utils/premium";
 import Avatar from "./Avatar";
 import Logo from "./Logo";
 import NotificationDropdown from "./NotificationDropdown";
@@ -123,8 +122,6 @@ export default function Header() {
                   <NotificationDropdown notifications={notifications} unread={unread} onRead={markRead} onClose={() => setMenu(null)} />
                 )}
               </div>
-
-              {!hasPremium(user) && <Link to="/premium" className="btn btn-sm btn-secondary hidden sm:inline-flex">Premium</Link>}
 
               <div className="relative ml-1">
                 <button onClick={() => toggle("profile")} aria-expanded={menu === "profile"} aria-label="Account menu" className="block rounded-full">

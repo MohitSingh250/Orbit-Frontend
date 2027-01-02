@@ -59,6 +59,14 @@ export default function Hand({ cards, label, states = false }) {
     return () => clearTimeout(wait);
   }, [ready]);
 
+  // With a finger there is no way to point at something else, so a touch beside the turned card turns it back.
+  useEffect(() => {
+    if (!turned) return undefined;
+    const onDown = (e) => e.pointerType !== "mouse" && !e.target.closest("[data-turned]") && setTurned(false);
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [turned]);
+
   const most = states ? Infinity : mostCards(width);
   const shown = useMemo(() => (cards ? cards.slice(0, most).sort((a, b) => a.rank - b.rank) : Array.from({ length: 8 }, (_, id) => ({ id }))), [cards, most]);
   const count = shown.length;
@@ -115,12 +123,15 @@ export default function Hand({ cards, label, states = false }) {
         const isUp = i === up;
         const isTurned = isUp && turned;
         const whole = isUp || (i === count - 1 && !hand.wheel);
-        // A raised card comes a little out of the hand. A turned one is larger and ends just over the text below.
-        const out = isTurned ? middle - (high - 6 - READ_HEIGHT / 2) : isUp ? 30 : 0;
-        const x = width / 2 + (hand.radius + out) * Math.sin(angle);
+        // A raised card comes a little out of the hand and stays on the page. A turned one is larger and ends just over the text below.
+        const [lean, scale] = [angle * (isTurned ? 0.25 : isUp ? 0.45 : 1), isTurned ? (READ_WIDTH * hand.read) / w : isUp ? 1.2 : 1];
+        const [cos, sin] = [Math.cos(lean), Math.abs(Math.sin(lean))];
+        const [wide, tall] = [(scale * (w * cos + h * sin)) / 2, (scale * (h * cos + w * sin)) / 2]; // half of its sizes on the page
+        const out = isTurned ? middle - (high - 6 - tall) : isUp ? 30 : 0;
+        const place = width / 2 + (hand.radius + out) * Math.sin(angle);
+        const x = isUp ? Math.min(width + 8 - wide, Math.max(wide - 8, place)) : place;
         const y = middle + hand.radius - (hand.radius + out) * Math.cos(angle);
-        const [turn, scale] = [(angle * 180) / Math.PI * (isTurned ? 0.25 : isUp ? 0.45 : 1), isTurned ? READ_WIDTH / w : isUp ? 1.2 : 1];
-        const style = { transform: `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${turn}deg) scale(${scale})`, zIndex: isUp ? 99 : i, "--i": i, "--shade": Math.min(1, Math.abs(angle) / 0.4) };
+        const style = { transform: `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${lean}rad) scale(${scale})`, zIndex: isUp ? 99 : i, "--i": i, "--shade": Math.min(1, Math.abs(angle) / 0.4) };
         if (!card.front) return <span key={card.id} className="fc-card" data-state={card.state} style={style}><span className="fc-inner"><span className="fc-side fc-paper fc-closed" /></span></span>;
         return (
           <button

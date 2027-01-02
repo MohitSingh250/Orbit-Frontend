@@ -34,7 +34,8 @@
 .fc-buttons .btn { min-height: 44px; }
 
 /* The hand */
-.fc-hand { position: relative; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+/* The raised card lies over all others, but never over the bars of the site */
+.fc-hand { position: relative; isolation: isolate; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .fc-card { position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); text-align: left; perspective: 900px; outline: none; transition: transform 0.62s var(--ease), opacity 0.2s, visibility 0.2s; }
 .fc-hand[data-open]:is(:hover, :focus-within) .fc-card { transition-duration: 0.36s, 0.2s, 0.2s; }
 .fc-card[data-hidden] { opacity: 0; visibility: hidden; }
@@ -60,6 +61,10 @@
 .fc-formula { flex: 1; min-height: 0; display: grid; place-items: center; overflow: auto; line-height: 1.5; font-weight: 550; }
 .fc-formula .katex { font-size: 1.12em; }
 .fc :is(.fc-formula, .fc-big-ask, .fc-again-back) .katex .base { margin-block: 0.26em; } /* Fractions in two lines do not touch */
+
+/* The side that faces away is hidden as well, when the card stands on its edge. Some browsers would show it in mirror writing. */
+.fc-card[data-turned] .fc-side:not(.fc-back), .fc-card:not([data-turned]) .fc-back,
+.fc-big[data-turned] .fc-big-side:not(.fc-big-back), .fc-big:not([data-turned]) .fc-big-back { visibility: hidden; transition: visibility 0s 0.065s; }
 
 /* One hole in the paper for each time that a card was known */
 .fc-holes { display: flex; flex: none; gap: 3px; padding-bottom: 2px; }
@@ -138,9 +143,9 @@
 .fc-note { max-width: 60ch; margin: 0 auto 16px; font-size: 14px; text-align: center; color: var(--text-secondary); text-wrap: balance; }
 .fc-desk { --pitch: 3px; display: grid; margin-block: auto; grid-template-columns: 1fr 1fr; gap: 14px 20px; }
 .fc-stack {
-  --tall: clamp(320px, 100dvh - var(--header-h) - 245px, 500px);
+  --tall: clamp(260px, 100dvh - var(--header-h) - 245px, 500px);
   position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; order: 3; grid-column: 1 / -1; justify-self: center;
-  width: min(100%, var(--tall) * 0.86); height: calc(var(--tall) + 19 * var(--pitch)); padding-bottom: calc(var(--pitch) * var(--under, 0));
+  width: min(100%, max(288px, var(--tall) * 0.86)); height: calc(var(--tall) + 19 * var(--pitch)); padding-bottom: calc(var(--pitch) * var(--under, 0));
 }
 .fc-big { position: relative; flex: none; height: var(--tall); perspective: 1600px; cursor: pointer; }
 .fc-big[data-turned] .fc-inner { transform: rotateY(180deg); }

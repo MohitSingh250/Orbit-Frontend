@@ -6,6 +6,7 @@ const HALF = (23 * Math.PI) / 180; // from the middle of the arc to its end
 const [NARROW, READABLE, FULL, WIDEST] = [560, 50, 70, 104]; // a strip of this many pixels: with a text, in a full hand, at most
 // The room over the middle card and under it, where a raised and a turned one go. Small cards grow more when they are turned.
 const [ROOM, SMALL_ROOM] = [{ above: 44, below: 38 }, { above: 56, below: 58 }];
+const SMALL_READ = 0.94; // the size of a turned card on a small page, so that it does not reach the title
 const WIDE_PAGE = 940;
 const MOST = 16;
 
@@ -15,7 +16,7 @@ function arcOf(width) {
   const size = sizeAt(width);
   const room = width / 2 - (CARD_WIDTH / 2) * size * Math.cos(HALF) - (CARD_HEIGHT / 2) * size * Math.sin(HALF);
   const radius = Math.max(60, room) / Math.sin(HALF);
-  return { size, radius, arc: 2 * HALF * radius, ...(size < 1 ? SMALL_ROOM : ROOM) };
+  return { size, read: size < 1 ? SMALL_READ : 1, radius, arc: 2 * HALF * radius, ...(size < 1 ? SMALL_ROOM : ROOM) };
 }
 
 /** How many of the cards of today go into the hand. On a small page the hand turns like a wheel, and all of them go in. */
@@ -47,8 +48,11 @@ export function placeOf(hand, count, i, up) {
     const along = near > 0 ? hand.right + near * strip : near < 0 ? near * hand.leftStrip - hand.left : 0;
     return { angle: along / radius, hidden: near !== steps };
   }
+  // The others make room for the raised card, but the one at the end stays on the page.
   const push = up === null || i === up ? 0 : i > up ? 30 : -22;
-  return { angle: ((i - (count - 1) / 2) * strip + push * Math.min(1, radius / 600)) / radius, hidden: false };
+  const end = ((count - 1) / 2) * strip + 12;
+  const along = (i - (count - 1) / 2) * strip + push * Math.min(1, radius / 600);
+  return { angle: Math.min(end, Math.max(-end, along)) / radius, hidden: false };
 }
 
 /** The card whose strip is at this place, counted from the middle of the hand and from the centre of its circle. */

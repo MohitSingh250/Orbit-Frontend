@@ -13,9 +13,11 @@ import SearchPalette from "./SearchPalette";
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
 
-/** The bar for students with an account. Visitors get VisitorHeader. */
-export default function Header() {
-  const { user, logout } = useContext(AuthContext);
+const LOOKS = { solid: "bg-surface border-line", clear: "border-transparent", glass: "bg-surface/80 backdrop-blur-lg border-line-soft" };
+
+/** The bar of every page, for visitors and for students with an account. Only on the first page it shows what is behind it, and has no search: see `Bar` in Home.jsx. */
+export default function Header({ look = "solid" }) {
+  const { user, loading, unreachable, logout } = useContext(AuthContext);
   const { pathname } = useLocation();
   const [menu, setMenu] = useState(null); // 'profile' | 'notifications' | null
   const [notifications, setNotifications] = useState([]);
@@ -80,7 +82,7 @@ export default function Header() {
   const toggle = (name) => setMenu((open) => (open === name ? null : name));
 
   return (
-    <header className="sticky top-0 z-50 h-[var(--header-h)] bg-surface border-b border-line">
+    <header className={`sticky top-0 z-50 h-[var(--header-h)] border-b text-ink transition-colors duration-200 ${LOOKS[look]}`}>
       <div className="h-full px-4 lg:px-6 flex items-center gap-3 lg:gap-8">
         <PanelButton />
         <Logo />
@@ -94,11 +96,13 @@ export default function Header() {
         </nav>
 
         <div className="ml-auto flex items-center gap-1 sm:gap-1.5">
-          <button onClick={() => setSearchOpen(true)} aria-label="Search" className="icon-btn lg:w-[210px] lg:justify-start lg:gap-2 lg:px-3 lg:border lg:border-line lg:text-sm lg:text-faint">
-            <Search size={17} />
-            <span className="hidden lg:inline">Search</span>
-            <kbd className="hidden lg:inline ml-auto font-sans text-xs">{isMac ? "⌘ K" : "Ctrl K"}</kbd>
-          </button>
+          {look === "solid" && (
+            <button onClick={() => setSearchOpen(true)} aria-label="Search" className="icon-btn lg:w-[210px] lg:justify-start lg:gap-2 lg:px-3 lg:border lg:border-line lg:text-sm lg:text-faint">
+              <Search size={17} />
+              <span className="hidden lg:inline">Search</span>
+              <kbd className="hidden lg:inline ml-auto font-sans text-xs">{isMac ? "⌘ K" : "Ctrl K"}</kbd>
+            </button>
+          )}
           <SearchPalette open={searchOpen} onOpenChange={setSearchOpen} />
 
           {user ? (
@@ -140,9 +144,14 @@ export default function Header() {
                 )}
               </div>
             </div>
-          ) : (
+          ) : loading || unreachable ? (
             // Someone is signed in, but it is not clear yet who
             <span role="status" aria-label="Loading your account" className="skeleton w-8 h-8 ml-1 !rounded-full" />
+          ) : (
+            <>
+              <Link to="/login" className="btn btn-sm btn-ghost max-[22.4rem]:px-1 sm:ml-1">Sign in</Link>
+              <Link to="/signup" className="btn btn-sm btn-secondary">Register</Link>
+            </>
           )}
         </div>
       </div>

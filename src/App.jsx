@@ -3,7 +3,6 @@ import { Routes, Route, Navigate, Outlet, useLocation } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 
 import Header from "./components/Header";
-import VisitorHeader from "./components/VisitorHeader";
 import Footer from "./components/Footer";
 import GuestGate from "./components/GuestGate";
 import MobileNav from "./components/MobileNav";
@@ -124,7 +123,7 @@ const TOAST = {
 };
 
 export default function App() {
-  const { user, loading, unreachable } = useContext(AuthContext);
+  const { user, loading } = useContext(AuthContext);
   const { isCreateModalOpen, closeCreateModal, createCollection, editingList } = useContext(CollectionContext);
   const location = useLocation();
   const { pathname } = location;
@@ -141,7 +140,7 @@ export default function App() {
   const fullScreen = !gate && (pathname.endsWith("/arena") || pathname === "/daily" || /^\/(problems|practice|cards|quest\/problem)\/./.test(pathname));
   const isAdmin = pathname.startsWith("/admin");
   const isHome = pathname === "/";
-  // The first page brings its own, on top of the video.
+  // The first page has it on top of the video.
   const showHeader = !fullScreen && !isAdmin && !(isHome && !user && !loading);
   // Signed-in students only pass through the first page, so nothing flashes there.
   const showFooter = !fullScreen && !isAdmin && !(isHome && (user || loading));
@@ -152,7 +151,7 @@ export default function App() {
       <Toaster position="top-center" toastOptions={TOAST} containerStyle={{ top: "calc(var(--header-h) + 12px)" }} />
       <ConfirmHost />
       <PremiumHost />
-      {showHeader && (user || loading || unreachable ? <Header /> : <VisitorHeader />)}
+      {showHeader && <Header />}
 
       <PageBoundary place={pathname} fallback={isHome || isAdmin || fullScreen ? <Spinner /> : <PageSkeleton />}>
         <Routes>

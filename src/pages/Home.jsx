@@ -1,11 +1,11 @@
-import { lazy, Suspense, useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { CHAPTERS, SUBJECTS } from "../components/Home/chapters";
+import Header from "../components/Header";
 import "../components/Home/first.css";
 import { WIDE } from "../components/Home/look";
 import SampleQuestion from "../components/Home/SampleQuestion";
 import usePublic from "../components/Home/usePublic";
-import VisitorHeader from "../components/VisitorHeader";
 
 const Below = lazy(() => import("../components/Home/Below"));
 const VIDEO = "https://res.cloudinary.com/dx6pimg9n/video/upload";
@@ -24,6 +24,23 @@ function HeroVideo() {
       <div className="absolute inset-0 hero-shade" />
     </div>
   );
+}
+
+/** The bar of all pages, but transparent. It gets a little colour while something passes under it, and is dark until the page has left the video. */
+function Bar() {
+  const box = useRef(null);
+  const [place, setPlace] = useState("top"); // "top", "video" or "page"
+  useEffect(() => {
+    const look = () => {
+      if (!box.current) return; // The page is being left
+      const hero = box.current.nextElementSibling.getBoundingClientRect();
+      setPlace(window.scrollY < 8 ? "top" : hero.bottom > box.current.offsetHeight ? "video" : "page");
+    };
+    look();
+    window.addEventListener("scroll", look, { passive: true });
+    return () => window.removeEventListener("scroll", look);
+  }, []);
+  return <div ref={box} data-theme={place === "page" ? undefined : "dark"} className="fixed inset-x-0 top-0 z-50"><Header look={place === "top" ? "clear" : "glass"} /></div>;
 }
 
 /** A point on the orbit at the end of the hero: how high it is at `x`, and how far the line leans there. */
@@ -58,9 +75,9 @@ export default function Home() {
   const { data: stats } = usePublic("/stats");
   return (
     <main className="fp-page">
-      <section data-theme="dark" className="relative bg-canvas text-ink lg:min-h-[min(100svh,900px)] flex flex-col">
+      <Bar />
+      <section data-theme="dark" className="relative bg-canvas text-ink pt-[var(--header-h)] lg:min-h-[min(100svh,900px)] flex flex-col">
         <HeroVideo />
-        <VisitorHeader overVideo />
         <div className={`${WIDE} relative flex-1 grid min-[55rem]:grid-cols-[minmax(0,1fr)_minmax(0,370px)] lg:grid-cols-[minmax(0,1fr)_400px] items-center gap-x-12 gap-y-12 pt-8 pb-8 lg:pt-0 lg:pb-2`}>
           <div className="animate-page">
             <h1 className="text-[42px] max-[22.4rem]:text-[36px] sm:text-[58px] min-[55rem]:text-[54px] xl:text-[68px] leading-[1.02] font-bold tracking-[-0.045em]">

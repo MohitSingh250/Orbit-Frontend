@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { Link } from "react-router-dom";
 import useMediaQuery from "../../hooks/useMediaQuery";
 import useWidth from "../../hooks/useWidth";
-import { CHAPTERS, chapterLink, problemsIn } from "./chapters";
+import { CHAPTERS, chapterLink } from "./chapters";
 import Globe from "./Globe";
 import { LARGE, WIDE } from "./look";
 import useArrive from "./useArrive";
@@ -26,7 +26,7 @@ function latitude(at) {
 }
 const LATITUDES = ROWS.map(({ id, off }) => [id, latitude(off / BALL)]);
 
-/** Physics as a planet at the edge of the window. Every line of its contents page ends at the ball and goes on as a line around it. */
+/** Physics as a planet at the edge of the window. From every chapter a line leads to the ball and goes on around it. */
 export default function Physics({ info, count }) {
   const room = useRef(null);
   const box = useRef(null);
@@ -61,15 +61,15 @@ export default function Physics({ info, count }) {
               {ROWS.map((c, i) => (
                 <li key={c.id}>
                   <Link
-                    to={chapterLink(c.id)} {...on(c.id)} className="fp-entry"
-                    style={{ "--tone": "var(--accent-blue)", position: "absolute", left: LEFT, top: i * LINE, height: LINE, width: centre - Math.sqrt(BALL * BALL - c.off * c.off) - LEFT - 24 }}
+                    to={chapterLink(c.id)} {...on(c.id)} className="fp-ray"
+                    style={{ left: LEFT, top: i * LINE, height: LINE, width: centre - Math.sqrt(BALL * BALL - c.off * c.off) - LEFT }}
                   >
-                    <span>{c.name}</span><i aria-hidden="true" /><b>{problemsIn(info, c.id)}</b>
+                    {c.name}<i aria-hidden="true" />
                   </Link>
                 </li>
               ))}
             </ul>
-          ) : <Contents chapters={ROWS} info={info} on={width > 600 ? on : undefined} color="var(--accent-blue)" />}
+          ) : <Contents chapters={ROWS} on={width > 600 ? on : undefined} color="var(--accent-blue)" />}
         </div>
       </div>
     </section>

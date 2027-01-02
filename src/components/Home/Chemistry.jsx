@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { Link } from "react-router-dom";
 import useMediaQuery from "../../hooks/useMediaQuery";
 import useWidth from "../../hooks/useWidth";
-import { CHAPTERS, chapterLink, problemsIn } from "./chapters";
+import { CHAPTERS, chapterLink } from "./chapters";
 import Globe from "./Globe";
 import { LARGE, WIDE } from "./look";
 import useArrive from "./useArrive";
@@ -20,7 +20,7 @@ const MOONS = SHELLS.flatMap(([, r, chapters]) => chapters.map((c, i) => {
   return { ...c, x: Math.sqrt(r * r - y * y), y: MIDDLE + y };
 }));
 
-/** Chemistry as an atom: the planet is its core, and the chapters stand on three shells. A chapter with more problems has a larger moon. */
+/** Chemistry as an atom: the planet is its core, and the chapters stand on three shells. */
 export default function Chemistry({ info, count }) {
   const room = useRef(null);
   const box = useRef(null);
@@ -49,15 +49,12 @@ export default function Chemistry({ info, count }) {
                 ))}
               </svg>
               {SHELLS.map(([name, r]) => <span key={name} className="fp-shell-name" style={{ left: left + Math.sqrt(r * r - 268 * 268) }}>{name}</span>)}
-              {MOONS.map((c, i) => {
-                const problems = problemsIn(info, c.id);
-                return (
-                  <Link key={c.id} to={chapterLink(c.id)} {...on(c.id)} className="fp-moon" style={{ left: left + c.x, top: c.y, "--size": `${problems ? Math.min(24, Math.max(13, problems + 2)) : 16}px`, "--spin": `${((i * 67) % 40) - 20}deg` }}>
-                    <img src="/space/fp-moon.webp" alt="" />
-                    <span><b>{c.name}</b> {problems && `${problems} ${problems === 1 ? "problem" : "problems"}`}</span>
-                  </Link>
-                );
-              })}
+              {MOONS.map((c, i) => (
+                <Link key={c.id} to={chapterLink(c.id)} {...on(c.id)} className="fp-moon" style={{ left: left + c.x, top: c.y, "--spin": `${((i * 67) % 40) - 20}deg` }}>
+                  <img src="/space/fp-moon.webp" alt="" />
+                  <span>{c.name}</span>
+                </Link>
+              ))}
             </>
           )}
           <div className="lg:absolute lg:inset-y-0 lg:right-0 lg:w-[312px] flex flex-col">
@@ -77,7 +74,7 @@ export default function Chemistry({ info, count }) {
               </>
             )}
           </div>
-          {!wide && <Contents chapters={ALL} info={info} on={width > 600 ? on : undefined} color="var(--accent-purple)" />}
+          {!wide && <Contents chapters={ALL} on={width > 600 ? on : undefined} color="var(--accent-purple)" />}
         </div>
       </div>
     </section>

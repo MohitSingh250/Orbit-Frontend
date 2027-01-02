@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import useFrame from "../../hooks/useFrame";
 import useMediaQuery from "../../hooks/useMediaQuery";
 import useWidth from "../../hooks/useWidth";
-import { CHAPTERS, chapterLink, problemsIn } from "./chapters";
+import { CHAPTERS, chapterLink } from "./chapters";
 import Globe from "./Globe";
 import { LARGE, WIDE } from "./look";
 import { BALL, moonAt, nameAt, reachIn, RISE, SLOPE } from "./ring";
@@ -12,7 +12,7 @@ import useChapter from "./useChapter";
 import { Contents, Drawing, Title } from "./WorldParts";
 
 const FIRST = "permutations-combinations";
-const ALL = CHAPTERS.Maths.map((c) => ({ ...c, lines: c.name.length > 12 ? c.name.split(/ (?=\S+$)/) : [c.name] })); // A long name takes two lines
+const ALL = CHAPTERS.Maths;
 const STEP = (2 * Math.PI) / ALL.length;
 const FRONT = 0.74; // The angle of the best place: at the front, on the right
 const placeOf = (id) => FRONT - ALL.findIndex((c) => c.id === id) * STEP;
@@ -32,10 +32,6 @@ export default function Maths({ info, count }) {
   const wide = useMediaQuery(LARGE) && width > 0;
   const reach = reachIn(width);
   const down = wide ? Math.max(0, (1096 - width) * 0.22) : 0; // A narrower ring needs more room under the title
-  const sizeOf = (chapter) => {
-    const problems = problemsIn(info, chapter.id);
-    return problems ? Math.min(24, Math.max(14, problems + 2)) : 17;
-  };
 
   useFrame(box, ({ passed, still }) => {
     if (!stage.current) return;
@@ -60,7 +56,7 @@ export default function Maths({ info, count }) {
       // The words stand on the outer side of the moon, and glide from side to side as it goes round.
       const name = moon.lastChild;
       const [w, h] = sizes[i];
-      const [nx, ny] = nameAt(a, sizeOf(ALL[i]), w, h);
+      const [nx, ny] = nameAt(a, w, h);
       name.style.transform = `translate(${(nx - w / 2).toFixed(1)}px, ${(ny - h / 2).toFixed(1)}px)`;
       // Words that would go behind the planet fade out before they touch it.
       const gap = Math.hypot(Math.max(0, Math.abs(x + nx) - w / 2), Math.max(0, Math.abs(y + ny) - h / 2)) - BALL;
@@ -129,15 +125,15 @@ export default function Maths({ info, count }) {
               <Globe name="maths" x={0} y={0} r={BALL} speed={0.07} turns className="fp-globe" />
               <Ring level={2}><path d={`M${-reach} 0A${reach} ${RISE} 0 0 0 ${reach} 0`} /><path d={`M${9 - reach} 0A${reach - 9} ${RISE - 4} 0 0 0 ${reach - 9} 0`} opacity="0.45" /></Ring>
               {ALL.map((c, i) => (
-                <Link key={c.id} data-moon to={chapterLink(c.id)} draggable="false" {...hold(c.id)} className="fp-orbiter" style={{ "--size": `${sizeOf(c)}px`, "--spin": `${((i * 53) % 44) - 22}deg` }}>
+                <Link key={c.id} data-moon to={chapterLink(c.id)} draggable="false" {...hold(c.id)} className="fp-orbiter" style={{ "--spin": `${((i * 53) % 44) - 22}deg` }}>
                   <img src="/space/fp-moon.webp" alt="" draggable="false" />
-                  <span className="fp-orbiter-name"><b>{c.lines[0]}{c.lines[1] && <> <br />{c.lines[1]}</>}</b><span>{problemsIn(info, c.id)}</span></span>
+                  <span className="fp-orbiter-name">{c.name}</span>
                 </Link>
               ))}
             </div>
           )}
           {width > 600 && <Drawing chapter={ALL.find((c) => c.id === id)} info={info} className="fp-beside mt-8 lg:mt-0 lg:absolute lg:right-0 lg:bottom-0 lg:w-[590px]" />}
-          {!wide && <Contents chapters={ALL} info={info} on={width > 600 ? on : undefined} color="var(--brand-orange)" />}
+          {!wide && <Contents chapters={ALL} on={width > 600 ? on : undefined} color="var(--brand-orange)" />}
         </div>
       </div>
     </section>

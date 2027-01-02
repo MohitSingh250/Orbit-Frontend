@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { weightText } from "../../utils/syllabus";
 import QuestionFigure from "../figures/QuestionFigure";
 import useDrawing from "../figures/useDrawing";
-import { chapterLink, problemsIn } from "./chapters";
+import { chapterLink } from "./chapters";
 
 /** The name of a subject, how much there is, and the way to all of it. With `stacked` that link has a line of its own. */
 export const Title = ({ name, count, chapters, stacked }) => (
@@ -48,14 +48,8 @@ export function Drawing({ chapter, info, className = "" }) {
 }
 
 /** The chapters as the contents page of a book, for windows without room for a world. `on` gives the props of a chapter that has its drawing on show. */
-export const Contents = ({ chapters, info, on, color }) => (
-  <ul className="mt-7 grid min-[350px]:grid-cols-2 gap-x-4 sm:gap-x-10">
-    {chapters.map((c) => (
-      <li key={c.id}>
-        <Link to={chapterLink(c.id)} {...on?.(c.id)} className="fp-entry" style={{ "--tone": color }}>
-          <span>{c.name}</span><i aria-hidden="true" /><b>{problemsIn(info, c.id)}</b>
-        </Link>
-      </li>
-    ))}
+export const Contents = ({ chapters, on, color }) => (
+  <ul className="fp-contents" style={{ "--tone": color }}>
+    {chapters.map((c) => <li key={c.id}><Link to={chapterLink(c.id)} {...on?.(c.id)}>{c.name}</Link></li>)}
   </ul>
 );

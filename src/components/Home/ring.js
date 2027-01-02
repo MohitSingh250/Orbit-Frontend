@@ -2,7 +2,8 @@
 export const RISE = 146; // Half the height of the ring
 export const SLOPE = -0.25; // How far it leans, in radians
 export const BALL = 192;
-const LONGEST = 100; // Half of the widest name does not count: a name stands beside its moon
+const MOON = 24;
+const LONGEST = 100; // The widest name in two lines, which stands beside its moon
 const GAP = 20; // From the edge of a moon to its name
 
 /** Half the width of the ring in a column of `width`, so that the names on both sides stay inside it. */
@@ -20,9 +21,9 @@ export function moonAt(a, reach) {
   return { x: x0 * Math.cos(SLOPE) - y0 * Math.sin(SLOPE), y: x0 * Math.sin(SLOPE) + y0 * Math.cos(SLOPE), near: (Math.sin(a) + 1) / 2 };
 }
 
-/** The middle of the name beside that moon. `size` is the width of the moon, `w` and `h` are those of the name. */
-export function nameAt(a, size, w, h) {
+/** The middle of the name beside that moon. `w` and `h` are the sizes of the name. */
+export function nameAt(a, w, h) {
   const [cos, sin] = [Math.cos(a), Math.sin(a)];
-  const free = size / 2 + GAP;
+  const free = MOON / 2 + GAP;
   return [cos * free + aside(cos) * (w / 2), sin * free + aside(sin) * (h / 2)];
 }

@@ -33,6 +33,22 @@
 .fp-satellite { position: absolute; inset: 0; transform: rotate(var(--turn)); transition: transform 0.7s var(--ease); }
 .fp-satellite img { position: absolute; left: calc(50% / 1.05 * 0.05); top: 50%; width: 30px; height: 30px; margin: -15px; transform: rotate(calc(-1 * var(--turn))); transition: transform 0.7s var(--ease); filter: drop-shadow(0 0 10px rgb(0 0 0 / 0.6)); }
 
+/* A chapter of physics, and the thin line from it to the planet */
+.fp-ray { position: absolute; display: flex; align-items: center; gap: 14px; font-size: 15px; white-space: nowrap; color: var(--text-secondary); transition: color 0.15s; }
+.fp-ray i { flex: 1; height: 1px; background: linear-gradient(to right, transparent, color-mix(in srgb, var(--text-tertiary) 75%, transparent)); opacity: var(--in, 1); }
+.fp-ray:hover, .fp-ray[data-on] { color: var(--text-primary); }
+.fp-ray[data-on] { font-weight: 600; }
+.fp-ray[data-on] i { height: 1.5px; background: var(--accent-blue); }
+
+/* The chapters of a subject where there is no room for a world. They are read down the columns. */
+.fp-contents { margin-top: 24px; columns: 2; column-gap: 20px; }
+.fp-contents li { break-inside: avoid; border-bottom: 1px solid var(--border-secondary); }
+.fp-contents a { display: flex; align-items: center; height: 41px; font-size: 14.5px; letter-spacing: -0.01em; white-space: nowrap; color: var(--text-primary); transition: color 0.15s; }
+.fp-contents a:is(:hover, [data-on]) { color: var(--tone); }
+@media (min-width: 640px) { .fp-contents { columns: 3; column-gap: 32px; } .fp-contents a { font-size: 15px; } }
+@media (max-width: 379px) { .fp-contents { column-gap: 14px; } .fp-contents a { font-size: 13.5px; } }
+@media (max-width: 339px) { .fp-contents { columns: 1; } }
+
 /* A line of a contents page: name, dots, number */
 .fp-entry { display: flex; align-items: baseline; gap: 10px; height: 36px; font-size: 15px; line-height: 27px; white-space: nowrap; color: var(--text-secondary); transition: color 0.15s; }
 .fp-entry i { flex: 1; min-width: 8px; height: 3px; transform: translateY(-3px); background: radial-gradient(circle, var(--text-tertiary) 0.75px, transparent 1.1px) 0 50% / 7px 3px repeat-x; opacity: 0.55; transition: opacity 0.2s; }
@@ -64,13 +80,12 @@
 .fp-shells .fp-electron { fill: var(--accent-purple); stroke: none; animation: fp-run linear infinite; }
 @keyframes fp-run { from { offset-distance: 0%; } to { offset-distance: 100%; } }
 .fp-shell-name { position: absolute; top: -4px; padding-left: 12px; font-size: 13px; color: var(--text-tertiary); }
-.fp-moon { position: absolute; display: flex; align-items: center; height: 38px; margin-top: -19px; color: var(--text-secondary); }
-.fp-moon img { position: absolute; left: 0; width: var(--size); height: var(--size); max-width: none; translate: -50% 0; rotate: var(--spin); transition: width 0.4s var(--ease), height 0.4s var(--ease); }
-.fp-moon span { min-height: 37px; margin-left: 21px; font-size: 13px; line-height: 1.32; white-space: nowrap; color: var(--text-tertiary); }
-.fp-moon b { display: block; font-size: 15px; font-weight: 550; letter-spacing: -0.005em; color: var(--text-primary); }
-.fp-moon::before { content: ""; position: absolute; left: 0; width: calc(var(--size) + 14px); height: calc(var(--size) + 14px); translate: -50% 0; border: 1.5px solid var(--accent-purple); border-radius: 50%; opacity: 0; scale: 0.6; transition: opacity 0.2s, scale 0.35s var(--ease); }
+.fp-moon { position: absolute; display: flex; align-items: center; height: 38px; margin-top: -19px; }
+.fp-moon img { position: absolute; left: 0; width: 24px; height: 24px; max-width: none; translate: -50% 0; rotate: var(--spin); }
+.fp-moon span { margin-left: 23px; font-size: 15px; font-weight: 550; letter-spacing: -0.005em; white-space: nowrap; color: var(--text-primary); transition: color 0.15s; }
+.fp-moon::before { content: ""; position: absolute; left: 0; width: 34px; height: 34px; translate: -50% 0; border: 1.5px solid var(--accent-purple); border-radius: 50%; opacity: 0; scale: 0.6; transition: opacity 0.2s, scale 0.35s var(--ease); }
 .fp-moon:hover::before, .fp-moon[data-on]::before { opacity: 1; scale: 1; }
-.fp-moon:hover b, .fp-moon[data-on] b { color: var(--accent-purple); }
+.fp-moon:is(:hover, [data-on]) span { color: var(--accent-purple); }
 
 /* The ring of maths */
 .fp-ring { position: absolute; left: 50%; width: 0; height: 0; -webkit-user-select: none; user-select: none; }
@@ -81,13 +96,12 @@
 .fp-orbiter:active { cursor: grabbing; }
 :is(.fp-moon, .fp-orbiter):focus-visible { outline: none; }
 :is(.fp-moon, .fp-orbiter):focus-visible > span { outline: 2px solid var(--brand-orange); outline-offset: 3px; border-radius: 6px; }
-.fp-orbiter > img { position: absolute; left: 0; top: 0; width: var(--size); height: var(--size); max-width: none; translate: -50% -50%; rotate: var(--spin); scale: var(--scale, 1); filter: brightness(var(--near, 1)); }
-.fp-orbiter::before { content: ""; position: absolute; width: calc(var(--size) + 22px); height: calc(var(--size) + 22px); translate: -50% -50%; border-radius: 50%; border: 1.5px solid transparent; transition: border-color 0.2s; }
+.fp-orbiter > img { position: absolute; left: 0; top: 0; width: 24px; height: 24px; max-width: none; translate: -50% -50%; rotate: var(--spin); scale: var(--scale, 1); filter: brightness(var(--near, 1)); }
+.fp-orbiter::before { content: ""; position: absolute; width: 46px; height: 46px; translate: -50% -50%; border-radius: 50%; border: 1.5px solid transparent; transition: border-color 0.2s; }
 .fp-orbiter:is(:hover, [data-on])::before { border-color: var(--brand-orange); }
-.fp-orbiter-name { position: absolute; left: 0; top: 0; padding: 0 2px; font-size: 13px; line-height: 1.25; text-align: center; white-space: nowrap; color: var(--text-secondary); text-shadow: 0 0 6px var(--bg-primary), 0 0 3px var(--bg-primary); }
-.fp-orbiter-name b { display: block; font-size: 15px; font-weight: 550; color: var(--text-primary); }
-.fp-orbiter-name > span { display: block; min-height: 16px; }
-.fp-orbiter[data-on] .fp-orbiter-name b { color: var(--brand-text); }
+.fp-orbiter-name { position: absolute; left: 0; top: 0; width: max-content; padding: 0 2px; font-size: 15px; font-weight: 550; line-height: 1.25; text-align: center; text-wrap: balance; color: var(--text-primary); text-shadow: 0 0 6px var(--bg-primary), 0 0 3px var(--bg-primary); }
+.fp-orbiter[data-on] .fp-orbiter-name { color: var(--brand-text); }
+@media (max-width: 1239px) { .fp-orbiter-name { max-width: 100px; } } /* Two lines, because there is less room beside the ring */
 [data-theme="light"] .fp-orbiter-name { padding: 2px 8px; border-radius: 8px; text-shadow: none; transition: background-color 0.3s, box-shadow 0.3s; }
 [data-theme="light"] .fp-orbiter-name[data-over] { background-color: var(--bg-secondary); box-shadow: 0 1px 8px rgb(26 24 22 / 0.2); }
 
